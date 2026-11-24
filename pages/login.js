@@ -13,7 +13,7 @@ const LoginPage = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await fetch(`/api/route`, {
+      const response = await fetch(`/api/unlock`, {
         body: JSON.stringify({ password }),
         headers: { "Content-Type": "application/json" },
         method: "POST",
@@ -21,7 +21,7 @@ const LoginPage = () => {
 
       if (response.status === 200) {
         setPasswordIncorrect(false);
-        // /api/route sets the httpOnly access cookie.
+        // /api/unlock sets the httpOnly access cookie.
         router.replace(safeRedirectPath(router.query.redirect));
       } else {
         setPasswordIncorrect(true);

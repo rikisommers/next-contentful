@@ -4,7 +4,7 @@ import type { NextApiRequest } from 'next';
 /**
  * Access to protected case studies (Contentful `protected` field).
  *
- * The password is checked by `/api/route`, which sets an httpOnly cookie holding an HMAC
+ * The password is checked by `/api/unlock`, which sets an httpOnly cookie holding an HMAC
  * of the password. Changing `PAGE_PASSWORD` therefore signs everyone out. Protected
  * content is never in the static page; it is fetched from `/api/protected-post` once the
  * cookie checks out.
