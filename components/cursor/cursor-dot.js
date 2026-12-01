@@ -1,5 +1,5 @@
 import React, { useState, useRef, useContext} from "react";
-import { motion, cubicBezier } from "../../utils/motion";;
+import { motion } from "../../utils/motion";;
 import { MousePosContext } from "../context/mousePosContext";
 //import { checkTouchDevice } from "./check-toucch-device";
 import { useThemeContext } from "../context/themeContext";
@@ -21,11 +21,10 @@ import { useThemeContext } from "../context/themeContext";
  * {currentTheme.data.cursor === "dot" && <CursorDot />}
  */
 const CursorDot = () => {
-  const { mousePosition, direction, velocity } = useContext(MousePosContext);
+  const { mousePosition } = useContext(MousePosContext);
 
-  const [touchDevice, setTouchDevice] = useState(false);
-  const [mouseClicked, setMouseClicked] = useState(false);
-  const [cursorWithinViewport, setCursorWithinViewport] = useState(false);
+  const [mouseClicked] = useState(false);
+  const [cursorWithinViewport] = useState(false);
 
   const hostRef = useRef(null);
   const { currentTheme } = useThemeContext();
@@ -65,13 +64,7 @@ const CursorDot = () => {
   // };
 
 
-  const onMouseDown = () => {
-    setMouseClicked(true);
-  };
 
-  const onMouseUp = () => {
-    setMouseClicked(false);
-  };
 
   const cursorClasses = () => {
     let classes = "cursor w-4 h-4 rounded-full z-[9999] fixed";

@@ -60,7 +60,7 @@ const UnifiedCanvas = ({
   };
 
   // Fallback component while loading
-  const LoadingFallback = () => (
+  const loadingFallback = (
     <div 
       className={`absolute inset-0 w-full h-full ${className}`}
       style={{
@@ -71,7 +71,7 @@ const UnifiedCanvas = ({
   );
 
   // Error boundary fallback
-  const ErrorFallback = ({ error }) => (
+  const renderError = (message) => (
     <div 
       className={`absolute inset-0 w-full h-full flex items-center justify-center ${className}`}
       style={{
@@ -81,7 +81,7 @@ const UnifiedCanvas = ({
         ...style
       }}
     >
-      Canvas Error: {error.message}
+      Canvas Error: {message}
     </div>
   );
 
@@ -89,7 +89,7 @@ const UnifiedCanvas = ({
   const renderCanvas = () => {
     switch (type) {
       case 'image':
-        if (!src) return <ErrorFallback error={{ message: 'No image source provided' }} />;
+        if (!src) return renderError('No image source provided');
         return (
           <ImageCanvas
             src={src}
@@ -113,12 +113,12 @@ const UnifiedCanvas = ({
         );
 
       default:
-        return <ErrorFallback error={{ message: `Unknown canvas type: ${type}` }} />;
+        return renderError(`Unknown canvas type: ${type}`);
     }
   };
 
   return (
-    <Suspense fallback={<LoadingFallback />}>
+    <Suspense fallback={loadingFallback}>
       {renderCanvas()}
     </Suspense>
   );

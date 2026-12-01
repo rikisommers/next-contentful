@@ -3,10 +3,8 @@ import { getAllCaseStudies, getPost, getFooter } from "../../lib/api";
 
 import PostBody from "../../components/post/post-body";
 import BlockFooter from "../../components/blocks/block-footer";
-import PageNav from "../../components/navigation/page-nav";
 import PasswordGate from "../../components/security/password-gate";
 import ScrollContainer from "../../components/utils/scroll-container";
-import { useThemeContext } from "../../components/context/themeContext";
 import TransitionPage from "../../components/transition/pageTransition";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ClipContainer } from "../../components/motion/clippath-container";
@@ -31,7 +29,6 @@ function ArticleContent({ title, blocks }) {
 
 export default function Post({ post, slug, footerData, listed = true }) {
   
-  const { currentTheme } = useThemeContext();
 
 
   const articlesNavList = (post?.csblocksCollection?.items ?? []).filter(

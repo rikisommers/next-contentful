@@ -1,9 +1,5 @@
 import Link from "next/link";
-import { useThemeContext } from "../context/themeContext";
-import { useAudioControls } from "./audio-utils";
 import { motion } from "../../utils/motion";
-import { useEffect, useState } from "react";
-import Button, { ButtonType, ButtonSound } from "../base/button/button";
 import { Brain } from "@phosphor-icons/react/dist/icons/Brain";
 import { Barbell } from "@phosphor-icons/react/dist/icons/Barbell";
 import { BookOpenText } from "@phosphor-icons/react/dist/icons/BookOpenText";

@@ -1,19 +1,12 @@
-import React, { useState, useRef } from "react";
+import React, { useRef } from "react";
 import PropTypes from "prop-types";
 import Link from "next/link";
 import { linkProps } from "../utils/links";
 import { useSite } from "../context/siteContext";
-import { useThemeContext } from "../context/themeContext";
-import AnimatedText, {
-  AnimStyle,
-  AnimTextOrder,
-} from "../motion/animated-text";
-import PostTileImg from "../tile/post-tile-img";
-import Button from "../base/button/button";
+
+
 import ButtonWipe from "../base/button/button-wipe";
-import ButtonMonks from "../base/button/button-monks";
-import { ButtonType, ButtonSound } from "../base/button/button.util";
-import ButtonSwap from "../base/button/button-swap";
+import { ButtonType } from "../base/button/button.util";
 import { motion, useTransform, useScroll } from "../../utils/motion";
 
 /**
@@ -76,15 +69,13 @@ import { motion, useTransform, useScroll } from "../../utils/motion";
  */
 export default function FooterDefault({ data, pages }) {
   const profile = useSite();
-  const { currentTheme } = useThemeContext();
-  const [dimension, setDimension] = useState({ width: 0, height: 0 });
   const footerRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
     target: footerRef,
 
     offset: ["start end", "end end"],
-    onChange: (latest) => {
+    onChange: () => {
       // You can perform any other actions or state updates here
     },
   });
@@ -309,6 +300,7 @@ export default function FooterDefault({ data, pages }) {
                   }}
                 >
                   {item.icon?.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise
                     <img alt={item.title} src={item.icon.url} width={16} height={16} />
                   ) : (
                     <span className="text-xs">{item.title?.slice(0, 2)}</span>

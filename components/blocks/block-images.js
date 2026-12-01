@@ -1,6 +1,5 @@
 import React from "react";
 import PropTypes from "prop-types";
-import CoverImage from "../image/cover-image";
 import Media from "../image/media";
 import GridLayout from "../grid/basic";
 /**

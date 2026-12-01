@@ -8,13 +8,18 @@ import { renderEffectElements } from '../effects/postprocessing-effects';
  * Gradient Canvas Component - Canvas-based gradient background
  * Uses Three.js to create procedural gradients that can be post-processed
  */
+// A simple coloured plane that the effects post-process.
+const GradientPlane = ({ color }) => (
+  <mesh position={[0, 0, 0]} scale={[10, 10, 1]}>
+    <planeGeometry args={[1, 1]} />
+    <meshBasicMaterial color={color} />
+  </mesh>
+);
+
 const GradientCanvas = ({
   effects = [],
-  theme,
   className = '',
   style = {},
-  onLoad,
-  onError,
   ...props
 }) => {
   const { currentTheme } = useThemeContext();
@@ -25,19 +30,7 @@ const GradientCanvas = ({
     [effects]
   );
 
-  // For now, use a simple colored plane that can be post-processed
-  // This could be enhanced with procedural gradient shaders in the future
-  const GradientPlane = () => {
-    const gradStart = currentTheme?.data?.gradStart || '#ff6b6b';
-    const gradStop = currentTheme?.data?.gradStop || '#4ecdc4';
-
-    return (
-      <mesh position={[0, 0, 0]} scale={[10, 10, 1]}>
-        <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial color={gradStart} />
-      </mesh>
-    );
-  };
+  const gradStart = currentTheme?.data?.gradStart || '#ff6b6b';
 
   return (
     <div className={`absolute inset-0 w-full h-full ${className}`} style={style} {...props}>
@@ -48,7 +41,7 @@ const GradientCanvas = ({
         gl={{ preserveDrawingBuffer: true }}
         orthographic
       >
-        <GradientPlane />
+        <GradientPlane color={gradStart} />
         {validEffects.length > 0 && (
           <EffectComposer>
             {renderEffectElements(validEffects)}

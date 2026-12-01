@@ -7,7 +7,6 @@ import { getGridPositionClass, getJustifyClass, getTextAlignClass } from "../../
 
 export default function   PostIntro({ title, content, tag }) {
   const { currentTheme } = useThemeContext();
-  const headingPosition = currentTheme.data.heroTextPosition;
 
   return (
     //pt-[16rem] pb-8

@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import { motion, useInView, useAnimation } from "../../utils/motion";
+import { motion, useInView } from "../../utils/motion";
 import FadeInWhenVisible from "../utils/fade-in-visible";
 import AnimatedElement, { AnimStyleEl } from "../motion/animated-element";
 
@@ -47,18 +47,7 @@ export default function PostTileMonks({ post, aspect, layout }) {
   const ref = useRef(null); // Unique ref for each instance
   const inView = useInView(ref, { once: true, threshold: 0.5 }); // Trigger when 50% of the element is visible
   const [isHovered, setIsHovered] = useState(false); // State to track hover
-  const controls = useAnimation();
 
-  const handleHoverStart = () => {
-    setIsHovered(true);
-    controls.start({
-      x: [0, 30, 0], // Sequence of positions
-      transition: {
-        duration: 1, // Total duration of animation
-        ease: "easeInOut",
-      },
-    });
-  };
 
   // From https://easings.net/#easeOutBounce
   function bounceEase(x) {
@@ -76,16 +65,7 @@ export default function PostTileMonks({ post, aspect, layout }) {
     }
   }
 
-  const bounce = {
-    duration: 1.2,
-    ease: bounceEase,
-  };
 
-  const ease = {
-    type: "spring",
-    stiffness: 700,
-    damping: 30,
-  };
 
   return (
     <Link

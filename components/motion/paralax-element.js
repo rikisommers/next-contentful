@@ -3,25 +3,14 @@
 import React, { useRef } from "react";
 import {
     motion,
-    useTransform,
-    useScroll,
 } from "../../utils/motion";;
 import { ClipPathElement } from "./clippath-element";
 
-export const ParalaxElement = ({ children, offset}) => {
+export const ParalaxElement = ({ children}) => {
 
     const elemRef = useRef(null);
 
-    const { scrollYProgress } = useScroll({
-        target: elemRef,
 
-        offset: ["start end", "end end"],
-        onChange: (latest) => {
-            // You can perform any other actions or state updates here
-        },
-    });
-
-    const yTransform = useTransform(scrollYProgress, [0, 1], [offset, 0]);
 
 
 

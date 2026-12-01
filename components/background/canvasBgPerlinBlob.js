@@ -40,7 +40,6 @@ function PerlinBlob() {
   // Get geometry values from theme with fallbacks to defaults
   const sphereRadius = currentTheme?.data?.canvasPerlinBlobRadius ?? 2;
   const sphereWidthSegments = currentTheme?.data?.canvasPerlinBlobWidthSegments ?? 6;
-  const sphereHeightSegments = currentTheme?.data?.canvasPerlinBlobHeightSegments ?? 6;
 
   const {
     speed,
@@ -72,9 +71,10 @@ function PerlinBlob() {
     points: { value: false },
   });
 
-  const startTime = useRef(Date.now());
+  const startTime = useRef(null);
 
-  useFrame((state, delta) => {
+  useFrame(() => {
+    startTime.current ??= Date.now();
     const currentTime = (speed / 1000) * (Date.now() - startTime.current);
     const coreColor = currentTheme?.data?.gradStart || "#EF7801";
     const energyColor = currentTheme?.data?.gradStop || "#f4f4f5";

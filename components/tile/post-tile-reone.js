@@ -44,7 +44,7 @@ import { useRouteAudio } from "../audio/audio-trigger";
  * />
  * @exports PostTileReone
  */
-export default function PostTileReone({ post, index, size, layout, aspect, 'data-audio-click': clickSound, 'data-audio-hover': hoverSound, ...props }) {
+export default function PostTileReone({ post, layout, aspect, 'data-audio-click': clickSound, 'data-audio-hover': hoverSound, ...props }) {
   //   const [isHovered, setIsHovered] = useState(false); // State to track hover
 
   const ref = useRef(null); // Unique ref for each instance

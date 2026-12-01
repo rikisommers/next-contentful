@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import PostTileProjects from "../tile/post-tile-projects";
 import CursorImage from "../cursor/cursor-image";
-import { motion } from "../../utils/motion"
 /**
  * @component
  * @category grid

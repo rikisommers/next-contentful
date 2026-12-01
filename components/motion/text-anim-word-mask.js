@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useRef } from "react";
-import { HighlightedSegment } from "./text-anim-highlighted-segment";
-import { motion, useInView } from "../../utils/motion";
-import { processItalicText } from "../utils/textFormatting";
+import React from "react";
+import { motion } from "../../utils/motion";
 import { TextAnimImg } from "./text-anim-img";
 /**
  * @component
@@ -23,43 +21,10 @@ import { TextAnimImg } from "./text-anim-img";
 export const TextAnimWordMask = ({
   content,
   delay = 0,
-  highlight,
-  animateWhenInView = false,
 }) => {
-  const ref = useRef(null);
 
   // Animation variants
-  const segmentVariants = {
-    hidden: { 
-      opacity: 1,
-      x: '100%', 
-    },
-    visible: (i) => ({
-      opacity: 1,
-      x: 0, 
-      transition: { 
-        delay: delay + i * 0.1, 
-        duration: 1, 
-        ease: "easeOut" 
-      },
-    }),
-  };
 
-  const segmentVariantsPre = {
-    hidden: {
-      opacity: 0, 
-      x: '0', 
-    },
-    visible: (i) => ({
-      opacity: 1,
-      x: '-100%', 
-      transition: { 
-        delay: delay + i * 0.1, 
-        duration: 0.3, 
-        ease: "easeOut" 
-      },
-    }),
-  };
 
   /**
    * Renders a single line of text with animation

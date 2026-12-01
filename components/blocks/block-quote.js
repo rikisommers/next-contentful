@@ -6,9 +6,6 @@ import AnimatedText from "../motion/animated-text";
 import { useThemeContext } from "../context/themeContext";
 import Link from "next/link";
 import Button from "../base/button/button";
-import ButtonWipe from "../base/button/button-wipe"
-import ButtonMonks from "../base/button/button-monks"
-import ButtonSwap from "../base/button/button-swap"
 import { ButtonType,ButtonSound } from "../base/button/button.util";
 
 /**

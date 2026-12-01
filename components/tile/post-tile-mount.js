@@ -1,11 +1,10 @@
 //https://mount.jp/
 "use client"
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import { motion, cubicBezier, useInView } from "../../utils/motion";
-import FadeInWhenVisible from "../utils/fade-in-visible";
+import { motion } from "../../utils/motion";
 
 /**
  * @component
@@ -39,7 +38,6 @@ import FadeInWhenVisible from "../utils/fade-in-visible";
  */
 export default function PostTileImg({ post, aspect }) {
   const [isHovered, setIsHovered] = useState(false); // State to track hover
-  const ref = useRef(null)
 
 
 

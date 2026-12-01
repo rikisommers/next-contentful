@@ -1,11 +1,8 @@
 'use client';
 
 import Link from "next/link";
-import { useThemeContext } from "../context/themeContext";
-import { useAudioControls } from "../navigation/audio-utils";
 import { motion , cubicBezier} from "../../utils/motion";
 import { useEffect, useState, useRef } from "react";
-import Button, { ButtonType, ButtonSound } from "../base/button/button";
 import { Brain } from "@phosphor-icons/react/dist/icons/Brain";
 import { Barbell } from "@phosphor-icons/react/dist/icons/Barbell";
 import { BookOpenText } from "@phosphor-icons/react/dist/icons/BookOpenText";
@@ -25,6 +22,7 @@ export default function NavBarApplauseMain({
 }) {
   // State to track mouse position globally
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [containerRect, setContainerRect] = useState(null);
   const [isMouseInContainer, setIsMouseInContainer] = useState(false);
   const containerRef = useRef(null);
 
@@ -47,18 +45,6 @@ export default function NavBarApplauseMain({
     }
   };
 
-  const getShadowSizeClass = (size) => {
-    switch (size) {
-      case "sm":
-        return "shadow-sm";
-      case "md":
-        return "shadow-md";
-      case "lg":
-        return "shadow-lg";
-      default:
-        return ""; // Return an empty string if no match
-    }
-  };
 
   
 
@@ -73,6 +59,7 @@ export default function NavBarApplauseMain({
     const y = e.clientY - rect.top;
     
     setMousePosition({ x, y });
+    setContainerRect(rect);
   };
   
   // Handle mouse enter/leave for the container
@@ -104,7 +91,7 @@ export default function NavBarApplauseMain({
           activePage={activePage}
           handleNavClick={handleNavClick}
           mousePosition={mousePosition}
-          containerRect={containerRef.current?.getBoundingClientRect()}
+          containerRect={containerRect}
           isMouseInContainer={isMouseInContainer}
           currentTheme={currentTheme}
         />
@@ -115,7 +102,7 @@ export default function NavBarApplauseMain({
 
 
 // Separate component for each nav item to handle individual hover effects
-function NavItem({ page, activePage, handleNavClick, mousePosition, containerRect, isMouseInContainer, currentTheme }) {
+function NavItem({ page, activePage, handleNavClick }) {
   const divRef = useRef(null);
   const contentRef = useRef(null);
   const [isHover, setIsHover] = useState(false);

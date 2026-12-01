@@ -4,7 +4,6 @@ import React, { useState, useRef } from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
 import { motion, useInView } from "../../utils/motion";
-import AnimatedElement, { AnimStyleEl } from "../motion/animated-element";
 import FadeInWhenVisible from "../utils/fade-in-visible";
 import { useRouteAudio } from "../audio/audio-trigger";
 import { useThemeContext } from "../context/themeContext";
@@ -52,10 +51,6 @@ export default function PostTileListImg({
     tags: [],
     img: null,
   },
-  index,
-  size,
-  layout,
-  aspect,
   "data-audio-click": clickSound,
   "data-audio-hover": hoverSound,
   ...props
@@ -63,7 +58,7 @@ export default function PostTileListImg({
 
   const ref = useRef(null); // Unique ref for each instance
   const inView = useInView(ref, { once: true, threshold: 0.5 }); // Trigger when 50% of the element is visible
-  const [isHovered, setIsHovered] = useState(false); // State to track hover
+  const [, setIsHovered] = useState(false); // State to track hover
 
   // Use audio hook with data attribute sounds
   const audioProps = useRouteAudio({
@@ -132,6 +127,7 @@ export default function PostTileListImg({
                 backgroundColor: "var(--background-color)",
               }}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
               <img
                 src="/arrow_forward.svg" alt="" aria-hidden="true" width={20} height={20}
                 className="z-10 w-5 h-5"

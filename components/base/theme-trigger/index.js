@@ -1,23 +1,13 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { useThemeContext } from "../../context/themeContext";
 import { themes } from "../../../utils/theme";
 import ButtonWipe, { ButtonType } from "../button/button-wipe";
-import { motion } from "../../../utils/motion";
 
-export default function ThemeTrigger({ toggleThemeEditor }) {
+export default function ThemeTrigger() {
   const { currentTheme, updateTheme } = useThemeContext();
-  const [currentIndex, setCurrentIndex] = useState(0);
   const themeKeys = Object.keys(themes);
-
-  useEffect(() => {
-    const initialIndex = themeKeys.findIndex(
-      (key) => key === currentTheme.data.key
-    );
-    if (initialIndex !== -1) {
-      setCurrentIndex(initialIndex);
-    }
-  }, [currentTheme.data.key, themeKeys]);
+  const currentIndex = Math.max(0, themeKeys.indexOf(currentTheme.data.key));
 
   const selectNextTheme = () => {
     const nextIndex = (currentIndex + 1) % themeKeys.length;

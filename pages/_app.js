@@ -26,6 +26,8 @@ function MyApp({ Component, pageProps, router }) {
       /* storage unavailable */
     }
     if (alreadyVisited) {
+      // sessionStorage is only readable after hydration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off check after hydration
       setIsLoading(false);
       return undefined;
     }

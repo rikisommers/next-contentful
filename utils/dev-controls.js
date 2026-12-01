@@ -23,6 +23,7 @@ const defaultsOf = (schema) =>
 
 export function useControls(schema, ...rest) {
   if (leva) return leva.useControls(schema, ...rest);
-  // eslint-disable-next-line react-hooks/rules-of-hooks -- branch is constant per build
+  // The schema is an inline literal (new every render) and never changes per call site.
+  // eslint-disable-next-line react-hooks/rules-of-hooks, react-hooks/exhaustive-deps -- branch is constant per build
   return useMemo(() => defaultsOf(schema), []);
 }

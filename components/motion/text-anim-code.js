@@ -12,14 +12,8 @@ const randomChar = () => chars[Math.floor(Math.random() * chars.length)];
 const AnimatedChar = ({ char, delay }) => {
   const controls = useAnimation();
   const [displayChar, setDisplayChar] = useState(char);
-  const [isMounted, setIsMounted] = useState(false);
-
   useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isMounted) return;
+    let cancelled = false;
 
     const animate = async () => {
       try {
@@ -30,7 +24,7 @@ const AnimatedChar = ({ char, delay }) => {
         await new Promise(resolve => setTimeout(resolve, delay));
         
         // Fade in while rotating through random chars
-        if (isMounted) {
+        if (!cancelled) {
           await controls.start({ 
             opacity: 1, 
             transition: { duration: 0.2 } 
@@ -39,13 +33,13 @@ const AnimatedChar = ({ char, delay }) => {
         
         // Rotate through random chars
         for (let i = 0; i < 5; i++) {
-          if (!isMounted) break;
+          if (cancelled) break;
           setDisplayChar(randomChar());
           await new Promise(resolve => setTimeout(resolve, 50));
         }
 
         // Set to final char
-        if (isMounted) {
+        if (!cancelled) {
           setDisplayChar(char);
         }
       } catch (error) {
@@ -56,9 +50,9 @@ const AnimatedChar = ({ char, delay }) => {
     animate();
 
     return () => {
-      setIsMounted(false);
+      cancelled = true;
     };
-  }, [char, controls, delay, isMounted]);
+  }, [char, controls, delay]);
 
   return (
     <motion.span
@@ -84,7 +78,7 @@ const AnimatedChar = ({ char, delay }) => {
  *   highlight="background"
  * />
  */
-export const TextAnimCode = ({ content, highlight = "background" }) => {
+export const TextAnimCode = ({ content }) => {
   const [isComplete, setIsComplete] = useState(false);
   
   // Calculate total characters for timing

@@ -1,11 +1,11 @@
 "use client";
 import { useThemeContext } from '../context/themeContext';
 import { motion } from "../../utils/motion";
-import React, { useEffect, useState } from "react";
+import React from "react";
 
 const segmentVariants = {
     hidden: { opacity: 0, x: 10 },
-    visible: (i, delay) => ({
+    visible: (i) => ({
       opacity: 1,
       x: 0,
       transition: { delay: 0.3 + i * 0.1, duration: 0.3, ease: "easeOut" },

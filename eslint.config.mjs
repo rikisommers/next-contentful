@@ -31,4 +31,9 @@ export default defineConfig([
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
+  {
+    // Command-line scripts print their results.
+    files: ['.claude/skills/**/scripts/**', 'contentful/**'],
+    rules: { 'no-console': 'off' },
+  },
 ]);

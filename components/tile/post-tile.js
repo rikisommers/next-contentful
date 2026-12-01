@@ -1,11 +1,10 @@
 "use client";
 
-import { useRef } from "react";
 
 import ContentfulImage from "../image/contentful-image";
 import Link from "next/link";
 
-export default function PostTile({ post, index }) {
+export default function PostTile({ post }) {
   // const animateContentOnHover = {
   //   initial: {
   //     opacity: 0,
@@ -20,7 +19,6 @@ export default function PostTile({ post, index }) {
   // };
 
 
-  const ref = useRef(null);
 
   // const { scrollYProgress } = useScroll({
 

@@ -6,7 +6,6 @@
 import {
   textHighlightThemes,
   textAnimationThemes,
-  typographyThemes,
   fontScaleThemes,
   fluidFontSizeThemes,
   pageTransitionThemes,

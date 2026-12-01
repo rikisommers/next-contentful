@@ -66,6 +66,8 @@ export const ThemeProvider = ({ children, initialTheme }: ThemeProviderProps) =>
 
   useEffect(() => {
     const saved = readSavedTheme();
+    // localStorage is only readable after hydration; the server renders the CMS theme.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off restore after hydration
     if (saved) setCurrentTheme(saved);
   }, []);
 

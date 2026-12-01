@@ -1,37 +1,17 @@
-import React, { useState, useRef } from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { linkProps } from "../utils/links";
 import { useSite } from "../context/siteContext";
-import { useThemeContext } from "../context/themeContext";
-import AnimatedText, {
-  AnimStyle,
-  AnimTextOrder,
-} from "../motion/animated-text";
-import PostTileImg from "../tile/post-tile-img";
-import Button from "../base/button/button";
-import ButtonWipe from "../base/button/button-wipe";
-import ButtonMonks from "../base/button/button-monks";
-import { ButtonType, ButtonSound } from "../base/button/button.util";
-import ButtonSwap from "../base/button/button-swap";
-import { motion, useTransform, useScroll } from "../../utils/motion";
 
-export default function FooterOnto({ data, pages }) {
+
+import ButtonWipe from "../base/button/button-wipe";
+import { ButtonType } from "../base/button/button.util";
+
+export default function FooterOnto({ data }) {
   const profile = useSite();
-  const { currentTheme } = useThemeContext();
-  const [dimension, setDimension] = useState({ width: 0, height: 0 });
   const footerRef = useRef(null);
 
-  const { scrollYProgress } = useScroll({
-    target: footerRef,
 
-    offset: ["start end", "end end"],
-    onChange: (latest) => {
-      // You can perform any other actions or state updates here
-    },
-  });
-
-  const yTransform = useTransform(scrollYProgress, [0, 1], [-300, 0]);
-  const scaleTransform = useTransform(scrollYProgress, [0, 1], [0.95, 1]);
 
   return (
     <footer ref={footerRef} className="flex z-10 flex-col items-center justify-center w-full h-screen overflow-clip">
@@ -108,6 +88,7 @@ export default function FooterOnto({ data, pages }) {
                 }}
               >
                 {item.icon?.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise
                     <img alt={item.title} src={item.icon.url} width={16} height={16} />
                   ) : (
                     <span className="text-xs">{item.title?.slice(0, 2)}</span>

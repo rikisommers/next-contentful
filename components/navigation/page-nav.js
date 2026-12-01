@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { motion, useAnimation } from "../../utils/motion";
 
 const PageNav = ({ content }) => {
-  const [isMenuActive, toggleMenuActive] = useState(false);
   const [activeItem, setActiveItem] = useState("");
 
   const [isOpen, setIsOpen] = useState(false);

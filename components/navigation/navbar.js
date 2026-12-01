@@ -1,10 +1,7 @@
 import React, { useRef } from "react";
-import { motion } from "../../utils/motion";
-import { useEffect, useState } from "react";
-import Button, { ButtonType, ButtonSound } from "../base/button/button";
+import { useState } from "react";
 import { useThemeContext } from "../context/themeContext";
 import { useAudioControls, playAudio } from "../navigation/audio-utils";
-import Link from "next/link";
 import NavBarAwwwards from "./navbar-awwwards";
 import NavBarApplause from "./navbar-applause";
 import NavBarApplauseMain from "./navbar-applause-main";
@@ -12,17 +9,14 @@ import NavBarAwwwards2 from "./navbar-awwwards2";
 import NavBarAwwwardsGlass from "./navbar-awwwards-glass";
 import { pagePathFromSlug } from "../utils/links";
 
-export default function NavBar({ containerRef, data ,logo}) {
+export default function NavBar({ data ,logo}) {
   const { currentTheme } = useThemeContext();
   const sound = currentTheme.data.audioPageTransitionStart || 'click'; // fallback to 'click'
   const { audioRefs } = useAudioControls();
 
 
   const menuRef = useRef(null);
-  const menuDragRef = useRef("menuDragRef");
   //const { scrollPosition } = useScrollPosition();
-  const [isActive, setIsActive] = useState(false);
-  const [offset, setOffset] = useState(0);
 
   const pages = [
     ...(Array.isArray(data) && data.length > 0
@@ -40,48 +34,8 @@ export default function NavBar({ containerRef, data ,logo}) {
     pages.length > 0 ? pages[0].id : null
   ); // Set to null or a default value
 
-  const [edges, setEdges] = useState({
-    left: false,
-    right: false,
-    top: false,
-    bottom: false,
-  });
-  const [orientation, setOrientation] = useState("");
 
-  const hexToRgba = (hex, alpha) => {
-    // Remove the h ash at the start if it's there
-    if (hex) {
-      hex = hex.replace(/^#/, "");
 
-      // Parse r, g, b values
-      let r, g, b;
-      if (hex.length === 3) {
-        r = parseInt(hex[0] + hex[0], 16);
-        g = parseInt(hex[1] + hex[1], 16);
-        b = parseInt(hex[2] + hex[2], 16);
-      } else if (hex.length === 6) {
-        r = parseInt(hex.substring(0, 2), 16);
-        g = parseInt(hex.substring(2, 4), 16);
-        b = parseInt(hex.substring(4, 6), 16);
-      } else {
-        throw new Error("Invalid HEX color format");
-      }
-
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    }
-    return;
-  };
-
-  const getNavigationStyle = (navigationStyle) => {
-    switch (navigationStyle) {
-      case "solid":
-        return currentTheme.data.accentPri;
-      case "transparent":
-        return currentTheme.data.navBg;
-      default:
-        return "solid";
-    }
-  };
 
   const getNavigationPositionClass = (navigationPosition) => {
     switch (navigationPosition) {
@@ -120,40 +74,8 @@ export default function NavBar({ containerRef, data ,logo}) {
   //     }
   //   }
 
-  const getShadowColorClass = (color) => {
-    switch (color) {
-      case "default":
-        return "(col-start-1 col-span-1 row-span-1 row-start-1)";
-      case "accent":
-        return "col-start-2 col-span-1 row-span-1 row-start-1";
-      default:
-        return ""; // Return an empty string if no match
-    }
-  };
 
-  const getShadowSizeClass = (size) => {
-    switch (size) {
-      case "sm":
-        return "shadow-sm";
-      case "md":
-        return "shadow-md";
-      case "lg":
-        return "shadow-lg";
-      default:
-        return ""; // Return an empty string if no match
-    }
-  };
 
-  const getBgClass = (style) => {
-    switch (style) {
-      case "solid":
-        return "shadow-sm";
-      case "tranparent":
-        return "shadow-lg";
-      default:
-        return ""; // Return an empty string if no match
-    }
-  };
 
   // useEffect(() => {
   //   if (menuRef.current && menuDragRef.current) {
@@ -166,25 +88,6 @@ export default function NavBar({ containerRef, data ,logo}) {
   //   }
   // }, [menuRef, menuDragRef]); // Include both refs in the dependency array to handle re-renders correctly
 
-  useEffect(() => {
-    if (
-      menuRef.current &&
-      menuDragRef.current &&
-      currentTheme.data.navFloating
-    ) {
-      const navRect = menuRef.current.getBoundingClientRect();
-      const navSize = navRect.width;
-      const threshold = navSize / 2; // Use half of the nav width as threshold
-
-      // Update orientation based on drag position
-      setOrientation(
-        navRect.left <= threshold ||
-          navRect.right >= window.innerWidth - threshold
-          ? "flex-col"
-          : ""
-      );
-    }
-  }, [menuRef, menuDragRef]);
   //  ${getShadowSizeClass(currentTheme.data.navShadowSize)}
   // boxShadow: `0 10px 15px -3px ${currentTheme.data.navShadow}, 0 4px 49px -4px ${currentTheme.data.navShadow}`,
 

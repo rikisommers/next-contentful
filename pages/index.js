@@ -1,9 +1,8 @@
 import React from "react";
 import Layout from "../components/layout";
-import { getHomePage, getFooter, getLandingPage } from "../lib/api";
+import { getFooter, getLandingPage } from "../lib/api";
 import ScrollContainer from "../components/utils/scroll-container";
 import LandingPage from "../components/landingPage";
-import BlockFooter from "../components/blocks/block-footer";
 import SEOMeta from "../components/seo/seo-meta";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../lib/contentful/global";
 

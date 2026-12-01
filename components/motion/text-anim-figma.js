@@ -24,9 +24,7 @@ import { processTextWithBoldAndLineBreaks } from "../utils/text-processing";
 export const TextAnimFigma = ({ 
   content,
   delay = 0,
-  highlight = "background",
-  type = "text"
-}) => {
+  highlight = "background"}) => {
   // Early return if content is invalid
   if (!content || typeof content !== 'string') {
     return null;

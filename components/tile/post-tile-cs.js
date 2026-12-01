@@ -3,11 +3,8 @@
 import { useRef, useState } from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import FadeInWhenVisible from "../utils/fade-in-visible";
 import {
   motion,
-  useTransform,
-  useScroll,
 } from "../../utils/motion";
 import { useRouteAudio } from "../audio/audio-trigger";
 
@@ -54,20 +51,12 @@ export default function PostTileCs({
   }, 
   aspect, 
   'data-audio-click': clickSound, 
-  'data-audio-hover': hoverSound, 
-  ...props 
-}) {
+  'data-audio-hover': hoverSound}) {
   
   const ref = useRef(null);
 
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
 
-    offset: ["start end", "end start"],
-  });
-
-  const y = useTransform(scrollYProgress, [0, 1], [-50, 0]);
   const [isHovered, setIsHovered] = useState(false); // State to track hover
 
     
@@ -148,6 +137,7 @@ export default function PostTileCs({
             backgroundColor: "var(--background-color)",
           }}
         >
+          {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
           <img
             src="/arrow_forward.svg" alt="" aria-hidden="true" width={20} height={20}
             className="z-10 w-5 h-5"

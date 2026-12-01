@@ -5,17 +5,15 @@ import {
   useScroll,
   useMotionValueEvent,
 } from "../../utils/motion";
-import { useThemeContext } from "../context/themeContext";
 
-export const ClipContainer = ({ children, background, scale }) => {
+export const ClipContainer = ({ children }) => {
   const heroRef = useRef(null);
-  const { currentTheme } = useThemeContext();
 
   const [clipPathValue, setClipPathValue] = useState(
     "inset( 0rem 0rem 0rem round 0rem 0rem 0rem 0rem)"
   );
 
-  const [scaleValue, setScaleValue] = useState(1);
+  const [, setScaleValue] = useState(1);
 
   const { scrollYProgress: scrollContent } = useScroll({
     target: heroRef,
@@ -31,7 +29,7 @@ export const ClipContainer = ({ children, background, scale }) => {
   const xr = useTransform(scrollContent, [0, 1], [0, borderRadiusValue]);
   const scaleMotionValue = useTransform(scrollContent, [0, 1], [1, 0.9]);
 
-  useMotionValueEvent(scrollContent, "change", (latest) => {
+  useMotionValueEvent(scrollContent, "change", () => {
     setClipPathValue(
       `inset(${yv.current}rem ${xv.current}rem round ${xr.current}rem)`
     );

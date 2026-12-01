@@ -1,11 +1,8 @@
 'use client';
 
 import Link from "next/link";
-import { useThemeContext } from "../context/themeContext";
-import { useAudioControls } from "../navigation/audio-utils";
-import { motion , cubicBezier} from "../../utils/motion";
+import { motion } from "../../utils/motion";
 import { useEffect, useState, useRef } from "react";
-import Button, { ButtonType, ButtonSound } from "../base/button/button";
 import { Brain } from "@phosphor-icons/react/dist/icons/Brain";
 import { Barbell } from "@phosphor-icons/react/dist/icons/Barbell";
 import { BookOpenText } from "@phosphor-icons/react/dist/icons/BookOpenText";
@@ -23,6 +20,7 @@ export default function NavBarApplause({
 }) {
   // State to track mouse position globally
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [containerRect, setContainerRect] = useState(null);
   const [isMouseInContainer, setIsMouseInContainer] = useState(false);
   const containerRef = useRef(null);
 
@@ -46,18 +44,6 @@ export default function NavBarApplause({
     }
   };
 
-  const getShadowSizeClass = (size) => {
-    switch (size) {
-      case "sm":
-        return "shadow-sm";
-      case "md":
-        return "shadow-md";
-      case "lg":
-        return "shadow-lg";
-      default:
-        return ""; // Return an empty string if no match
-    }
-  };
 
   
 
@@ -72,6 +58,7 @@ export default function NavBarApplause({
     const y = e.clientY - rect.top;
     
     setMousePosition({ x, y });
+    setContainerRect(rect);
   };
   
   // Handle mouse enter/leave for the container
@@ -103,7 +90,7 @@ export default function NavBarApplause({
           activePage={activePage}
           handleNavClick={handleNavClick}
           mousePosition={mousePosition}
-          containerRect={containerRef.current?.getBoundingClientRect()}
+          containerRect={containerRect}
           isMouseInContainer={isMouseInContainer}
           currentTheme={currentTheme}
         />
@@ -116,8 +103,9 @@ export default function NavBarApplause({
 const distancePoints = (x1, y1, x2, y2) => Math.sqrt((x1-x2)*(x1-x2)+(y1-y2)*(y1-y2));
 
 // Separate component for each nav item to handle individual hover effects
-function NavItem({ page, activePage, handleNavClick, mousePosition, containerRect, isMouseInContainer, currentTheme }) {
+function NavItem({ page, activePage, handleNavClick, mousePosition, containerRect, isMouseInContainer }) {
   const [scale, setScale] = useState(1);
+  const displayScale = isMouseInContainer ? scale : 1;
   const divRef = useRef(null);
   
   // Base size (66px)
@@ -129,11 +117,8 @@ function NavItem({ page, activePage, handleNavClick, mousePosition, containerRec
   
   // Update scale based on mouse position
   useEffect(() => {
-    // If mouse is not in container, reset scale to 1
-    if (!isMouseInContainer) {
-      setScale(1);
-      return;
-    }
+    // Outside the container the item is drawn at scale 1 (see displayScale).
+    if (!isMouseInContainer) return;
     
     if (!divRef.current || !containerRect) return;
     
@@ -214,8 +199,8 @@ function NavItem({ page, activePage, handleNavClick, mousePosition, containerRec
         height: "48px",
       }}
       animate={{
-        width: `${Math.round(48 * scale)}px`,
-        height: `${Math.round(48 * scale)}px`,
+        width: `${Math.round(48 * displayScale)}px`,
+        height: `${Math.round(48 * displayScale)}px`,
       }}
       transition={{
         duration: 0.1,

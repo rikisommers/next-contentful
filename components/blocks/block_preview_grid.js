@@ -2,7 +2,6 @@
 
 import React from "react"
 import { BlockPreview } from "./block_preview"
-import { useThemeContext } from "../context/themeContext"
 
 // Import the generated JSON data
 import previewData from "../../generated/component-preview-data.json"
@@ -11,7 +10,6 @@ import { exampleComponents } from "../../generated/component-examples.jsx"
 
 export const BlockPreviewGrid = () => {
   // Get the highlight value from the current theme
-  const { currentTheme } = useThemeContext()
 
   return (  
     <div className="space-y-12">

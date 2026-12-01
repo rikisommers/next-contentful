@@ -5,7 +5,7 @@ import { safeRedirectPath } from '../components/utils/links';
 
 const LoginPage = () => {
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [passwordIncorrect, setPasswordIncorrect] = useState(false);
   const router = useRouter();
 

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { motion, AnimatePresence } from "../../../utils/motion";
-import { ButtonType, ButtonSize } from "../button/button.util";
+import { ButtonSize } from "../button/button.util";
 import { useThemeContext } from "../../context/themeContext";
 import { useAudioControls, playAudio } from "../../navigation/audio-utils";
 

@@ -24,7 +24,7 @@ const CursorGabriel = () => {
   const { mousePosition } = useContext(MousePosContext);
   const { currentTheme } = useThemeContext();
   
-  const [isHovering, setIsHovering] = useState(false);
+  const [, setIsHovering] = useState(false);
   const [cursorVariant, setCursorVariant] = useState("default");
   const [pathData, setPathData] = useState("");
   const [trailOpacity, setTrailOpacity] = useState(0);

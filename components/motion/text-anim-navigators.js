@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useRef } from "react";
-import { motion, useInView, useTransform } from "../../utils/motion";;
+import { motion, useInView } from "../../utils/motion";;
 import { HighlightedSegment } from "./text-anim-highlighted-segment";
-import { processItalicText } from "../utils/textFormatting";
 import { TextAnimImg } from "./text-anim-img";
 import { getJustifyClass } from "../../utils/styleUtils";
 
@@ -29,18 +28,16 @@ export const TextAnimNavigators = ({
   highlight,
   animateWhenInView = false,
   repeatWhenInView = false,
-  type = "text",
   align = "center"
 }) => {
   const ref = useRef(null);
-  const [textAnimationState, setTextAnimationState] = React.useState("visible");
+  const [textAnimationState] = React.useState("visible");
   const gap = 0.03;
   const isInView = useInView(ref, {
     once: !repeatWhenInView,
     amount: 0.4,
   });
 
-  const words = content.split(" ");
   const wordsLength = content.split(" ").length;
   const internalDelay = 1;
   const totalDuration = wordsLength * gap;
@@ -62,9 +59,6 @@ export const TextAnimNavigators = ({
 
   const previewTimes = [p1, p2, p3, p4];
 
-  const handleContainerAnimationComplete = () => {
-    setTextAnimationState("fadeOut");
-  };
 
   const containerVariants = {
     hidden: { opacity: 0 },

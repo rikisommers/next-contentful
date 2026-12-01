@@ -1,7 +1,7 @@
 import React from "react";
 //import "../../styles/preloader.scss";
 
-const Preloader = ({ show, data, logo}) => {
+const Preloader = ({ show, logo}) => {
   return (
     <div 
       className={`${show ? 'translate-y-0' : '-translate-y-full'} fixed flex items-center justify-center left-0 z-[9999] pointer-events-none w-full h-full 
@@ -14,6 +14,7 @@ const Preloader = ({ show, data, logo}) => {
         <h1 className="text-white">{data}</h1> */}
         {logo &&
         <div className="w-24 h-24">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
         <img
           src={logo.url}
           alt=""

@@ -78,7 +78,7 @@ export const toggleAudio = (audioRefs, isAudioOn) => {
 // Custom hook to manage audio controls
 export const useAudioControls = () => {
     const { currentTheme } = useThemeContext();
-    const [audioRefs, setAudioRefs] = useState(initializeAudioRefs);
+    const [audioRefs] = useState(initializeAudioRefs);
 
   
   return {
