@@ -7,18 +7,21 @@ import CursorDot from "../components/cursor/cursor-dot";
 import CursorGabriel from "../components/cursor/cursor-gabriel";
 import CursorCta from "./cursor/cursor-cta";
 import { useThemeContext } from "./context/themeContext";
+import { useReducedMotion } from "./utils/accessibility-helper";
 
 //pageWidth = LayoutType.FLUID
 const Layout = ({ children }) => {
 
   const { currentTheme } = useThemeContext();
+  // Custom cursors follow the pointer with springs; keep the native cursor for reduced motion.
+  const cursor = useReducedMotion() ? "none" : currentTheme.data.cursor;
 
   return (
     <TransitionPage>
         <SpeedInsights />
-        {currentTheme.data.cursor === "dot" && <CursorDot />}
-        {currentTheme.data.cursor === "gabriel" && <CursorGabriel />}
-        {currentTheme.data.cursor === "cta" && <CursorCta content="Hello" />}
+        {cursor === "dot" && <CursorDot />}
+        {cursor === "gabriel" && <CursorGabriel />}
+        {cursor === "cta" && <CursorCta content="Hello" />}
         <main id="main-content" role="main">
           {children}
         </main>

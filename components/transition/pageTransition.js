@@ -1,19 +1,17 @@
-import React, {useEffect} from "react";
+import React from "react";
 import { useThemeContext } from '../context/themeContext';
 import TransitionTilt from "./transition-tilt";
 import TransitionFade from "./transition-fade";
 import TransitionWipeWithChild from "./transition-wipewithchild";
 import TransitionTiltAndWipe from "./transition-tiltandwipe";
 import TransitionCarousel from "./transition-carousel";
+import { useReducedMotion } from "../utils/accessibility-helper";
 
 const TransitionContainer = ({children}) => {
     const { currentTheme } = useThemeContext();
-
-    // useEffect(() => {
-    //     console.log('Theme updated in Layout:', currentTheme);
-    //     // You can add any additional logic here that should run when the theme changes
-    // }, [currentTheme]);
- 
+    // Visitors who ask for reduced motion get plain page changes (no overlay, tilt or cube).
+    const reducedMotion = useReducedMotion();
+    if (reducedMotion) return <>{children}</>;
 
   return (
     <>
