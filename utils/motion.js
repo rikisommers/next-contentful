@@ -12,6 +12,7 @@ import {
   easeInOut,
   animate,
   stagger,
+  MotionConfig,
 } from "motion/react";
 
 const createSpan = (content) => {
@@ -81,4 +82,5 @@ export {
   easeInOut,
   animate,
   stagger,
+  MotionConfig,
 };

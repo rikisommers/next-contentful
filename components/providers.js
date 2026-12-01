@@ -14,8 +14,12 @@ import { ToastProvider } from './context/toastContext';
 import { ThemeProvider } from './context/themeContext';
 import { MenuProvider } from './context/menuContext';
 import { SiteProvider } from './context/siteContext';
+import { MotionConfig } from '../utils/motion';
 
+// reducedMotion="user": with the OS "reduce motion" setting, Motion skips transform and
+// layout animations (opacity still fades).
 const AppProviders = ({ children, globalData, footerData }) => (
+  <MotionConfig reducedMotion="user">
   <SiteProvider settings={globalData} footer={footerData}>
     <ThemeProvider initialTheme={globalData?.currentTheme}>
       <RouteProvider>
@@ -27,6 +31,7 @@ const AppProviders = ({ children, globalData, footerData }) => (
       </RouteProvider>
     </ThemeProvider>
   </SiteProvider>
+  </MotionConfig>
 );
 
 export default AppProviders;

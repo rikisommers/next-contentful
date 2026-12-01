@@ -20,8 +20,7 @@ const TransitionTilt = ({active, children }) => {
       perspective: '0px', // Adjust the perspective value as needed
       perspectiveOrigin: 'top', // Set the perspective origin (adjust as needed)
       transition: {
-        duration: .6, // custom duration for opacity property only
-      
+        duration: .3,
       },
     }
   }
@@ -62,7 +61,8 @@ const TransitionTilt = ({active, children }) => {
       transform: 'rotateX(6.2216deg)',
 
       y: -100,
-      z: 0
+      z: 0,
+      transition: { duration: .3, ease: [0.33, 1, 0.68, 1] },
     },
   };
   
