@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 import { motion } from "../../../utils/motion";
 import { ToastType } from './toast-types';
 
@@ -57,22 +57,22 @@ const Toast = ({
 }: ToastProps) => {
   const [isVisible, setIsVisible] = useState(true);
 
-  useEffect(() => {
-    if (timeout > 0) {
-      const timer = setTimeout(() => {
-        handleClose();
-      }, timeout);
-
-      return () => clearTimeout(timer);
-    }
-  }, [timeout]);
-
   const handleClose = () => {
     setIsVisible(false);
     setTimeout(() => {
       onClose?.(id);
     }, 300);
   };
+
+  // Reads the latest handleClose, so a re-render doesn't restart the timer.
+  const onTimeout = useEffectEvent(handleClose);
+
+  useEffect(() => {
+    if (timeout > 0) {
+      const timer = setTimeout(onTimeout, timeout);
+      return () => clearTimeout(timer);
+    }
+  }, [timeout]);
 
   const getIcon = (): React.JSX.Element => {
     switch (type) {

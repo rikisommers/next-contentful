@@ -2,13 +2,9 @@
 import dynamic from "next/dynamic";
 
 import React, { useRef } from "react";
-import { motion } from "../../utils/motion";
-import { useRouter } from "next/router";
 import { useState } from "react";
 import ThemeTrigger from "../base/theme-trigger";
 //import { useScrollPosition } from "../scrollPosContext";
-import Button, { ButtonType, ButtonSize } from "../base/button/button";
-import Audio from "./audio";
 import Modal, {
   ModalDirection,
   ModalWidth,
@@ -26,29 +22,17 @@ const ThemeEditorPanel = IS_DEV
   ? dynamic(() => import("./theme-editor-panel"), { ssr: false })
   : null;
 
-export default function Navigation({ data, logo, customThemes, title, isLoading }) {
-  const router = useRouter();
+export default function Navigation({ data, logo, customThemes, title }) {
   const containerRef = useRef(null);
   const modalRef = useRef(null);
 
-  const menuDragRef = useRef("menuDragRef");
   //const { scrollPosition } = useScrollPosition();
-  const [isActive, setIsActive] = useState(false);
-  const [isThemeEditorOpen, setIsThemeEditorOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { isThemeDialogOpen, setIsThemeDialogOpen } = useThemeContext();
   const { currentTheme } = useThemeContext();
   
   // Accessibility hooks
-  const { saveFocus, restoreFocus, trapFocus } = useFocusManagement();
+  const { saveFocus, restoreFocus } = useFocusManagement();
 
-  const [edges, setEdges] = useState({
-    left: false,
-    right: false,
-    top: false,
-    bottom: false,
-  });
-  const [orientation, setOrientation] = useState("");
 
   // Function to toggle the ThemeEditor modal
   const toggleThemeEditor = () => {
@@ -67,9 +51,6 @@ export default function Navigation({ data, logo, customThemes, title, isLoading 
     restoreFocus();
   };
 
-  const toggleThemeEditor2 = () => {
-    setIsThemeDialogOpen((prev) => !prev);
-  };
 
   return (
     <>
@@ -123,6 +104,7 @@ export default function Navigation({ data, logo, customThemes, title, isLoading 
           aria-expanded={isModalOpen}
           aria-haspopup="dialog"
         >
+            {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
             <img 
               className="w-[30px] h-[30px]" 
               src="/icons/change.svg" 

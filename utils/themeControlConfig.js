@@ -19,7 +19,6 @@ import {
   heroBackgroundThemes,
   heroShaderEffectThemes,
   heroCssGradientThemes,
-  heroCssGradientRadialPositionThemes,
   heroTextImageThemes,
   heroTextPositionThemes,
   heroTextColSpanThemes,
@@ -39,8 +38,6 @@ import {
   heroLabelTheme,
   logoStyle,
   logoBackground,
-  sounds,
-  shaderEffect,
   footerThemes
 } from "./theme";
 

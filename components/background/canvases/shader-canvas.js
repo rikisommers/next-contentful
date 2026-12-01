@@ -141,15 +141,11 @@ const CameraController = ({ orbitControlsEnabled, updateTheme }) => {
 const ShaderCanvas = ({
   shaderType = 'water',
   effects = [],
-  theme,
   className = '',
   style = {},
-  onLoad,
-  onError,
-  controls = {},
   ...props
 }) => {
-  const { currentTheme, updateTheme, isThemeDialogOpen } = useThemeContext();
+  const { currentTheme, updateTheme } = useThemeContext();
 
   // Get camera settings from theme with fallbacks to defaults
   const cameraPosition = [

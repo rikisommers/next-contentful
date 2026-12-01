@@ -1,17 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import PropTypes from "prop-types";
-import { motion } from "../../utils/motion";
 import { useThemeContext } from "../context/themeContext";
 import HeroBackground from "../background/hero-background";
-import { ClipContainer } from "../motion/clippath-container";
-import { ScaleContainer } from "../motion/scale-container";
 import AnimatedText, { AnimTextOrder } from "../motion/animated-text";
 import {
-  getGridPositionClass,
-  getResponsiveGridPositionClass,
   getResponsiveGridCSSVars,
   generateResponsiveGridCSS,
-  getTextAlignClass,
 } from "../../utils/styleUtils";
 import Message, { MessageType } from "../base/message/message";
 
@@ -58,7 +52,6 @@ const getHeightClass = (heightVh) => {
 export default function BlockHero({ title, content, tag, image, infoMessage, headingLevel = "h1" }) {
   const Heading = headingLevel;
   const { currentTheme } = useThemeContext();
-  const full = false;
 
   return (
     <div className="relative max-lg:h-[100vh] overflow-hidden">

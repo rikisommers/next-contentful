@@ -5,7 +5,6 @@ import {
   useScroll,
   useMotionValueEvent,
 } from "../../utils/motion";
-import { useThemeContext } from "../context/themeContext";
 
 export const ScaleContainer = ({ children }) => {
   const containerRef = useRef(null);
@@ -20,7 +19,7 @@ export const ScaleContainer = ({ children }) => {
   const scaleMotionValue = useTransform(scrollContent, [0, 1], [1, 0.9]);
   const yMotionValue = useTransform(scrollContent, [0, 1], [0, -45]);
 
-  useMotionValueEvent(scrollContent, "change", (latest) => {
+  useMotionValueEvent(scrollContent, "change", () => {
     setScaleValue(scaleMotionValue);
   });
 

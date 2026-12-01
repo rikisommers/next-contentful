@@ -1,12 +1,9 @@
 "use client";
 
-import React, { useState, useContext } from "react";
+import React from "react";
 import { motion, LayoutGroup } from "../../utils/motion";
-import { RouteContext } from "../context/routeContext";
-import { useTheme } from 'next-themes';
-import { getThemeByKey } from '../../utils/theme';
 
-const TransitionContent = ({ currentTheme, onComplete }) => (
+const TransitionContent = ({ onComplete }) => (
   <motion.div
     className="pointer-events-none transition-wipe--y rounded-2xl"
     style={{ backgroundColor:  'var(--body-background-color)', }}
@@ -18,7 +15,7 @@ const TransitionContent = ({ currentTheme, onComplete }) => (
   </motion.div>
 );
 
-const Overlay = ({ currentTheme }) => (
+const Overlay = () => (
   <motion.div
     className="fixed top-0 w-full h-full opacity-50 pointer-events-none"
     style={{ backgroundColor:  'var(--background-color-inv)', }}
@@ -30,20 +27,11 @@ const Overlay = ({ currentTheme }) => (
 );
 
 const TransitionWipeWithChild = ({ children }) => {
-  const { theme } = useTheme();
-  const currentTheme = getThemeByKey(theme);
-  const { routeInfo } = useContext(RouteContext);
-  const [destRoute, setDestRoute] = useState('');
-
-  // useEffect(() => {
-  //   setDestRoute(routeInfo.destRoute);
-  // }, [routeInfo]);
-
   return (
     <LayoutGroup>
         <>
-          <TransitionContent currentTheme={currentTheme} />
-          <Overlay currentTheme={currentTheme} />
+          <TransitionContent />
+          <Overlay />
         </>
         {children}
     </LayoutGroup>

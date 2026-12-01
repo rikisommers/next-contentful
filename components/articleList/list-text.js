@@ -1,5 +1,4 @@
 import React from "react";
-import { useThemeContext } from "../context/themeContext";
 import PostTileText from "../tile/post-tile-text";
 
 /**

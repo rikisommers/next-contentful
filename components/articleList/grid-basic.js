@@ -95,7 +95,6 @@ export default function GridBasic({
   data: items = [], 
 }) {
   const { currentTheme } = useThemeContext();
-  const aspectRatio = currentTheme.data.cardAspectRatio;
   const gapClass = gridGapClasses[currentTheme.data.gridGap] || 'gap-4';
 
 

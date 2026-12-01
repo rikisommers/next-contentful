@@ -1,11 +1,6 @@
 import React from "react";
 import { useThemeContext } from "../context/themeContext";
 import { gridGapClasses } from "../../utils/theme";
-import PostTileCs from "../tile/post-tile-cs";
-import PostTileLg from "../tile/post-tile-funky";
-import PostTileImg from "../tile/post-tile-img";
-import PostTileRe from "../tile/post-tile-reone";
-import PostTileMonks from "../tile/post-tile-monks";
 import classNames from 'classnames';
 
 /**

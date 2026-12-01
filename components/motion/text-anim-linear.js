@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { splitText, animate, stagger } from "../../utils/motion";
-import { HighlightedSegment } from "./text-anim-highlighted-segment";
-import { processTextWithBoldAndLineBreaks } from "../utils/text-processing";
 
 /**
  * @component

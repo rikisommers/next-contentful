@@ -58,7 +58,7 @@ export const PixelationEffect = ({ pixelSize = 8.0 }) => {
 /**
  * Custom Noise Effect
  */
-export const NoiseEffect = ({ intensity = 0.1 }) => {
+export const NoiseEffect = () => {
   return (
     <Noise
       blendFunction={BlendFunction.OVERLAY}

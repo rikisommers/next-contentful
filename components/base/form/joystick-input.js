@@ -28,13 +28,6 @@ const JoystickInput = ({
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef(null);
 
-  // Convert percentage to pixel position within container
-  const getPixelPosition = useCallback((percentX, percentY, containerRect) => {
-    const x = (percentX / 100) * containerRect.width;
-    const y = (percentY / 100) * containerRect.height;
-    return { x, y };
-  }, []);
-
   // Convert pixel position to percentage
   const getPercentagePosition = useCallback((pixelX, pixelY, containerRect) => {
     const x = Math.max(0, Math.min(100, (pixelX / containerRect.width) * 100));
@@ -88,18 +81,10 @@ const JoystickInput = ({
   }, [isDragging, handleMouseMove, handleMouseUp]);
 
   // Calculate knob position
-  const getKnobStyle = () => {
-    const container = containerRef.current;
-    if (!container) return { left: '50%', top: '50%' };
-
-    const rect = container.getBoundingClientRect();
-    const { x, y } = getPixelPosition(value.x, value.y, rect);
-
-    return {
-      left: `${value.x}%`,
-      top: `${value.y}%`,
-    };
-  };
+  const getKnobStyle = () => ({
+    left: `${value.x}%`,
+    top: `${value.y}%`,
+  });
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>

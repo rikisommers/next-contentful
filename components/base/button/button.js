@@ -6,7 +6,6 @@ import PropTypes from "prop-types";
 import { useAudioControls, playAudio } from "../../navigation/audio-utils";
 import { ButtonType, ButtonSound, ButtonSize } from "./button.util";
 import { useThemeContext } from "../../context/themeContext";
-import { sounds } from "../../../utils/theme";
 
 /**
  * Basic button component with customizable styling and sound effects

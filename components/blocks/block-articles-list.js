@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { BlockTags } from "./block-tags";
 // import { useMousePos } from "../mousePosContext"
@@ -72,22 +72,12 @@ export const BlockArticlesList = ({ data, tags }) => {
 
   const posts = data.articlesCollection?.items;
   const [selectedTag, setSelectedTag] = useState(null);
-  const [filteredPosts, setFilteredPosts] = useState(posts);
-
-  useEffect(() => {
-    setFilteredPosts(posts);
-  }, [posts]);
+  const filteredPosts = selectedTag
+    ? posts?.filter((post) => post.tags && post.tags.includes(selectedTag))
+    : posts;
 
   const handleTagClick = (tag) => {
     setSelectedTag(tag);
-    if (tag) {
-      const filtered = posts.filter(
-        (post) => post.tags && post.tags.includes(tag)
-      );
-      setFilteredPosts(filtered);
-    } else {
-      setFilteredPosts(posts);
-    }
   };
 
   const discoveredListType = data.type ? data.type : currentTheme?.data?.listType

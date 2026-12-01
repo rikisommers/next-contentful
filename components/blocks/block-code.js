@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, useId } from "react";
 import PropTypes from "prop-types";
 import { useToast } from "../context/toastContext";
 import Prism from "prismjs"; // Import Prism.js
@@ -11,8 +11,6 @@ import "prismjs/components/prism-tsx.min.js";
 import "prismjs/components/prism-css.min.js";
 import "prismjs/components/prism-json.min.js";
 import "prismjs/components/prism-bash.min.js";
-import Modal, { ModalDirection, ModalPosition, ModalWidth } from "../base/modal";
-import Button, { ButtonType } from "../base/button/button";
 /**
  * @component BlockCode
  * @description Interactive code block with syntax highlighting, copy functionality, and expandable modal view
@@ -53,8 +51,8 @@ export const BlockCode = ({ data, maxHeight = 400 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const showToast = useToast();
   
-  // Generate unique ID for view transition
-  const uniqueId = useRef(`code-${Math.random().toString(36).substr(2, 9)}`).current;
+  // Unique per block for view-transition-name (useId's colons aren't valid there).
+  const uniqueId = `code-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -72,7 +70,7 @@ export const BlockCode = ({ data, maxHeight = 400 }) => {
         .then(() => {
           showToast("Code copied to clipboard!");
         })
-        .catch((error) => {
+        .catch(() => {
           showToast("Failed to copy code.");
         });
     }

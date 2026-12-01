@@ -7,9 +7,9 @@ import { renderEffectElements } from '../effects/postprocessing-effects';
 /**
  * Three.js Image Plane Component
  */
-function ImagePlane({ src, effects = [], theme, onLoad, onError, fit = 'cover' }) {
+function ImagePlane({ src, onLoad, onError, fit = 'cover' }) {
   const meshRef = useRef();
-  const { viewport, camera } = useThree();
+  const { viewport } = useThree();
   const [texture, setTexture] = useState(null);
 
   useEffect(() => {
@@ -93,7 +93,6 @@ const ImageCanvas = ({
   onLoad,
   onError,
   fit = 'cover',
-  position = 'center',
   ...props
 }) => {
   const [error, setError] = useState(null);

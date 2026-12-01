@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
 import { motion } from "../../utils/motion";
-import FadeInWhenVisible from "../utils/fade-in-visible";
 import { useRouteAudio } from "../audio/audio-trigger";
 
 /**
@@ -122,6 +121,7 @@ export default function PostTileFunky({
             backgroundColor: "var(--background-color)",
           }}
         >
+          {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
           <img
             src="/arrow_forward.svg" alt="" aria-hidden="true" width={20} height={20}
             className="z-10 w-5 h-5"

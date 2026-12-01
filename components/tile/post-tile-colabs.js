@@ -2,9 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "../../utils/motion";
-import BlendImage from "../image/blend-image";
-import { ParalaxElement } from "../motion/paralax-element";
+import { motion } from "../../utils/motion";
 
 /**
  * @component
@@ -52,8 +50,6 @@ function PostTileColabsTile({
     img: null,
   },
   aspect,
-  enableParallax = true,
-  parallaxOffset = 50,
   ...props
 }) {
 
@@ -61,28 +57,8 @@ function PostTileColabsTile({
   const tileRef = useRef(null);
 
   // Parallax scroll effect setup
-  const { scrollYProgress } = useScroll({
-    target: tileRef,
-    offset: ["start end", "end start"],
-  });
 
-  const yTransform = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [parallaxOffset, -parallaxOffset]
-  );
 
-  const ParallaxImage = ({ children }) => {
-    if (!enableParallax) {
-      return <div className="w-full h-full">{children}</div>;
-    }
-
-    return (
-      <motion.div className="w-full h-full" style={{ y: yTransform }}>
-        {children}
-      </motion.div>
-    );
-  };
 
   return (
     <Link
@@ -164,6 +140,7 @@ function PostTileColabsTile({
             color: "var(--text-color)",
           }}
         >
+          {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
           <img
             src="/arrow_forward.svg" alt="" aria-hidden="true" width={20} height={20}
             className="z-10 w-5 h-5"

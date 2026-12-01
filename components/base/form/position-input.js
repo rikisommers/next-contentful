@@ -1,4 +1,4 @@
-import React from "react";  
+import React, { useId } from "react";
 import { motion } from "../../../utils/motion";
 import styles from './position-input.module.css';
 
@@ -18,8 +18,8 @@ const defaultOptions = [
 ];
 
 export default function PositionInput({ label, value, onChange, options = defaultOptions, gridCols = 12, gridRows = 12, id }) {
-  // Generate unique ID if not provided
-  const layoutId = id ? `positionIndicator-${id}` : `positionIndicator-${Math.random().toString(36).substr(2, 9)}`;
+  const generatedId = useId();
+  const layoutId = `positionIndicator-${id || generatedId}`;
   
   // Generate dynamic grid options based on gridCols and gridRows
   const generateGridOptions = (cols, rows) => {

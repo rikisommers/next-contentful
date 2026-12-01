@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion, useAnimation } from "../../utils/motion";
+import React from "react";
+import { motion } from "../../utils/motion";
 import { processTextWithBoldAndLineBreaks } from "../utils/text-processing";
 
 // Global animation configuration variables
@@ -29,11 +29,17 @@ const ANIMATION_CONFIG = {
  *   content="Research ![logo](//images.ctfassets.net/4v0tb3n9jpvc/wsC8KQ6aNnu16eiHY37Uc/4ca8fe7f81ce8a6670039e76976e6492/star.svg) __design__"
  * />
  */
+/** Deterministic value in [0, 1) from a string, so delays look random but stay stable. */
+const pseudoRandom = (seed) => {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  return ((h >>> 0) % 1000) / 1000;
+};
+
 export const TextAnimRandom = ({ content }) => {
-  const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
   const renderCharacter = (char, index) => {
-    const delay = Math.random() * ANIMATION_CONFIG.CHAR_DELAY_MAX;
+    const delay = pseudoRandom(`${index}${char}`) * ANIMATION_CONFIG.CHAR_DELAY_MAX;
 
     return (
       <motion.span
@@ -108,25 +114,6 @@ export const TextAnimRandom = ({ content }) => {
     </motion.span>
   );
 
-  const renderImage = (altText, imageUrl, index) => {
-    const delay = Math.random() * ANIMATION_CONFIG.IMG_DELAY_MAX;
-    
-    return (
-      <motion.span
-        key={`img-${index}`}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: ANIMATION_CONFIG.IMG_DURATION, delay }}
-        className="inline-block px-2"
-      >
-        <img
-          src={imageUrl}
-          alt={altText}
-          className="max-w-[40px] h-auto inline-block"
-        />
-      </motion.span>
-    );
-  };
 
   const renderTextWithBoldAndLineBreaks = (text) => {
     if (text) {

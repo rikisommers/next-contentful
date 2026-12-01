@@ -1,5 +1,4 @@
-import React, { useState, useRef } from "react";
-import PostIntro from "../components/post/post-intro";
+import React from "react";
 import PostBody from "../components/post/post-body";
 import BlockFooter from "../components/blocks/block-footer";
 import { ClipContainer } from "../components/motion/clippath-container";

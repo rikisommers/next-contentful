@@ -1,6 +1,4 @@
 import dynamic from "next/dynamic";
-import { BLOCKS } from "@contentful/rich-text-types";
-import RichTextAsset from "../rich-text/rich-text-asset";
 import BlockQuote from "../blocks/block-quote";
 import BlockImg from "../blocks/block-img";
 import BlockEmbed from "../blocks/block-embed";
@@ -13,9 +11,7 @@ import BlockArticlesGrid from "../blocks/block-articles-grid";
 import BlockHeader from "../blocks/block-header";
 import BlockHero from "../blocks/block-hero";
 import BlockIntro from "../blocks/block-intro";
-import AnimatedElement, { AnimStyleEl } from "../motion/animated-element";
 import { useThemeContext } from "../context/themeContext";
-import { pageWidthThemes } from "../../utils/theme";
 
 // Heavy, rarely-used blocks (Prism, generated component previews) load in their own chunks.
 const BlockCode = dynamic(() => import("../blocks/block-code"));
@@ -39,7 +35,6 @@ const ArticleWrapper = ({ children }) => {
 
 export default function PostBody({ content, tags }) {
   const { currentTheme } = useThemeContext();
-  const pageWidth = currentTheme.data.pageWidth;
 
   return (
     <div className={`o-edit-outline flex flex-col gap-8 self-center scanlines

@@ -1,7 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { useThemeContext } from "../context/themeContext";
-import Button, { ButtonType } from "../base/button/button";
+import { ButtonType } from "../base/button/button";
 import { motion } from "../../utils/motion";
 
 /**
@@ -54,21 +54,6 @@ export const BlockTags = ({ data, selected, handleTagClick }) => {
     }
   };
 
-  const indicatorAnimate = {
-    animate: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        staggerChildren: 0.05,
-      },
-    },
-    initial: {
-      opacity: 0.9,
-      scale: 0.9,
-    },
-  };
 
   return (
     <nav className="flex relative flex-wrap gap-1 ">

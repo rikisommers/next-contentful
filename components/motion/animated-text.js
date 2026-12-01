@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { useHydrated } from "../utils/use-hydrated";
 import { toPlainText } from "../utils/plain-text";
 import PropTypes from "prop-types";
 
@@ -54,14 +55,13 @@ const AnimTextOrder = {
   FIVE: 1.2,
 };
 
-const AnimatedText = ({ type, highlight, content, delay, align }) => {
+const AnimatedText = ({ type, content, delay, align }) => {
   //    return getAnimatedComponent(content, delay);
   const { currentTheme } = useThemeContext();
   const highlight2 = currentTheme.data.textHighlight;
 
 
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
 
   if (!content) return null;
 

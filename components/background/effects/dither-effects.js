@@ -190,7 +190,7 @@ export class SierraLiteEffect extends Effect {
 /**
  * Blue Noise Dither Effect
  */
-export const BlueNoiseDitherEffect = ({ intensity = 1.0 }) => {
+export const BlueNoiseDitherEffect = () => {
   return (
     <Noise
       blendFunction={BlendFunction.COLOR_BURN}

@@ -8,9 +8,8 @@ import Button, { ButtonType, ButtonSize } from "../components/base/button/button
 import { useToast } from "../components/context/toastContext";
 import { themeControlConfig } from "./themeControlConfig";
 import SelectInput from "../components/base/form/select-input";
-import BlockTags from "../components/blocks/block-tags";
 import { renderSection } from "./theme-editor/sections";
-import { getBestTheme, mergeWithDefaults } from "./theme-editor/theme-helpers";
+import { mergeWithDefaults } from "./theme-editor/theme-helpers";
 
 export default function ThemeEditor({ customThemes }) {
   const { currentTheme, updateTheme } = useThemeContext();
@@ -21,7 +20,6 @@ export default function ThemeEditor({ customThemes }) {
   const presetThemes = themes;
   const toast = useToast();
 
-  const [value, setValue] = useState(0);
 
   const handleCloseSaveModal = () => {
     setIsSaveModalOpen(false);
@@ -42,9 +40,6 @@ export default function ThemeEditor({ customThemes }) {
   }, [currentTheme]);
 
   // State for slider values
-  const [colorWeight, setColorWeight] = useState(5);
-  const [vibranceWeight, setVibrancyWeight] = useState(5);
-  const [funkynessWeight, setFunkynessWeight] = useState(5);
 
   const setSingleStyleProperty = (key, value) => {
     const root = document.documentElement;
@@ -117,7 +112,8 @@ export default function ThemeEditor({ customThemes }) {
 
       // Create a clean copy of the theme data
 
-      const { key, ...rest } = currentThemeRef.current.data; // Destructure from currentThemeRef.current.data
+      // `key` is dropped from the saved data.
+      const { key: _key, ...rest } = currentThemeRef.current.data;
 
       // Create a new object for saving with all defaults merged
       const themeToSave = {
@@ -200,31 +196,7 @@ export default function ThemeEditor({ customThemes }) {
     }
   };
 
-  const handleApply = () => {
-    saveThemeToContentful();
-  };
 
-  const handleWeightChange = (metricType, value) => {
-    switch (metricType) {
-      case "color":
-        setColorWeight(value);
-        break;
-      case "vibrance":
-        setVibrancyWeight(value); // Ensure this updates the state
-        break;
-      case "funkyness":
-        setFunkynessWeight(value); // Ensure this updates the state
-        break;
-      default:
-        console.warn(`Unknown metric type: ${metricType}`);
-    }
-
-    const bestTheme = getBestTheme(metricType, value);
-    if (bestTheme) {
-      updateTheme(bestTheme); // Ensure this is called for vibrancy and funkyness
-      currentThemeRef.current = bestTheme;
-    }
-  };
 
   const handleSave = () => {
     //  event.preventDefault(); // Prevent default form submission

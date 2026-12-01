@@ -1,7 +1,7 @@
 import AnimatedElement, { AnimStyleEl } from "../motion/animated-element";
 import React from "react";
 import { useThemeContext } from "../context/themeContext";
-import { gridGaps, gridGapClasses } from "../../utils/theme";
+import { gridGapClasses } from "../../utils/theme";
 import PostTileCs from "../tile/post-tile-cs";
 import PostTileLg from "../tile/post-tile-funky";
 import PostTileImg from "../tile/post-tile-img";
@@ -135,7 +135,6 @@ import PostTileFunky from '../tile/post-tile-funky';
 
 export default function GridThings({
    data,
-   className = '', 
    style = {},
    ...props 
 }) {

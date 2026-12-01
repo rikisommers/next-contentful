@@ -17,10 +17,7 @@ import { processTextWithBoldAndLineBreaks, processItalicText } from "../utils/te
  */
 export const TextAnimNone = ({ 
   content, 
-  className,
-  highlight,
-  type = 'text'
-}) => {
+  className}) => {
   // Helper function to strip image markdown syntax
   const stripImageMarkdown = (text) => {
     if (!text || typeof text !== 'string') {

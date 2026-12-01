@@ -8,7 +8,7 @@ import {
   useScroll,
 } from "../../utils/motion";;
 
-export default function CoverImage({ title, url, slug, layout }) {
+export default function CoverImage({ title, url }) {
   const ref = useRef(null);
 
   const { scrollYProgress } = useScroll({

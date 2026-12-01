@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { motion } from "../../../utils/motion";
 import styles from './position-input.module.css';
 import SelectInput from "./select-input";
@@ -40,8 +40,8 @@ export default function PositionInputWithSpan({
 }) {
   // Override gridRows for header (single row layout)
   const effectiveGridRows = componentType === 'header' ? 1 : gridRows;
-  // Generate unique ID if not provided
-  const layoutId = id ? `positionIndicator-${id}` : `positionIndicator-${Math.random().toString(36).substr(2, 9)}`;
+  const generatedId = useId();
+  const layoutId = `positionIndicator-${id || generatedId}`;
 
   // Generate dynamic grid options based on gridCols and effectiveGridRows
   const generateGridOptions = (cols, rows) => {

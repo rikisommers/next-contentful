@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useContext } from "react";
+import React from "react";
 import { motion, LayoutGroup } from "../../utils/motion";;
-import { RouteContext } from "../context/routeContext";
 import { useThemeContext } from "../../components/context/themeContext";
 
-const Overlay = ({ currentTheme, children }) => (
+const Overlay = ({ currentTheme }) => (
   <motion.div
     className="fixed top-0 left-0 z-40 w-full h-full pointer-events-none"
     data-page-transition="fade"
@@ -17,9 +16,8 @@ const Overlay = ({ currentTheme, children }) => (
   />
 );
 
-const TransitionFade = ({ children, onComplete }) => {
+const TransitionFade = ({ children }) => {
   const { currentTheme } = useThemeContext();
-  const { routeInfo } = useContext(RouteContext);
 
   return (
     <LayoutGroup>

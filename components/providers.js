@@ -8,7 +8,6 @@
  * @param {Object} [props.globalData] - Global site settings from Contentful
  * @param {Object} [props.footerData] - Footer entry (social links feed the profile)
  */
-import { RouteProvider } from './context/routeContext';
 import { MousePosProvider } from './context/mousePosContext';
 import { ToastProvider } from './context/toastContext';
 import { ThemeProvider } from './context/themeContext';
@@ -22,13 +21,11 @@ const AppProviders = ({ children, globalData, footerData }) => (
   <MotionConfig reducedMotion="user">
   <SiteProvider settings={globalData} footer={footerData}>
     <ThemeProvider initialTheme={globalData?.currentTheme}>
-      <RouteProvider>
-        <MousePosProvider>
-          <ToastProvider>
-            <MenuProvider menuData={globalData?.menuCollection?.items}>{children}</MenuProvider>
-          </ToastProvider>
-        </MousePosProvider>
-      </RouteProvider>
+      <MousePosProvider>
+        <ToastProvider>
+          <MenuProvider menuData={globalData?.menuCollection?.items}>{children}</MenuProvider>
+        </ToastProvider>
+      </MousePosProvider>
     </ThemeProvider>
   </SiteProvider>
   </MotionConfig>

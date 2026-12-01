@@ -53,7 +53,7 @@ import TextAnimSwap from "../../motion/text-anim-swap";
  * />
  */
 
-const ButtonSwap = ({ label, click, sound, type = ButtonType.DEFAULT }) => {
+const ButtonSwap = ({ label, click, sound }) => {
   const { 
     playClick, 
     playBeepOn, 

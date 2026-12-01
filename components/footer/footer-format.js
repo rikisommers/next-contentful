@@ -1,17 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import Link from 'next/link';
 import { useSite } from '../context/siteContext';
 import { linkProps } from '../utils/links';
-import { useThemeContext } from '../context/themeContext';
-import AnimatedText, { AnimStyle, AnimTextOrder } from '../motion/animated-text';
-import PostTileImg from '../tile/post-tile-img';
-import Button from '../base/button/button';
 import ButtonWipe from '../base/button/button-wipe';
-import ButtonMonks from '../base/button/button-monks';
-import { ButtonType, ButtonSound } from '../base/button/button.util';
-import ButtonSwap from '../base/button/button-swap';
-import { motion, useTransform, useScroll } from '../../utils/motion';
+import { ButtonType } from '../base/button/button.util';
 import Ticker from '../base/ticker';
 
 /**
@@ -68,7 +61,6 @@ import Ticker from '../base/ticker';
  */
 export default function FooterFormat({ data, pages }) {
   const profile = useSite();
-  const { currentTheme } = useThemeContext();
   return (
     <div className="flex z-10 flex-col justify-between w-full overflow-clip">
       <div className="grid grid-cols-12 gap-24 px-6 pt-16 pb-8">

@@ -1,5 +1,4 @@
 import React from "react";
-import PostTileImg from "../tile/post-tile-img";
 import PostTileListImg from "../tile/post-tile-list-img";
 /**
  * @component

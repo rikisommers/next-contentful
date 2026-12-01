@@ -7,7 +7,7 @@ import {
     useScroll,
     useMotionValueEvent,
 } from "../../utils/motion";;
-export const ClipPathElement = ({ children, offset}) => {
+export const ClipPathElement = ({ children}) => {
 
     const elemRef = useRef(null);
 
@@ -16,7 +16,7 @@ export const ClipPathElement = ({ children, offset}) => {
         target: elemRef,
 
         offset: ["start end", "end end"],
-        onChange: (latest) => {
+        onChange: () => {
             // You can perform any other actions or state updates here
         },
     });
@@ -28,7 +28,7 @@ export const ClipPathElement = ({ children, offset}) => {
    //const yTransform = useTransform(scrollYProgress, [0, 1], [100, 0]);
 
 
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {    
+  useMotionValueEvent(scrollYProgress, "change", () => {    
     setClipPathValue(`inset(${cp.current}rem ${cp.current}rem 0px round 1.5rem 1.5rem 1.5rem 1.5rem)`);
   })
 

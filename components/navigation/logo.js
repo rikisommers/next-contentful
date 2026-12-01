@@ -7,6 +7,7 @@ import { logoStyle, logoBackground } from "../../utils/theme";
 export function LogoImage({logo}) {
   return (
     <div className={`flex justify-center items-center p-1 w-[32px] h-[32px]`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
       <img src={logo.url} alt={logo.title} title={logo.title} width={24} height={24} className="w-auto h-full" />
     </div>
   );

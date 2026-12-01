@@ -13,7 +13,6 @@ import { processTextWithBoldAndLineBreaks } from "../utils/text-processing";
  * @param {string} [highlight=background] - The highlight style to apply to emphasized text.
  * @param {string} [trigger=hover] - What triggers the animation: 'hover', 'inview', or 'custom'.
  * @param {Function} [onTrigger] - Custom function to trigger the animation (only used when trigger='custom').
- * @param {string} [key] - Key prop passed from parent to force re-render.
  * @example
  * // Blur Text Animation
  * <TextAnimBlur 
@@ -25,20 +24,11 @@ import { processTextWithBoldAndLineBreaks } from "../utils/text-processing";
 export const TextAnimBlur = ({
   content = '',
   delay = 0,
-  highlight = "background",
   trigger = "hover",
   onTrigger,
-  key
 }) => {
-  const [isComplete, setIsComplete] = useState(false);
   const [isTriggered, setIsTriggered] = useState(true);
   
-  // Calculate total characters for timing with null checks
-  const totalChars = (typeof content === 'string' ? content : '').length;
-  
-  // Calculate completion time based on animation sequence
-  const completionTime = totalChars * 20 + 300;
-
   const characterVariants = {
     hidden: { 
       opacity: 0, 
@@ -85,19 +75,6 @@ export const TextAnimBlur = ({
     }
   }, [trigger, onTrigger]);
 
-  // Reset animation when key changes (from parent)
-  useEffect(() => {
-    setIsComplete(false);
-    setIsTriggered(true);
-  }, [key]);
-
-  useEffect(() => {
-    if (isTriggered) {
-      const timer = setTimeout(() => setIsComplete(true), completionTime);
-      return () => clearTimeout(timer);
-    }
-  }, [isTriggered, completionTime, key]);
-
   const renderCharacter = (char, index) => (
     <motion.span
       key={index}
@@ -119,7 +96,7 @@ export const TextAnimBlur = ({
         }}
         key={index}
       >
-        {text.split('').map((char, localIndex) => {
+        {text.split('').map((char) => {
           const renderedChar = renderCharacter(char, charIndex);
           charIndex++;
           return renderedChar;
@@ -156,7 +133,7 @@ export const TextAnimBlur = ({
               color: 'var(--heading-color)',
             }}
           >
-            {line.split('').map((char, charIndex) => {
+            {line.split('').map((char) => {
               const renderedChar = renderCharacter(char, globalCharIndex);
               globalCharIndex++;
               return renderedChar;

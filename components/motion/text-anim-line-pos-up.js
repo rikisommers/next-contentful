@@ -27,7 +27,6 @@ export const TextAnimLinePosUp = ({
   highlight,
   animateWhenInView = false,
   repeatWhenInView = false,
-  type = "text",
 }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, {

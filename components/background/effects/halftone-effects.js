@@ -142,7 +142,7 @@ export class HalftoneNewspaperEffect extends Effect {
 /**
  * Custom Halftone Effect using DotScreen
  */
-export const HalftoneDotsEffect = ({ pixelSize = 6.0, intensity = 1.0 }) => {
+export const HalftoneDotsEffect = ({ pixelSize = 6.0 }) => {
   return (
     <DotScreen
       blendFunction={BlendFunction.NORMAL}

@@ -111,30 +111,6 @@ const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
         };
     }
   };
-  const getButtonHighlightStyle = (type) => {
-    switch (type) {
-      case ButtonType.DEFAULT:
-        return {
-          backgroundColor: 'var(--accent-pri)',        
-        };
-      case ButtonType.PRIMARY:
-        return {
-          backgroundColor: 'var(--accent-sec)',
-        };
-      case ButtonType.SECONDARY:
-        return {
-          backgroundColor: 'var(--accent-pri)',
-        };
-      case ButtonType.TRANSPARENT:
-        return {
-          backgroundColor: 'var(--accent-pri)',
-        };
-      default:
-        return {
-          backgroundColor: 'var(--accent-pri)',
-        };
-    }
-  };
   
   const getButtonAudio = (sound) => {
     switch (sound) {
@@ -166,31 +142,6 @@ const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
 
   }
 
-  const child = {
-    initial: {  
-       scale: 1 ,
-       y:'100%',
-       borderRadius: 0
-      },
-    animate: { 
-      scale: 1.8, 
-      y:'-10%',
-      borderRadius:'50%',
-      transition: { 
-        duration: 0.6, // Set a longer duration for the animate state
-        ease: [0.65, 0, 0.35, 1],
-      }
-    },
-    exit: { 
-      scale: 1.5, 
-      y:'100%',
-      borderRadius:0,
-      transition: { 
-        duration: 0.6, // Optional: Set a different duration for the exit state
-        ease: [0.65, 0, 0.35, 1],
-      }
-    },
-  };
 
   return (
     <motion.div

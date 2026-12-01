@@ -1,7 +1,7 @@
 import React from "react";
 import { getLandingPage, getAllHomePageSlugs, getFooter, getAllBlogTags } from '../lib/api';
 import LandingPage from "../components/landingPage";
-import Layout, { LayoutType } from "../components/layout";
+import Layout from "../components/layout";
 import ScrollContainer from "../components/utils/scroll-container";
 import SEOMeta from "../components/seo/seo-meta";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../lib/contentful/global";

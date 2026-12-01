@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect, useContext} from "react";
-import { motion, cubicBezier } from "../../utils/motion";;
+import React, { useState, useRef, useContext} from "react";
+import { motion } from "../../utils/motion";;
 import { MousePosContext } from "../context/mousePosContext";
 //import { checkTouchDevice } from "./check-toucch-device";
 import { useThemeContext } from "../context/themeContext";
@@ -22,14 +22,11 @@ import BlendImage from "../image/blend-image";
  * {showCursor && <CursorImage />}
  */
 const CursorImage = ({img}) => {
-  const { mousePosition, direction, velocity } = useContext(MousePosContext);
+  const { mousePosition } = useContext(MousePosContext);
 
-  const [touchDevice, setTouchDevice] = useState(false);
-  const [mouseClicked, setMouseClicked] = useState(false);
-  const [cursorWithinViewport, setCursorWithinViewport] = useState(false);
+  const [cursorWithinViewport] = useState(false);
 
   const hostRef = useRef(null);
-  const animationFrameRef = useRef(null);
   const { currentTheme } = useThemeContext();
 
 //   useEffect(() => {
@@ -52,13 +49,7 @@ const CursorImage = ({img}) => {
 
 
 
-  const onMouseDown = () => {
-    setMouseClicked(true);
-  };
 
-  const onMouseUp = () => {
-    setMouseClicked(false);
-  };
 
 
   return (

@@ -1,12 +1,11 @@
 //https://www.formandfun.co/
 "use client"
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import { motion, cubicBezier, useInView } from "../../utils/motion";
 import FadeInWhenVisible from "../utils/fade-in-visible";
-import AnimatedText, { AnimTextOrder } from "../motion/animated-text";
+import { AnimTextOrder } from "../motion/animated-text";
 import { TextAnimWordPosUp } from "../motion/text-anim-word-pos-up";
 /**
  * @component
@@ -39,8 +38,7 @@ import { TextAnimWordPosUp } from "../motion/text-anim-word-pos-up";
  * @exports PostTileFormFun
  */
 export default function PostTileFormFun({ post, aspect }) {
-  const [isHovered, setIsHovered] = useState(false); // State to track hover
-  const ref = useRef(null)
+  const [, setIsHovered] = useState(false); // State to track hover
 
   return (
     <Link

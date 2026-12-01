@@ -1,7 +1,7 @@
 "use client";
 
 import { resolveTheme } from './themes/config/default-theme';
-import { heroBackgroundThemes, heroCssGradientThemes, heroCssGradientRadialPositionThemes, heroTextImageThemes, heroTextPositionThemes, textAlignThemes, textAnimationThemes } from './theme';
+import { heroBackgroundThemes, heroCssGradientThemes, heroTextImageThemes, heroTextPositionThemes, textAlignThemes, textAnimationThemes } from './theme';
 
 /**
  * Apply a theme as CSS custom properties.

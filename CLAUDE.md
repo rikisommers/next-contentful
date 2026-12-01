@@ -43,6 +43,6 @@ The modernisation plan, phase status and the live task planner are in a claude.a
 
 ## Known follow-ups
 
-- ~450 ESLint warnings (mostly unused variables) and React Compiler lint rules set to `warn`.
+- Lint is clean (0 warnings). React Compiler rules are still set to `warn`; keep new code free of warnings.
 - Some CMS content is placeholder text (home hero, footer).
 - Playwright e2e needs `npx playwright install` for the current Playwright version.

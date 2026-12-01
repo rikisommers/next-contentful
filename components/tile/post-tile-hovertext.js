@@ -1,11 +1,7 @@
 "use client"
 
 import React, { useState, useRef } from "react";
-import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import { motion, useInView } from "../../utils/motion";
-import AnimatedElement,{ AnimStyleEl} from "../motion/animated-element";
-import FadeInWhenVisible from "../utils/fade-in-visible";
 import { useRouteAudio } from "../audio/audio-trigger";
 import { useThemeContext } from "../context/themeContext";
 /**
@@ -52,18 +48,13 @@ export default function PostTileText({
     tags: [],
     img: null
   }, 
-  index, 
-  size, 
-  layout, 
-  aspect, 
   'data-audio-click': clickSound, 
   'data-audio-hover': hoverSound, 
   ...props 
 }) {
   const { currentTheme } = useThemeContext();
   const ref = useRef(null); // Unique ref for each instance
-  const inView = useInView(ref, {once:true, threshold: 0.5 }); // Trigger when 50% of the element is visible
-  const [isHovered, setIsHovered] = useState(false); // State to track hover
+  const [, setIsHovered] = useState(false); // State to track hover
   
   // Use audio hook with data attribute sounds
   const audioProps = useRouteAudio({
