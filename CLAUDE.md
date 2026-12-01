@@ -43,6 +43,6 @@ The modernisation plan, phase status and the live task planner are in a claude.a
 
 ## Known follow-ups
 
-- Lint is clean (0 warnings). React Compiler rules are still set to `warn`; keep new code free of warnings.
+- Lint must stay at 0 warnings: `yarn lint` (and CI) fails on any warning. React Compiler rules are set to `warn`, so they fail CI too.
 - Some CMS content is placeholder text (home hero, footer).
 - Playwright e2e needs `npx playwright install` for the current Playwright version.
