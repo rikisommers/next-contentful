@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * Edit Contentful entries as drafts. It never publishes.
+ * Edit Contentful entries as drafts. Only `publish` publishes, and only the ids given
+ * (run it only when the user asks).
  *
  *   node --env-file=.env.local scripts/contentful-patch.mjs list <contentTypeId>
  *   node --env-file=.env.local scripts/contentful-patch.mjs show <entryId> [...]
  *   node --env-file=.env.local scripts/contentful-patch.mjs apply <patch.json> [--dry-run]
+ *   node --env-file=.env.local scripts/contentful-patch.mjs publish <entryId> [...]
  *
  * patch.json: [{ "entry": "<id>", "set": { "<field>": <value> }, "unset": ["<field>"] }]
  * Values are written to the en-US locale. A published entry becomes "changed" until someone
@@ -85,7 +87,22 @@ async function apply(file, dryRun) {
   out(dryRun ? '\nDry run: nothing was written.' : '\nSaved. Nothing was published; review and publish in Contentful.');
 }
 
+async function publish(ids) {
+  if (!ids.length) fail('usage: publish <entryId> [...]');
+  const { env, link } = await connect();
+  for (const id of ids) {
+    const e = await env.getEntry(id);
+    if (state(e) === 'published') {
+      out(`${id}  already published`);
+      continue;
+    }
+    const p = await e.publish();
+    out(`${id}  ${p.sys.contentType.sys.id}  published: ${link(id)}`);
+  }
+}
+
 if (cmd === 'list') await list(args[0]);
 else if (cmd === 'show') await show(args);
 else if (cmd === 'apply') await apply(args[0], args.includes('--dry-run'));
-else fail('usage: list <contentTypeId> | show <entryId> [...] | apply <patch.json> [--dry-run]');
+else if (cmd === 'publish') await publish(args);
+else fail('usage: list <contentTypeId> | show <entryId> [...] | apply <patch.json> [--dry-run] | publish <entryId> [...]');
