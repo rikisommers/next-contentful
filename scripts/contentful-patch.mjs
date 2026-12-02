@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
- * Edit Contentful entries as drafts. Only `publish` publishes, and only the ids given
- * (run it only when the user asks).
+ * Edit Contentful entries as drafts. `publish`, `unpublish` and `archive` act only on the ids
+ * given; run them only when the user asks. Nothing here deletes.
  *
- *   node --env-file=.env.local scripts/contentful-patch.mjs list <contentTypeId>
- *   node --env-file=.env.local scripts/contentful-patch.mjs show <entryId> [...]
+ *   node --env-file=.env.local scripts/contentful-patch.mjs list <contentTypeId> [--fields=a,b]
+ *   node --env-file=.env.local scripts/contentful-patch.mjs show <entryId> [...] [--full]
  *   node --env-file=.env.local scripts/contentful-patch.mjs apply <patch.json> [--dry-run]
  *   node --env-file=.env.local scripts/contentful-patch.mjs publish <entryId> [...]
+ *   node --env-file=.env.local scripts/contentful-patch.mjs unpublish <entryId> [...] [--dry-run]
+ *   node --env-file=.env.local scripts/contentful-patch.mjs archive <entryId> [...] [--dry-run]   (unpublishes first; reversible)
  *
- * patch.json: [{ "entry": "<id>", "set": { "<field>": <value> }, "unset": ["<field>"] }]
+ * patch.json: [{ "entry": "<id>", "set": { "<field>": <value> }, "unset": ["<field>"], "addTags": ["<tagId>"], "removeTags": ["<tagId>"] }]
  * Values are written to the en-US locale. A published entry becomes "changed" until someone
  * publishes it in Contentful. Reads CONTENTFUL_SPACE_ID, CONTENTFUL_MANAGEMENT_TOKEN and optional
  * CONTENTFUL_ENVIRONMENT from the environment; the token is never printed.
@@ -25,12 +27,15 @@ function fail(msg) {
 }
 
 const out = (line = '') => process.stdout.write(`${line}\n`);
+const FULL = process.argv.includes('--full');
+const fieldsArg = process.argv.find((a) => a.startsWith('--fields='));
+const FIELDS = fieldsArg ? fieldsArg.slice(9).split(',').filter(Boolean) : [];
 const short = (v) => {
   const s = typeof v === 'string' ? v : JSON.stringify(v);
-  return s === undefined ? '(empty)' : s.length > 200 ? `${s.slice(0, 200)}…` : s;
+  return s === undefined ? '(empty)' : !FULL && s.length > 200 ? `${s.slice(0, 200)}…` : s;
 };
 const state = (e) =>
-  !e.sys.publishedVersion ? 'draft' : e.sys.version > e.sys.publishedVersion + 1 ? 'changed' : 'published';
+  e.sys.archivedVersion ? 'archived' : !e.sys.publishedVersion ? 'draft' : e.sys.version > e.sys.publishedVersion + 1 ? 'changed' : 'published';
 
 async function connect() {
   const { CONTENTFUL_SPACE_ID, CONTENTFUL_MANAGEMENT_TOKEN, CONTENTFUL_ENVIRONMENT } = process.env;
@@ -59,7 +64,8 @@ async function list(type) {
   const { items } = await env.getEntries({ content_type: type, limit: 200 });
   for (const e of items) {
     const tags = e.metadata?.tags?.map((t) => t.sys.id).join(',') || '-';
-    out(`${e.sys.id}  ${state(e)}  tags:${tags}  ${short(e.fields.title?.[LOCALE] ?? '')}`);
+    const extra = FIELDS.map((f) => `${f}=${short(e.fields[f]?.[LOCALE] ?? '')}`).join('  ');
+    out(`${e.sys.id}  ${state(e)}  tags:${tags}  ${short(e.fields.title?.[LOCALE] ?? '')}${extra ? `  ${extra}` : ''}`);
   }
 }
 
@@ -68,7 +74,7 @@ async function apply(file, dryRun) {
   const patches = JSON.parse(readFileSync(file, 'utf8'));
   if (!Array.isArray(patches)) fail('patch file must be an array');
   const { env, link } = await connect();
-  for (const { entry, set = {}, unset = [] } of patches) {
+  for (const { entry, set = {}, unset = [], addTags = [], removeTags = [] } of patches) {
     const e = await env.getEntry(entry);
     out(`${entry}  ${e.sys.contentType.sys.id}  ${state(e)}`);
     for (const [field, value] of Object.entries(set)) {
@@ -78,6 +84,14 @@ async function apply(file, dryRun) {
     for (const field of unset) {
       out(`  ${field}: ${short(e.fields[field]?.[LOCALE])}\n    -> (removed)`);
       delete e.fields[field];
+    }
+    if (addTags.length || removeTags.length) {
+      const current = (e.metadata?.tags ?? []).filter((t) => !removeTags.includes(t.sys.id));
+      const ids = new Set(current.map((t) => t.sys.id));
+      const added = addTags.filter((t) => !ids.has(t));
+      const before = (e.metadata?.tags ?? []).map((t) => t.sys.id).join(',') || '(none)';
+      out(`  tags: ${before}\n    -> ${[...ids, ...added].join(',') || '(none)'}`);
+      e.metadata = { ...(e.metadata || {}), tags: [...current, ...added.map((id) => ({ sys: { type: 'Link', linkType: 'Tag', id } }))] };
     }
     if (!dryRun) {
       const saved = await e.update();
@@ -101,8 +115,39 @@ async function publish(ids) {
   }
 }
 
+async function unpublishOrArchive(ids, archive, dryRun) {
+  if (!ids.length) fail(`usage: ${archive ? 'archive' : 'unpublish'} <entryId> [...] [--dry-run]`);
+  const { env, link } = await connect();
+  for (const id of ids) {
+    let e = await env.getEntry(id);
+    const title = e.fields.title?.[LOCALE] ?? e.fields.slug?.[LOCALE] ?? '';
+    const steps = [];
+    if (e.sys.publishedVersion) steps.push('unpublish');
+    if (archive && !e.sys.archivedVersion) steps.push('archive');
+    out(`${id}  ${e.sys.contentType.sys.id}  ${state(e)}  "${title}"  -> ${steps.join(' + ') || 'nothing to do'}`);
+    if (dryRun) continue;
+    if (steps.includes('unpublish')) e = await e.unpublish();
+    if (steps.includes('archive')) e = await e.archive();
+    if (steps.length) out(`  done: ${link(id)}`);
+  }
+  if (dryRun) out('\nDry run: nothing was written.');
+}
+
+// Print only the API error details, never the request (its headers carry the token).
+process.on('unhandledRejection', (err) => {
+  let detail = err?.message ?? String(err);
+  try {
+    const parsed = JSON.parse(detail);
+    detail = `${parsed.status} ${parsed.message}: ${JSON.stringify(parsed.details ?? {})}`;
+  } catch {
+    // not a JSON API error
+  }
+  fail(`Error: ${detail}`);
+});
+
 if (cmd === 'list') await list(args[0]);
-else if (cmd === 'show') await show(args);
+else if (cmd === 'show') await show(args.filter((a) => a !== '--full'));
 else if (cmd === 'apply') await apply(args[0], args.includes('--dry-run'));
 else if (cmd === 'publish') await publish(args);
-else fail('usage: list <contentTypeId> | show <entryId> [...] | apply <patch.json> [--dry-run] | publish <entryId> [...]');
+else if (cmd === 'unpublish' || cmd === 'archive') await unpublishOrArchive(args.filter((a) => !a.startsWith('--')), cmd === 'archive', args.includes('--dry-run'));
+else fail('usage: list <contentTypeId> | show <entryId> [...] | apply <patch.json> [--dry-run] | publish <entryId> [...] | unpublish|archive <entryId> [...] [--dry-run]');
