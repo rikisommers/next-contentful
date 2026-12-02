@@ -13,6 +13,8 @@ yarn test         # Vitest unit tests
 yarn test:e2e     # Playwright (axe accessibility)
 ```
 
+To edit Contentful entries as drafts (never publishes): `node --env-file=.env.local scripts/contentful-patch.mjs list <type> | show <id...> | apply <patch.json> [--dry-run]`. Always dry-run first.
+
 To run a second server beside an existing one: `NEXT_DIST_DIR=.next-build yarn build && NEXT_DIST_DIR=.next-build npx next start -p 3101`.
 
 ## Architecture
