@@ -1,0 +1,142 @@
+{
+  "caseStudy": {
+    "title": "Access Control",
+    "slug": "access-control-v2",
+    "subtitle": "Designing a visual policy map in Vista Manager EX so network admins stop configuring access rules by hand in the command line.",
+    "client": "Allied Telesis",
+    "color": "#4287f5",
+    "tags": [
+      "UX design",
+      "Complex applications",
+      "Network management",
+      "Research"
+    ],
+    "img": {
+      "assetId": "7b3C55DhHd9JpbQsKHcqVk"
+    },
+    "blog": false,
+    "protected": true
+  },
+  "blocks": [
+    {
+      "type": "BlockHero",
+      "title": "Access Control v2 — Hero",
+      "intro": "Turning hand-typed __access rules__ into a visual policy map",
+      "content": "I designed the access-control MVP for Vista Manager EX, which lets network admins see and set who can reach what without writing switch configuration line by line.",
+      "tag": "UX design · Allied Telesis"
+    },
+    {
+      "type": "BlockIntro",
+      "title": "Access Control v2 — Intro",
+      "client": "Allied Telesis",
+      "role": "UX designer: discovery, expert interviews, task flows, wireframes and prototypes",
+      "duration": "About 3 months (one release cycle)",
+      "overview": "Network admins set access rules by typing them into each switch, with no view of the whole system. The goal was shorter workflows and a clear picture of what was allowed where. I led the design of the MVP with five developers, a tester and the product owner, and it shipped in Vista Manager EX."
+    },
+    {
+      "type": "BlockHeader",
+      "title": "The problem",
+      "content": "Admins wrote access rules line by line, with no view of the whole system."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Slow to set up, hard to see, hard to fix",
+      "body": "Access control lists decide which devices and users can reach which parts of a network. Admins configured them in the command line, one switch at a time.\n\nThat cost them in three ways:\n\n- **Time:** every change meant repeating manual steps across devices\n- **Visibility:** there was no way to see the current rules as a whole\n- **Troubleshooting:** finding the rule behind a problem meant reading configuration by hand\n\nThe goal for the release was to cut the workflow down and make the state of the system visible at a glance. I worked with five developers, a tester and the product owner, with network experts joining for discovery and feedback.",
+      "images": [
+        {
+          "assetId": "7USjIDU29qicHn3MtGjqn"
+        }
+      ]
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Discovery",
+      "content": "Interviewed test and validation engineers to find where admins lost time."
+    },
+    {
+      "type": "BlockList",
+      "title": "What the experts told us",
+      "listType": "feature",
+      "items": [
+        {
+          "title": "Rules are too complex to check",
+          "content": "Large rule sets made it hard to confirm a configuration was right, and easy to make mistakes that open security gaps."
+        },
+        {
+          "title": "The current state is invisible",
+          "content": "Nobody could see which rules applied where, or which rule was causing a problem."
+        },
+        {
+          "title": "Everything is manual",
+          "content": "The same steps were repeated device by device, so changes were slow and didn't scale to large networks."
+        }
+      ]
+    },
+    {
+      "type": "BlockImage",
+      "title": "Low-fidelity wireframes from working sessions with the product owner, used to agree the MVP scope before any detailed design.",
+      "image": {
+        "assetId": "1E3oEl5OXlY2tSoaRN3iTv"
+      }
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Key decision",
+      "content": "Built device groups from the existing network instead of making admins start from scratch."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Start from what's already there",
+      "body": "Rules are easier to manage for groups of similar devices, such as all engineering workstations, than for each device one by one. So the first question was where the groups come from.\n\nWe considered letting admins define their own groups, as Cisco DNA does. I recommended against it for the MVP: it was too much to build in one release, and it ignored existing networks where access rules were already configured.\n\nInstead, Vista Manager creates the groups automatically from the network it already knows about. Admins get a useful starting point on day one, and custom groups were left for a later release.",
+      "images": [
+        {
+          "assetId": "2kFMNeOSfJnRCtEmrtX4pE"
+        }
+      ]
+    },
+    {
+      "type": "BlockImages",
+      "title": "Policy matrix and generated RADIUS groups",
+      "layout": "basic",
+      "maxCols": 2,
+      "images": [
+        {
+          "assetId": "6Z7Fdp7sc1Gi7yeJnt3RlZ"
+        },
+        {
+          "assetId": "1VWtMtH3oXIAChzOL5WLNA"
+        }
+      ]
+    },
+    {
+      "type": "BlockList",
+      "title": "Outcome",
+      "listType": "results",
+      "items": [
+        {
+          "title": "Shipped in Vista Manager EX",
+          "content": "The access-control MVP was released as part of the product's management platform."
+        },
+        {
+          "title": "One view of who can reach what",
+          "content": "A policy matrix replaced reading configuration switch by switch, so admins can check the state of the system at a glance."
+        },
+        {
+          "title": "Errors caught before deployment",
+          "content": "Misconfiguration warnings flag conflicting or incomplete rules before they reach the network."
+        },
+        {
+          "title": "Works on existing networks",
+          "content": "Auto-generated groups meant customers could adopt it without rebuilding their access rules."
+        }
+      ]
+    },
+    {
+      "type": "BlockImage",
+      "title": "Warnings point to the exact rule that conflicts, instead of leaving admins to find it in the configuration.",
+      "image": {
+        "assetId": "1lfkqD6CorBboZIqm7DHTh"
+      }
+    }
+  ]
+}
