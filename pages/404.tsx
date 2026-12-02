@@ -3,7 +3,15 @@ import Head from "next/head";
 import Link from "next/link";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../lib/contentful/global";
 
-export default function NotFound() {
+const FALLBACK_MESSAGE = "The page you are looking for does not exist or has moved.";
+
+interface NotFoundProps {
+  /** Global settings from Contentful; `text` is the 404 message. */
+  globalData?: { text?: string | null } | null;
+}
+
+export default function NotFound({ globalData }: NotFoundProps) {
+  const message = globalData?.text?.trim() || FALLBACK_MESSAGE;
   return (
     <main
       id="main-content"
@@ -14,7 +22,7 @@ export default function NotFound() {
         <meta name="robots" content="noindex" />
       </Head>
       <h1 className="text-4xl">Page not found</h1>
-      <p>The page you are looking for does not exist or has moved.</p>
+      <p className="max-w-prose">{message}</p>
       <Link href="/" className="underline">
         Back to the home page
       </Link>
