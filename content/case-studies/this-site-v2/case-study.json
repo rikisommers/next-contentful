@@ -1,0 +1,104 @@
+{
+  "caseStudy": {
+    "title": "This site",
+    "slug": "this-site-v2",
+    "subtitle": "My portfolio, built as a themeable design system: one theme object, 14 presets, a live editor, and all content managed in a CMS.",
+    "client": "Personal project",
+    "color": "#ffffff",
+    "tags": ["Design systems", "Design tokens", "Next.js", "TypeScript", "Accessibility"],
+    "img": { "assetId": "1y0UrcWy8wFGRZV0ixTY5n" },
+    "blog": false,
+    "protected": false
+  },
+  "blocks": [
+    {
+      "type": "BlockHero",
+      "title": "This site — Hero",
+      "intro": "A portfolio that's also a __themeable__ design system",
+      "content": "I designed and built this site so that one theme object controls its whole look, and every word on it comes from a CMS.",
+      "tag": "Design systems · Since 2023"
+    },
+    {
+      "type": "BlockIntro",
+      "title": "This site — Intro",
+      "client": "Personal project",
+      "role": "Design and front-end development",
+      "duration": "Since 2023, ongoing",
+      "overview": "A design systems portfolio should show the thinking, not just describe it. I built the site on the same principles I use at work: tokens, sensible defaults, reusable blocks and accessibility checks. The result is a site that can be completely restyled without touching code, and content that's edited in Contentful rather than in the codebase."
+    },
+    {
+      "type": "BlockImage",
+      "title": "The same page in three themes. Only the theme object changes; the components don't.",
+      "size": "full",
+      "image": { "placeholder": "Loop 1920×1080, 8–12 s: the home page switching from Light to Neon Noir to Game Boy, each held for about 3 s" }
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Theming",
+      "content": "One theme object drives every colour, font, layout and background."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Tokens all the way down",
+      "body": "Every visual decision is a token in a single theme object: colours, type, spacing, grid positions, motion and the hero background. The server turns that object into CSS variables, so the page arrives in the right theme with no flash.\n\nEvery token has a default, so a new theme only needs to state what's different. That made it cheap to add **14 presets**, from Light and Dark to retro computer themes like Game Boy and ZX Spectrum, and shader backgrounds with dither, halftone and ASCII effects."
+    },
+    {
+      "type": "BlockImages",
+      "title": "Theme presets",
+      "layout": "basic",
+      "maxCols": 3,
+      "images": [
+        { "placeholder": "Screenshot 1600×1000: a case study page in the Light theme" },
+        { "placeholder": "Screenshot 1600×1000: the same case study page in Neon Noir" },
+        { "placeholder": "Screenshot 1600×1000: the same case study page in Amiga Workbench" }
+      ]
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Theme editor",
+      "content": "Built a live theme editor, so design changes don't need code."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Design in the browser",
+      "body": "In development, a side panel exposes every token as a control: colour pickers with contrast checks, grid position pickers, effect settings and type scales, grouped the way a designer thinks about them.\n\nChanges apply instantly to the real page, and a finished theme saves straight to Contentful. Choosing the live theme is then a content change, not a deploy."
+    },
+    {
+      "type": "BlockImage",
+      "title": "Editing a theme live: colour contrast is checked as you pick, and the page updates immediately.",
+      "image": { "placeholder": "Loop 1600×1000, 10–15 s: the theme editor panel open, changing the accent colour and hero layout, then saving" }
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Content",
+      "content": "Content and identity live in the CMS; the code holds only neutral fallbacks."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Built from blocks",
+      "body": "Pages and case studies are assembled in Contentful from **18 block types**: hero, intro, article, image, gallery, embed, code, list, quote and more. Each block has one job, so writing a new case study is a matter of choosing blocks, not building a page.\n\nMy name, job title, profile and links come from the CMS too. Pages are pre-rendered and refresh within minutes when content is published."
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Modernisation",
+      "content": "Modernised the foundations in 2026 without changing how the site looks."
+    },
+    {
+      "type": "BlockList",
+      "title": "What the rebuild delivered",
+      "listType": "results",
+      "items": [
+        { "title": "Next.js 16", "content": "Upgraded from an older version, with every page fetching its own data and refreshing on publish." },
+        { "title": "TypeScript", "content": "All data fetching, pages and theme code moved to strict TypeScript; components convert as they're touched." },
+        { "title": "Accessibility in CI", "content": "Automated axe checks and a zero-warning lint gate run on every pull request." },
+        { "title": "Findable", "content": "Structured data, a sitemap, RSS, llms.txt and a machine-readable résumé, all generated from the CMS." },
+        { "title": "Pixel-identical", "content": "The server-rendered theme CSS was compared before and after each refactor and stayed identical." }
+      ]
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Looking back",
+      "body": "Building a site as a system takes longer up front, but it has paid for itself: restyling, adding a block or writing a case study no longer means touching layout code. If I started again, I'd write it in TypeScript from day one."
+    }
+  ]
+}
