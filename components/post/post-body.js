@@ -33,6 +33,12 @@ const ArticleWrapper = ({ children }) => {
 }
 
 
+/**
+ * Renders a list of Contentful blocks.
+ * @param {Object} props
+ * @param {{items?: Object[]} | null | undefined} props.content - The `csblocksCollection` to render
+ * @param {string[]} [props.tags] - Case study tags, for blocks that filter by tag
+ */
 export default function PostBody({ content, tags }) {
   const { currentTheme } = useThemeContext();
 

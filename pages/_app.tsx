@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import type { AppProps } from "next/app";
 import Head from "next/head";
 import { AnimatePresence } from "../utils/motion";
 import AppProviders from "../components/providers";
@@ -6,12 +7,21 @@ import Navigation from "../components/navigation/primary-navigation";
 import Preloader from "../components/utils/preloader";
 import SvgFilters from "../components/base/svg-filters";
 import { SkipLinks } from "../components/utils/accessibility-helper";
+import type { ContentfulEntry } from "../lib/contentful/api";
 import "../styles/index.scss";
 
 const PRELOAD_MAX_MS = 700;
 const VISITED_KEY = "visited";
 
-function MyApp({ Component, pageProps, router }) {
+interface GlobalPageProps {
+  /** Settings entry from Contentful (via getGlobalProps). */
+  globalData?: ContentfulEntry | null;
+  /** Saved themes, development only. */
+  customThemes?: ContentfulEntry[];
+  footerData?: ContentfulEntry | null;
+}
+
+function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
   const { globalData, customThemes, footerData } = pageProps;
   const [isLoading, setIsLoading] = useState(true);
 
@@ -68,9 +78,9 @@ function MyApp({ Component, pageProps, router }) {
         <AppProviders globalData={globalData} footerData={footerData}>
           {menuItems && menuItems.length > 0 && (
             <Navigation
-              title={globalData.sitetitle}
+              title={globalData?.sitetitle}
               data={menuItems}
-              logo={globalData.logo}
+              logo={globalData?.logo}
               customThemes={customThemes}
             />
           )}

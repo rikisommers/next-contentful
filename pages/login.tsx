@@ -1,5 +1,4 @@
-import React from "react";
-import { useState } from 'react';
+import { useState, type FormEvent } from "react";
 import { useRouter } from 'next/router';
 import { safeRedirectPath } from '../components/utils/links';
 
@@ -9,7 +8,7 @@ const LoginPage = () => {
   const [passwordIncorrect, setPasswordIncorrect] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     try {

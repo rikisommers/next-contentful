@@ -1,5 +1,5 @@
-import React from "react";
-import { getCaseStudySlugs, getPost, getFooter } from "../../lib/contentful/api";
+import type { GetStaticPaths, GetStaticProps } from "next";
+import { getCaseStudySlugs, getPost, getFooter, type ContentfulEntry } from "../../lib/contentful/api";
 
 import PostBody from "../../components/post/post-body";
 import BlockFooter from "../../components/blocks/block-footer";
@@ -12,8 +12,10 @@ import SEOMeta from "../../components/seo/seo-meta";
 import { isCaseStudyListed } from "../../lib/case-study-visibility";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../../lib/contentful/global";
 
+type Blocks = { items?: { __typename?: string }[] } | null | undefined;
+
 /** Article blocks, with a screen-reader h1 when no hero block provides one. */
-function ArticleContent({ title, blocks }) {
+function ArticleContent({ title, blocks }: { title?: string; blocks: Blocks }) {
   const hasHero = (blocks?.items ?? []).some((i) => i.__typename === "BlockHero");
   return (
     <>
@@ -27,14 +29,17 @@ function ArticleContent({ title, blocks }) {
   );
 }
 
-export default function Post({ post, slug, footerData, listed = true }) {
-  
+interface PostProps {
+  slug: string;
+  preview: boolean;
+  post: ContentfulEntry;
+  /** False for unfinished or other-site case studies: reachable, not indexed. */
+  listed: boolean;
+  footerData: ContentfulEntry | null;
+}
 
-
-  const articlesNavList = (post?.csblocksCollection?.items ?? []).filter(
-    (item) => item.__typename === "BlockArticle"
-  );
-
+/** A case study or blog post. Protected ones render a password gate instead of their blocks. */
+export default function Post({ post, slug, footerData, listed = true }: PostProps) {
   return (
     <ScrollContainer>
       <SEOMeta
@@ -48,19 +53,12 @@ export default function Post({ post, slug, footerData, listed = true }) {
         noindex={!listed || !!post?.protected}
       />
 
-      {articlesNavList.length > 0 && (
-        <div className="relative">
-          <nav className="flex fixed right-0 z-50 flex-col justify-center self-start h-screen">
-          </nav>
-        </div>
-      )}
-
       <SpeedInsights />
       <TransitionPage>
         <main id="main-content">
           {post?.protected ? (
             <PasswordGate slug={slug} title={post.title}>
-              {(content) => <ArticleContent title={post.title} blocks={content.csblocksCollection} />}
+              {(content: { csblocksCollection: Blocks }) => <ArticleContent title={post.title} blocks={content.csblocksCollection} />}
             </PasswordGate>
           ) : (
             <ArticleContent title={post?.title} blocks={post?.csblocksCollection} />
@@ -73,15 +71,15 @@ export default function Post({ post, slug, footerData, listed = true }) {
   );
 }
 
-export async function getStaticProps({ params, preview = false }) {
-  const slug = params.slug;
+export const getStaticProps: GetStaticProps<PostProps, { slug: string }> = async ({ params, preview = false }) => {
+  const slug = params?.slug ?? "";
   const entry = await getPost(slug, preview);
   if (!entry) {
     return { notFound: true };
   }
   const [footerData, globalProps] = await Promise.all([getFooter(), getGlobalProps()]);
   // Protected content stays out of the static page; PasswordGate fetches it after login.
-  const post = entry?.protected ? { ...entry, csblocksCollection: null } : entry;
+  const post = entry.protected ? { ...entry, csblocksCollection: null } : entry;
 
   return {
     props: {
@@ -90,20 +88,20 @@ export async function getStaticProps({ params, preview = false }) {
       post,
       // Unfinished or other-site case studies stay reachable but are not indexed.
       listed: isCaseStudyListed({
-        blockCount: entry?.csblocksCollection?.items?.length ?? 0,
-        tags: (entry?.contentfulMetadata?.tags ?? []).map((t) => t.id),
+        blockCount: entry.csblocksCollection?.items?.length ?? 0,
+        tags: (entry.contentfulMetadata?.tags ?? []).map((t: { id: string }) => t.id),
       }),
       footerData: footerData || null,
       ...globalProps,
     },
     revalidate: REVALIDATE_SECONDS,
   };
-}
+};
 
-export async function getStaticPaths() {
+export const getStaticPaths: GetStaticPaths = async () => {
   const slugs = await getCaseStudySlugs();
   return {
     paths: slugs.map(({ slug }) => `/articles/${slug}`),
     fallback: "blocking",
   };
-}
+};

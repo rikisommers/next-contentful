@@ -22,10 +22,10 @@ const FALLBACK_PAGES = [
  * @category blocks
  * @param {Object} props - Component props
  * @param {Object} props.data - Contentful footer entry data
- * @param {string} props.data.type - Footer layout type ("textList", "format", "onto"). Falls back to theme footerTheme
- * @param {string} props.data.title - Footer title or heading
- * @param {string} props.data.content - Footer body content text
- * @param {Object} props.data.socialCollection - Collection of social media links
+ * @param {string} [props.data.type] - Footer layout type ("textList", "format", "onto"). Falls back to theme footerTheme
+ * @param {string} [props.data.title] - Footer title or heading
+ * @param {string} [props.data.content] - Footer body content text
+ * @param {Object} [props.data.socialCollection] - Collection of social media links
  * @param {Array<Object>} props.data.socialCollection.items - Array of social link objects
  * @example
  * // Default text list footer
