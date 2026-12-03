@@ -13,8 +13,8 @@ import { checkColorContrast } from "../../utils/accessibility-helper";
  * @param {string} props.label - Input label text
  * @param {string} props.value - Current hex color value
  * @param {Function} props.onChange - Callback when color changes
- * @param {string} [props.contrastAgainst] - Hex color to check contrast against
- * @param {string} [props.contrastLabel] - Label for the contrast pairing (e.g. "text on background")
+ * @param {string | null} [props.contrastAgainst] - Hex color to check contrast against
+ * @param {string | null} [props.contrastLabel] - Label for the contrast pairing (e.g. "text on background")
  *
  * @example
  * // Basic usage with contrast checking

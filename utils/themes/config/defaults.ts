@@ -124,21 +124,17 @@ export const themeContent = {
   imageMixBlendMode:mixBlendThemes.luminosity,
 
   headerHeight:50,
-  headerTextAlign:'left',
   headerSubtextAlign:'left',
   
   heroHeight: 100,
   heroLabelTheme:heroLabelTheme.text,
-  heroTextAlign:'left',
   heroSubtextAlign:'left',
   heroShowSubtext:true,
 
   heroTextPosition:heroTextPositionThemes[60], // '5-0' middle-left  
   heroSubTextPosition:heroTextPositionThemes[84], // '7-0' lower-left
   heroTextColSpanDefault: 12, // Full width on small devices
-  heroTextColSpanLg: 8, // 8 columns on large devices
   heroSubTextColSpanDefault: 12, // Full width on small devices  
-  heroSubTextColSpanLg: 6, // 6 columns on large devices
   // Hero Text Position - Responsive breakpoints
   heroTextPositionSm: heroTextPositionThemes[60], // '5-0' middle-left for small screens
   heroTextPositionMd: heroTextPositionThemes[60], // '5-0' middle-left for medium screens

@@ -50,7 +50,7 @@ describe('theme CSS variables', () => {
 
 describe('bundled presets', () => {
   it.each(Object.keys(themes))('%s resolves to a complete set of CSS variables', (key) => {
-    const vars = getThemeCssVars((themes as Record<string, unknown>)[key]);
+    const vars = getThemeCssVars((themes as Record<string, Parameters<typeof getThemeCssVars>[0]>)[key]);
     const broken = Object.entries(vars).filter(([, v]) => v === 'undefined' || v === '' || v === 'null');
     expect(broken).toEqual([]);
   });

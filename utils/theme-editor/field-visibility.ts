@@ -1,7 +1,7 @@
 /** Which theme-editor fields to show for the current theme (e.g. gradient angle only for linear/conic gradients). */
 
 // Helper function to check if a field should be displayed based on conditions
-export const shouldDisplayField = (key, data = {}) => {
+export const shouldDisplayField = (key: string, data: Record<string, unknown> = {}): boolean => {
   const bgType = data.heroBackground;
   const gradientType = data.heroCssGradient;
   const effectType = data.effectType;
@@ -28,7 +28,7 @@ export const shouldDisplayField = (key, data = {}) => {
 
     case 'effectVariant':
       // Only show variants when a category is selected
-      return effectType && effectType !== 'none';
+      return Boolean(effectType) && effectType !== 'none';
 
     // Custom (legacy) controls
     case 'halftoneSize':

@@ -1,5 +1,13 @@
 import React from "react";
 
+/**
+ * Labelled select.
+ * @param {Object} props
+ * @param {string} [props.label]
+ * @param {string} [props.value]
+ * @param {Array<{value: string, label: string}>} props.options
+ * @param {(value: string) => void} props.onChange
+ */
 export default function SelectInput({ label, value, options, onChange, ...props }) {
   return (
     <label className="grid grid-cols-[1fr_100px] items-center justify-between gap-2">

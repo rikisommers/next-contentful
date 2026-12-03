@@ -26,7 +26,7 @@ To run a second server beside an existing one: `NEXT_DIST_DIR=.next-build yarn b
 - `components/seo/seo-meta.tsx` -- all per-page metadata and JSON-LD (Person, WebSite, ProfilePage, Article). Pages must render one `h1`.
 - `AnimatedText` renders plain text on the server and swaps to the animation after hydration, so crawlers read whole words.
 - `lib/contentful/` -- `client.ts` (`fetchGraphQL`, `gqlString`), `api.ts`, `queries/`. Always wrap interpolated values in `gqlString()`.
-- `utils/themes/` -- theme definitions. `config/default-theme.ts` holds `DEFAULT_THEME` and `resolveTheme()`; every theme key must have a default there or in `config/defaults.js`. `utils/styleUtils.js` turns a theme into CSS variables (`getThemeCssVars`), used for SSR and in the browser.
+- `utils/themes/` -- theme definitions. `config/default-theme.ts` holds `DEFAULT_THEME` and `resolveTheme()`; every theme key must have a default there or in `utils/themes/config/defaults.ts`. `utils/styleUtils.ts` turns a theme into CSS variables (`getThemeCssVars`), used for SSR and in the browser.
 - `components/context/themeContext.tsx` -- renders on the server with the CMS theme; do not return `null` before mount.
 
 ## Rules

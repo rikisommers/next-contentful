@@ -17,6 +17,17 @@ const defaultOptions = [
   '11-0', '11-1', '11-2', '11-3', '11-4', '11-5', '11-6', '11-7', '11-8', '11-9', '11-10', '11-11'
 ];
 
+/**
+ * Grid position picker.
+ * @param {Object} props
+ * @param {string} props.label
+ * @param {string} props.value - Position as "row-col"
+ * @param {(value: string) => void} props.onChange
+ * @param {string[]} [props.options]
+ * @param {number} [props.gridCols]
+ * @param {number} [props.gridRows]
+ * @param {string} [props.id]
+ */
 export default function PositionInput({ label, value, onChange, options = defaultOptions, gridCols = 12, gridRows = 12, id }) {
   const generatedId = useId();
   const layoutId = `positionIndicator-${id || generatedId}`;

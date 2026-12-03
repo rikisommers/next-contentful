@@ -4,11 +4,14 @@
  * Maps color keys to their contrast-pair background/foreground for WCAG checking
  * Returns the hex color that should be checked against, or null if no pairing
  */
-export const getContrastPair = (colorKey, theme) => {
+export const getContrastPair = (
+  colorKey: string,
+  theme?: { data?: Record<string, unknown> } | null
+): string | null => {
   const data = theme?.data;
   if (!data) return null;
 
-  const textToBackground = {
+  const textToBackground: Record<string, string | null> = {
     textColor: 'backgroundColor',
     headingColor: 'backgroundColor',
     subtextColor: 'backgroundColor',
@@ -19,7 +22,7 @@ export const getContrastPair = (colorKey, theme) => {
     navBg: null, // no automatic pair
   };
 
-  const backgroundToText = {
+  const backgroundToText: Record<string, string> = {
     backgroundColor: 'textColor',
     backgroundColorInv: 'textColorInv',
     bodyBackgroundColor: 'textColor',
@@ -29,17 +32,18 @@ export const getContrastPair = (colorKey, theme) => {
   };
 
   if (textToBackground[colorKey] !== undefined) {
-    return textToBackground[colorKey] ? data[textToBackground[colorKey]] : null;
+    const pair = textToBackground[colorKey];
+    return pair ? ((data[pair] as string | undefined) ?? null) : null;
   }
   if (backgroundToText[colorKey]) {
-    return data[backgroundToText[colorKey]];
+    return (data[backgroundToText[colorKey]] as string | undefined) ?? null;
   }
   return null;
 };
 
 /** Returns a human-readable label for the contrast pair */
-export const getContrastLabel = (colorKey) => {
-  const labels = {
+export const getContrastLabel = (colorKey: string): string | null => {
+  const labels: Record<string, string> = {
     textColor: 'text on background',
     headingColor: 'headings on background',
     subtextColor: 'subtext on background',

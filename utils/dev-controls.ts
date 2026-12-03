@@ -11,17 +11,19 @@ import { useMemo } from "react";
  */
 const leva = process.env.NODE_ENV === "development" ? require("leva") : null;
 
-const defaultsOf = (schema) =>
+type Schema = Record<string, unknown>;
+
+const defaultsOf = (schema: Schema): Record<string, unknown> =>
   Object.fromEntries(
     Object.entries(schema).map(([key, control]) => [
       key,
       control !== null && typeof control === "object" && "value" in control
-        ? control.value
+        ? (control as { value: unknown }).value
         : control,
     ])
   );
 
-export function useControls(schema, ...rest) {
+export function useControls(schema: Schema, ...rest: unknown[]): Record<string, any> {
   if (leva) return leva.useControls(schema, ...rest);
   // The schema is an inline literal (new every render) and never changes per call site.
   // eslint-disable-next-line react-hooks/rules-of-hooks, react-hooks/exhaustive-deps -- branch is constant per build

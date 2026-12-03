@@ -11,7 +11,7 @@ import PropTypes from "prop-types";
  * @param {string} props.label - Input label text
  * @param {{x: number, y: number}} props.value - Current position value (0-100 for both x and y)
  * @param {Function} props.onChange - Callback when position changes
- * @param {string} props.className - Additional CSS classes
+ * @param {string} [props.className] - Additional CSS classes
  * @example
  * <JoystickInput
  *   label="Gradient Position"
