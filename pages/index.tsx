@@ -1,12 +1,17 @@
-import React from "react";
 import Layout from "../components/layout";
-import { getFooter, getLandingPage } from "../lib/contentful/api";
+import type { GetStaticProps } from "next";
+import { getFooter, getLandingPage, type ContentfulEntry } from "../lib/contentful/api";
 import ScrollContainer from "../components/utils/scroll-container";
 import LandingPage from "../components/landingPage";
 import SEOMeta from "../components/seo/seo-meta";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../lib/contentful/global";
 
-const Index = ({ data, footerData }) => {
+interface IndexProps {
+  data: ContentfulEntry | null;
+  footerData: ContentfulEntry | null;
+}
+
+const Index = ({ data, footerData }: IndexProps) => {
   if (!data) {
     return (
       <Layout>
@@ -22,9 +27,9 @@ const Index = ({ data, footerData }) => {
     <Layout>
       <SEOMeta
         home
-        title={data?.title}
-        description={data?.description}
-        image={data?.heroImage?.url}
+        title={data.title}
+        description={data.description}
+        image={data.heroImage?.url}
       />
       <ScrollContainer>
         <LandingPage data={data} footerData={footerData} />
@@ -33,7 +38,7 @@ const Index = ({ data, footerData }) => {
   );
 };
 
-export async function getStaticProps() {
+export const getStaticProps: GetStaticProps<IndexProps> = async () => {
   const [landingPageData, footerData, globalProps] = await Promise.all([
     getLandingPage("home"),
     getFooter(),
@@ -48,6 +53,6 @@ export async function getStaticProps() {
     },
     revalidate: REVALIDATE_SECONDS,
   };
-}
+};
 
 export default Index;

@@ -4,6 +4,13 @@ import BlockFooter from "../components/blocks/block-footer";
 import { ClipContainer } from "../components/motion/clippath-container";
 import BackgroundGrad from "./background/background-grad";
 import TextureContainer from "./background/texture-container";
+/**
+ * A landing page's blocks and footer.
+ * @param {Object} props
+ * @param {Object} props.data - The landing page entry
+ * @param {Object | null} [props.footerData] - The footer entry
+ * @param {string[]} [props.tags] - Case study tags, for blocks that filter by tag
+ */
 export default function LandingPage({ data, footerData, tags }) {
 
   return (
