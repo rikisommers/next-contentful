@@ -1,5 +1,5 @@
 import React from "react";
-import { getAllCaseStudies, getPost, getFooter } from "../../lib/api";
+import { getCaseStudySlugs, getPost, getFooter } from "../../lib/contentful/api";
 
 import PostBody from "../../components/post/post-body";
 import BlockFooter from "../../components/blocks/block-footer";
@@ -75,14 +75,11 @@ export default function Post({ post, slug, footerData, listed = true }) {
 
 export async function getStaticProps({ params, preview = false }) {
   const slug = params.slug;
-  const data = await getPost(slug, preview);
-  if (!data || data.length === 0) {
-    return {
-      notFound: true, // This will trigger a 404 page
-    };
+  const entry = await getPost(slug, preview);
+  if (!entry) {
+    return { notFound: true };
   }
   const [footerData, globalProps] = await Promise.all([getFooter(), getGlobalProps()]);
-  const entry = data[0] ?? null;
   // Protected content stays out of the static page; PasswordGate fetches it after login.
   const post = entry?.protected ? { ...entry, csblocksCollection: null } : entry;
 
@@ -104,9 +101,9 @@ export async function getStaticProps({ params, preview = false }) {
 }
 
 export async function getStaticPaths() {
-  const allPosts = await getAllCaseStudies(false);
+  const slugs = await getCaseStudySlugs();
   return {
-    paths: allPosts?.slice(0, 10).map(({ slug }) => `/articles/${slug}`) ?? [],
+    paths: slugs.map(({ slug }) => `/articles/${slug}`),
     fallback: "blocking",
   };
 }

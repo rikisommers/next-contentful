@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getPost } from '../../lib/api';
+import { getPost } from '../../lib/contentful/api';
 import { hasAccess } from '../../lib/case-study-access';
 
 /** Returns the content blocks of a protected case study to visitors with the access cookie. */
@@ -15,7 +15,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   const slug = typeof req.query.slug === 'string' ? req.query.slug : '';
-  const post = slug ? (await getPost(slug))?.[0] : null;
+  const post = slug ? await getPost(slug) : null;
   if (!post?.protected) {
     return res.status(404).json({ message: 'Not found' });
   }
