@@ -1,0 +1,132 @@
+{
+  "caseStudy": {
+    "title": "Angular Motion",
+    "slug": "angular-motion-v2",
+    "subtitle": "Building a Framer Motion-style animation directive for Angular on Motion One, and what I learned about when CSS is enough.",
+    "client": "Personal project",
+    "color": "#ffffff",
+    "tags": ["Angular", "Motion", "Animation", "TypeScript"],
+    "img": { "placeholder": "Cover 2400×1500: a grid of cards mid-stagger, captured from the demo, no text" },
+    "blog": true,
+    "protected": false
+  },
+  "blocks": [
+    {
+      "type": "BlockHero",
+      "title": "Angular Motion — Hero",
+      "intro": "Bringing Framer Motion's __declarative__ animation to Angular",
+      "content": "Angular has no equivalent of `<motion.div>`, so I built one as a directive: animation states written on the element, powered by Motion One.",
+      "tag": "Angular · Motion"
+    },
+    {
+      "type": "BlockIntro",
+      "title": "Angular Motion — Intro",
+      "client": "Personal project",
+      "role": "Research, API design and build",
+      "duration": "Side project",
+      "overview": "I work in Angular every day and in React on my own projects. In React, Motion lets you describe an animation on the element itself. Angular's own animation API is verbose and is being retired. I compared the alternatives, tried extending Angular Animations, then built a directive on Motion One that covers entry, exit, stagger, gestures and in-view triggers."
+    },
+    {
+      "type": "BlockImage",
+      "title": "One directive handles entry, staggered children and hover states, all declared in the template.",
+      "size": "full",
+      "image": { "placeholder": "Loop 1920×1080, 8–12 s: demo grid animating in with stagger, then a card responding to hover and tap" }
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Why",
+      "content": "Angular apps rarely feel as smooth as React ones, and the tooling is part of why."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Context",
+      "body": "The products I work on don't need much animation, but a little goes a long way: a panel that eases in or a list that settles into place makes a dense interface feel calmer.\n\nI'd been doing this with CSS. Since moving to Tailwind I write less CSS, and animation was the first thing to suffer. Meanwhile React has Motion, where the animation lives on the element and reads like a description of the state rather than a set of instructions.\n\nI wanted that in Angular: put a directive on an element, give it states, and let it handle the rest."
+    },
+    {
+      "type": "BlockList",
+      "title": "What the directive had to cover",
+      "content": "I scoped it to the props I use most in Motion and left scroll-linked animation for later.",
+      "listType": "feature",
+      "items": [
+        { "title": "initial / animate", "content": "Start and end states, with a transition for duration, delay and easing." },
+        { "title": "exit", "content": "Animate out before the element is removed." },
+        { "title": "staggerChildren", "content": "Children animate one after another, in either direction." },
+        { "title": "whileHover, whileTap, whileFocus", "content": "Gesture states that reverse when the gesture ends." },
+        { "title": "whileInView", "content": "Animate when the element scrolls into view." },
+        { "title": "variants", "content": "Named, reusable states, so templates refer to 'open' rather than repeating styles." }
+      ]
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Research",
+      "content": "Compared three libraries on size, features and how they feel to write."
+    },
+    {
+      "type": "BlockList",
+      "title": "The options",
+      "listType": "feature",
+      "items": [
+        { "title": "Angular Animations", "content": "About 8–10 kB (estimate), built in, with reusable triggers. Verbose and documentation-heavy, no SVG or scroll animation, and now being retired." },
+        { "title": "GSAP", "content": "23–40+ kB. The most capable, with the best timelines, and free since Webflow acquired it. Animations target elements through refs, so the logic lives away from the markup." },
+        { "title": "Motion One", "content": "2.3 kB for the basic `animate()`, up to about 18 kB with everything. Declarative and tree-shakable, and its variants match how design tools think about states." }
+      ]
+    },
+    {
+      "type": "BlockHeader",
+      "title": "First attempt",
+      "content": "Tried extending Angular Animations first, then found the team is retiring it."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Angular Animations",
+      "body": "Building on the framework's own API seemed the obvious place to start, and there is powerful code in there. Reusable triggers map well to Motion's variants.\n\nThe gaps showed quickly:\n\n- **Stagger** worked, but took a lot of wrangling.\n- **Exit animations** were possible, but every approach felt like a workaround.\n\nThen, while searching GitHub issues, I found that the Angular team has deprecated the animations package and recommends CSS instead. Building a library on an API that's going away made no sense, so I moved to Motion One, the engine behind Framer Motion."
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Motion One",
+      "content": "Moving to Motion One kept the directive's shape and removed most of its services."
+    },
+    {
+      "type": "BlockCode",
+      "title": "The directive's inputs mirror Motion's props",
+      "language": "javascript",
+      "code": "@Directive({\n  selector: '[motionone]',\n  standalone: true,\n  exportAs: 'motionone',\n})\nexport class MotionOneDirective implements OnInit, OnDestroy, AfterContentInit {\n  @Input() initial: VariantWithTransition | string = {};\n  @Input() animate: VariantWithTransition | string = {};\n  @Input() exit: VariantWithTransition | string = {};\n  @Input() variants: Record<string, VariantWithTransition> = {};\n  @Input() transition: TransitionOptions = {};\n\n  @Input() whileHover: VariantWithTransition = {};\n  @Input() whileTap: VariantWithTransition = {};\n  @Input() whileFocus: VariantWithTransition = {};\n  @Input() whileInView: VariantWithTransition = {};\n\n  @Input() staggerChildren = 0;\n  @Input() staggerDirection = 1;\n\n  @Output() animationComplete = new EventEmitter<void>();\n\n  @ContentChildren(MotionOneDirective, { descendants: true })\n  children!: QueryList<MotionOneDirective>;\n\n  constructor() { /* apply initial styles */ }\n  ngOnInit() { /* play animate */ }\n  ngAfterContentInit() { /* register children for stagger */ }\n  ngOnDestroy() { /* play exit */ }\n}"
+    },
+    {
+      "type": "BlockCode",
+      "title": "In a template, the states sit on the element",
+      "language": "javascript",
+      "code": "<div\n  motionone\n  [initial]=\"{ opacity: 0, y: -50 }\"\n  [animate]=\"{\n    opacity: 1,\n    y: 0,\n    transition: { duration: 1.5, ease: 'ease-out' }\n  }\"\n  [whileHover]=\"{ scale: 1.05 }\"\n>\n  …\n</div>"
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Nesting and stagger",
+      "body": "Stagger was the hardest part with Angular Animations and the simplest with Motion One.\n\nEach directive collects the motion directives inside it with `@ContentChildren`. When the parent animates in, it plays its children's animations in order, offset by `staggerChildren`, and `staggerDirection` reverses the order.\n\nBecause children are just more directives, nested components animate with no extra wiring: a card component can carry its own motion states and still stagger correctly inside a parent list."
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Gotchas",
+      "content": "Where it fell short: route exits, page transitions, and the cases where CSS is enough."
+    },
+    {
+      "type": "BlockList",
+      "title": "What I'd tell someone trying this",
+      "listType": "content",
+      "items": [
+        { "title": "Don't animate route changes with it", "content": "Exit animations on navigation need a route guard plus a delay, or a MutationObserver. Both add a lot of complexity. The View Transitions API is the right tool for page transitions." },
+        { "title": "CSS handles simple state changes", "content": "Hover, focus and simple entry effects are fine in CSS or Tailwind, which is what the Angular team now recommends." },
+        { "title": "Springs are the reason to use JavaScript", "content": "Neither CSS nor Angular Animations has spring easing. Keyframes can approximate one, but not convincingly." }
+      ]
+    },
+    {
+      "type": "BlockImage",
+      "title": "Same distance, same duration: the spring settles naturally, the CSS curve stops abruptly.",
+      "image": { "placeholder": "Loop 1600×1000, 6–8 s: two boxes side by side, left with a Motion spring, right with a CSS ease-out, labelled" }
+    },
+    {
+      "type": "BlockArticle",
+      "title": "What to reuse",
+      "body": "This is a working experiment rather than a published package. What I'd reuse:\n\n- **Keep the API close to Motion's.** People who know Motion read the templates immediately, and the docs already exist.\n- **Use variants for anything repeated.** Named states keep templates short and match how designers describe motion.\n- **Reach for it only when CSS can't do the job:** springs, staggered groups, and gesture states that need to interrupt each other smoothly. For everything else, CSS and view transitions are lighter and future-proof."
+    }
+  ]
+}

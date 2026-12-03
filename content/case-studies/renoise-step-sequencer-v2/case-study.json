@@ -1,0 +1,108 @@
+{
+  "caseStudy": {
+    "title": "Renoise step sequencer",
+    "slug": "renoise-step-sequencer-v2",
+    "subtitle": "A rotary step sequencer for the Renoise tracker, built in Lua: quick drum loops with groove, and melodies that stay in key.",
+    "client": "Personal project",
+    "color": "#ffffff",
+    "tags": ["Music tools", "Lua", "Renoise", "Interaction design"],
+    "img": { "assetId": "2iwOuqZwCMXCZ96gXp5Ztw" },
+    "blog": true,
+    "protected": false
+  },
+  "blocks": [
+    {
+      "type": "BlockHero",
+      "title": "Renoise step sequencer — Hero",
+      "intro": "A __rotary__ step sequencer for Renoise, built on its Lua tools API",
+      "content": "A floating panel that writes straight into the tracker's patterns: sketch a drum loop in seconds, or turn dials to find a melody that stays in key.",
+      "tag": "Music tools · Lua"
+    },
+    {
+      "type": "BlockIntro",
+      "title": "Renoise step sequencer — Intro",
+      "client": "Personal project",
+      "role": "Design and build (Lua)",
+      "duration": "Side project",
+      "overview": "Renoise is a tracker: you write music as rows of numbers in a pattern editor. I wanted the hands-on feel of a hardware step sequencer without leaving it. I designed and built a tool that adds a step grid with rotary note controls, scale constraints, chords and per-step groove, and keeps the pattern editor as the single source of truth."
+    },
+    {
+      "type": "BlockImage",
+      "title": "Sketching a drum loop: steps toggle on, and the pattern fills in behind the panel as you go.",
+      "size": "full",
+      "image": { "placeholder": "Loop 1920×1080, 10–15 s: the sequencer panel floating over Renoise, toggling kick, snare and hat steps while the pattern editor fills in behind it" }
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Why",
+      "content": "I wanted hardware-style sequencing without flashing new firmware."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Background",
+      "body": "I'd been looking at hardware sequencers like the Doepfer Dark Time and Arturia KeyStep, and liked the rotary approach: you turn a dial per step instead of typing notes, which pulls you away from thinking in octaves and towards exploring.\n\nI already owned a Behringer BCR2000. Custom firmware (Zaquencer) would turn it into a sequencer, but flashing it wipes every setting. So the plan became: build the sequencer inside Renoise and map the controller to it.\n\nTrackers have been my fastest way to write music since the 90s, so staying in Renoise mattered. For the interface I borrowed from the original FL Studio step sequencer, ReBirth and Bassline."
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Design",
+      "content": "Designed it for two jobs: sketching drum loops and exploring melodies."
+    },
+    {
+      "type": "BlockList",
+      "title": "What it does",
+      "listType": "feature",
+      "items": [
+        { "title": "Step grid", "content": "8, 16, 32 or 64 steps across multiple rows. Each step is off, play or stop, and an indicator follows the playhead." },
+        { "title": "Groove without swing", "content": "I'm not a fan of global swing settings. Per-track and per-step timing and volume offsets give a beat its feel, and let you layer samples slightly apart for depth." },
+        { "title": "Rotary notes", "content": "Each step has a dial for its note, and each track a base pitch, so you shape a melody by ear rather than by octave." },
+        { "title": "Scales and keys", "content": "Constrain the dials to a key and scale (major, minor, modes, pentatonic, blues and more), so every position sounds right." },
+        { "title": "Chord mode", "content": "Turn a track into chords (major, minor, diminished, augmented, 7ths, sus2, sus4). Note columns are added automatically for the voicing." }
+      ]
+    },
+    {
+      "type": "BlockImage",
+      "title": "With a scale selected, every dial position lands on a note in key, so turning dials becomes exploring rather than guessing.",
+      "image": { "placeholder": "Screenshot 1600×1000: close-up of the panel's rotary note dials with the scale and key selectors visible" }
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Architecture",
+      "content": "Kept the pattern editor as the single source of truth."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Reading and writing patterns",
+      "body": "The tool doesn't keep its own copy of the music. Each step maps to one line of the pattern, and the sequence loops to fill the pattern's length: a 16-step sequence in a 128-line pattern repeats 8 times.\n\nIt also reads back. Edits made directly in the pattern editor are pulled into the panel, as long as they're within the first loop.\n\nThis kept the tool honest: anything you build with it is ordinary tracker data, so it plays, saves and edits like any other track."
+    },
+    {
+      "type": "BlockImage",
+      "title": "A sequencer track in the pattern editor: one 16-step loop, repeated to fill the pattern.",
+      "image": { "placeholder": "Screenshot 1600×1000: Renoise pattern editor showing a prefixed sequencer track with the 16-step loop repeated down the pattern" }
+    },
+    {
+      "type": "BlockHeader",
+      "title": "State",
+      "content": "Fixed lost state by rebuilding the panel from the song's track names."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Closing the window wiped the panel",
+      "body": "The panel floats over Renoise, so closing it is a natural reflex. At first that wiped the sequencer: the notes stayed in the pattern, but the panel came back empty.\n\nThe fix was to give every sequencer track a name prefix. When the panel opens, it finds those tracks, reads their patterns and rebuilds itself. The song becomes the saved state, with no separate file to keep in sync."
+    },
+    {
+      "type": "BlockList",
+      "title": "What I left out",
+      "listType": "content",
+      "items": [
+        { "title": "Grouping sequencer tracks", "content": "More trouble than it was worth. Separate tracks with a shared prefix kept the code much simpler." },
+        { "title": "Multiple sequencer instances", "content": "Not possible within the tools API, so there's one sequencer per song." },
+        { "title": "Saving instrument settings", "content": "Still to do. Notes and steps survive with the song; per-sequencer instrument choices don't yet." }
+      ]
+    },
+    {
+      "type": "BlockArticle",
+      "title": "What I learned",
+      "body": "Lua is quick to write, but the Renoise UI toolkit is the slow part: small layout tweaks took the most time. Once I knew its limits, I could move fast.\n\nBecause I was building for myself, features arrived as fast as I needed them, which also meant scope crept. The original goal was mapping a controller; I ended up with scales, chords and groove.\n\nNext I'd like to rebuild the core as a JUCE plugin or a web app, to see how the same interaction feels outside a tracker."
+    }
+  ]
+}
