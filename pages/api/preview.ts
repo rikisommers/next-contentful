@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getPreviewPostBySlug } from '../../lib/api';
+import { getPreviewPostBySlug } from '../../lib/contentful/api';
 import { secretMatches } from '../../lib/secret';
 
 /**

@@ -1,5 +1,5 @@
 import React from "react";
-import { getLandingPage, getAllHomePageSlugs, getFooter, getAllBlogTags } from '../lib/api';
+import { getLandingPage, getAllHomePageSlugs, getFooter, getAllBlogTags } from '../lib/contentful/api';
 import LandingPage from "../components/landingPage";
 import Layout from "../components/layout";
 import ScrollContainer from "../components/utils/scroll-container";

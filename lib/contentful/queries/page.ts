@@ -3,51 +3,6 @@
  * @module lib/contentful/queries/page
  */
 
-/** Fields for basic page content */
-export const PAGE_GRAPHQL_FIELDS = `
-  title
-  intro
-  content { json }
-  sys {
-    id
-    publishedAt
-  }
-  titlealt
-  contentalt
-  video {
-    title
-    description
-    poster {
-      title
-      url
-      description
-    }
-  }
-  textLoop {
-    lead
-    textCollection(limit: 10) {
-      items {
-        basicContent
-        content { json }
-      }
-    }
-  }
-`;
-
-/** Fields for home page entries */
-export const HOME_GRAPHQL_FIELDS = `
-  title
-  intro
-  image { url }
-  titlealt
-  contentalt
-  content { json }
-  sys {
-    id
-    publishedAt
-  }
-`;
-
 /** Fields for global site settings */
 export const GLOBAL_GRAPHQL_FIELDS = `
   sitetitle

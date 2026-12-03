@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getAllHomePageSlugs } from '../../lib/api';
+import { getAllHomePageSlugs } from '../../lib/contentful/api';
 import { secretMatches } from '../../lib/secret';
 
 interface WebhookBody {
