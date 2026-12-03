@@ -15,8 +15,8 @@ import { useAudioControls, playAudio } from "../../navigation/audio-utils";
  * @param {Array} props.options - Array of option objects with { value, label, content }
  * @param {string} props.defaultValue - Default selected option value
  * @param {Function} props.onChange - Callback when selection changes
- * @param {string} props.className - Additional CSS classes
- * @param {ButtonSize} props.size - Button size
+ * @param {string} [props.className] - Additional CSS classes
+ * @param {ButtonSize} [props.size] - Button size
  * @example
  * // Text layout controls with progressive disclosure
  * <ButtonGroup

@@ -15,7 +15,7 @@ import {
   MotionConfig,
 } from "motion/react";
 
-const createSpan = (content) => {
+const createSpan = (content: string) => {
   const span = document.createElement("span");
   span.textContent = content;
   return span;
@@ -30,7 +30,10 @@ const createSpan = (content) => {
  * @param {"chars"|"words"|"lines"} mode
  * @returns {{ chars?: HTMLElement[], words?: HTMLElement[], lines?: HTMLElement[] }}
  */
-export const splitText = (element, mode = "chars") => {
+export const splitText = (
+  element: HTMLElement | null,
+  mode: "chars" | "words" | "lines" = "chars"
+): { chars?: HTMLElement[]; words?: HTMLElement[]; lines?: HTMLElement[] } => {
   if (!element) return { chars: [] };
 
   const text = element.textContent ?? "";
@@ -38,8 +41,8 @@ export const splitText = (element, mode = "chars") => {
 
   if (mode === "words") {
     // Keep whitespace tokens to preserve spacing between words.
-    const tokens = text.split(/(\s+)/).filter((token) => token.length > 0);
-    const words = tokens.map((token) => {
+    const tokens = text.split(/(\s+)/).filter((token: string) => token.length > 0);
+    const words = tokens.map((token: string) => {
       const content = /\s+/.test(token) ? "\u00A0".repeat(token.length) : token;
       const span = createSpan(content);
       element.appendChild(span);
@@ -49,7 +52,7 @@ export const splitText = (element, mode = "chars") => {
   }
 
   if (mode === "lines") {
-    const lines = text.split(/\r?\n/).map((line) => {
+    const lines = text.split(/\r?\n/).map((line: string) => {
       // Use non-breaking space for empty lines to retain height.
       const span = createSpan(line.length ? line : "\u00A0");
       span.style.display = "block";

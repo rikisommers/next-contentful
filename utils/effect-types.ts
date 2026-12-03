@@ -100,102 +100,12 @@ export const ASCII_CHARACTER_SETS = {
   [EFFECT_VARIANTS.ASCII_HATCHING]: null
 };
 
-// Effect Options Configuration Maps
-export const EFFECT_OPTIONS = {
-  [EFFECT_CATEGORIES.ASCII]: {
-    pixelSize: { default: 12, min: 4, max: 32, step: 2 },
-    showBackground: { default: false },
-    contrast: { default: 100, min: 0, max: 200, step: 10 }
-  },
-
-  [EFFECT_CATEGORIES.DITHER]: {
-    colorLevels: { default: 4, min: 2, max: 16, step: 1 },
-    paperColor: { default: '#ffffff' },
-    inkColor: { default: '#000000' },
-    inverted: { default: false },
-    ditherSize: { default: 4, min: 2, max: 16, step: 1 }
-  },
-
-  [EFFECT_CATEGORIES.HALFTONE]: {
-    pixelSize: { default: 8, min: 2, max: 32, step: 2 },
-    angle: { default: 45, min: 0, max: 360, step: 15 },
-    contrast: { default: 100, min: 0, max: 200, step: 10 },
-    spread: { default: 50, min: 0, max: 100, step: 5 },
-    shape: { default: 'circle', options: ['circle', 'square', 'line'] },
-    paperColor: { default: '#ffffff' },
-    inkColor: { default: '#000000' },
-    colorMode: { default: 'mono', options: ['mono', 'color'] },
-    inverted: { default: false }
-  },
-
-  [EFFECT_CATEGORIES.LEGACY]: {
-    pixelationSize: { default: 8.0, min: 2, max: 32, step: 2 },
-    noiseIntensity: { default: 0.1, min: 0, max: 1, step: 0.05 }
-  }
-};
-
-// Theme Parameter Mapping
-export const THEME_PARAMETER_MAP = {
-  [EFFECT_CATEGORIES.ASCII]: {
-    custom: {
-      pixelSize: 'asciiSize',
-      showBackground: null,
-      contrast: null
-    },
-    preset: {
-      pixelSize: 'asciiPixelSize',
-      showBackground: 'asciiShowBackground',
-      contrast: 'asciiContrast'
-    }
-  },
-
-  [EFFECT_CATEGORIES.DITHER]: {
-    custom: {
-      colorLevels: 'ditherLevels',
-      paperColor: 'backgroundColor',
-      inkColor: 'textColor',
-      inverted: null
-    },
-    preset: {
-      colorLevels: 'ditherColorLevels',
-      paperColor: 'ditherPaperColor',
-      inkColor: 'ditherInkColor',
-      inverted: 'ditherInverted'
-    }
-  },
-
-  [EFFECT_CATEGORIES.HALFTONE]: {
-    custom: {
-      pixelSize: 'halftoneSize',
-      angle: null,
-      contrast: null,
-      spread: null,
-      shape: null,
-      paperColor: 'backgroundColor',
-      inkColor: 'textColor',
-      colorMode: null,
-      inverted: null
-    },
-    preset: {
-      pixelSize: 'halftoneDotSize',
-      angle: 'halftoneAngle',
-      contrast: 'halftoneContrast',
-      spread: 'halftoneSpread',
-      shape: 'halftoneShape',
-      paperColor: 'halftonePaperColor',
-      inkColor: 'halftoneInkColor',
-      colorMode: 'halftoneColorMode',
-      inverted: 'halftoneInverted'
-    }
-  }
-};
-
 /**
  * Determines the category of an effect
  * @param {string} effectType - The normalized effect type
  * @returns {string} - The effect category
  */
-export function getEffectCategory(effectType) {
+export function getEffectCategory(effectType?: string | null): string {
   if (effectType?.startsWith('ascii')) return EFFECT_CATEGORIES.ASCII;
   if (effectType?.startsWith('dither')) return EFFECT_CATEGORIES.DITHER;
   if (effectType?.startsWith('halftone')) return EFFECT_CATEGORIES.HALFTONE;
@@ -208,49 +118,13 @@ export function getEffectCategory(effectType) {
  * @param {Object} heroShaderEffectThemes - Theme effect mappings
  * @returns {string} - Normalized effect type
  */
-export function normalizeEffectType(effectVariant, heroShaderEffectThemes) {
+export function normalizeEffectType(
+  effectVariant?: string | null,
+  heroShaderEffectThemes?: Record<string, string>
+): string | null {
   if (!effectVariant || effectVariant === 'none') return null;
 
   const mappedFromKey = heroShaderEffectThemes?.[effectVariant];
-  const legacyMapped = LEGACY_EFFECT_MAP[effectVariant];
+  const legacyMapped = (LEGACY_EFFECT_MAP as Record<string, string | undefined>)[effectVariant];
   return legacyMapped || mappedFromKey || effectVariant;
-}
-
-/**
- * Gets effect parameters based on effect type and theme data
- * @param {string} normalizedVariant - Normalized effect variant
- * @param {string} effectType - Effect type (custom/preset)
- * @param {Object} themeData - Theme configuration object
- * @returns {Object} - Effect parameters object
- */
-export function getEffectParameters(normalizedVariant, effectType, themeData) {
-  const category = getEffectCategory(normalizedVariant);
-  const isCustomCategory = effectType === EFFECT_TYPES.CUSTOM;
-  const parameterType = isCustomCategory ? 'custom' : 'preset';
-
-  const categoryOptions = EFFECT_OPTIONS[category];
-  const parameterMap = THEME_PARAMETER_MAP[category]?.[parameterType];
-
-  if (!categoryOptions || !parameterMap) return {};
-
-  const parameters = {};
-
-  Object.keys(categoryOptions).forEach(key => {
-    const themeKey = parameterMap[key];
-    const defaultValue = categoryOptions[key].default;
-
-    if (themeKey && themeData?.[themeKey] !== undefined) {
-      parameters[key] = themeData[themeKey];
-    } else if (themeKey === null && isCustomCategory) {
-      // Custom category with null mapping uses defaults
-      parameters[key] = defaultValue;
-    } else if (themeKey && !isCustomCategory) {
-      // Preset category with fallback to default
-      parameters[key] = themeData?.[themeKey] || defaultValue;
-    } else {
-      parameters[key] = defaultValue;
-    }
-  });
-
-  return parameters;
 }

@@ -7,40 +7,6 @@ import { colorThemes } from './colors';
 import { navigationThemes } from './config/options';
 import { themeContent } from './config/defaults';
 
-// Function to get theme by key
-export function getThemeByKey(themeKey) {
-  return themes[themeKey];
-}
-
-// Function to update theme
-export function updateTheme(themeKey, updates) {
-  if (themes[themeKey]) {
-    Object.assign(themes[themeKey], updates);
-  }
-}
-
-// Function to get Leva controls for a theme
-export function getThemeLevaControls(themeKey) {
-  const theme = getThemeByKey(themeKey);
-  if (!theme) return {};
-
-  const controls = {};
-  Object.keys(theme).forEach(key => {
-    if (typeof theme[key] === 'string' && theme[key].startsWith('#')) {
-      controls[key] = { value: theme[key], onChange: (value) => updateTheme(themeKey, { [key]: value }) };
-    }
-  });
-
-  return controls;
-}
-
-export const getThemeValue = (key) => {
-  const root = document.documentElement;
-  const cssVarName = `--${key}`;
-  const value = getComputedStyle(root).getPropertyValue(cssVarName).trim();
-  return value || null;
-};
-
 export const themes = {
   light: {
     name: "light",

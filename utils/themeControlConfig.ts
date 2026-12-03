@@ -1,3 +1,4 @@
+import type { ControlGroup } from './theme-editor/types';
 import {
   pageWidthThemes,
   cursorThemes,
@@ -53,7 +54,7 @@ import {
 // audioModalOpen: soundThemes.default,
 // audioModalClose: soundThemes.default,
 
-export const themeControlConfig = {
+export const themeControlConfig: Record<string, ControlGroup> = {
 /*  Audio: {
     audioEnabled: { type: "boolean", label: "Audio" },
     audioVolume: { type: "slider", label: "Volume", min: 0, max: 1, step: 0.1 },

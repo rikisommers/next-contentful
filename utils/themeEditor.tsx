@@ -8,10 +8,21 @@ import Button, { ButtonType, ButtonSize } from "../components/base/button/button
 import { useToast } from "../components/context/toastContext";
 import { themeControlConfig } from "./themeControlConfig";
 import SelectInput from "../components/base/form/select-input";
-import { renderSection } from "./theme-editor/sections";
+import { ThemeSection } from "./theme-editor/sections";
 import { mergeWithDefaults } from "./theme-editor/theme-helpers";
+import type { ThemeEditorData } from "./theme-editor/types";
 
-export default function ThemeEditor({ customThemes }) {
+/** A theme as the editor holds it. Saved (custom) themes also carry their Contentful `sys.id`. */
+interface EditorTheme {
+  name?: string;
+  data: ThemeEditorData;
+  sys?: { id: string };
+}
+
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** Development-only theme editor panel: pick, tweak, save and delete themes. */
+export default function ThemeEditor({ customThemes }: { customThemes?: EditorTheme[] }) {
   const { currentTheme, updateTheme } = useThemeContext();
   const [themeName, setThemeName] = useState("");
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
@@ -30,7 +41,7 @@ export default function ThemeEditor({ customThemes }) {
   };
 
   // Ref use to manage live updates to currentTheme for save to CMS
-  const currentThemeRef = useRef(currentTheme);
+  const currentThemeRef = useRef<EditorTheme>(currentTheme as EditorTheme);
 
   //  Update the ref whenever currentTheme changes
   // TODO: Align theme format This needs to use dataa from custom or defaut
@@ -41,19 +52,19 @@ export default function ThemeEditor({ customThemes }) {
 
   // State for slider values
 
-  const setSingleStyleProperty = (key, value) => {
+  const setSingleStyleProperty = (key: string, value: unknown) => {
     const root = document.documentElement;
     const cssVar = `--${key.replace(/([A-Z])/g, "-$1").toLowerCase()}`;
 
     // Set the CSS variable regardless of the value type
-    root.style.setProperty(cssVar, value);
+    root.style.setProperty(cssVar, String(value));
   };
 
   // Live udates to the current theme.
   // These changes will be lost on global theme change
   // Save as custom thmeme to retain changes
   const updateThemeProp = useCallback(
-    (key, value) => {
+    (key: string, value: unknown) => {
       // This ref is used to store temp/live changes until save
       const { data, ...rest } = currentThemeRef.current; // Destructure to get data and rest
 
@@ -72,14 +83,14 @@ export default function ThemeEditor({ customThemes }) {
     [updateTheme]
   );
 
-  const handleThemeChange = (e, target) => {
+  const handleThemeChange = (e: string, target: Record<string, EditorTheme> | EditorTheme[]) => {
     const selectedThemeKey = e;
 
     // Check localStorage for saved theme data
     const localThemeData = localStorage.getItem(
       `themeData_${selectedThemeKey}`
     );
-    let selectedTheme;
+    let selectedTheme: EditorTheme | undefined;
     if (localThemeData) {
       // Use the locally saved theme data
       selectedTheme = {
@@ -89,7 +100,7 @@ export default function ThemeEditor({ customThemes }) {
     } else {
       // Fallback to static theme
       selectedTheme = Object.values(target).find(
-        (theme) => theme.data.key === selectedThemeKey
+        (theme: EditorTheme) => theme.data.key === selectedThemeKey
       );
     }
 
@@ -138,14 +149,15 @@ export default function ThemeEditor({ customThemes }) {
       // Optionally, refresh the theme list or update state here
     } catch (error) {
       console.error("Error saving theme:", error);
-      toast.showError(`Error saving theme: ${error.message}`);
+      toast.showError(`Error saving theme: ${errorMessage(error)}`);
     }
   };
 
   // Delete a theme from Contentful
   const deleteTheme = async () => {
     try {
-      const entryIdToDelete = currentThemeRef.current.sys.id; // Get the entry ID
+      const entryIdToDelete = currentThemeRef.current.sys?.id;
+      if (!entryIdToDelete) throw new Error("Only saved custom themes can be deleted"); // Get the entry ID
 
       // Use the entry ID in the URL
       const deleteResponse = await fetch(
@@ -166,7 +178,7 @@ export default function ThemeEditor({ customThemes }) {
       // Optionally refresh the theme list or update state here
     } catch (error) {
       console.error("Error deleting theme:", error);
-      toast.showError(`Error deleting theme: ${error.message}`);
+      toast.showError(`Error deleting theme: ${errorMessage(error)}`);
     }
   };
 
@@ -185,14 +197,14 @@ export default function ThemeEditor({ customThemes }) {
         body: JSON.stringify(themeToSave),
       });
       if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
         toast.showError(`Failed to save theme: ${errorData.message}`);
-        const errorData = await response.json();
         throw new Error(`Failed to save theme: ${errorData.message}`);
       }
       toast.showSuccess("Theme saved to Contentful successfully");
     } catch (error) {
-      console.error("Error saving theme to Contentful:", error.message);
-      toast.showError(`Error saving theme to Contentful: ${error.message}`);
+      console.error("Error saving theme to Contentful:", error);
+      toast.showError(`Error saving theme to Contentful: ${errorMessage(error)}`);
     }
   };
 
@@ -269,7 +281,7 @@ export default function ThemeEditor({ customThemes }) {
         <h3 className="text-md">Delete theme</h3>
 
         <form onSubmit={handleDelete} className="flex flex-col gap-3">
-          <h1>{currentThemeRef.current?.data?.key}</h1>
+          <h1>{currentTheme.data.key}</h1>
 
           <div className="flex gap-1">
             <Button
@@ -308,7 +320,7 @@ export default function ThemeEditor({ customThemes }) {
               value: key,
               label: key,
             }))}
-            onChange={(val) => handleThemeChange(val, presetThemes)}
+            onChange={(val: string) => handleThemeChange(val, presetThemes)}
           />
           {customThemes && customThemes.length > 0 && (
             <SelectInput
@@ -317,7 +329,7 @@ export default function ThemeEditor({ customThemes }) {
                 value: theme.data.key,
                 label: theme.data.key,
               }))}
-              onChange={(val) => handleThemeChange(val, customThemes)}
+              onChange={(val: string) => handleThemeChange(val, customThemes)}
             />
           )}
         </div>
@@ -366,18 +378,17 @@ export default function ThemeEditor({ customThemes }) {
           value: key,
           label: key,
         }))}
-        onChange={(val) => setActiveCategory(val, presetThemes)}
+        onChange={(val: string) => setActiveCategory(val)}
       />
 
 
       {/* Theme Controls for selected category */}
       <form className="flex flex-col gap-2 w-full">
         {activeCategory === "All"
-          ? Object.entries(themeControlConfig).map(
-              ([sectionName, sectionConfig]) =>
-                renderSection(sectionName, sectionConfig, controlCtx)
-            )
-          : renderSection(activeCategory, themeControlConfig[activeCategory], controlCtx)}
+          ? Object.entries(themeControlConfig).map(([sectionName, sectionConfig]) => (
+              <ThemeSection key={sectionName} name={sectionName} config={sectionConfig} ctx={controlCtx} />
+            ))
+          : <ThemeSection name={activeCategory} config={themeControlConfig[activeCategory]} ctx={controlCtx} />}
       </form>
 
     </div>

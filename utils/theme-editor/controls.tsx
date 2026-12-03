@@ -14,9 +14,37 @@ import PositionInputWithSpan from "../../components/base/form/position-input-wit
 import JoystickInput from "../../components/base/form/joystick-input";
 import { shouldDisplayField } from "./field-visibility";
 import { getContrastPair, getContrastLabel } from "./contrast";
+import type { ControlConfig, EditorContext, SelectOption } from "./types";
+
+interface SpanInfo {
+  key: string;
+  label: string;
+  color: string;
+  positionKey: string;
+  colSpanKey: string;
+  colSpan: number;
+  rowSpanKey: string | null;
+  rowSpan: number;
+}
+
+const toOptions = (options: unknown): SelectOption[] | null => {
+  if (Array.isArray(options)) {
+    return options.map((opt) => (typeof opt === "object" ? opt : { value: opt, label: opt }));
+  }
+  if (options && typeof options === "object") {
+    return Object.entries(options as Record<string, string>).map(([value, label]) => ({ value, label: label || value }));
+  }
+  return null;
+};
 
 // Helper to render a control based on config
-export const renderControl = (key, config, value, ctx) => {
+/** The `options` of a span control in the HeroTextPosition section. */
+const positionOption = (controlKey: string): unknown => {
+  const config = themeControlConfig.HeroTextPosition?.[controlKey];
+  return typeof config === "object" ? config.options : undefined;
+};
+
+export const renderControl = (key: string, config: ControlConfig, value: any, ctx: EditorContext) => {
   const { currentTheme, updateThemeProp } = ctx;
   // Check if this field should be displayed based on conditional logic
   if (!shouldDisplayField(key, currentTheme.data)) {
@@ -37,10 +65,10 @@ export const renderControl = (key, config, value, ctx) => {
     const isBg = key.includes('heroBgPosition');
 
     // Build spans array based on control type
-    const spans = [];
-    let editableSpanKey = null;
-    let colSpanOptions = null;
-    let rowSpanOptions = null;
+    const spans: SpanInfo[] = [];
+    let editableSpanKey: string | null = null;
+    let colSpanOptions: SelectOption[] | null = null;
+    let rowSpanOptions: SelectOption[] | null = null;
 
     if (isHeader) {
       // For header, only show text span
@@ -86,60 +114,12 @@ export const renderControl = (key, config, value, ctx) => {
       const isSubtextPosition = key.includes('heroSubTextPosition');
       if (isTextPosition) {
         editableSpanKey = 'text';
-        const colSpanConfig = themeControlConfig.HeroTextPosition?.[`heroTextColSpan${currentBreakpoint}`];
-        if (colSpanConfig && colSpanConfig.options) {
-          if (typeof colSpanConfig.options === 'object' && !Array.isArray(colSpanConfig.options)) {
-            colSpanOptions = Object.keys(colSpanConfig.options).map((optKey) => ({
-              value: optKey,
-              label: colSpanConfig.options[optKey] || optKey,
-            }));
-          } else if (Array.isArray(colSpanConfig.options)) {
-            colSpanOptions = colSpanConfig.options.map((opt) =>
-              typeof opt === "object" ? opt : { value: opt, label: opt }
-            );
-          }
-        }
-        const rowSpanConfig = themeControlConfig.HeroTextPosition?.[`heroTextRowSpan${currentBreakpoint}`];
-        if (rowSpanConfig && rowSpanConfig.options) {
-          if (typeof rowSpanConfig.options === 'object' && !Array.isArray(rowSpanConfig.options)) {
-            rowSpanOptions = Object.keys(rowSpanConfig.options).map((optKey) => ({
-              value: optKey,
-              label: rowSpanConfig.options[optKey] || optKey,
-            }));
-          } else if (Array.isArray(rowSpanConfig.options)) {
-            rowSpanOptions = rowSpanConfig.options.map((opt) =>
-              typeof opt === "object" ? opt : { value: opt, label: opt }
-            );
-          }
-        }
+        colSpanOptions = toOptions(positionOption(`heroTextColSpan${currentBreakpoint}`));
+        rowSpanOptions = toOptions(positionOption(`heroTextRowSpan${currentBreakpoint}`));
       } else if (isSubtextPosition) {
         editableSpanKey = 'subtext';
-        const colSpanConfig = themeControlConfig.HeroTextPosition?.[`heroSubTextColSpan${currentBreakpoint}`];
-        if (colSpanConfig && colSpanConfig.options) {
-          if (typeof colSpanConfig.options === 'object' && !Array.isArray(colSpanConfig.options)) {
-            colSpanOptions = Object.keys(colSpanConfig.options).map((optKey) => ({
-              value: optKey,
-              label: colSpanConfig.options[optKey] || optKey,
-            }));
-          } else if (Array.isArray(colSpanConfig.options)) {
-            colSpanOptions = colSpanConfig.options.map((opt) =>
-              typeof opt === "object" ? opt : { value: opt, label: opt }
-            );
-          }
-        }
-        const rowSpanConfig = themeControlConfig.HeroTextPosition?.[`heroSubTextRowSpan${currentBreakpoint}`];
-        if (rowSpanConfig && rowSpanConfig.options) {
-          if (typeof rowSpanConfig.options === 'object' && !Array.isArray(rowSpanConfig.options)) {
-            rowSpanOptions = Object.keys(rowSpanConfig.options).map((optKey) => ({
-              value: optKey,
-              label: rowSpanConfig.options[optKey] || optKey,
-            }));
-          } else if (Array.isArray(rowSpanConfig.options)) {
-            rowSpanOptions = rowSpanConfig.options.map((opt) =>
-              typeof opt === "object" ? opt : { value: opt, label: opt }
-            );
-          }
-        }
+        colSpanOptions = toOptions(positionOption(`heroSubTextColSpan${currentBreakpoint}`));
+        rowSpanOptions = toOptions(positionOption(`heroSubTextRowSpan${currentBreakpoint}`));
       }
     } else if (isBg) {
       // For bg, show bg span with text/subtext spans for reference
@@ -182,34 +162,8 @@ export const renderControl = (key, config, value, ctx) => {
       });
       // Make bg colspan and rowspan editable
       editableSpanKey = 'bg';
-      const colSpanConfig = themeControlConfig.HeroTextPosition?.[`heroBgColSpan${currentBreakpoint}`];
-      if (colSpanConfig && colSpanConfig.options) {
-        // Convert options to array format if needed
-        if (typeof colSpanConfig.options === 'object' && !Array.isArray(colSpanConfig.options)) {
-          colSpanOptions = Object.keys(colSpanConfig.options).map((optKey) => ({
-            value: optKey,
-            label: colSpanConfig.options[optKey] || optKey,
-          }));
-        } else if (Array.isArray(colSpanConfig.options)) {
-          colSpanOptions = colSpanConfig.options.map((opt) =>
-            typeof opt === "object" ? opt : { value: opt, label: opt }
-          );
-        }
-      }
-      const rowSpanConfig = themeControlConfig.HeroTextPosition?.[`heroBgRowSpan${currentBreakpoint}`];
-      if (rowSpanConfig && rowSpanConfig.options) {
-        // Convert options to array format if needed
-        if (typeof rowSpanConfig.options === 'object' && !Array.isArray(rowSpanConfig.options)) {
-          rowSpanOptions = Object.keys(rowSpanConfig.options).map((optKey) => ({
-            value: optKey,
-            label: rowSpanConfig.options[optKey] || optKey,
-          }));
-        } else if (Array.isArray(rowSpanConfig.options)) {
-          rowSpanOptions = rowSpanConfig.options.map((opt) =>
-            typeof opt === "object" ? opt : { value: opt, label: opt }
-          );
-        }
-      }
+      colSpanOptions = toOptions(positionOption(`heroBgColSpan${currentBreakpoint}`));
+      rowSpanOptions = toOptions(positionOption(`heroBgRowSpan${currentBreakpoint}`));
     }
 
     return (
@@ -218,13 +172,13 @@ export const renderControl = (key, config, value, ctx) => {
         label={config.label}
         value={value ?? ((positionOptions && positionOptions[0]) || "")}
         options={positionOptions || []}
-        onChange={(val) => updateThemeProp(key, val)}
+        onChange={(val: unknown) => updateThemeProp(key, val)}
         currentTheme={currentTheme}
         spans={spans}
         currentBreakpoint={currentBreakpoint}
         componentType={isHeader ? 'header' : 'hero'}
-        onColSpanChange={editableSpanKey && colSpanOptions ? (spanKey, val) => {
-          let colSpanKey;
+        onColSpanChange={editableSpanKey && colSpanOptions ? (spanKey: string, val: unknown) => {
+          let colSpanKey: string | undefined;
           if (spanKey === 'bg') {
             colSpanKey = `heroBgColSpan${currentBreakpoint}`;
           } else if (spanKey === 'text') {
@@ -247,8 +201,8 @@ export const renderControl = (key, config, value, ctx) => {
           }
           return null;
         })() : null}
-        onRowSpanChange={editableSpanKey && rowSpanOptions ? (spanKey, val) => {
-          let rowSpanKey;
+        onRowSpanChange={editableSpanKey && rowSpanOptions ? (spanKey: string, val: unknown) => {
+          let rowSpanKey: string | undefined;
           if (spanKey === 'bg') {
             rowSpanKey = `heroBgRowSpan${currentBreakpoint}`;
           } else if (spanKey === 'text') {
@@ -282,14 +236,14 @@ export const renderControl = (key, config, value, ctx) => {
           key={key}
           label={config.label}
           value={value ?? ""}
-          onChange={(val) => updateThemeProp(key, val)}
+          onChange={(val: unknown) => updateThemeProp(key, val)}
         />
       );
     case "select":
       // options can be array or object
       let options = config.options;
       if (key === 'effectVariant') {
-        const effectCategoryMap = {
+        const effectCategoryMap: Record<string, string[]> = {
           custom: [
             'halftone_dots',
             'halftone_ascii',
@@ -336,9 +290,10 @@ export const renderControl = (key, config, value, ctx) => {
           options = { none: 'none' };
         } else {
           const allowedKeys = effectCategoryMap[selectedType] || [];
-          options = allowedKeys.reduce((acc, keyName) => {
-            if (heroShaderEffectThemes[keyName]) {
-              acc[keyName] = heroShaderEffectThemes[keyName];
+          const effects = heroShaderEffectThemes as Record<string, string>;
+          options = allowedKeys.reduce<Record<string, string>>((acc, keyName) => {
+            if (effects[keyName]) {
+              acc[keyName] = effects[keyName];
             }
             return acc;
           }, {});
@@ -360,7 +315,7 @@ export const renderControl = (key, config, value, ctx) => {
           label={config.label}
           value={value ?? ((options && options[0]?.value) || "")}
           options={options || []}
-          onChange={(val) => updateThemeProp(key, val)}
+          onChange={(val: unknown) => updateThemeProp(key, val)}
         />
       );
     case "position":
@@ -379,7 +334,7 @@ export const renderControl = (key, config, value, ctx) => {
           label={config.label}
           value={value ?? ((positionOptions && positionOptions[0]) || "")}
           options={positionOptions || []}
-          onChange={(val) => updateThemeProp(key, val)}
+          onChange={(val: unknown) => updateThemeProp(key, val)}
         />
       );
     case "boolean":
@@ -388,7 +343,7 @@ export const renderControl = (key, config, value, ctx) => {
           key={key}
           label={config.label}
           checked={!!value}
-          onChange={(val) => updateThemeProp(key, val)}
+          onChange={(val: unknown) => updateThemeProp(key, val)}
         />
       );
     case "color":
@@ -397,7 +352,7 @@ export const renderControl = (key, config, value, ctx) => {
           key={key}
           label={config.label}
           value={value ?? "#000000"}
-          onChange={(val) => updateThemeProp(key, val)}
+          onChange={(val: unknown) => updateThemeProp(key, val)}
           contrastAgainst={getContrastPair(key, currentTheme)}
           contrastLabel={getContrastLabel(key)}
         />
@@ -412,7 +367,7 @@ export const renderControl = (key, config, value, ctx) => {
             min={config.min}
             max={config.max}
             step={config.step}
-            onChange={(val) => updateThemeProp(key, val)}
+            onChange={(val: unknown) => updateThemeProp(key, val)}
             className="my-slider"
           />
         </>
@@ -423,7 +378,7 @@ export const renderControl = (key, config, value, ctx) => {
           key={key}
           label={config.label}
           value={typeof value === "object" && value ? value : { x: 50, y: 50 }}
-          onChange={(val) => updateThemeProp(key, val)}
+          onChange={(val: unknown) => updateThemeProp(key, val)}
         />
       );
     case "display":

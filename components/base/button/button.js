@@ -12,12 +12,11 @@ import { useThemeContext } from "../../context/themeContext";
  * @component
  * @category buttons
  * @param {Object} props - Component props
- * @param {string} props.label - Button text
- * @param {Function} props.click - Click handler function
- * @param {ButtonType} props.type - Button style type (DEFAULT, PRIMARY, SECONDARY, TRANSPARENT)
- * @param {ButtonSound} props.sound - Sound effect type (CLICK, ON, OFF)
- * @param {React.ReactNode} props.children - Child elements
- * @param {ButtonSize} props.size - Button size (SM, MD, LG)
+ * @param {string} [props.label] - Button text
+ * @param {() => void} [props.onClick] - Click handler
+ * @param {string} [props.type] - Button style type (DEFAULT, PRIMARY, SECONDARY, TRANSPARENT)
+ * @param {React.ReactNode} [props.children] - Child elements
+ * @param {string} [props.size] - Button size (SM, MD, LG)
  * @example
  * // Default button with click sound
  * <Button 

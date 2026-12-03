@@ -17,7 +17,28 @@ const hexToRgb = (hex) => {
   return { r, g, b };
 };
 
-// Span configuration type: { key: string, label: string, color: string, positionKey: string, colSpanKey: string, colSpan: number }
+/**
+ * Grid position picker that also shows the hero or header text spans.
+ * @param {Object} props
+ * @param {string} props.label
+ * @param {string} props.value - Position as "row-col"
+ * @param {(value: string) => void} props.onChange
+ * @param {string[]} [props.options]
+ * @param {number} [props.gridCols]
+ * @param {number} [props.gridRows]
+ * @param {string} [props.id]
+ * @param {Array<{key: string, label: string, color: string, positionKey: string, colSpanKey: string, colSpan: number, rowSpanKey: string | null, rowSpan: number}>} [props.spans]
+ * @param {Object | null} [props.currentTheme]
+ * @param {string} [props.currentBreakpoint]
+ * @param {'hero' | 'header'} [props.componentType]
+ * @param {((spanKey: string, value: unknown) => void) | null} [props.onColSpanChange]
+ * @param {Array<{value: string, label: string}> | null} [props.colSpanOptions]
+ * @param {unknown} [props.colSpanValue]
+ * @param {((spanKey: string, value: unknown) => void) | null} [props.onRowSpanChange]
+ * @param {Array<{value: string, label: string}> | null} [props.rowSpanOptions]
+ * @param {unknown} [props.rowSpanValue]
+ * @param {string | null} [props.editableSpanKey] - Which span's col/row span is editable
+ */
 export default function PositionInputWithSpan({
   label,
   value,

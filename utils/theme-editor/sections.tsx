@@ -2,14 +2,15 @@
 import React from "react";
 import ButtonGroup from "../../components/base/form/button-group";
 import { renderControl } from "./controls";
+import type { ControlGroup, EditorContext } from "./types";
 
 // Helper to render individual controls
-export const renderControlGroup = (controls, ctx) => {
+export const renderControlGroup = (controls: ControlGroup, ctx: EditorContext) => {
   const { currentTheme } = ctx;
   return (
     <div className="flex flex-col gap-2">
       {Object.entries(controls).map(([key, config]) => {
-        if (!config) return null; // Guard against undefined config
+        if (!config || typeof config === "string") return null; // Skip notes and missing configs
         if (config.isFolder) {
           return renderSection(key, config, ctx);
         }
@@ -20,7 +21,7 @@ export const renderControlGroup = (controls, ctx) => {
 };
 
 // Helper to render a section
-export const renderSection = (sectionName, sectionConfig, ctx) => {
+export const renderSection = (sectionName: string, sectionConfig: ControlGroup | undefined, ctx: EditorContext): React.ReactNode => {
   const { currentTheme } = ctx;
   if (!sectionConfig) return null; // Guard for undefined/null
 
@@ -242,6 +243,7 @@ export const renderSection = (sectionName, sectionConfig, ctx) => {
       </legend>
       <div className="flex flex-col gap-2">
         {Object.entries(sectionConfig).map(([key, config]) => {
+          if (typeof config === "string") return null; // `_description` note
           if (!config) {
             console.warn(`Missing config for key: ${key} in section: ${sectionName}`);
             return null; // Guard against undefined config
@@ -256,3 +258,8 @@ export const renderSection = (sectionName, sectionConfig, ctx) => {
     </fieldset>
   );
 };
+
+/** A theme-editor section as a component, so the editor's context is passed as a prop. */
+export function ThemeSection({ name, config, ctx }: { name: string; config: ControlGroup | undefined; ctx: EditorContext }) {
+  return <>{renderSection(name, config, ctx)}</>;
+}
