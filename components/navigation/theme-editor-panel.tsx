@@ -35,8 +35,8 @@ export default function ThemeEditorPanel({ customThemes, onClose, ref }: ThemeEd
               Configure site theme settings including colors, typography, and
               layout options
             </p>
-            {/* Button renders neither className nor aria-label, so none are passed. */}
             <Button
+              aria-label="Close theme editor"
               type={ButtonType.SECONDARY}
               size={ButtonSize.SM}
               onClick={onClose}

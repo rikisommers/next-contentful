@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "../../../utils/motion";
 import { useAudioControls, playAudio } from "../../navigation/audio-utils";
 import { ButtonType, ButtonSound, ButtonSize, type ButtonTypeValue, type ButtonSizeValue } from "./button.util";
@@ -56,12 +57,31 @@ import { useThemeContext } from "../../context/themeContext";
 export interface ButtonProps {
   label?: string;
   onClick?: () => void;
+  /** Renders a link styled as a button instead of a `<button>`. */
+  href?: string;
+  /** Visual style, not the HTML type: the element is always `type="button"`. */
   type?: ButtonTypeValue | string;
   size?: ButtonSizeValue | string;
   children?: React.ReactNode;
+  /** Accessible name; required when the button has only an icon. */
+  'aria-label'?: string;
+  className?: string;
+  disabled?: boolean;
 }
 
-const Button = ({ label, onClick, type = ButtonType.DEFAULT, children, size = ButtonSize.MD }: ButtonProps) => {
+const MotionLink = motion.create(Link);
+
+const Button = ({
+  label,
+  onClick,
+  href,
+  type = ButtonType.DEFAULT,
+  children,
+  size = ButtonSize.MD,
+  'aria-label': ariaLabel,
+  className = '',
+  disabled,
+}: ButtonProps) => {
 
   const { currentTheme } = useThemeContext();
   const sound = String(currentTheme?.data?.audioPrimaryButton || "click");
@@ -100,7 +120,7 @@ const Button = ({ label, onClick, type = ButtonType.DEFAULT, children, size = Bu
   };
 
   const getButtonClasses = (size: string) => {
-    const baseClasses = 'flex relative items-center rounded-lg cursor-pointer uppercase';
+    const baseClasses = 'flex relative items-center rounded-lg cursor-pointer uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50';
     const sizeClasses: Record<string, string> = {
       [ButtonSize.SM]: 'text-xs px-2 py-1',
       [ButtonSize.MD]: 'text-sm px-3 py-2',
@@ -126,15 +146,30 @@ const Button = ({ label, onClick, type = ButtonType.DEFAULT, children, size = Bu
     }
   };
 
+  const classes = `${getButtonClasses(size)} ${className}`.trim();
+  const style = getButtonTheme(type);
+
+  if (href) {
+    return (
+      <MotionLink href={href} onClick={handleClick} className={classes} style={style} aria-label={ariaLabel}>
+        {label}
+        {children}
+      </MotionLink>
+    );
+  }
+
   return (
-    <motion.div
+    <motion.button
+      type="button"
       onClick={handleClick}
-      className={getButtonClasses(size)}
-      style={getButtonTheme(type)}
+      className={classes}
+      style={style}
+      aria-label={ariaLabel}
+      disabled={disabled}
     >
       {label}
       {children}
-    </motion.div>
+    </motion.button>
   );
 };
 
