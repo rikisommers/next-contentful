@@ -2,6 +2,13 @@
 
 import { motion } from "../../utils/motion";
 
+/**
+ * @param {Object} props
+ * @param {import("react").ReactNode} [props.icon] - Shown at rest, fades out on hover
+ * @param {import("react").ReactNode} props.text - Slides in on hover
+ * @param {boolean} [props.isHover] - Whether the hover state is active
+ * @param {string} [props.className]
+ */
 export default function TextAnimSwap({ icon, text, isHover, className = "" }) {
   return (
     <motion.div 

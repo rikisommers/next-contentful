@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import PropTypes from "prop-types";
 import { motion, AnimatePresence } from "../../../utils/motion";
-import { ButtonSize } from "../button/button.util";
+import { ButtonSize, type ButtonSizeValue } from "../button/button.util";
 import { useThemeContext } from "../../context/themeContext";
 import { useAudioControls, playAudio } from "../../navigation/audio-utils";
 
@@ -29,21 +28,35 @@ import { useAudioControls, playAudio } from "../../navigation/audio-utils";
  *   onChange={(value) => console.log('Selected:', value)}
  * />
  */
-const ButtonGroup = ({ 
-  options = [], 
-  defaultValue, 
-  onChange, 
-  className = "", 
-  size = ButtonSize.SM 
-}) => {
+export interface ButtonGroupOption {
+  value: string;
+  label: React.ReactNode;
+  content?: React.ReactNode;
+}
+
+interface ButtonGroupProps {
+  options?: ButtonGroupOption[];
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  className?: string;
+  size?: ButtonSizeValue | string;
+}
+
+const ButtonGroup = ({
+  options = [],
+  defaultValue,
+  onChange,
+  className = "",
+  size = ButtonSize.SM,
+}: ButtonGroupProps) => {
   const { currentTheme } = useThemeContext();
   const { audioRefs } = useAudioControls();
-  const sound = currentTheme?.data?.audioSecondaryButton || 'click';
+  const sound = String(currentTheme?.data?.audioSecondaryButton || "click");
 
   const [selectedValue, setSelectedValue] = useState(defaultValue || options[0]?.value);
 
-  const getSound = (soundName) => {
-    const audioRef = audioRefs[soundName];
+  const getSound = (soundName: string) => {
+    const audioRef = (audioRefs as Record<string, unknown>)[soundName];
     if (audioRef) {
       playAudio(
         audioRef, 
@@ -53,7 +66,7 @@ const ButtonGroup = ({
     }
   };
 
-  const handleOptionClick = (value) => {
+  const handleOptionClick = (value: string) => {
     getSound(sound);
     setSelectedValue(value);
     if (onChange) {
@@ -61,9 +74,9 @@ const ButtonGroup = ({
     }
   };
 
-  const getButtonClasses = (isSelected) => {
+  const getButtonClasses = (isSelected: boolean) => {
     const baseClasses = 'flex relative items-center justify-center cursor-pointer transition-all duration-200 border';
-    const sizeClasses = {
+    const sizeClasses: Record<string, string> = {
       [ButtonSize.SM]: 'text-xs px-2 py-1',
       [ButtonSize.MD]: 'text-sm px-3 py-2',
       [ButtonSize.LG]: 'text-base px-4 py-3'
@@ -76,19 +89,19 @@ const ButtonGroup = ({
     return `${baseClasses} ${sizeClasses[size] || sizeClasses[ButtonSize.SM]} ${stateClasses}`;
   };
 
-  const getFirstButtonClasses = (isSelected) => {
+  const getFirstButtonClasses = (isSelected: boolean) => {
     return `${getButtonClasses(isSelected)} rounded-l-lg border-r-0`;
   };
 
-  const getMiddleButtonClasses = (isSelected) => {
+  const getMiddleButtonClasses = (isSelected: boolean) => {
     return `${getButtonClasses(isSelected)} border-r-0`;
   };
 
-  const getLastButtonClasses = (isSelected) => {
+  const getLastButtonClasses = (isSelected: boolean) => {
     return `${getButtonClasses(isSelected)} rounded-r-lg`;
   };
 
-  const getButtonClassesForIndex = (index, isSelected) => {
+  const getButtonClassesForIndex = (index: number, isSelected: boolean) => {
     if (options.length === 1) {
       return `${getButtonClasses(isSelected)} rounded-lg`;
     }
@@ -142,20 +155,6 @@ const ButtonGroup = ({
       </AnimatePresence>
     </div>
   );
-};
-
-ButtonGroup.propTypes = {
-  options: PropTypes.arrayOf(
-    PropTypes.shape({
-      value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired,
-      content: PropTypes.node
-    })
-  ).isRequired,
-  defaultValue: PropTypes.string,
-  onChange: PropTypes.func,
-  className: PropTypes.string,
-  size: PropTypes.oneOf(Object.values(ButtonSize))
 };
 
 export default ButtonGroup;

@@ -1,6 +1,12 @@
 import React from "react";
 
-export default function CheckboxInput({ label, checked, onChange, ...props }) {
+type CheckboxInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "checked"> & {
+  label?: string;
+  checked?: boolean;
+  onChange: (checked: boolean) => void;
+};
+
+export default function CheckboxInput({ label, checked, onChange, ...props }: CheckboxInputProps) {
   return (
     <label  className="flex items-center gap-2">
       {label && <span className="text-xs">{label}</span>}

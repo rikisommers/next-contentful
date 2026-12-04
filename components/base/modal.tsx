@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "../../utils/motion";
+import type { Variants } from "motion/react";
 import Close from "../base/close";
 
 export const ModalDirection = {
@@ -8,7 +9,7 @@ export const ModalDirection = {
   TOP: "top",
   BOTTOM: "bottom",
   ORIGIN: "origin",
-};
+} as const;
 
 export const ModalWidth = {
   FULL: "full",
@@ -16,7 +17,7 @@ export const ModalWidth = {
   THIRD: "1/3",
   QUARTER: "1/4",
   PANEL_SM: "panel-sm",
-};
+} as const;
 
 export const ModalPosition = {
   TOP_LEFT: "top-left",
@@ -24,7 +25,18 @@ export const ModalPosition = {
   BOTTOM_LEFT: "bottom-left",
   BOTTOM_RIGHT: "bottom-right",
   CENTER: "center",
-};
+} as const;
+
+interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  children?: React.ReactNode;
+  direction?: string;
+  width?: string;
+  position?: string;
+  bodyClass?: string;
+  ariaLabel?: string;
+}
 
 const Modal = ({
   isOpen,
@@ -35,7 +47,7 @@ const Modal = ({
   position = ModalPosition.BOTTOM_RIGHT,
   bodyClass = "modal-active",
   ariaLabel = "Modal dialog",
-}) => {
+}: ModalProps) => {
   useEffect(() => {
     if (isOpen && bodyClass) {
       document.body.classList.add(bodyClass);
@@ -47,7 +59,7 @@ const Modal = ({
     };
   }, [isOpen, bodyClass]);
 
-  const directionVariants = {
+  const directionVariants: Record<string, Variants> = {
     [ModalDirection.LEFT]: {
       initial: { x: "-100%", opacity: 1 },
       animate: { x: 0, opacity: 1 },
@@ -77,7 +89,7 @@ const Modal = ({
 
   const selectedVariant = directionVariants[direction] || directionVariants[ModalDirection.RIGHT];
 
-  const widthClasses = {
+  const widthClasses: Record<string, string> = {
     [ModalWidth.FULL]: "w-full",
     [ModalWidth.HALF]: "w-1/2",
     [ModalWidth.THIRD]: "w-1/3",
@@ -85,7 +97,7 @@ const Modal = ({
     [ModalWidth.PANEL_SM]: "w-80",
   };
 
-  const positionClasses = {
+  const positionClasses: Record<string, string> = {
     [ModalPosition.TOP_LEFT]: "top-0 left-0",
     [ModalPosition.TOP_RIGHT]: "top-0 right-0",
     [ModalPosition.BOTTOM_LEFT]: "bottom-0 left-0",

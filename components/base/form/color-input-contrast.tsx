@@ -1,5 +1,4 @@
 import React, { useMemo } from "react";
-import PropTypes from "prop-types";
 import { checkColorContrast } from "../../utils/accessibility-helper";
 
 /**
@@ -41,6 +40,12 @@ export default function ColorInputContrast({
   contrastAgainst,
   contrastLabel,
   ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> & {
+  label?: string;
+  value?: string;
+  onChange: (value: string) => void;
+  contrastAgainst?: string;
+  contrastLabel?: string;
 }) {
   const contrastResult = useMemo(() => {
     if (!contrastAgainst || !value) return null;
@@ -107,16 +112,3 @@ export default function ColorInputContrast({
     </label>
   );
 }
-
-ColorInputContrast.propTypes = {
-  /** Input label text */
-  label: PropTypes.string,
-  /** Current hex color value */
-  value: PropTypes.string.isRequired,
-  /** Callback when color changes */
-  onChange: PropTypes.func.isRequired,
-  /** Hex color to check contrast against */
-  contrastAgainst: PropTypes.string,
-  /** Label for the contrast pairing */
-  contrastLabel: PropTypes.string,
-};

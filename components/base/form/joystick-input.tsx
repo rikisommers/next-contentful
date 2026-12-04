@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef, useCallback } from "react";
-import PropTypes from "prop-types";
 
 /**
  * Joystick control for 2D position input (x, y coordinates from 0-100)
@@ -19,23 +18,35 @@ import PropTypes from "prop-types";
  *   onChange={(position) => console.log(position)}
  * />
  */
+export interface JoystickPosition {
+  x: number;
+  y: number;
+}
+
+interface JoystickInputProps {
+  label?: string;
+  value?: JoystickPosition;
+  onChange?: (value: JoystickPosition) => void;
+  className?: string;
+}
+
 const JoystickInput = ({
   label,
   value = { x: 50, y: 50 },
   onChange,
-  className = ""
-}) => {
+  className = "",
+}: JoystickInputProps) => {
   const [isDragging, setIsDragging] = useState(false);
-  const containerRef = useRef(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // Convert pixel position to percentage
-  const getPercentagePosition = useCallback((pixelX, pixelY, containerRect) => {
+  const getPercentagePosition = useCallback((pixelX: number, pixelY: number, containerRect: DOMRect) => {
     const x = Math.max(0, Math.min(100, (pixelX / containerRect.width) * 100));
     const y = Math.max(0, Math.min(100, (pixelY / containerRect.height) * 100));
     return { x: Math.round(x), y: Math.round(y) };
   }, []);
 
-  const handleMouseDown = useCallback((e) => {
+  const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(true);
 
@@ -50,7 +61,7 @@ const JoystickInput = ({
     onChange?.(newPosition);
   }, [onChange, getPercentagePosition]);
 
-  const handleMouseMove = useCallback((e) => {
+  const handleMouseMove = useCallback((e: MouseEvent) => {
     if (!isDragging) return;
 
     const container = containerRef.current;
@@ -126,16 +137,6 @@ const JoystickInput = ({
       </div>
     </div>
   );
-};
-
-JoystickInput.propTypes = {
-  label: PropTypes.string,
-  value: PropTypes.shape({
-    x: PropTypes.number.isRequired,
-    y: PropTypes.number.isRequired
-  }),
-  onChange: PropTypes.func,
-  className: PropTypes.string
 };
 
 export default JoystickInput;

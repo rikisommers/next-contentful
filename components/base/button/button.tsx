@@ -2,9 +2,8 @@
 
 import React from "react";
 import { motion } from "../../../utils/motion";
-import PropTypes from "prop-types";
 import { useAudioControls, playAudio } from "../../navigation/audio-utils";
-import { ButtonType, ButtonSound, ButtonSize } from "./button.util";
+import { ButtonType, ButtonSound, ButtonSize, type ButtonTypeValue, type ButtonSizeValue } from "./button.util";
 import { useThemeContext } from "../../context/themeContext";
 
 /**
@@ -54,15 +53,23 @@ import { useThemeContext } from "../../context/themeContext";
  *   <span>🚀 Launch App</span>
  * </Button>
  */
-const Button = ({ label, onClick, type = ButtonType.DEFAULT, children, size = ButtonSize.MD }) => {
+export interface ButtonProps {
+  label?: string;
+  onClick?: () => void;
+  type?: ButtonTypeValue | string;
+  size?: ButtonSizeValue | string;
+  children?: React.ReactNode;
+}
+
+const Button = ({ label, onClick, type = ButtonType.DEFAULT, children, size = ButtonSize.MD }: ButtonProps) => {
 
   const { currentTheme } = useThemeContext();
-  const sound = currentTheme?.data?.audioPrimaryButton || 'click';
+  const sound = String(currentTheme?.data?.audioPrimaryButton || "click");
 
   const { audioRefs } = useAudioControls();
 
   // Determine button style based on type
-  const getButtonTheme = (type) => {
+  const getButtonTheme = (type: string) => {
     switch (type) {
       case ButtonType.DEFAULT:
         return {
@@ -92,18 +99,17 @@ const Button = ({ label, onClick, type = ButtonType.DEFAULT, children, size = Bu
     }
   };
 
-  const getButtonClasses = (size) => {
+  const getButtonClasses = (size: string) => {
     const baseClasses = 'flex relative items-center rounded-lg cursor-pointer uppercase';
-    const sizeClasses = {
+    const sizeClasses: Record<string, string> = {
       [ButtonSize.SM]: 'text-xs px-2 py-1',
       [ButtonSize.MD]: 'text-sm px-3 py-2',
       [ButtonSize.LG]: 'text-base px-4 py-3'
     };
     return `${baseClasses} ${sizeClasses[size] || sizeClasses[ButtonSize.MD]}`;
   };
-  const getSound = (soundName) => {
-    // Use the public playAudio function directly
-    const audioRef = audioRefs[soundName];
+  const getSound = (soundName: string) => {
+    const audioRef = (audioRefs as Record<string, unknown>)[soundName];
     if (audioRef) {
       playAudio(
         audioRef, 
@@ -130,15 +136,6 @@ const Button = ({ label, onClick, type = ButtonType.DEFAULT, children, size = Bu
       {children}
     </motion.div>
   );
-};
-
-// Define prop types
-Button.propTypes = {
-  label: PropTypes.string,
-  onClick: PropTypes.func,
-  type: PropTypes.oneOf(Object.values(ButtonType)),
-  sound: PropTypes.oneOf(Object.values(ButtonSound)),
-  size: PropTypes.oneOf(Object.values(ButtonSize)),
 };
 
 export default Button;

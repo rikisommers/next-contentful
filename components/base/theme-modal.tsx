@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
 /**
  * Modal dialog for saving theme with a custom name
@@ -18,7 +17,13 @@ import PropTypes from 'prop-types';
  *   onSubmit={(name) => saveTheme(name)}
  * />
  */
-const ThemeModal = ({ isOpen, onClose, onSubmit }) => {
+interface ThemeModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (themeName: string) => void;
+}
+
+const ThemeModal = ({ isOpen, onClose, onSubmit }: ThemeModalProps) => {
   const [themeName, setThemeName] = React.useState('');
 
   const handleSubmit = () => {
@@ -26,7 +31,7 @@ const ThemeModal = ({ isOpen, onClose, onSubmit }) => {
     onClose();
   };
 
-  const handleKeyDown = (e) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') handleSubmit();
     if (e.key === 'Escape') onClose();
   };
@@ -64,15 +69,6 @@ const ThemeModal = ({ isOpen, onClose, onSubmit }) => {
       </div>
     </div>
   );
-};
-
-ThemeModal.propTypes = {
-  /** Whether the modal is visible */
-  isOpen: PropTypes.bool.isRequired,
-  /** Callback to close the modal */
-  onClose: PropTypes.func.isRequired,
-  /** Callback with theme name string on save */
-  onSubmit: PropTypes.func.isRequired,
 };
 
 export default ThemeModal;

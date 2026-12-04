@@ -1,6 +1,12 @@
 import React from "react";
 
-export default function ColorInput({ label, value, onChange, ...props }) {
+type ColorInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> & {
+  label?: string;
+  value?: string;
+  onChange: (value: string) => void;
+};
+
+export default function ColorInput({ label, value, onChange, ...props }: ColorInputProps) {
   return (
     <label  className="grid grid-cols-[1fr_100px] items-center justify-between gap-2">
       {label && <span className="flex-grow text-xs">{label}</span>}

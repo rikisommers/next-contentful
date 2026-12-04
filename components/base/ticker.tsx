@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
 /**
  * Animated ticker tape component for displaying scrolling text
@@ -28,7 +27,14 @@ import PropTypes from 'prop-types';
  *   repetitions={6}
  * />
  */
-export default function Ticker({ text, className = '', speed = 20, repetitions = 4 }) {
+interface TickerProps {
+  text: string;
+  className?: string;
+  speed?: number;
+  repetitions?: number;
+}
+
+export default function Ticker({ text, className = "", speed = 20, repetitions = 4 }: TickerProps) {
   if (!text) return null;
 
   const repeatedText = Array(repetitions)
@@ -50,14 +56,3 @@ export default function Ticker({ text, className = '', speed = 20, repetitions =
     </div>
   );
 }
-
-Ticker.propTypes = {
-  /** Text content to scroll in the ticker */
-  text: PropTypes.string.isRequired,
-  /** Additional CSS classes for the container */
-  className: PropTypes.string,
-  /** Animation duration in seconds */
-  speed: PropTypes.number,
-  /** Number of times to repeat the text */
-  repetitions: PropTypes.number,
-};

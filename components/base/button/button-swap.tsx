@@ -2,9 +2,8 @@
 
 import React, {useState} from "react";
 import { motion } from "../../../utils/motion";
-import PropTypes from "prop-types";
 import { useAudioControls } from "../../navigation/audio-utils";
-import { ButtonType, ButtonSound } from "./button.util";
+import { ButtonType, ButtonSound, type ButtonTypeValue, type ButtonSoundValue } from "./button.util";
 import TextAnimSwap from "../../motion/text-anim-swap";
 
 /**
@@ -53,7 +52,15 @@ import TextAnimSwap from "../../motion/text-anim-swap";
  * />
  */
 
-const ButtonSwap = ({ label, click, sound }) => {
+interface Props {
+  label?: string;
+  click?: () => void;
+  type?: ButtonTypeValue | string;
+  sound?: ButtonSoundValue | string;
+}
+
+
+const ButtonSwap = ({ label, click, sound }: Props) => {
   const { 
     playClick, 
     playBeepOn, 
@@ -65,7 +72,7 @@ const ButtonSwap = ({ label, click, sound }) => {
   // Determine button style based on type
  
   
-  const getButtonAudio = (sound) => {
+  const getButtonAudio = (sound?: string) => {
     switch (sound) {
       case ButtonSound.ON:
         return playBeepOn();
@@ -99,18 +106,11 @@ const ButtonSwap = ({ label, click, sound }) => {
       }}
     >
     
-           <TextAnimSwap text={label} trigger={trigger}/>
+           <TextAnimSwap icon={label} text={label} isHover={trigger} />
     </motion.div>
 
 
   );
-};
-
-// Define prop types
-ButtonSwap.propTypes = {
-  label: PropTypes.string,
-  click: PropTypes.func,
-  sound: PropTypes.oneOf(Object.values(ButtonSound))
 };
 
 export default ButtonSwap;
