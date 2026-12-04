@@ -20,7 +20,7 @@ const Layout = ({ children }: { children?: React.ReactNode }) => {
         <SpeedInsights />
         {cursor === "dot" && <CursorDot />}
         {cursor === "gabriel" && <CursorGabriel />}
-        {cursor === "cta" && <CursorCta content="Hello" />}
+        {cursor === "cta" && <CursorCta />}
         <main id="main-content" role="main">
           {children}
         </main>

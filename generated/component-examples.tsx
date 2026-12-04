@@ -30,7 +30,6 @@ import { TextAnimRandom } from '../components/motion/text-anim-random';
 import { TextAnimWordMask } from '../components/motion/text-anim-word-mask';
 import Link from 'next/link';
 import { withDeclarativeAudio } from '../components/audio/audio-trigger';
-import PostTile from '../components/tile/post-tile';
 
 // Define button enums
 const ButtonType = {
@@ -47,7 +46,7 @@ const ButtonSound = {
 };
 
 // Define HOC components
-const AudioPostTile = withDeclarativeAudio(PostTile);
+const AudioPostTile = withDeclarativeAudio(PostTileTextBasic);
 
 interface GridTileProps {
   post: { slug: string };

@@ -103,20 +103,6 @@ export default function NavBarAwwwardsGlass({
           </Link>
         ))}
       </div>
-      <motion.div
-        className="flex relative items-center px-3 py-3 text-xs uppercase bg-[var(--surface-2)] rounded-lg border cursor-pointer"
-        style={{
-          color: "var(--text-color)",
-          borderColor: "var(--text-color)",
-          writingMode:
-            currentTheme.data.navPosition === "leftCenter" ||
-            currentTheme.data.navPosition === "rightCenter"
-              ? "vertical-rl"
-              : "horizontal-tb",
-        }}
-      >
-        Contact
-      </motion.div>
     </div>
   );
 }

@@ -114,20 +114,6 @@ export default function NavBarAwwwards({
         </Link>
       ))}
 
-      <motion.div
-        className="flex relative items-center px-3 py-3 text-xs uppercase rounded-lg cursor-pointer"
-        style={{
-          color: "var(--text-color)",
-          writingMode:
-            currentTheme.data.navPosition === "leftCenter" ||
-            currentTheme.data.navPosition === "rightCenter"
-              ? "vertical-rl"
-              : "horizontal-tb",
-        }}
-       // onClick={playClick}
-      >
-        Contact
-      </motion.div>
     </div>
   );
 }

@@ -227,7 +227,7 @@ function NavItem({ page, activePage, handleNavClick, mousePosition, containerRec
       >
             
             {page.icon && renderDynamicIcon(page.icon, 20)}
-            {!page.icon && 'NO'}
+            {!page.icon && page.title}
     
       </Link>
     </motion.div>

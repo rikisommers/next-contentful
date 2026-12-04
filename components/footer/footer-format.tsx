@@ -67,9 +67,9 @@ export default function FooterFormat({ data, pages }: { data: BlockFooterData; p
       <div className="grid grid-cols-12 gap-24 px-6 pt-16 pb-8">
         <div className="flex flex-col col-span-12 gap-6 items-start">
           {data?.title && (
-            <h1 className="text-md uppercase font-normal text-[var(--heading-color)]">
+            <h2 className="text-md uppercase font-normal text-[var(--heading-color)]">
               {data?.title}
-            </h1>
+            </h2>
           )}
 
           {data?.content && (
@@ -131,12 +131,14 @@ export default function FooterFormat({ data, pages }: { data: BlockFooterData; p
 
 
 
-        <Ticker
-          text="Lets make something great"
-          className="w-[110vw] ml-[-5vw] rotate-[-3deg] bg-[var(--background-color)] font-medium uppercase leading-none text-8xl p-4 mt-16"
-          speed={20}
-          repetitions={4}
-        />      
+        {data?.cta && (
+          <Ticker
+            text={data.cta}
+            className="w-[110vw] ml-[-5vw] rotate-[-3deg] bg-[var(--background-color)] font-medium uppercase leading-none text-8xl p-4 mt-16"
+            speed={20}
+            repetitions={4}
+          />
+        )}
         <div className="flex flex-col col-span-12 gap-16 p-8 w-full justify-between rounded-lg bg-[var(--background-color)]">
           {!!data.socialCollection?.items?.length && (
             <div className="flex col-span-12 gap-2 justify-end">
@@ -158,8 +160,6 @@ export default function FooterFormat({ data, pages }: { data: BlockFooterData; p
           )}
 
           <div className="flex col-span-12 gap-2 items-end">
-            <div className="flex">Logo</div>
-
             <div
               className="flex gap-4 items-center px-5 rounded-lg grow"
               style={{ color: 'var(--text-color)' }}

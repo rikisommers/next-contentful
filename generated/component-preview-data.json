@@ -50,7 +50,7 @@
           "componentName": "PostTile",
           "importPath": "../../../audio/audio-trigger",
           "category": "hoc/audio",
-          "code": "const AudioPostTile = withDeclarativeAudio(PostTile);\n// Use with data attributes as props\n<AudioPostTile\npost={post}\ndata-audio-click=\"beepOn\"\ndata-audio-hover=\"plink\"\n/>",
+          "code": "const AudioPostTile = withDeclarativeAudio(PostTileText);\n// Use with data attributes as props\n<AudioPostTile\npost={post}\ndata-audio-click=\"beepOn\"\ndata-audio-hover=\"plink\"\n/>",
           "parsedProps": {}
         },
         {
@@ -558,7 +558,7 @@
           "title": "Hovertext Post Tile",
           "description": " - Hovertext Post Tile",
           "componentName": "PostTileText",
-          "importPath": "../../../tile/post-tile-hovertext",
+          "importPath": "../../../tile/post-tile-text",
           "category": "tiles",
           "code": "<PostTileText\npost={{\ntitle: \"Project Title\",\nsubtitle: \"A brief description of the project\",\nslug: \"project-slug\",\nclient: \"Client Name\",\ndate: \"January 2023\",\ntags: [\"Web Design\", \"Development\"],\nimg: {\nurl: \"https://example.com/image.jpg\",\nwidth: 800,\nheight: 600,\ndescription: \"Project cover image\"\n}\n}}\nindex={0}\n/>\n/",
           "parsedProps": {}
