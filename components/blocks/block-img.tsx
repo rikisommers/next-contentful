@@ -1,6 +1,6 @@
 import React from "react";
-import PropTypes from "prop-types";
 import Media from "../image/media";
+import type { BlockImageData } from "../../lib/contentful/types";
 
 /**
  * Image block component that renders a Contentful image with a blend overlay
@@ -36,7 +36,7 @@ import Media from "../image/media";
  *   }}
  * />
  */
-export const BlockImg = ({ data }) => {
+export const BlockImg = ({ data }: { data?: BlockImageData | null }) => {
   if (!data?.image && !data?.video) return null;
 
   // `size: ["full"]` lets a block break out to the page width; everything else sits in the column.
@@ -46,9 +46,9 @@ export const BlockImg = ({ data }) => {
     <figure className="flex flex-col gap-3">
       <div className="overflow-hidden relative rounded-lg">
         <Media
-          asset={data.image}
-          videoUrl={data.video}
-          alt={data.image?.description || data.title}
+          asset={data.image ?? undefined}
+          videoUrl={data.video ?? undefined}
+          alt={data.image?.description || data.title || undefined}
           sizes={fullWidth ? "100vw" : "(max-width: 768px) 100vw, 66vw"}
           className="img-cover"
         />
@@ -58,27 +58,6 @@ export const BlockImg = ({ data }) => {
       )}
     </figure>
   );
-};
-
-BlockImg.propTypes = {
-  /** Contentful image entry data */
-  data: PropTypes.shape({
-    /** Caption text for the image */
-    title: PropTypes.string,
-    /** Image object from Contentful */
-    image: PropTypes.shape({
-      url: PropTypes.string.isRequired,
-      title: PropTypes.string,
-      description: PropTypes.string,
-      contentType: PropTypes.string,
-      width: PropTypes.number,
-      height: PropTypes.number,
-    }),
-    /** External video URL (YouTube, Vimeo or .mp4) shown instead of the image */
-    video: PropTypes.string,
-    /** ["full"] for page-width media */
-    size: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.string)]),
-  }),
 };
 
 export default BlockImg;

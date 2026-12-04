@@ -22,6 +22,7 @@ const absolute = (url) => (url && url.startsWith("//") ? `https:${url}` : url);
  * @param {string} [props.alt] - Alt text override (defaults to the asset description, then title)
  * @param {string} [props.sizes] - Image sizes hint
  * @param {boolean} [props.priority] - Load eagerly (above the fold)
+ * @param {string} [props.className] - Extra classes for the media element
  */
 export default function Media({ asset, videoUrl, alt, sizes, priority = false, className = "" }) {
   const reducedMotion = useReducedMotion();

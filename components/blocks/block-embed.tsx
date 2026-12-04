@@ -1,6 +1,6 @@
 import React from "react";
-import PropTypes from "prop-types";
 import { toEmbedSrc } from "../utils/embed-urls";
+import type { BlockEmbedData } from "../../lib/contentful/types";
 
 /**
  * Embed block that renders an iframe with an optional caption.
@@ -27,7 +27,7 @@ import { toEmbedSrc } from "../utils/embed-urls";
  *   }}
  * />
  */
-export const BlockEmbed = ({ data }) => {
+export const BlockEmbed = ({ data }: { data?: BlockEmbedData | null }) => {
   if (!data?.url) return null;
   const isPrototype = /figma\.com\/proto\//i.test(data.url);
 
@@ -48,16 +48,6 @@ export const BlockEmbed = ({ data }) => {
       )}
     </figure>
   );
-};
-
-BlockEmbed.propTypes = {
-  /** Contentful entry data for the embed block */
-  data: PropTypes.shape({
-    /** Caption text displayed above the embed */
-    caption: PropTypes.string,
-    /** URL of the content to embed in the iframe */
-    url: PropTypes.string.isRequired,
-  }),
 };
 
 export default BlockEmbed;

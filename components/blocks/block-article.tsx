@@ -1,9 +1,9 @@
 import Media from "../image/media";
 import React from "react";
-import PropTypes from "prop-types";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import { useRichTextOptions } from "../rich-text/rich-text";
 import { useThemeContext } from "../context/themeContext";
+import type { BlockArticleData, ContentfulAsset } from "../../lib/contentful/types";
 
 /**
  * Article block component that renders rich text content with optional images
@@ -38,12 +38,12 @@ import { useThemeContext } from "../context/themeContext";
  *   }}
  * />
  */
-export const BlockArticle = ({ data }) => {
+export const BlockArticle = ({ data }: { data: BlockArticleData }) => {
 
   const { currentTheme } = useThemeContext();
   const richTextOptions = useRichTextOptions();
 
-  const getContentClass = (height) => {
+  const getContentClass = (height: unknown) => {
     switch (height) {
       case "center":
         return "mx-auto max-w-prose";
@@ -79,8 +79,7 @@ export const BlockArticle = ({ data }) => {
             )} 
           </div>
         )}
-        {(data.img ?? data.imgCollection?.items ?? []).length > 0 &&
-          (data.img ?? data.imgCollection.items).map((img) => {
+        {(data.img ?? data.imgCollection?.items ?? []).map((img: ContentfulAsset) => {
             return (
               <Media key={img.url} asset={img} sizes="(max-width: 768px) 100vw, 66vw" />
             );
@@ -88,29 +87,6 @@ export const BlockArticle = ({ data }) => {
     </article>
   
   );
-};
-
-BlockArticle.propTypes = {
-  /** Contentful article entry data */
-  data: PropTypes.shape({
-    /** Article section title */
-    title: PropTypes.string,
-    /** Plain text content object */
-    content: PropTypes.shape({
-      content: PropTypes.string,
-    }),
-    /** Rich text content from Contentful */
-    contentRich: PropTypes.shape({
-      json: PropTypes.object,
-    }),
-    /** Array of image objects */
-    img: PropTypes.arrayOf(
-      PropTypes.shape({
-        url: PropTypes.string.isRequired,
-        title: PropTypes.string.isRequired,
-      })
-    ),
-  }),
 };
 
 export default BlockArticle;

@@ -1,5 +1,4 @@
 import React from "react";
-import PropTypes from "prop-types";
 import { useThemeContext } from "../context/themeContext";
 
 import FooterDefault from "../footer/footer-default";
@@ -7,6 +6,7 @@ import FooterFormat from "../footer/footer-format";
 import FooterOnto from "../footer/footer-ondo";
 import { useMenuContext } from "../context/menuContext";
 import { pagePathFromSlug } from "../utils/links";
+import type { BlockFooterData } from "../../lib/contentful/types";
 
 const FALLBACK_PAGES = [
   { id: "home", title: "Home", url: "/" },
@@ -52,7 +52,7 @@ const FALLBACK_PAGES = [
  *   }}
  * />
  */
-export default function BlockFooter({ data }) {
+export default function BlockFooter({ data }: { data: BlockFooterData }) {
 
   const { currentTheme } = useThemeContext();
   const { menuData } = useMenuContext();
@@ -60,7 +60,7 @@ export default function BlockFooter({ data }) {
   const discoveredFooterType = data.type ? data.type : currentTheme?.data?.footerTheme
 
   // Normalize and render grid component based on layout type
-  const renderFooterComponent = (footerType, data) => {
+  const renderFooterComponent = (footerType: unknown, data: BlockFooterData) => {
 
     // Map normalized keys to components
     switch (footerType) {
@@ -69,7 +69,7 @@ export default function BlockFooter({ data }) {
       case 'format':
         return <FooterFormat data={data} pages={pages}/>;
       case 'onto':
-        return <FooterOnto data={data} pages={pages}  />;
+        return <FooterOnto data={data} />;
       default:
         return <FooterDefault data={data} pages={pages}/>;
     }
@@ -78,36 +78,9 @@ export default function BlockFooter({ data }) {
 
   // Footer page links mirror the CMS navigation menu; the static list is only a fallback.
   const pages = menuData?.length
-    ? menuData.map((item) => ({ id: item.slug, title: item.title, url: pagePathFromSlug(item.slug) }))
+    ? menuData.map((item: { slug: string; title: string }) => ({ id: item.slug, title: item.title, url: pagePathFromSlug(item.slug) }))
     : FALLBACK_PAGES;
-
-  // return (
-  //  <>
-  //  asd
-  //  </>
-  // );
 
   return renderFooterComponent(discoveredFooterType, data);
 
 }
-
-BlockFooter.propTypes = {
-  /** Contentful footer entry data */
-  data: PropTypes.shape({
-    /** Footer layout type */
-    type: PropTypes.oneOf(["textList", "format", "onto"]),
-    /** Footer title or heading */
-    title: PropTypes.string,
-    /** Footer body content text */
-    content: PropTypes.string,
-    /** Collection of social media links */
-    socialCollection: PropTypes.shape({
-      items: PropTypes.arrayOf(
-        PropTypes.shape({
-          title: PropTypes.string,
-          url: PropTypes.string,
-        })
-      ),
-    }),
-  }),
-};

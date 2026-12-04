@@ -32,7 +32,7 @@ export const BlockPreviewGrid = () => {
                   <BlockPreview
                     title={componentData.title}
                     description={componentData.description}
-                    component={exampleComponents[componentData.id] || <div>Preview not found</div>}
+                    component={(exampleComponents as Record<string, React.ReactElement>)[componentData.id] || <div>Preview not found</div>}
                     code={componentData.code}
                   />
                 </div>

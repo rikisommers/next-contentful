@@ -22,8 +22,8 @@ import PostTileOnto2 from "../tile/post-tile-onto2";
  * 
  * @param {Object} props - Component props
  * @param {Array} props.data - Array of items to display in the grid
- * @param {string} props.className - Additional CSS classes
- * @param {Object} props.style - Inline styles
+ * @param {string} [props.className] - Additional CSS classes
+ * @param {Object} [props.style] - Inline styles
  * 
  * @example
  * <GridBasic 

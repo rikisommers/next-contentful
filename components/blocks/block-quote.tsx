@@ -1,12 +1,12 @@
 "use client";
 
 import React from "react";
-import PropTypes from "prop-types";
 import AnimatedText from "../motion/animated-text";
 import { useThemeContext } from "../context/themeContext";
 import Link from "next/link";
 import Button from "../base/button/button";
-import { ButtonType,ButtonSound } from "../base/button/button.util";
+import { ButtonType } from "../base/button/button.util";
+import type { BlockQuoteData } from "../../lib/contentful/types";
 
 /**
  * Quote block component that renders a styled blockquote with optional title,
@@ -44,7 +44,7 @@ import { ButtonType,ButtonSound } from "../base/button/button.util";
  *   }}
  * />
  */
-export const BlockQuote = ({ data }) => {
+export const BlockQuote = ({ data }: { data: BlockQuoteData }) => {
   const { currentTheme } = useThemeContext();
   
   return (
@@ -70,37 +70,15 @@ export const BlockQuote = ({ data }) => {
           </h3>
 
         )}
-        {data.callToAction && (
+        {data.callToAction?.slug && (
           <div className="flex justify-start">
             <Link href={data.callToAction.slug}>
-              <Button label={data.callToAction.title} type={ButtonType.DEFAULT} sound={ButtonSound.CLICK} />
+              <Button label={data.callToAction.title} type={ButtonType.DEFAULT} />
             </Link>
           </div>
         )}
     </blockquote>
   );
-};
-
-BlockQuote.propTypes = {
-  /** Contentful quote entry data */
-  data: PropTypes.shape({
-    /** Quote label or attribution */
-    title: PropTypes.string,
-    /** The quote text content */
-    content: PropTypes.string,
-    /** Quote author name */
-    author: PropTypes.string,
-    /** Author avatar image object */
-    authorImage: PropTypes.shape({
-      url: PropTypes.string,
-      title: PropTypes.string,
-    }),
-    /** Optional call-to-action link */
-    callToAction: PropTypes.shape({
-      title: PropTypes.string,
-      slug: PropTypes.string,
-    }),
-  }),
 };
 
 export default BlockQuote;

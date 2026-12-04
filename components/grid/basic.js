@@ -12,9 +12,8 @@ import classNames from 'classnames';
  * Provides consistent spacing and alignment across different screen sizes
  * 
  * @param {Object} props - Component props
- * @param {Array} props.data - Array of items to display in the grid
- * @param {string} props.className - Additional CSS classes
- * @param {Object} props.style - Inline styles
+ * @param {import("react").ReactNode} props.children - Grid items
+ * @param {number} [props.maxCols] - Maximum number of columns
  * 
  * @example
  * <GridBasic 

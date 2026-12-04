@@ -1,7 +1,7 @@
 "use client";
 import React, { useRef, useEffect, useState, useId } from "react";
-import PropTypes from "prop-types";
 import { useToast } from "../context/toastContext";
+import type { BlockCodeData } from "../../lib/contentful/types";
 import Prism from "prismjs"; // Import Prism.js
 import "prismjs/themes/prism-tomorrow.css"; // Dark theme
 import "prismjs/components/prism-javascript.min.js"; 
@@ -44,12 +44,11 @@ import "prismjs/components/prism-bash.min.js";
  *   }}
  * />
  */
-export const BlockCode = ({ data, maxHeight = 400 }) => {
-
-  const codeRef = useRef(null);
-  const preRef = useRef(null);
+export const BlockCode = ({ data, maxHeight = 400 }: { data: BlockCodeData; maxHeight?: number }) => {
+  const codeRef = useRef<HTMLElement>(null);
+  const preRef = useRef<HTMLPreElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
-  const showToast = useToast();
+  const { showSuccess, showError } = useToast();
   
   // Unique per block for view-transition-name (useId's colons aren't valid there).
   const uniqueId = `code-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -68,10 +67,10 @@ export const BlockCode = ({ data, maxHeight = 400 }) => {
     if (codeRef.current) {
       navigator.clipboard.writeText(codeRef.current.innerText)
         .then(() => {
-          showToast("Code copied to clipboard!");
+          showSuccess("Code copied to clipboard!");
         })
         .catch(() => {
-          showToast("Failed to copy code.");
+          showError("Failed to copy code.");
         });
     }
   };
@@ -100,7 +99,7 @@ export const BlockCode = ({ data, maxHeight = 400 }) => {
 
   // Handle escape key to close expanded view
   useEffect(() => {
-    const handleEscape = (e) => {
+    const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isExpanded) {
         handleCollapse();
       }
@@ -119,7 +118,7 @@ export const BlockCode = ({ data, maxHeight = 400 }) => {
 
   return (
     <>
-      {data.embedurl && <iframe src="embedurl"></iframe>}
+      {data.embedurl && <iframe src={data.embedurl} title={data.title || "Embedded code"} className="w-full aspect-video border-0" loading="lazy" />}
       
       <div 
         className={`
@@ -203,22 +202,6 @@ export const BlockCode = ({ data, maxHeight = 400 }) => {
       </div>
     </>
   );
-};
-
-BlockCode.propTypes = {
-  /** Contentful code block entry data */
-  data: PropTypes.shape({
-    /** The code content to display */
-    code: PropTypes.string,
-    /** Title for the code block */
-    title: PropTypes.string,
-    /** Programming language for syntax highlighting */
-    type: PropTypes.string,
-    /** Optional embed URL for iframe display */
-    embedurl: PropTypes.string,
-  }),
-  /** Maximum height in pixels before showing expand button */
-  maxHeight: PropTypes.number,
 };
 
 export default BlockCode;

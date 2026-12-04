@@ -55,6 +55,13 @@ const AnimTextOrder = {
   FIVE: 1.2,
 };
 
+/**
+ * @param {Object} props
+ * @param {unknown} [props.type] - Animation style (an AnimStyle value from the theme)
+ * @param {string} props.content - Text to animate
+ * @param {number} [props.delay] - Start delay in seconds (see AnimTextOrder)
+ * @param {unknown} [props.align] - Text alignment from the theme
+ */
 const AnimatedText = ({ type, content, delay, align }) => {
   //    return getAnimatedComponent(content, delay);
   const { currentTheme } = useThemeContext();

@@ -18,9 +18,9 @@ import PostTileFunky from '../tile/post-tile-funky';
  * Features hover effects and smooth transitions
  * 
  * @param {Object} props - Component props
- * @param {Array} props.items - Array of items to display in the gallery
- * @param {string} props.className - Additional CSS classes
- * @param {Object} props.style - Inline styles
+ * @param {Array} props.data - Array of items to display in the gallery
+ * @param {string} [props.className] - Additional CSS classes
+ * @param {Object} [props.style] - Inline styles
  * 
  * @example
  * <GridThings 
