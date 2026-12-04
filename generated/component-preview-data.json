@@ -132,11 +132,11 @@
           "componentName": "ButtonMonks",
           "importPath": "../../../base/button/button-monks",
           "category": "buttons",
-          "code": "<ButtonMonks\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n>\n<span>🚀 Launch</span>\n</ButtonMonks>\n/",
+          "code": "<ButtonMonks\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n>\n<span>\ud83d\ude80 Launch</span>\n</ButtonMonks>\n/",
           "parsedProps": {
             "type": "PRIMARY",
             "sound": "CLICK",
-            "children": "🚀 Launch"
+            "children": "\ud83d\ude80 Launch"
           }
         },
         {
@@ -342,11 +342,11 @@
           "componentName": "Button",
           "importPath": "../../../base/button/button",
           "category": "buttons",
-          "code": "<Button\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n>\n<span>🚀 Launch App</span>\n</Button>\n/",
+          "code": "<Button\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n>\n<span>\ud83d\ude80 Launch App</span>\n</Button>\n/",
           "parsedProps": {
             "type": "PRIMARY",
             "sound": "CLICK",
-            "children": "🚀 Launch App"
+            "children": "\ud83d\ude80 Launch App"
           }
         }
       ]
@@ -402,16 +402,6 @@
           "parsedProps": {}
         },
         {
-          "id": "CursorDot_1",
-          "title": "Used in layout with theme context",
-          "description": "Animated cursor dot component with smooth spring physics - Used in layout with theme context",
-          "componentName": "CursorDot",
-          "importPath": "../../../cursor/cursor-dot",
-          "category": "cursor",
-          "code": "{currentTheme.data.cursor === \"dot\" && <CursorDot />}\n/",
-          "parsedProps": {}
-        },
-        {
           "id": "CursorGabriel_0",
           "title": "Basic Gabriel-style cursor",
           "description": "Advanced cursor component with SVG motion trail inspired by gabrielveres.com - Basic Gabriel-style cursor",
@@ -422,16 +412,6 @@
           "parsedProps": {}
         },
         {
-          "id": "CursorGabriel_1",
-          "title": "Used in layout with theme-based cursor selection",
-          "description": "Advanced cursor component with SVG motion trail inspired by gabrielveres.com - Used in layout with theme-based cursor selection",
-          "componentName": "CursorGabriel",
-          "importPath": "../../../cursor/cursor-gabriel",
-          "category": "cursor",
-          "code": "{currentTheme.data.cursor === \"gabriel\" && <CursorGabriel />}\n/",
-          "parsedProps": {}
-        },
-        {
           "id": "CursorImage_0",
           "title": "Basic cursor image",
           "description": "Large animated cursor image component with fade transitions - Basic cursor image",
@@ -439,16 +419,6 @@
           "importPath": "../../../cursor/cursor-image",
           "category": "cursor",
           "code": "<CursorImage />",
-          "parsedProps": {}
-        },
-        {
-          "id": "CursorImage_1",
-          "title": "Conditional rendering based on hover state",
-          "description": "Large animated cursor image component with fade transitions - Conditional rendering based on hover state",
-          "componentName": "CursorImage",
-          "importPath": "../../../cursor/cursor-image",
-          "category": "cursor",
-          "code": "{showCursor && <CursorImage />}\n/",
           "parsedProps": {}
         }
       ]

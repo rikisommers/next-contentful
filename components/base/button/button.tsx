@@ -109,7 +109,7 @@ const Button = ({ label, onClick, type = ButtonType.DEFAULT, children, size = Bu
     return `${baseClasses} ${sizeClasses[size] || sizeClasses[ButtonSize.MD]}`;
   };
   const getSound = (soundName: string) => {
-    const audioRef = (audioRefs as Record<string, unknown>)[soundName];
+    const audioRef = audioRefs[soundName];
     if (audioRef) {
       playAudio(
         audioRef, 

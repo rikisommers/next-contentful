@@ -6,7 +6,7 @@ import { BlockPreview } from "./block_preview"
 // Import the generated JSON data
 import previewData from "../../generated/component-preview-data.json"
 // Import the rendered examples
-import { exampleComponents } from "../../generated/component-examples.jsx"
+import { exampleComponents } from "../../generated/component-examples"
 
 export const BlockPreviewGrid = () => {
   // Get the highlight value from the current theme

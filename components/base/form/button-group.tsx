@@ -56,7 +56,7 @@ const ButtonGroup = ({
   const [selectedValue, setSelectedValue] = useState(defaultValue || options[0]?.value);
 
   const getSound = (soundName: string) => {
-    const audioRef = (audioRefs as Record<string, unknown>)[soundName];
+    const audioRef = audioRefs[soundName];
     if (audioRef) {
       playAudio(
         audioRef, 

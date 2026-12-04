@@ -33,15 +33,17 @@ export const BlockHotspotImg = ({ data }: { data?: BlockHotspotImageData | null 
                 </div>
               );
             })}
-          <ContentfulImage
-            width={1920}
-            height={1280}
-            sizes="(max-width: 768px) 100vw,
-              (max-width: 1200px) 50vw,
-              33vw"
-            alt={`Cover Image for ${data.title}`}
-            src={data.imageUrl}
-          />
+          {data.imageUrl && (
+            <ContentfulImage
+              width={1920}
+              height={1280}
+              sizes="(max-width: 768px) 100vw,
+                (max-width: 1200px) 50vw,
+                33vw"
+              alt={`Cover Image for ${data.title}`}
+              src={data.imageUrl}
+            />
+          )}
         </>
       )}
     </figure>

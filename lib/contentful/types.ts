@@ -24,10 +24,22 @@ export interface RichText {
   links?: unknown;
 }
 
+/**
+ * A case study as listed in article grids and lists (the `articlesCollection`
+ * items in `BLOCK_FRAGMENTS`). The post-tile components all render this shape.
+ */
 export interface ArticleSummary {
   title?: string;
+  subtitle?: string;
   slug?: string;
+  client?: string;
+  /** Not queried yet; some tiles show it when present. */
+  date?: string;
+  /** Accent colour for the tile. */
+  color?: string;
   tags?: string[];
+  img?: ContentfulAsset;
+  sys?: { id?: string };
   [key: string]: unknown;
 }
 
@@ -72,6 +84,11 @@ export interface BlockFooterData {
   content?: string;
   cta?: string;
   ctalink?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  privacypolicy?: string;
+  cookiespolicy?: string;
   socialCollection?: Collection<SocialLink>;
 }
 
