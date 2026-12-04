@@ -2,9 +2,9 @@
 
 import React, {useState} from "react";
 import { motion } from "../../../utils/motion"
-import PropTypes from "prop-types";
+import type { Variants } from "motion/react";
 import { useAudioControls } from "../../navigation/audio-utils";
-import { ButtonType, ButtonSound } from "./button.util";
+import { ButtonType, ButtonSound, type ButtonTypeValue, type ButtonSoundValue } from "./button.util";
 
 /**
  * Advanced button component with Monks-style animations and effects
@@ -54,7 +54,15 @@ import { ButtonType, ButtonSound } from "./button.util";
  * </ButtonMonks>
  */
 
-const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
+interface Props {
+  label?: string;
+  click?: () => void;
+  type?: ButtonTypeValue | string;
+  sound?: ButtonSoundValue | string;
+}
+
+
+const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }: Props) => {
   const { 
     playClick, 
     playBeepOn, 
@@ -64,7 +72,7 @@ const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
   const [isHovered, setIsHovered] = useState(false); // State to track hover
 
   // From https://easings.net/#easeOutBounce -- replace with spring
-  function bounceEase(x) {
+  function bounceEase(x: number) {
     const n1 = 7.5625;
     const d1 = 2.75;
 
@@ -80,7 +88,7 @@ const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
   }
 
   // Determine button style based on type
-  const getButtonStyle = (type) => {
+  const getButtonStyle = (type: string) => {
     switch (type) {
       case ButtonType.DEFAULT:
         return {
@@ -112,7 +120,7 @@ const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
     }
   };
   
-  const getButtonAudio = (sound) => {
+  const getButtonAudio = (sound?: string) => {
     switch (sound) {
       case ButtonSound.ON:
         return playBeepOn();
@@ -132,14 +140,12 @@ const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
     }
   };
 
-  const parent = {
+  const parent: Variants = {
     initial: {  scale: 1},
-    animate: {  scale: [1,0.95,1.05,1] },
-    transition:{ 
-      ease: [0.36, 0, 0.66, -0.56],
-      duration: 0.6,
-    }
-
+    animate: {
+      scale: [1, 0.95, 1.05, 1],
+      transition: { ease: [0.36, 0, 0.66, -0.56], duration: 0.6 },
+    },
   }
 
 
@@ -208,14 +214,6 @@ const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
 
 
   );
-};
-
-// Define prop types
-ButtonMonks.propTypes = {
-  label: PropTypes.string,
-  click: PropTypes.func,
-  type: PropTypes.oneOf(Object.values(ButtonType)),
-  sound: PropTypes.oneOf(Object.values(ButtonSound))
 };
 
 export default ButtonMonks;

@@ -1,9 +1,14 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import { motion, useAnimation } from "motion/react";
 
-const CtxMenu = ({ buttonContent, menuContent }) => {
+interface CtxMenuProps {
+  buttonContent: React.ReactNode;
+  menuContent: React.ReactNode;
+}
+
+const CtxMenu = ({ buttonContent, menuContent }: CtxMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const controls = useAnimation();
 
@@ -57,8 +62,8 @@ const CtxMenu = ({ buttonContent, menuContent }) => {
           }
         }}
         transition={{ duration: 0.2 }}
-        onMouseEnter={isOpen ? handleMenuMouseEnter : null}
-        onMouseLeave={isOpen ? handleMenuMouseLeave : null}
+        onMouseEnter={isOpen ? handleMenuMouseEnter : undefined}
+        onMouseLeave={isOpen ? handleMenuMouseLeave : undefined}
       >
         {menuContent}
       </motion.div>

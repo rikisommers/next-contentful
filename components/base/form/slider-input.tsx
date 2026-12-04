@@ -1,3 +1,4 @@
+import type React from "react";
 import styles from './slider-input.module.css';
 
 export default function SliderInput({
@@ -9,6 +10,14 @@ export default function SliderInput({
   onChange,
   className = "",
   ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> & {
+  label?: string;
+  value: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  onChange: (value: number) => void;
+  className?: string;
 }) {
   const progressPercent = ((value - min) / (max - min)) * 100;
 
@@ -18,7 +27,7 @@ export default function SliderInput({
     "--track-empty": "var(--surface3, white)",
     "--track-height": "16px",
     "--thumb-color": "var(--accent-sec, transparent)"
-  };
+  } as React.CSSProperties;
 
   return (
     <label className="grid grid-cols-[1fr_30px_100px] items-center gap-0">

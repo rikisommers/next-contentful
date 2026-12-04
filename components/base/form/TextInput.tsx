@@ -1,6 +1,12 @@
 import React from "react";
 
-export default function TextInput({ label, value, onChange, ...props }) {
+type TextInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> & {
+  label?: string;
+  value?: string;
+  onChange: (value: string) => void;
+};
+
+export default function TextInput({ label, value, onChange, ...props }: TextInputProps) {
   return (
     <div className="flex gap-2 justify-between items-center">
     <label>

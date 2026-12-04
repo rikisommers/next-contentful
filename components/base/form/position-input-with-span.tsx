@@ -3,9 +3,47 @@ import { motion } from "../../../utils/motion";
 import styles from './position-input.module.css';
 import SelectInput from "./select-input";
 import { heroTextPositionThemes } from "../../../utils/theme";
+import type { SelectOption } from "./select-input";
+
+type PositionOptions = string[] | Record<string, unknown>;
+
+const optionAt = (options: PositionOptions, key: unknown): unknown =>
+  !Array.isArray(options) && typeof key === "string" ? options[key] : undefined;
+
+export interface PositionSpan {
+  key: string;
+  label: string;
+  color: string;
+  positionKey: string;
+  colSpanKey: string;
+  colSpan?: number;
+  rowSpanKey?: string | null;
+  rowSpan?: number;
+}
+
+interface PositionInputWithSpanProps {
+  label?: string;
+  value?: unknown;
+  onChange: (value: string) => void;
+  options?: PositionOptions;
+  gridCols?: number;
+  gridRows?: number;
+  id?: string;
+  spans?: PositionSpan[];
+  currentTheme?: { data: Record<string, unknown> } | null;
+  currentBreakpoint?: string;
+  componentType?: "hero" | "header";
+  onColSpanChange?: ((spanKey: string, value: number) => void) | null;
+  colSpanOptions?: SelectOption[] | null;
+  colSpanValue?: unknown;
+  onRowSpanChange?: ((spanKey: string, value: number | "auto") => void) | null;
+  rowSpanOptions?: SelectOption[] | null;
+  rowSpanValue?: unknown;
+  editableSpanKey?: string | null;
+}
 
 // Helper to convert hex color to RGB
-const hexToRgb = (hex) => {
+const hexToRgb = (hex: unknown) => {
   if (!hex || typeof hex !== 'string') return null;
   // Remove # if present
   const cleanHex = hex.replace('#', '');
@@ -57,16 +95,16 @@ export default function PositionInputWithSpan({
   onRowSpanChange = null, // Callback for rowspan changes: (spanKey, value) => void
   rowSpanOptions = null, // Options for rowspan select
   rowSpanValue = null, // Current rowspan value
-  editableSpanKey = null // Which span's colspan/rowspan is editable (if any)
-}) {
+  editableSpanKey = null, // Which span's colspan/rowspan is editable (if any)
+}: PositionInputWithSpanProps) {
   // Override gridRows for header (single row layout)
   const effectiveGridRows = componentType === 'header' ? 1 : gridRows;
   const generatedId = useId();
   const layoutId = `positionIndicator-${id || generatedId}`;
 
   // Generate dynamic grid options based on gridCols and effectiveGridRows
-  const generateGridOptions = (cols, rows) => {
-    const options = [];
+  const generateGridOptions = (cols: number, rows: number) => {
+    const options: string[] = [];
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
         options.push(`${row}-${col}`);
@@ -76,7 +114,7 @@ export default function PositionInputWithSpan({
   };
 
   // Convert options object to array of matrix coordinates if needed
-  let gridOptions = heroTextPositionThemes;
+  let gridOptions: string[] = [];
   if (options && typeof options === 'object' && !Array.isArray(options)) {
     if (componentType === 'header') {
       // For header, use all 12 columns in row 0: 0-0 through 0-11
@@ -95,10 +133,11 @@ export default function PositionInputWithSpan({
   }
 
   // Determine the current selected option
-  let selectedOption = value;
+  let selectedOption: unknown = value;
+  const mapped = optionAt(options, value);
   if (options && typeof options === 'object' && !Array.isArray(options)) {
-    if (options[value] && typeof options[value] === 'string' && options[value].match(/^(0|[1-9]|1[01])-([0-9]|1[01])$/)) {
-      selectedOption = options[value];
+    if (typeof mapped === "string" && mapped.match(/^(0|[1-9]|1[01])-([0-9]|1[01])$/)) {
+      selectedOption = mapped;
     }
     else if (typeof value === 'string' && value.match(/^(0|[1-9]|1[01])-([0-9]|1[01])$/)) {
       selectedOption = value;
@@ -106,14 +145,14 @@ export default function PositionInputWithSpan({
   }
 
   // Parse the position to get row and column
-  const parsePosition = (position) => {
+  const parsePosition = (position: unknown) => {
     if (!position || typeof position !== 'string') return { row: 0, col: 0 };
     const [row, col] = position.split('-').map(Number);
     return { row: row || 0, col: col || 0 };
   };
 
   // Get position for a span key at current breakpoint
-  const getPositionForBreakpoint = (baseKey) => {
+  const getPositionForBreakpoint = (baseKey: string): unknown => {
     if (!currentTheme?.data) return '0-0';
 
     if (currentBreakpoint) {
@@ -129,8 +168,8 @@ export default function PositionInputWithSpan({
   };
 
   // Calculate which cells should be highlighted for a span (supports both row and col span)
-  const getSpanCells = (startRow, startCol, colSpan, rowSpan = 1) => {
-    const cells = [];
+  const getSpanCells = (startRow: number, startCol: number, colSpan: number, rowSpan = 1) => {
+    const cells: string[] = [];
     for (let row = 0; row < rowSpan && startRow + row < effectiveGridRows; row++) {
       for (let col = 0; col < colSpan && startCol + col < gridCols; col++) {
         cells.push(`${startRow + row}-${startCol + col}`);
@@ -147,16 +186,16 @@ export default function PositionInputWithSpan({
                     currentTheme?.data?.[span.colSpanKey] || 
                     span.colSpan || 1;
     const rowSpanValue = currentTheme?.data?.[`${span.rowSpanKey}${currentBreakpoint}`] || 
-                         currentTheme?.data?.[span.rowSpanKey] || 
+                         (span.rowSpanKey ? currentTheme?.data?.[span.rowSpanKey] : undefined) || 
                          span.rowSpan || 1;
     // Handle "auto" - use 1 for visualization but keep "auto" as the value
     const rowSpanDisplay = rowSpanValue === 'auto' ? 1 : (typeof rowSpanValue === 'number' ? rowSpanValue : 1);
-    const cells = getSpanCells(pos.row, pos.col, colSpan, rowSpanDisplay);
+    const cells = getSpanCells(pos.row, pos.col, Number(colSpan) || 1, rowSpanDisplay);
     return { ...span, position, pos, colSpan, rowSpan: rowSpanValue, rowSpanDisplay, cells };
   });
 
   // Check if current cell is part of any span
-  const getCellType = (cellId) => {
+  const getCellType = (cellId: string) => {
     for (const span of processedSpans) {
       if (span.cells.includes(cellId)) {
         return span.key;
@@ -175,7 +214,7 @@ export default function PositionInputWithSpan({
           {processedSpans.map(span => (
             <div key={span.key} className="flex items-center gap-1">
               <div className="w-2 h-2 rounded" style={{ backgroundColor: span.color }}></div>
-              <span>{span.label} ({span.colSpan}×{span.rowSpan === 'auto' ? 'auto' : span.rowSpanDisplay})</span>
+              <span>{span.label} ({String(span.colSpan)}×{span.rowSpan === 'auto' ? 'auto' : span.rowSpanDisplay})</span>
             </div>
           ))}
         </div>
@@ -219,7 +258,7 @@ export default function PositionInputWithSpan({
             >
               {isSelected && (
                 <motion.div
-                  layoutid={layoutId}
+                  layoutId={layoutId}
                   className={styles.indicator}
                   transition={{
                     type: "spring",

@@ -2,6 +2,12 @@ import React, { useId } from "react";
 import { motion } from "../../../utils/motion";
 import styles from './position-input.module.css';
 
+type PositionOptions = string[] | Record<string, unknown>;
+
+const optionAt = (options: PositionOptions, key: unknown): unknown =>
+  !Array.isArray(options) && typeof key === "string" ? options[key] : undefined;
+
+
 const defaultOptions = [
   '0-0', '0-1', '0-2', '0-3', '0-4', '0-5', '0-6', '0-7', '0-8', '0-9', '0-10', '0-11',
   '1-0', '1-1', '1-2', '1-3', '1-4', '1-5', '1-6', '1-7', '1-8', '1-9', '1-10', '1-11',
@@ -28,13 +34,23 @@ const defaultOptions = [
  * @param {number} [props.gridRows]
  * @param {string} [props.id]
  */
-export default function PositionInput({ label, value, onChange, options = defaultOptions, gridCols = 12, gridRows = 12, id }) {
+interface PositionInputProps {
+  label?: string;
+  value?: unknown;
+  onChange: (value: string) => void;
+  options?: PositionOptions;
+  gridCols?: number;
+  gridRows?: number;
+  id?: string;
+}
+
+export default function PositionInput({ label, value, onChange, options = defaultOptions, gridCols = 12, gridRows = 12, id }: PositionInputProps) {
   const generatedId = useId();
   const layoutId = `positionIndicator-${id || generatedId}`;
   
   // Generate dynamic grid options based on gridCols and gridRows
-  const generateGridOptions = (cols, rows) => {
-    const options = [];
+  const generateGridOptions = (cols: number, rows: number) => {
+    const options: string[] = [];
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
         options.push(`${row}-${col}`);
@@ -44,7 +60,7 @@ export default function PositionInput({ label, value, onChange, options = defaul
   };
   
   // Convert options object to array of matrix coordinates if needed
-  let gridOptions = defaultOptions;
+  let gridOptions: string[] = [];
   if (options && typeof options === 'object' && !Array.isArray(options)) {
     // Extract only the matrix coordinate keys (e.g., '0-0', '1-1', etc.)
     const maxRow = gridRows - 1;
@@ -59,11 +75,12 @@ export default function PositionInput({ label, value, onChange, options = defaul
   }
 
   // Determine the current selected option
-  let selectedOption = value;
+  let selectedOption: unknown = value;
+  const mapped = optionAt(options, value);
   if (options && typeof options === 'object' && !Array.isArray(options)) {
     // If value is a key in options that maps to a matrix coordinate, use the mapped value
-    if (options[value] && typeof options[value] === 'string' && options[value].match(/^(0|[1-9]|1[01])-([0-9]|1[01])$/)) {
-      selectedOption = options[value];
+    if (typeof mapped === "string" && mapped.match(/^(0|[1-9]|1[01])-([0-9]|1[01])$/)) {
+      selectedOption = mapped;
     }
     // If value is already a matrix coordinate, use it as is
     else if (typeof value === 'string' && value.match(/^(0|[1-9]|1[01])-([0-9]|1[01])$/)) {
@@ -90,7 +107,7 @@ export default function PositionInput({ label, value, onChange, options = defaul
           >
             {selectedOption === opt && (
               <motion.div
-                layoutid={layoutId}
+                layoutId={layoutId}
                 className={styles.indicator}
                 transition={{ 
                   type: "spring",

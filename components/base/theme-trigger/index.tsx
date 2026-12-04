@@ -7,12 +7,12 @@ import ButtonWipe, { ButtonType } from "../button/button-wipe";
 export default function ThemeTrigger() {
   const { currentTheme, updateTheme } = useThemeContext();
   const themeKeys = Object.keys(themes);
-  const currentIndex = Math.max(0, themeKeys.indexOf(currentTheme.data.key));
+  const currentIndex = Math.max(0, themeKeys.indexOf(currentTheme.data.key ?? ""));
 
   const selectNextTheme = () => {
     const nextIndex = (currentIndex + 1) % themeKeys.length;
     const nextThemeKey = themeKeys[nextIndex];
-    const nextTheme = themes[nextThemeKey];
+    const nextTheme = themes[nextThemeKey as keyof typeof themes];
     updateTheme(nextTheme);
   };
 
@@ -23,24 +23,20 @@ export default function ThemeTrigger() {
           className="flex gap-2 items-center p-2 bg-[var(--surface2)] rounded-xl transition-all cursor-pointer duration-600"
           onClick={selectNextTheme}
           style={{
-            backgroundColor: currentTheme.data.accentPri,
-            color: currentTheme.data.textColor,
+            backgroundColor: String(currentTheme.data.accentPri ?? ""),
+            color: String(currentTheme.data.textColor ?? ""),
           }}
         >
           <div
             className="flex gap-2 items-center text-sm rounded-md"
             style={{
-              backgroundColor: currentTheme.data.accentPri,
-              color: currentTheme.data.textColor,
+              backgroundColor: String(currentTheme.data.accentPri ?? ""),
+              color: String(currentTheme.data.textColor ?? ""),
             }}
           >
             {currentTheme.name}
           </div>
-          <ButtonWipe
-            onClick={selectNextTheme}
-            icon={"theme"}
-            type={ButtonType.PRIMARY}
-          />
+          <ButtonWipe type={ButtonType.PRIMARY} />
         </div>
 {/* 
         <div

@@ -353,8 +353,8 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
           label={config.label}
           value={value ?? "#000000"}
           onChange={(val: unknown) => updateThemeProp(key, val)}
-          contrastAgainst={getContrastPair(key, currentTheme)}
-          contrastLabel={getContrastLabel(key)}
+          contrastAgainst={getContrastPair(key, currentTheme) ?? undefined}
+          contrastLabel={getContrastLabel(key) ?? undefined}
         />
       );
     case "slider":

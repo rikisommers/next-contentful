@@ -2,9 +2,9 @@
 
 import React from "react";
 import { motion } from "../../../utils/motion"
-import PropTypes from "prop-types";
+import type { Variants } from "motion/react";
 import { useAudioControls } from "../../navigation/audio-utils";
-import { ButtonType, ButtonSound } from "./button.util";
+import { ButtonType, ButtonSound, type ButtonTypeValue, type ButtonSoundValue } from "./button.util";
 
 /**
  * Button component with wipe animation effect on hover
@@ -52,7 +52,15 @@ import { ButtonType, ButtonSound } from "./button.util";
  * />
  */
 
-const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
+interface Props {
+  label?: string;
+  click?: () => void;
+  type?: ButtonTypeValue | string;
+  sound?: ButtonSoundValue | string;
+}
+
+
+const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }: Props) => {
   const { 
     playClick, 
     playBeepOn, 
@@ -60,7 +68,7 @@ const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
   } = useAudioControls();
 
   // Determine button style based on type
-  const getButtonStyle = (type) => {
+  const getButtonStyle = (type: string) => {
     switch (type) {
       case ButtonType.DEFAULT:
         return {
@@ -91,7 +99,7 @@ const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
         };
     }
   };
-  const getButtonHighlightStyle = (type) => {
+  const getButtonHighlightStyle = (type: string) => {
     switch (type) {
       case ButtonType.DEFAULT:
         return {
@@ -116,7 +124,7 @@ const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
     }
   };
   
-  const getButtonAudio = (sound) => {
+  const getButtonAudio = (sound?: string) => {
     switch (sound) {
       case ButtonSound.ON:
         return playBeepOn();
@@ -136,17 +144,15 @@ const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
     }
   };
 
-  const parent = {
+  const parent: Variants = {
     initial: {  scale: 1},
-    animate: {  scale: [1,0.95,1.05,1] },
-    transition:{ 
-      ease: [0.36, 0, 0.66, -0.56],
-      duration: 0.6,
-    }
-
+    animate: {
+      scale: [1, 0.95, 1.05, 1],
+      transition: { ease: [0.36, 0, 0.66, -0.56], duration: 0.6 },
+    },
   }
 
-  const child = {
+  const child: Variants = {
     initial: {  
        scale: 1 ,
        y:'100%',
@@ -198,14 +204,6 @@ const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }) => {
 
 
   );
-};
-
-// Define prop types
-ButtonWipe.propTypes = {
-  label: PropTypes.string,
-  click: PropTypes.func,
-  type: PropTypes.oneOf(Object.values(ButtonType)),
-  sound: PropTypes.oneOf(Object.values(ButtonSound))
 };
 
 export default ButtonWipe;
