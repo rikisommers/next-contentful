@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import PropTypes from "prop-types";
 import { BlockTags } from "./block-tags";
 // import { useMousePos } from "../mousePosContext"
 import { useThemeContext } from "../context/themeContext";
+import type { ArticleSummary, BlockArticlesData } from "../../lib/contentful/types";
 import ListTextHover from "../articleList/list-text-hover";
 import ListTextImage from "../articleList/list-text-image";
 import ListText from "../articleList/list-text";
@@ -53,7 +53,7 @@ import ArticlesListStack from "../articleList/articles-list-stack";
  *   }}
  * />
  */
-export const BlockArticlesList = ({ data, tags }) => {
+export const BlockArticlesList = ({ data, tags }: { data: BlockArticlesData; tags?: string[] }) => {
   // const { setVisible, setContent } = useMousePos();
 
   // const handleShowCursor = ({content}) => {
@@ -71,19 +71,19 @@ export const BlockArticlesList = ({ data, tags }) => {
   const { currentTheme } = useThemeContext();
 
   const posts = data.articlesCollection?.items;
-  const [selectedTag, setSelectedTag] = useState(null);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const filteredPosts = selectedTag
-    ? posts?.filter((post) => post.tags && post.tags.includes(selectedTag))
+    ? posts?.filter((post) => post.tags?.includes(selectedTag))
     : posts;
 
-  const handleTagClick = (tag) => {
+  const handleTagClick = (tag: string | null) => {
     setSelectedTag(tag);
   };
 
   const discoveredListType = data.type ? data.type : currentTheme?.data?.listType
 
   // Normalize and render grid component based on layout type
-  const renderListComponent = (layoutType, postsData) => {
+  const renderListComponent = (layoutType: unknown, postsData: ArticleSummary[] = []) => {
     // Normalize the layout type string to match enum values
 
 
@@ -104,7 +104,7 @@ export const BlockArticlesList = ({ data, tags }) => {
 
   return (
     <>
-      {data.filter === true && tags?.length && (
+      {data.filter === true && !!tags?.length && (
 
         <header className="px-8 mb-4 flex flex-col gap-8">
           <BlockTags
@@ -117,37 +117,13 @@ export const BlockArticlesList = ({ data, tags }) => {
       )}
 
       <div className={`flex flex-col gap-4 px-8 pb-10 w-full`}>
-        {data.articlesCollection.items.length &&
+        {!!data.articlesCollection?.items.length &&
           renderListComponent(discoveredListType, filteredPosts)
         }
       </div>
 
     </>
   );
-};
-
-BlockArticlesList.propTypes = {
-  /** Contentful entry data for the articles list block */
-  data: PropTypes.shape({
-    /** List layout type */
-    type: PropTypes.string,
-    /** Whether to show the tag filter navigation */
-    filter: PropTypes.bool,
-    /** Collection of article entries from Contentful */
-    articlesCollection: PropTypes.shape({
-      /** Array of article entries */
-      items: PropTypes.arrayOf(
-        PropTypes.shape({
-          /** Article title */
-          title: PropTypes.string,
-          /** Tags associated with the article */
-          tags: PropTypes.arrayOf(PropTypes.string),
-        })
-      ),
-    }),
-  }),
-  /** Array of unique tags for the filter navigation */
-  tags: PropTypes.arrayOf(PropTypes.string),
 };
 
 export default BlockArticlesList;

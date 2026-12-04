@@ -1,9 +1,9 @@
 import React from "react";
-import PropTypes from "prop-types";
 import { useThemeContext } from "../context/themeContext";
+import type { BlockListData } from "../../lib/contentful/types";
 
 
-const getContentClass = (height) => {
+const getContentClass = (height: unknown) => {
   switch (height) {
     case "center":
       return "mx-auto max-w-prose";
@@ -60,7 +60,7 @@ const getContentClass = (height) => {
  *   }}
  * />
  */
-export default function BlockList({ data }) {
+export default function BlockList({ data }: { data: BlockListData }) {
   
   const { currentTheme } = useThemeContext();
 
@@ -121,7 +121,7 @@ export default function BlockList({ data }) {
               >
                 {data.itemsCollection &&
                   data.itemsCollection.items.map((item, index) => (
-                    <div key={index} className="col-span-1 @lg:col-span-4 px-6 py-4 rounded-md"
+                    <div key={index} className="col-span-12 @lg:col-span-4 px-6 py-4 rounded-md"
                     style={{ backgroundColor: "var(--surface1)" }}
 
                     >
@@ -177,7 +177,7 @@ export default function BlockList({ data }) {
                             {item.number}
                           </span>
                         )}
-                        {index !== data.itemsCollection.items?.length - 1 && (
+                        {index !== (data.itemsCollection?.items.length ?? 0) - 1 && (
                           <span
                             className="h-full ml-3 w-[1px]"
                             style={{ backgroundColor: "var(--subtext-color)" }}
@@ -251,7 +251,6 @@ export default function BlockList({ data }) {
       default:
         return (
           <article className="flex flex-col gap-8 px-8">
-            <h2>{data.type}</h2>
 
             {data.title && (
               <h2
@@ -304,27 +303,3 @@ export default function BlockList({ data }) {
  
   )
 }
-
-BlockList.propTypes = {
-  /** Contentful entry data for the list block */
-  data: PropTypes.shape({
-    /** Section heading for the list */
-    title: PropTypes.string,
-    /** List display type array, first value determines layout */
-    type: PropTypes.arrayOf(PropTypes.string),
-    /** Collection of list items from Contentful */
-    itemsCollection: PropTypes.shape({
-      /** Array of list item entries */
-      items: PropTypes.arrayOf(
-        PropTypes.shape({
-          /** Individual item title */
-          title: PropTypes.string,
-          /** Individual item content text */
-          content: PropTypes.string,
-          /** Numeric label used in timeline type */
-          number: PropTypes.string,
-        })
-      ),
-    }),
-  }),
-};

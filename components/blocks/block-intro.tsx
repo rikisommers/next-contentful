@@ -1,5 +1,5 @@
 import React from "react";
-import PropTypes from "prop-types";
+import type { BlockIntroData } from "../../lib/contentful/types";
 
 /**
  * Introduction block component that displays project metadata such as overview,
@@ -33,7 +33,7 @@ import PropTypes from "prop-types";
  *   }}
  * />
  */
-export default function BlockIntro({ data }) {
+export default function BlockIntro({ data }: { data: BlockIntroData }) {
   return (
     <div
       className={`flex flex-col justify-end relative px-8 ${
@@ -97,20 +97,4 @@ export default function BlockIntro({ data }) {
     </div>
   );
 }
-
-BlockIntro.propTypes = {
-  /** Contentful intro entry data */
-  data: PropTypes.shape({
-    /** Project overview or summary text */
-    overview: PropTypes.string,
-    /** Project duration */
-    duration: PropTypes.string,
-    /** Client name */
-    client: PropTypes.string,
-    /** Role or responsibilities */
-    role: PropTypes.string,
-    /** Whether to use full viewport height */
-    primaryPageHeader: PropTypes.bool,
-  }),
-};
 

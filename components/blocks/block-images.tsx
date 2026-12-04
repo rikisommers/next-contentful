@@ -1,7 +1,7 @@
 import React from "react";
-import PropTypes from "prop-types";
 import Media from "../image/media";
 import GridLayout from "../grid/basic";
+import type { BlockImagesData } from "../../lib/contentful/types";
 /**
  * Image gallery block that renders a collection of images in a grid layout
  * with blend effects and overlay captions.
@@ -37,11 +37,11 @@ import GridLayout from "../grid/basic";
  *   }}
  * />
  */
-export const BlockImages = ({ data }) => {
+export const BlockImages = ({ data }: { data: BlockImagesData }) => {
   return (
     <figure>
 
-      <GridLayout maxCols={data.maxCols}>
+      <GridLayout maxCols={data.maxCols ?? undefined}>
         {data.imagesCollection &&
           data.imagesCollection.items.map((image) => {
             return (
@@ -58,24 +58,6 @@ export const BlockImages = ({ data }) => {
       </GridLayout>
     </figure>
   );
-};
-
-BlockImages.propTypes = {
-  /** Contentful entry data for the images block */
-  data: PropTypes.shape({
-    /** Collection of image assets from Contentful */
-    imagesCollection: PropTypes.shape({
-      /** Array of image entries */
-      items: PropTypes.arrayOf(
-        PropTypes.shape({
-          /** Image title used for alt text and caption */
-          title: PropTypes.string,
-          /** Image source URL */
-          url: PropTypes.string,
-        })
-      ),
-    }),
-  }),
 };
 
 export default BlockImages;

@@ -4,7 +4,14 @@ import { useState } from "react";
 import React from "react";
 import BlockCode from "./block-code";
 
-export const BlockPreview = ({ component, code, title, description }) => {
+interface BlockPreviewProps {
+  component: React.ReactElement;
+  code?: string;
+  title?: string;
+  description?: string;
+}
+
+export const BlockPreview = ({ component, code, title, description }: BlockPreviewProps) => {
   const [activeView, setActiveView] = useState("preview");
   const [renderKey, setRenderKey] = useState(0);
 

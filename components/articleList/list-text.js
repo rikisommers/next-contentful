@@ -11,8 +11,8 @@ import PostTileText from "../tile/post-tile-text";
  *
  * @param {Object} props - Component props
  * @param {Array} props.data - Array of items to display in the list
- * @param {string} props.className - Additional CSS classes
- * @param {Object} props.style - Inline styles
+ * @param {string} [props.className] - Additional CSS classes
+ * @param {Object} [props.style] - Inline styles
  */
 export default function ListText({
   data: items = [],

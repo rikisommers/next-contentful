@@ -1,7 +1,5 @@
 import React from "react";
-import PropTypes from "prop-types";
 import { useThemeContext } from "../context/themeContext";
-import { ButtonType } from "../base/button/button";
 import { motion } from "../../utils/motion";
 
 /**
@@ -28,48 +26,41 @@ import { motion } from "../../utils/motion";
  *   handleTagClick={(tag) => setSelectedTag(tag)}
  * />
  */
-export const BlockTags = ({ data, selected, handleTagClick }) => {
+interface BlockTagsProps {
+  data: (string | null)[];
+  selected?: string | null;
+  handleTagClick: (tag: string | null) => void;
+}
+
+const DEFAULT_STYLE = {
+  backgroundColor: "transparent",
+  borderColor: "transparent",
+  color: "var(--subtext-color)",
+};
+
+const ACTIVE_STYLE = {
+  backgroundColor: "transparent",
+  color: "var(--accent-pri)",
+};
+
+export const BlockTags = ({ data, selected = null, handleTagClick }: BlockTagsProps) => {
   const { currentTheme } = useThemeContext();
-
-  const getButtonStyle = (type) => {
-    switch (type) {
-      case ButtonType.DEFAULT:
-        return {
-          backgroundColor: "transparent",
-          borderColor: "transparent",
-          color: "var(--subtext-color)",
-        };
-      case ButtonType.ACTIVE:
-        return {
-          backgroundColor: "transparent",
-          //borderColor: "var(--accent-pri)",
-          color: "var(--accent-pri)",
-        };
-      default:
-        return {
-          backgroundColor: "transparent",
-          borderColor: "transparent",
-          color: "var(--subtext-color)",
-        };
-    }
-  };
-
 
   return (
     <nav className="flex relative flex-wrap gap-1 ">
-    {[null, ...data.filter((tag) => tag !== null)].map((tag, index) => (
+    {[null, ...data.filter((tag): tag is string => tag !== null)].map((tag, index) => (
       <motion.button
         key={index}
         className="flex relative z-50 items-center px-3 py-2 text-xs  rounded-md transition-colors cursor-pointer"
-        style={getButtonStyle(selected === tag ? ButtonType.ACTIVE : ButtonType.DEFAULT)}
+        style={selected === tag ? ACTIVE_STYLE : DEFAULT_STYLE}
         onClick={() => handleTagClick(tag)}
         layout
       >
         {selected === tag && (
           <motion.div
-            layoutid="indicatorTag2"
+            layoutId="indicatorTag2"
             className="absolute top-0 left-0 w-full h-full rounded-md border border-solid"
-            style={{ borderColor: currentTheme.data.accentPri }}
+            style={{ borderColor: String(currentTheme.data.accentPri ?? "var(--accent-pri)") }}
           />
         )}
         {tag === null ? "All" : tag}
@@ -77,15 +68,6 @@ export const BlockTags = ({ data, selected, handleTagClick }) => {
     ))}
   </nav>
   );
-};
-
-BlockTags.propTypes = {
-  /** Array of tag strings to display as filter buttons */
-  data: PropTypes.arrayOf(PropTypes.string).isRequired,
-  /** Currently selected tag, or null for "All" */
-  selected: PropTypes.string,
-  /** Callback fired when a tag is clicked */
-  handleTagClick: PropTypes.func.isRequired,
 };
 
 export default BlockTags;

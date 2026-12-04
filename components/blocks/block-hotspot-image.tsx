@@ -1,12 +1,13 @@
 import React from "react";
 import ContentfulImage from "../image/contentful-image";
 import CtxMenu from "../base/ctx-menu";
-export const BlockHotspotImg = ({ data }) => {
+import type { BlockHotspotImageData } from "../../lib/contentful/types";
+export const BlockHotspotImg = ({ data }: { data?: BlockHotspotImageData | null }) => {
   return (
     <figure className="relative">
       {data && (
         <>
-          {data.hotspots &&
+          {data.hotspots?.hotspots &&
             data.hotspots.hotspots.map((item, index) => {
               return (
                 <div

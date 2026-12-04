@@ -17,8 +17,8 @@ import PostTileMonks from "../tile/post-tile-monks";
  * 
  * @param {Object} props - Component props
  * @param {Array} props.data - Array of items to display in the bento grid
- * @param {string} props.className - Additional CSS classes
- * @param {Object} props.style - Inline styles
+ * @param {string} [props.className] - Additional CSS classes
+ * @param {Object} [props.style] - Inline styles
  * 
  * @example
  * <GridBento 

@@ -118,9 +118,10 @@ function createEffect(effectVariant, effectType, themeData) {
 /**
  * Hero Background Component - Handles all canvas and background rendering for hero sections
  *
- * @param {string} heroBackground - The style of the hero background
- * @param {Object} image - The image object for image background
- * @param {Object} theme - Theme object containing background and effect settings
+ * @param {Object} props
+ * @param {unknown} [props.heroBackground] - The style of the hero background (theme value)
+ * @param {{url: string, title?: string, description?: string}} [props.image] - The image object for image background
+ * @param {{name?: string, data: Record<string, unknown>}} props.theme - Theme object containing background and effect settings
  * @returns {JSX.Element|null} - The rendered background component or null
  */
 export default function HeroBackground({ heroBackground, image, theme }) {

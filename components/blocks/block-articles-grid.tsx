@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import PropTypes from "prop-types";
 import { BlockTags } from "./block-tags";
 // import { useMousePos } from "../mousePosContext"
 import { useThemeContext } from "../context/themeContext";
+import type { ArticleSummary, BlockArticlesData } from "../../lib/contentful/types";
 import GridBasic from "../articleList/grid-basic";
 import GridBento from "../articleList/grid-bento";
 import GridThings from "../articleList/grid-things";
@@ -52,7 +52,7 @@ import GridThings from "../articleList/grid-things";
  *   }}
  * />
  */
-export const BlockArticlesGrid = ({ data, tags }) => {
+export const BlockArticlesGrid = ({ data, tags }: { data: BlockArticlesData; tags?: string[] }) => {
   // const { setVisible, setContent } = useMousePos();
 
   // const handleShowCursor = ({content}) => {
@@ -70,19 +70,19 @@ export const BlockArticlesGrid = ({ data, tags }) => {
   const { currentTheme } = useThemeContext();
 
   const posts = data.articlesCollection?.items;
-  const [selectedTag, setSelectedTag] = useState(null);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const filteredPosts = selectedTag
-    ? posts?.filter((post) => post.tags && post.tags.includes(selectedTag))
+    ? posts?.filter((post) => post.tags?.includes(selectedTag))
     : posts;
 
-  const handleTagClick = (tag) => {
+  const handleTagClick = (tag: string | null) => {
     setSelectedTag(tag);
   };
 
   const discoveredGridType = data.type ? data.type : currentTheme?.data?.gridType
 
   // Normalize and render grid component based on layout type
-  const renderGridComponent = (layoutType, postsData) => {
+  const renderGridComponent = (layoutType: unknown, postsData: ArticleSummary[] = []) => {
     // Normalize the layout type string to match enum values
     const normalizedKey = String(layoutType ?? '')
       .toLowerCase()
@@ -90,7 +90,7 @@ export const BlockArticlesGrid = ({ data, tags }) => {
 
     // Map normalized keys to components
     switch (normalizedKey) {
-      case 'gridBasic':
+      case 'gridbasic':
         return <GridBasic data={postsData} />;
       case 'gridbento':
         return <GridBento data={postsData} />;
@@ -103,7 +103,7 @@ export const BlockArticlesGrid = ({ data, tags }) => {
 
   return (
     <>
-     {data.filter === true && tags?.length && (
+     {data.filter === true && !!tags?.length && (
       <header className="px-8 mb-4 flex flex-col gap-8">
 
           <BlockTags
@@ -115,37 +115,13 @@ export const BlockArticlesGrid = ({ data, tags }) => {
       </header>
       )}
       <div className={`flex flex-col gap-4 px-8 pb-10 w-full`}>
-        {data.articlesCollection.items.length &&
+        {!!data.articlesCollection?.items.length &&
           renderGridComponent(discoveredGridType, filteredPosts)
         }
       </div>
 
     </>
   );
-};
-
-BlockArticlesGrid.propTypes = {
-  /** Contentful entry data for the articles grid block */
-  data: PropTypes.shape({
-    /** Grid layout type */
-    type: PropTypes.string,
-    /** Whether to show the tag filter navigation */
-    filter: PropTypes.bool,
-    /** Collection of article entries from Contentful */
-    articlesCollection: PropTypes.shape({
-      /** Array of article entries */
-      items: PropTypes.arrayOf(
-        PropTypes.shape({
-          /** Article title */
-          title: PropTypes.string,
-          /** Tags associated with the article */
-          tags: PropTypes.arrayOf(PropTypes.string),
-        })
-      ),
-    }),
-  }),
-  /** Array of unique tags for the filter navigation */
-  tags: PropTypes.arrayOf(PropTypes.string),
 };
 
 export default BlockArticlesGrid;

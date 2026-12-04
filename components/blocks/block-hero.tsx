@@ -1,5 +1,4 @@
 import React from "react";
-import PropTypes from "prop-types";
 import { useThemeContext } from "../context/themeContext";
 import HeroBackground from "../background/hero-background";
 import AnimatedText, { AnimTextOrder } from "../motion/animated-text";
@@ -8,8 +7,18 @@ import {
   generateResponsiveGridCSS,
 } from "../../utils/styleUtils";
 import Message, { MessageType } from "../base/message/message";
+import type { ContentfulAsset, InfoMessage } from "../../lib/contentful/types";
 
-const getHeightClass = (heightVh) => {
+interface BlockHeroProps {
+  title?: string;
+  content?: string;
+  tag?: string;
+  image?: ContentfulAsset;
+  infoMessage?: InfoMessage;
+  headingLevel?: "h1" | "h2";
+}
+
+const getHeightClass = (heightVh: unknown) => {
   return `h-[${heightVh}vh]`;
 };
 
@@ -49,7 +58,7 @@ const getHeightClass = (heightVh) => {
  *   }}
  * />
  */
-export default function BlockHero({ title, content, tag, image, infoMessage, headingLevel = "h1" }) {
+export default function BlockHero({ title, content, tag, image, infoMessage, headingLevel = "h1" }: BlockHeroProps) {
   const Heading = headingLevel;
   const { currentTheme } = useThemeContext();
 
@@ -149,12 +158,12 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
           </p>
 
           {infoMessage && (
-            <div class="absolute right-6 bottom-6">
+            <div className="absolute right-6 bottom-6">
               <Message
                 type={MessageType.DEFAULT}
                 title={infoMessage.title}
                 content={infoMessage.content}
-                dismiss={infoMessage.dismiss}
+                dismissible={infoMessage.dismiss}
               />
             </div>
           )}
@@ -176,25 +185,3 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
     </div>
   );
 }
-
-BlockHero.propTypes = {
-  /** Heading element. Only the first hero on a page should be an h1. */
-  headingLevel: PropTypes.oneOf(["h1", "h2"]),
-  /** Main hero heading text */
-  title: PropTypes.string,
-  /** Subtitle or description text */
-  content: PropTypes.string,
-  /** Category or label badge text */
-  tag: PropTypes.string,
-  /** Hero background image object from Contentful */
-  image: PropTypes.shape({
-    url: PropTypes.string,
-    title: PropTypes.string,
-  }),
-  /** Optional info message displayed in the hero section */
-  infoMessage: PropTypes.shape({
-    title: PropTypes.string,
-    content: PropTypes.string,
-    dismiss: PropTypes.bool,
-  }),
-};

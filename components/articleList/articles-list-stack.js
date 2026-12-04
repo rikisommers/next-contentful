@@ -56,8 +56,8 @@ function ArticleStackItem({ item, index, totalItems }) {
  *
  * @param {Object} props - Component props
  * @param {Array} props.data - Array of items to display in the stack
- * @param {string} props.className - Additional CSS classes
- * @param {Object} props.style - Inline styles
+ * @param {string} [props.className] - Additional CSS classes
+ * @param {Object} [props.style] - Inline styles
  */
 export default function ArticlesListStack({
   data: items = [],
