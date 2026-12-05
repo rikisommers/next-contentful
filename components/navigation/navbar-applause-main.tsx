@@ -1,0 +1,155 @@
+'use client';
+
+import Link from "next/link";
+import { motion , cubicBezier} from "../../utils/motion";
+import { useEffect, useState, useRef } from "react";
+import { Brain } from "@phosphor-icons/react/dist/icons/Brain";
+import { Barbell } from "@phosphor-icons/react/dist/icons/Barbell";
+import { BookOpenText } from "@phosphor-icons/react/dist/icons/BookOpenText";
+import { Eyes } from "@phosphor-icons/react/dist/icons/Eyes";
+import { Fingerprint } from "@phosphor-icons/react/dist/icons/Fingerprint";
+import { Intersect } from "@phosphor-icons/react/dist/icons/Intersect";
+import { Panorama } from "@phosphor-icons/react/dist/icons/Panorama";
+import { Smiley } from "@phosphor-icons/react/dist/icons/Smiley";
+import { DiamondsFour } from "@phosphor-icons/react/dist/icons/DiamondsFour";
+import TextAnimSwap from "../motion/text-anim-swap";
+import type { NavBarVariantProps, NavPage } from "./nav-types";
+
+interface NavItemProps {
+  page: NavPage;
+  activePage: NavBarVariantProps["activePage"];
+  handleNavClick: NavBarVariantProps["handleNavClick"];
+}
+
+export default function NavBarApplauseMain({
+  pages,
+  activePage,
+  currentTheme,
+  handleNavClick,
+}: NavBarVariantProps) {
+  const getNavigationPositionClass = (navigationPosition: unknown) => {
+    switch (navigationPosition) {
+      case "topLeft":
+      case "topCenter":
+      case "topRight":
+        return "margin-auto items-start";
+      case "bottomLeft":
+      case "bottomCenter":
+      case "bottomRight":
+        return "margin-auto mb-8 items-end";
+      case "leftCenter":
+        return "col-start-1 col-span-1 row-span-1 row-start-3 flex flex-col w-[40px] writing-mode-sideways-rl ml-4";
+      case "rightCenter":
+        return "col-start-5 col-span-1 row-span-1 row-start-3 flex flex-col w-[40px] writing-mode-sideways-rl mr-4";
+      default:
+        return "col-start-2 col-span-1 row-span-1 row-start-1";
+    }
+  };
+
+
+  
+
+
+  return (
+    <div
+      className={`        
+        ${getNavigationPositionClass(currentTheme?.data?.navPosition)} 
+        relative z-50 flex self-center gap-1 pointer-events-auto
+      `}
+    >
+     
+      
+      {pages.map((page) => (
+        <NavItem 
+          key={page.id}
+          page={page}
+          activePage={activePage}
+          handleNavClick={handleNavClick}
+        />
+      ))}
+    </div>
+  );
+}
+
+
+// Separate component for each nav item to handle individual hover effects
+function NavItem({ page, activePage, handleNavClick }: NavItemProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [isHover, setIsHover] = useState(false);
+  const [contentWidth, setContentWidth] = useState(0);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      const width = contentRef.current.scrollWidth;
+      setContentWidth(width);
+    }
+  }, [page.title]);
+
+  const renderDynamicIcon = (iconName?: string, size = 20) => {
+    if (iconName === 'Brain') {
+      return <Brain size={size} />;
+    }
+    if (iconName === 'Barbell') {
+      return <Barbell size={size} />;
+    }
+    if (iconName === 'BookOpenText') {
+      return <BookOpenText size={size} />;
+    } 
+    if (iconName === 'Eyes') {
+      return <Eyes size={size} />;
+    }
+    if (iconName === 'Fingerprint') {
+      return <Fingerprint size={size} />;
+    }
+    if (iconName === 'Intersect') {
+      return <Intersect size={size} />;
+    }
+    if (iconName === 'Panorama') {
+      return <Panorama size={size} />;
+    }
+    if (iconName === 'Smiley') {
+      return <Smiley size={size} />;
+    }
+    if (iconName === 'DiamondsFour') {
+      return <DiamondsFour size={size} />;
+    }
+  };
+  
+  
+  return (
+    <motion.div 
+      className="overflow-hidden rounded-lg"
+      style={{
+        backgroundColor: activePage === page.id ? "var(--accent-pri)" : "var(--surface1)",
+        color: activePage === page.id ? "var(--text-color)" : "var(--text-color)",
+      }}
+      initial={{ width: "48px" }}
+      animate={{ 
+        width: isHover ? `${contentWidth + 60}px` : "48px"
+      }}
+      onMouseEnter={() => setIsHover(true)}
+      onMouseLeave={() => setIsHover(false)}
+      transition={{
+        duration: 0.3,
+        ease: cubicBezier(0.16, 1, 0.3, 1)
+      }}
+    >
+      <Link
+        href={page.url}
+        aria-label={page.title}
+        scroll={false}
+        onClick={() => handleNavClick(page.id)}
+        className="relative flex items-center justify-center p-4 text-sm no-underline uppercase"
+      >
+        <div className="relative flex items-center w-full gap-2 overflow-hidden text-center"
+         ref={contentRef}>
+            <TextAnimSwap 
+              icon={renderDynamicIcon(page.icon, 20)}
+              text={page.title}
+              isHover={isHover}
+            />
+        </div>
+      </Link>
+    </motion.div>
+  );
+}

@@ -3,7 +3,6 @@
 import React from "react";
 import AnimatedText from "../motion/animated-text";
 import { useThemeContext } from "../context/themeContext";
-import Link from "next/link";
 import Button from "../base/button/button";
 import { ButtonType } from "../base/button/button.util";
 import type { BlockQuoteData } from "../../lib/contentful/types";
@@ -72,9 +71,7 @@ export const BlockQuote = ({ data }: { data: BlockQuoteData }) => {
         )}
         {data.callToAction?.slug && (
           <div className="flex justify-start">
-            <Link href={data.callToAction.slug}>
-              <Button label={data.callToAction.title} type={ButtonType.DEFAULT} />
-            </Link>
+            <Button href={data.callToAction.slug} label={data.callToAction.title} type={ButtonType.DEFAULT} />
           </div>
         )}
     </blockquote>
