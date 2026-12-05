@@ -13,6 +13,9 @@ interface TransitionTiltProps {
 }
 
 const EASE_OUT_CUBIC = [0.33, 1, 0.68, 1] as const;
+/** How far the page tips back on exit, and the viewing distance that gives it depth. */
+const TILT_DEGREES = 8;
+const PERSPECTIVE = '900px';
 
 const TransitionTilt = ({ active, children, exitDuration = 0.3, exitStyle = "fade" }: TransitionTiltProps) => {
   const exitLook = exitStyle === "soft" ? { opacity: 0.7, filter: 'blur(4px)' } : { opacity: 0, filter: 'blur(20px)' };
@@ -20,20 +23,16 @@ const TransitionTilt = ({ active, children, exitDuration = 0.3, exitStyle = "fad
 
   // translateY(-5em);
 
+  // Perspective is a fixed style on the container (see below), not animated: _app's
+  // AnimatePresence skips `initial` on first load, so an animated value would start from "none".
   const container: Variants = {
     initial: {
        z:40,
        scale:1,
-       transformStyle: 'preserve-3d',
-       perspective: '1000', // Adjust the perspective value as needed
-       perspectiveOrigin: 'top', // Set the perspective origin (adjust as needed)
     },
     exit:{
       z: 0,
       scale:.9,
-
-      perspective: '0px', // Adjust the perspective value as needed
-      perspectiveOrigin: 'top', // Set the perspective origin (adjust as needed)
       transition: {
         duration: exitDuration,
         ease: EASE_OUT_CUBIC,
@@ -72,8 +71,8 @@ const TransitionTilt = ({ active, children, exitDuration = 0.3, exitStyle = "fad
     },
     exit: {
       ...exitLook,
-     // transform:"translateZ(-10px), rotateY(-7deg) ",
-      transform: 'rotateX(6.2216deg)',
+      // rotateX, not a raw `transform` string: Motion builds the transform from y/z and would drop it.
+      rotateX: TILT_DEGREES,
 
       y: -100,
       z: 0,
@@ -83,6 +82,7 @@ const TransitionTilt = ({ active, children, exitDuration = 0.3, exitStyle = "fad
   
   return (
     <motion.div className="relative z-[49]"
+    style={active ? { perspective: PERSPECTIVE, perspectiveOrigin: 'top', transformStyle: 'preserve-3d' } : undefined}
     variants={active ? container : undefined}
     initial="initial"
     exit='exit'

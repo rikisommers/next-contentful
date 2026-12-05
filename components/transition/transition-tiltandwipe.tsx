@@ -2,7 +2,7 @@ import React from "react";
 import TransitionTilt from "./transition-tilt";
 import TransitionWipe from "./transition-wipe";
 
-/** The page tilts back for this long; the wipe starts part-way through (WIPE_DELAY) so the tilt stays visible. */
+/** The page tilts back for this long while the wipe panel rises over it. */
 const TILT_EXIT = 0.5;
 
 interface TransitionTiltAndWipeProps {

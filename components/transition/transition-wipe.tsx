@@ -3,10 +3,9 @@
 import React from "react";
 import { motion, LayoutGroup } from "../../utils/motion";
 
-// Used by the tilt-and-wipe transition: the panel waits for most of the tilt to play
-// (TILT_EXIT in transition-tiltandwipe) before sliding up over the page.
-export const WIPE_DELAY = 0.35;
-const wipeTransition = { ease: [0.65, 0, 0.35, 1] as const, duration: 0.55, delay: WIPE_DELAY };
+// Used by the tilt-and-wipe transition: the panel rises with the tilt (TILT_EXIT in
+// transition-tiltandwipe). The ease-in-out start keeps it low while the tilt plays.
+const wipeTransition = { ease: [0.65, 0, 0.35, 1] as const, duration: 0.55 };
 
 const TransitionContent = () => (
   <motion.div
