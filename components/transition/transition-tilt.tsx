@@ -6,9 +6,16 @@ interface TransitionTiltProps {
   /** Enables the tilt/blur variants; when false the children render without animation. */
   active?: boolean;
   children?: React.ReactNode;
+  /** Seconds the exit tilt takes (default 0.3). */
+  exitDuration?: number;
+  /** Opacity and blur the page exits to: the default fades it out, `"soft"` keeps it visible for an overlay to cover. */
+  exitStyle?: "fade" | "soft";
 }
 
-const TransitionTilt = ({ active, children }: TransitionTiltProps) => {
+const EASE_OUT_CUBIC = [0.33, 1, 0.68, 1] as const;
+
+const TransitionTilt = ({ active, children, exitDuration = 0.3, exitStyle = "fade" }: TransitionTiltProps) => {
+  const exitLook = exitStyle === "soft" ? { opacity: 0.7, filter: 'blur(4px)' } : { opacity: 0, filter: 'blur(20px)' };
   // rotateX(1deg)
 
   // translateY(-5em);
@@ -28,7 +35,8 @@ const TransitionTilt = ({ active, children }: TransitionTiltProps) => {
       perspective: '0px', // Adjust the perspective value as needed
       perspectiveOrigin: 'top', // Set the perspective origin (adjust as needed)
       transition: {
-        duration: .3,
+        duration: exitDuration,
+        ease: EASE_OUT_CUBIC,
       },
     }
   }
@@ -63,14 +71,13 @@ const TransitionTilt = ({ active, children }: TransitionTiltProps) => {
       },
     },
     exit: {
-      opacity: 0,
-      filter: 'blur(20px)',
+      ...exitLook,
      // transform:"translateZ(-10px), rotateY(-7deg) ",
       transform: 'rotateX(6.2216deg)',
 
       y: -100,
       z: 0,
-      transition: { duration: .3, ease: [0.33, 1, 0.68, 1] },
+      transition: { duration: exitDuration, ease: EASE_OUT_CUBIC },
     },
   };
   
