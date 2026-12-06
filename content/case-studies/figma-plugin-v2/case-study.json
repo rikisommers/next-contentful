@@ -1,0 +1,221 @@
+{
+  "caseStudy": {
+    "title": "ATUI Review",
+    "slug": "figma-plugin-v2",
+    "subtitle": "A Figma plugin that checks designs against the same rules as the ATUI code lint, so designers see problems before a developer builds them.",
+    "client": "Allied Telesis",
+    "color": "#ffffff",
+    "tags": [
+      "Design systems",
+      "Figma plugin",
+      "Design tooling",
+      "TypeScript",
+      "Linting"
+    ],
+    "img": {
+      "placeholder": "Cover 2400×1500, no text: a Figma canvas with a reviewed frame, its FAIL/WARN summary on the canvas and the ATUI Review panel open beside it"
+    },
+    "blog": true,
+    "protected": true
+  },
+  "blocks": [
+    {
+      "type": "BlockHero",
+      "title": "ATUI Review — Hero",
+      "intro": "Design review in Figma, using the __same rules__ as the code",
+      "content": "I built a Figma plugin that runs the ATUI design system's code lint on design frames, so rule breaks show up while a screen is still a design.",
+      "tag": "Design systems tooling · 2026"
+    },
+    {
+      "type": "BlockIntro",
+      "title": "ATUI Review — Intro",
+      "client": "Allied Telesis",
+      "role": "Concept, design and build (solo, with Claude Code)",
+      "duration": "2026, in testing with the design-system team",
+      "overview": "ATUI's rules for layout, labels, widths and component use were enforced by a lint that only ran on code. Designers found out about a broken rule after a screen had been built. ATUI Review brings that lint into Figma without copying a single rule: the plugin turns design layers into the HTML the code would be, runs the unchanged lint on it, and lists suggestions with links to the docs. It is published privately to the organisation and is being tested with the design-system team."
+    },
+    {
+      "type": "BlockImage",
+      "title": "A review of one frame: two FAILs and two WARNs, each with the rule, a link to its doc section and the layer it applies to.",
+      "image": {
+        "file": "media/panel-en.png",
+        "title": "ATUI Review panel",
+        "description": "The ATUI Review panel listing 2 FAIL and 2 WARN findings for an Edit Wall frame, with 40 rules passed"
+      }
+    },
+    {
+      "type": "BlockHeader",
+      "title": "The problem",
+      "content": "The design rules lived in a code lint, so designers learned about a broken rule only after it was built."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Rules nobody could see in Figma",
+      "body": "ATUI keeps its UX rules in one registry: which component owns a surface, how wide a panel is, when a label is capitalised, which control holds an on/off value. A lint checks code written by developers and by AI agents against those rules.\n\nDesigners work in Figma, where none of that ran. A card with a hand-picked width or a label in the wrong case looked fine on the canvas and failed later, in a pull request, where fixing it meant going back to the design.\n\n**The goal:** run the same rules in Figma, from the same source, as suggestions a designer can act on or ignore.",
+      "images": [
+        {
+          "placeholder": "Screenshot 1600×1000: a Figma frame that looks finished (a card with a hand-picked 352px width, label 'Edit Wall') next to the same frame's lint output from a pull request"
+        }
+      ]
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Key decision",
+      "content": "Turned Figma layers into HTML and ran the unchanged code lint, instead of rewriting the rules for Figma."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "One copy of every rule",
+      "body": "The obvious build was to reimplement the rules inside the plugin. I rejected it: two copies of a rule drift apart, and designers and developers end up arguing over which one is right.\n\nInstead, the plugin reads each frame's layers and writes the HTML that code would write: `at-card`, `at-button` and the rest of the ATUI components, with their props. The build script copies the lint's core straight out of the repository, along with the registry rows, the entity names from the taxonomy, the component prop defaults and the width tokens.\n\nA rule changed in the repository reaches designers on the next plugin build. The build also fails loudly if the lint's layout changes or it starts using Node APIs, so a refactor can't break the plugin quietly."
+    },
+    {
+      "type": "BlockCode",
+      "title": "The build copies the lint core out of the repository and refuses anything that wouldn't run in Figma",
+      "language": "javascript",
+      "code": "const lintSource = readFileSync(\n  join(skills, \"evals/lint-ux-output.mjs\"),\n  \"utf8\",\n);\n\n// lint core: everything between the fixture paths and the file-system wrappers\nconst from = lintSource.indexOf(\"const VOID_TAGS\");\nconst to = lintSource.indexOf(\"export function lintFile\");\nif (from < 0 || to < 0)\n  throw new Error(\"lint-ux-output.mjs layout changed; update build.mjs\");\nconst lintCore = lintSource.slice(from, to);\nif (/readFileSync|process\\.|import\\s/.test(lintCore))\n  throw new Error(\"lint core now touches node APIs; update build.mjs\");"
+    },
+    {
+      "type": "BlockList",
+      "title": "What happens when a designer chooses Review selection",
+      "listType": "timeline",
+      "items": [
+        {
+          "number": "1",
+          "title": "Extract",
+          "content": "Up to 30 frames are read layer by layer and written as ATUI component HTML."
+        },
+        {
+          "number": "2",
+          "title": "Normalise",
+          "content": "Props left at their component defaults are stripped, so the HTML matches what a developer would write."
+        },
+        {
+          "number": "3",
+          "title": "Lint",
+          "content": "The unchanged code lint runs, plus checks only Figma can make: colours bound to ATUI variables, library instances instead of hand-drawn copies, and label case checked against the taxonomy's entity names."
+        },
+        {
+          "number": "4",
+          "title": "Report",
+          "content": "Each rule lists its findings and its passes, with a link to its doc section pinned to the commit the rules came from."
+        },
+        {
+          "number": "5",
+          "title": "Hand over",
+          "content": "A summary can be written onto the canvas, and findings can be added as Dev Mode annotations for developers."
+        }
+      ]
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Panel design",
+      "content": "Made every finding a suggestion, not a stop sign: the designer decides."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Suggestions with a reason",
+      "body": "A lint that blocks work gets switched off. In the panel, FAIL and WARN only colour the summary; nothing stops a designer saving or sharing a file. Any finding can be ignored, with an optional reason that stays on the layer so the next reviewer sees why.\n\nEach finding says what is wrong in the designer's terms, offers **Show on canvas** to jump to the layer, and links to the documentation behind the rule. The panel and every message are in English and Japanese; the Japanese is machine-drafted and waiting for a native speaker's review, and the build flags any message whose English source has changed since it was translated."
+    },
+    {
+      "type": "BlockImages",
+      "title": "The panel in English and Japanese",
+      "layout": "basic",
+      "maxCols": 2,
+      "images": [
+        {
+          "file": "media/panel-en.png",
+          "title": "English",
+          "description": "The review panel in English: findings grouped by rule, with Show on canvas, Ignore and Add reason links"
+        },
+        {
+          "file": "media/panel-ja.png",
+          "title": "日本語",
+          "description": "The same review in Japanese: rule text and finding messages translated, rule ids unchanged"
+        }
+      ]
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Whole flows",
+      "content": "Checked whole flows as well as single screens, and sorted the rules a plugin can't judge."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "Flows and judgement rules",
+      "body": "Selecting a Figma section reviews it as one workflow. Nine flow checks ask whether a developer could read it left to right: a short description of who does the task and where it ends, named steps, arrows from the control that triggers each step, an overlay shown over its page at least once, and the failure path.\n\nMany registry rules need judgement rather than a pattern match: is this the right surface for the task, should this be a toast? I sorted every judgement rule by what it needs (structure, copy, flow, intent, data, or code only) and route the intent rules to a Claude pass over the section, which asks questions instead of guessing.",
+      "images": [
+        {
+          "placeholder": "Screenshot 1600×1000: a flow section on the canvas (Add User: Customer) with the plugin's flow summary written beside it"
+        }
+      ]
+    },
+    {
+      "type": "BlockList",
+      "title": "From the first trial, on the Add User flow",
+      "content": "The judgement pass found 10 concerns and 7 things done right. A few of the concerns:",
+      "listType": "feature",
+      "items": [
+        {
+          "title": "Mismatched nouns",
+          "content": "The form said \"User Name\" and \"Email Address\"; the table it adds to says \"Username\" and \"Email\"."
+        },
+        {
+          "title": "Wrong result message",
+          "content": "Success showed as a high-impact page message, which is meant for a degraded surface. Asked: is this meant to be a toast?"
+        },
+        {
+          "title": "No required fields",
+          "content": "A user with no name or email is meaningless, but nothing was marked required."
+        },
+        {
+          "title": "Leftover template copy",
+          "content": "\"Card subtitle text\" and four other placeholder strings were still in the design."
+        }
+      ]
+    },
+    {
+      "type": "BlockHeader",
+      "title": "Testing",
+      "content": "Kept the plugin honest with a regression test over saved Figma frames."
+    },
+    {
+      "type": "BlockArticle",
+      "title": "A test that fails when the rules move",
+      "body": "The test runs the built plugin's review over 16 saved frames, from a playground file where every **Try** frame has a **Fixed** twin that passes, and compares the findings with a baseline. It also fails when a finding has no Japanese message.\n\nWhen a rule change is intended, `--update` rewrites the baseline and the diff shows exactly which designs now pass or fail. A helper captures new fixtures from Figma, so a false positive a designer reports becomes a test case.",
+      "images": [
+        {
+          "placeholder": "Screenshot 1600×1000: the ATUI Review Playground in Figma, a Try frame and its Fixed twin side by side with their summaries"
+        }
+      ]
+    },
+    {
+      "type": "BlockList",
+      "title": "Where it is now",
+      "content": "Early days: no usage numbers yet.",
+      "listType": "results",
+      "items": [
+        {
+          "title": "72 rules in Figma, 0 copies",
+          "content": "Every rule the plugin checks comes from the same registry and lint as the code checks."
+        },
+        {
+          "title": "Published to the organisation",
+          "content": "Live privately in Figma for Allied Telesis, and in testing with the design-system team."
+        },
+        {
+          "title": "10 concerns before build",
+          "content": "Its first trial on a real flow raised ten issues while they were still cheap to fix."
+        },
+        {
+          "title": "Two languages",
+          "content": "Panel and findings in English and Japanese, with a build check that catches stale translations."
+        }
+      ]
+    },
+    {
+      "type": "BlockArticle",
+      "title": "What to reuse",
+      "body": "If your design system already has a code lint, don't port its rules to Figma: port the design to the lint's input. Writing layers out as component HTML was the hard part, and it made every later rule free. And make findings ignorable with a reason; a review that can't be argued with won't be used."
+    }
+  ]
+}
