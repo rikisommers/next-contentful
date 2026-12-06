@@ -1,12 +1,13 @@
+import dynamic from "next/dynamic";
 import React, { useRef } from "react";
 import { useState } from "react";
 import { useThemeContext } from "../context/themeContext";
 import { useAudioControls, playAudio } from "../navigation/audio-utils";
-import NavBarAwwwards from "./navbar-awwwards";
-import NavBarApplause from "./navbar-applause";
-import NavBarApplauseMain from "./navbar-applause-main";
-import NavBarAwwwards2 from "./navbar-awwwards2";
-import NavBarAwwwardsGlass from "./navbar-awwwards-glass";
+const NavBarAwwwards = dynamic(() => import("./navbar-awwwards"));
+const NavBarApplause = dynamic(() => import("./navbar-applause"));
+const NavBarApplauseMain = dynamic(() => import("./navbar-applause-main"));
+const NavBarAwwwards2 = dynamic(() => import("./navbar-awwwards2"));
+const NavBarAwwwardsGlass = dynamic(() => import("./navbar-awwwards-glass"));
 import { pagePathFromSlug } from "../utils/links";
 import type { MenuItem } from "../context/menuContext";
 import type { ContentfulAsset } from "../../lib/contentful/types";

@@ -1,12 +1,13 @@
+import dynamic from "next/dynamic";
 import React, { useState } from "react";
 import { BlockTags } from "./block-tags";
 // import { useMousePos } from "../mousePosContext"
 import { useThemeContext } from "../context/themeContext";
 import type { ArticleSummary, BlockArticlesData } from "../../lib/contentful/types";
-import ListTextHover from "../articleList/list-text-hover";
-import ListTextImage from "../articleList/list-text-image";
-import ListText from "../articleList/list-text";
-import ArticlesListStack from "../articleList/articles-list-stack";
+const ListTextHover = dynamic(() => import("../articleList/list-text-hover"));
+const ListTextImage = dynamic(() => import("../articleList/list-text-image"));
+const ListText = dynamic(() => import("../articleList/list-text"));
+const ArticlesListStack = dynamic(() => import("../articleList/articles-list-stack"));
 
 /**
  * Articles list block that displays a collection of articles in various list layouts

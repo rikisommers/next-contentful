@@ -1,11 +1,12 @@
 "use client";
+import dynamic from "next/dynamic";
 
 import React from "react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import TransitionPage from "../components/transition/pageTransition";
-import CursorDot from "../components/cursor/cursor-dot";
-import CursorGabriel from "../components/cursor/cursor-gabriel";
-import CursorCta from "./cursor/cursor-cta";
+const CursorDot = dynamic(() => import("../components/cursor/cursor-dot"), { ssr: false });
+const CursorGabriel = dynamic(() => import("../components/cursor/cursor-gabriel"), { ssr: false });
+const CursorCta = dynamic(() => import("./cursor/cursor-cta"), { ssr: false });
 import { useThemeContext } from "./context/themeContext";
 import { useReducedMotion } from "./utils/accessibility-helper";
 

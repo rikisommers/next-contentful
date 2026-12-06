@@ -9,6 +9,7 @@ yarn dev          # dev server (Turbopack)
 yarn build        # production build
 yarn lint         # ESLint (flat config, eslint-config-next)
 yarn typecheck    # tsc --noEmit
+yarn size         # first-load JS budget (after yarn build; budgets in scripts/bundle-budget.json)
 yarn test         # Vitest unit tests
 yarn test:e2e     # Playwright (axe accessibility)
 ```

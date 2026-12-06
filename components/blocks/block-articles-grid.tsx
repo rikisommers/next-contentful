@@ -1,11 +1,12 @@
+import dynamic from "next/dynamic";
 import React, { useState } from "react";
 import { BlockTags } from "./block-tags";
 // import { useMousePos } from "../mousePosContext"
 import { useThemeContext } from "../context/themeContext";
 import type { ArticleSummary, BlockArticlesData } from "../../lib/contentful/types";
-import GridBasic from "../articleList/grid-basic";
-import GridBento from "../articleList/grid-bento";
-import GridThings from "../articleList/grid-things";
+const GridBasic = dynamic(() => import("../articleList/grid-basic"));
+const GridBento = dynamic(() => import("../articleList/grid-bento"));
+const GridThings = dynamic(() => import("../articleList/grid-things"));
 
 /**
  * Articles grid block that displays a collection of articles in various grid layouts

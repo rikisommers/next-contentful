@@ -14,6 +14,8 @@ const variants: Variant[] = [
   ...['awwwards', 'awwwards2', 'awwwardsGlass', 'applause', 'applauseMain'].map((v) => ({ path: '/', data: { navTheme: v } })),
   ...['dot', 'gabriel', 'cta'].map((v) => ({ path: '/', data: { cursor: v } })),
   ...['tilt', 'tiltandwipe', 'wipe', 'fade', 'carousel', 'none'].map((v) => ({ path: '/', data: { pageTransition: v }, navigate: true })),
+  // Text animations other than the default load on demand after hydration.
+  ...['none', 'figma', 'linesup', 'lineposup', 'linefadeinup', 'charfade', 'charblur', 'charrandom', 'charcode', 'wordmask', 'navigators', 'wordsup'].map((v) => ({ path: '/', data: { textAnimation: v, textAnimationSec: v } })),
   // The CMS footer's own type wins over footerTheme when it has one.
   ...['textList', 'format', 'onto'].map((v) => ({ path: '/', data: { footerTheme: v } })),
 ];
