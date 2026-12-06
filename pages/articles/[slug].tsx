@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { GetStaticPaths, GetStaticProps } from "next";
-import { getCaseStudySlugs, getPost, getFooter, type ContentfulEntry } from "../../lib/contentful/api";
+import { getCaseStudySlugs, getPost, getFooter, getTaggedArticles, type ContentfulEntry } from "../../lib/contentful/api";
 
 import PostBody from "../../components/post/post-body";
 import BlockFooter from "../../components/blocks/block-footer";
@@ -16,6 +16,8 @@ import { blocksFromContentful } from "../../lib/blocks/from-contentful";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../../lib/contentful/global";
 import { TagLinks } from "../../components/tags/tag-page";
 import { tagSlug } from "../../lib/tags";
+import { pickRelated } from "../../lib/related";
+import type { ArticleSummary, BlockData } from "../../lib/blocks/types";
 
 /** Contentful's `csblocksCollection`, as fetched (from the page props or /api/protected-post). */
 type Blocks = unknown;
@@ -43,11 +45,13 @@ interface PostProps {
   post: ContentfulEntry;
   /** False for unfinished or other-site case studies: reachable, not indexed. */
   listed: boolean;
+  /** Picked in Contentful's `related` field first, then case studies sharing tags. */
+  related: ArticleSummary[];
   footerData: ContentfulEntry | null;
 }
 
 /** A case study or blog post. Protected ones render a password gate instead of their blocks. */
-export default function Post({ post, slug, footerData, listed = true }: PostProps) {
+export default function Post({ post, slug, footerData, listed = true, related = [] }: PostProps) {
   // Listed, public articles appear on their tag pages, so these links always resolve.
   const topics =
     listed && !post?.protected && (post?.tags?.length ?? 0) > 0 ? (
@@ -61,6 +65,19 @@ export default function Post({ post, slug, footerData, listed = true }: PostProp
         />
       </div>
     ) : null;
+
+  const relatedBlocks: BlockData[] = related.length
+    ? [
+        { type: "header", title: "Related", content: "More work like this" },
+        { type: "articles", display: "grid", articles: related },
+      ]
+    : [];
+  const after = (
+    <>
+      {topics}
+      {relatedBlocks.length > 0 && <PostBody blocks={relatedBlocks} />}
+    </>
+  );
 
   return (
     <ScrollContainer>
@@ -88,7 +105,7 @@ export default function Post({ post, slug, footerData, listed = true }: PostProp
               {(content: { csblocksCollection: Blocks }) => <ArticleContent title={post.title} blocks={content.csblocksCollection} />}
             </PasswordGate>
           ) : (
-            <ArticleContent title={post?.title} blocks={post?.csblocksCollection} after={topics} />
+            <ArticleContent title={post?.title} blocks={post?.csblocksCollection} after={after} />
           )}
         </main>
 
@@ -104,7 +121,19 @@ export const getStaticProps: GetStaticProps<PostProps, { slug: string }> = async
   if (!entry) {
     return { notFound: true };
   }
-  const [footerData, globalProps] = await Promise.all([getFooter(), getGlobalProps()]);
+  const listed = isCaseStudyListed({
+    blockCount: entry.csblocksCollection?.items?.length ?? 0,
+    tags: (entry.contentfulMetadata?.tags ?? []).map((t: { id: string }) => t.id),
+  });
+  // Related work is shown on listed, public articles, like the Topics row.
+  const showRelated = listed && !entry.protected;
+  const [footerData, globalProps, candidates] = await Promise.all([
+    getFooter(),
+    getGlobalProps(),
+    showRelated ? getTaggedArticles() : Promise.resolve([]),
+  ]);
+  const picked = (entry.relatedCollection?.items ?? []).map((item: { slug?: string } | null) => item?.slug).filter(Boolean) as string[];
+  const related = showRelated ? pickRelated({ slug, tags: entry.tags }, picked, candidates) : [];
   // Protected content stays out of the static page; PasswordGate fetches it after login.
   const post = entry.protected ? { ...entry, csblocksCollection: null } : entry;
 
@@ -114,10 +143,8 @@ export const getStaticProps: GetStaticProps<PostProps, { slug: string }> = async
       preview,
       post,
       // Unfinished or other-site case studies stay reachable but are not indexed.
-      listed: isCaseStudyListed({
-        blockCount: entry.csblocksCollection?.items?.length ?? 0,
-        tags: (entry.contentfulMetadata?.tags ?? []).map((t: { id: string }) => t.id),
-      }),
+      listed,
+      related,
       footerData: footerData || null,
       ...globalProps,
     },

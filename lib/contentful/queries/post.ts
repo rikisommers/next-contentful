@@ -25,6 +25,11 @@ export const POST_GRAPHQL_FIELDS = `
   protected
   tags
   socialFocus
+  relatedCollection(limit: 6) {
+    items {
+      ... on CaseStudy { slug }
+    }
+  }
   img {
     title
     url

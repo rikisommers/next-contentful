@@ -52,7 +52,7 @@ Enum values can be written as a string (`"results"`); the script wraps them in t
 | `blog` | boolean | optional | | `true` = blog post for workmates and peers (listed under Writing, not on the résumé); `false` = portfolio case study for recruiters and employers |
 | `protected` | boolean | optional | | Password-protected case study (NDA work) |
 | `publishToWeb` | boolean | optional | | |
-| `related` | caseStudy entry ids | optional | | Not rendered yet |
+| `related` | caseStudy entry ids | optional | | Shown first under "More work like this" at the end of the article (up to 3); the rest is filled from shared tags. Protected or unlisted picks are skipped |
 | `socialFocus` | `center`, `top`, `bottom`, `left`, `right`, `top_left`, `top_right`, `bottom_left`, `bottom_right`, `face`, `faces` | optional | `center` | Part of `img` that social crops keep (share card, LinkedIn, Instagram, YouTube). Use `faces` for photos of people, `top` for screenshots whose header matters |
 | `csblocks` | blocks below | yes | the page | Built by the script from `blocks` |
 
