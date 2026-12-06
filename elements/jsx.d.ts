@@ -8,6 +8,9 @@ declare module 'react' {
     interface IntrinsicElements {
       'pf-button': ElementProps<{ sound?: string }>;
       'pf-slider': ElementProps<object>;
+      'pf-tabs': ElementProps<object>;
+      'pf-grid-picker': ElementProps<{ cols?: number }>;
+      'pf-joystick': ElementProps<{ x?: number; y?: number }>;
     }
   }
 }

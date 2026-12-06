@@ -11,6 +11,7 @@ import type { ContentfulEntry } from "../lib/contentful/api";
 import "../styles/index.scss";
 import "../elements/components/pf-button.css";
 import "../elements/components/pf-field.css";
+import "../elements/components/pf-controls.css";
 
 const PRELOAD_MAX_MS = 700;
 const VISITED_KEY = "visited";

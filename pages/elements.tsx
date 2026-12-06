@@ -7,6 +7,9 @@ import SelectInput from "../components/base/form/select-input";
 import ColorInput from "../components/base/form/color-input";
 import ColorInputContrast from "../components/base/form/color-input-contrast";
 import SliderInput from "../components/base/form/slider-input";
+import ButtonGroup from "../components/base/form/button-group";
+import PositionInput from "../components/base/form/position-input";
+import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
 import type { GetStaticProps } from "next";
 import Layout from "../components/layout";
 import ScrollContainer from "../components/utils/scroll-container";
@@ -96,6 +99,33 @@ function FormSection() {
   );
 }
 
+/** The theme editor's own controls: tabs, a position grid and a joystick. */
+function EditorControlsSection() {
+  const [position, setPosition] = useState("3-4");
+  const [stick, setStick] = useState<JoystickPosition>({ x: 50, y: 50 });
+  return (
+    <section aria-labelledby="editor-controls" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="editor-controls" className="text-2xl font-bold">Editor controls</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        <code>&lt;pf-tabs&gt;</code> and <code>&lt;pf-grid-picker&gt;</code> add arrow keys to native buttons;{" "}
+        <code>&lt;pf-joystick&gt;</code> adds dragging (mouse, touch, pen) and arrow keys to the pad.
+      </p>
+      <ButtonGroup
+        label="Breakpoint"
+        options={[
+          { value: "sm", label: "Small", content: <p className="text-xs">Controls for small screens</p> },
+          { value: "md", label: "Medium", content: <p className="text-xs">Controls for medium screens</p> },
+          { value: "lg", label: "Large", content: <p className="text-xs">Controls for large screens</p> },
+        ]}
+      />
+      <div className="max-w-xs">
+        <PositionInput label="Text position" value={position} onChange={setPosition} gridCols={6} gridRows={6} />
+      </div>
+      <JoystickInput label="Gradient position" value={stick} onChange={setStick} />
+    </section>
+  );
+}
+
 /**
  * The sample A2UI answer rendered by the Lit elements (`<pf-page>`), every Button variant (`<pf-button>`) and the form inputs, for comparing with the React
  * blocks at /a2ui. Development only: 404 when deployed.
@@ -142,6 +172,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           </div>
           <ButtonSection />
           <FormSection />
+          <EditorControlsSection />
           <h2 className="mx-auto w-[min(65ch,calc(100%-4rem))] text-2xl font-bold">A2UI blocks</h2>
           <div ref={host} />
         </main>

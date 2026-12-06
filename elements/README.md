@@ -50,6 +50,11 @@ Base components used on the site's pages enhance HTML that React renders on the 
 |---|---|---|
 | `pf-button` | `components/base/button/button.tsx` (`effect="wipe"`, `sound`) | The theme's click sound (`--audio-enabled`, `--audio-volume`, `--audio-primary-button`) |
 | `pf-slider` | `components/base/form/slider-input.tsx` | Keeps the filled track (`--pf-progress`) and the value readout in step while dragging |
+| `pf-tabs` | `components/base/form/button-group.tsx` | Arrow keys, Home and End between `role="tab"` buttons; the theme's secondary button sound |
+| `pf-grid-picker` | `components/base/form/grid-picker.tsx` (used by `position-input` and `position-input-with-span`) | Arrow keys in two dimensions across a radio grid; the dot's slide is CSS |
+| `pf-joystick` | `components/base/form/joystick-input.tsx` | Dragging with mouse, touch or pen (pointer capture) and arrow keys; fires `pf-change` with `{ x, y }` |
+
+Groups of controls have one Tab stop (the selected one) and move with the arrow keys (`components/keys.ts`). Their styles are in `components/pf-controls.css`. An element that reports values fires a `pf-*` event; the React wrapper listens with a ref.
 
 Not every component needs an element. Text, checkbox, select and colour inputs are native controls styled by `pf-field` classes (`components/pf-field.css`): a `label.pf-field` holding a text `span` and a `.pf-field__control`, with `pf-field--bare` when the control is named another way. Add an element only for behaviour HTML and CSS can't give.
 
@@ -70,6 +75,6 @@ Use Lit templates (`PfElement`, `PfBlockElement`) only where nothing is server-r
 
 ## Checks
 
-- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx`: rendering, grounding, styles, reveal and button behaviour in happy-dom.
+- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx tests/unit/pf-controls.test.tsx`: rendering, grounding, styles, reveal and button behaviour in happy-dom.
 - `yarn size:elements`: builds `pf-elements.js` and fails above 30 KB gzip.
-- `/elements` in development: every Button variant, the form inputs, and the sample answer from `/a2ui` rendered by `<pf-page>`.
+- `/elements` in development: every Button variant, the form inputs, the editor controls, and the sample answer from `/a2ui` rendered by `<pf-page>`.

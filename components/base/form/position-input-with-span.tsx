@@ -1,14 +1,13 @@
+"use client";
+
 import React, { useId } from "react";
-import { motion } from "../../../utils/motion";
-import styles from './position-input.module.css';
 import SelectInput from "./select-input";
+import GridPicker from "./grid-picker";
+import { positionCells } from "./position-input";
 import { heroTextPositionThemes } from "../../../utils/theme";
 import type { SelectOption } from "./select-input";
 
 type PositionOptions = string[] | Record<string, unknown>;
-
-const optionAt = (options: PositionOptions, key: unknown): unknown =>
-  !Array.isArray(options) && typeof key === "string" ? options[key] : undefined;
 
 export interface PositionSpan {
   key: string;
@@ -28,7 +27,6 @@ interface PositionInputWithSpanProps {
   options?: PositionOptions;
   gridCols?: number;
   gridRows?: number;
-  id?: string;
   spans?: PositionSpan[];
   currentTheme?: { data: Record<string, unknown> } | null;
   currentBreakpoint?: string;
@@ -64,7 +62,6 @@ const hexToRgb = (hex: unknown) => {
  * @param {string[]} [props.options]
  * @param {number} [props.gridCols]
  * @param {number} [props.gridRows]
- * @param {string} [props.id]
  * @param {Array<{key: string, label: string, color: string, positionKey: string, colSpanKey: string, colSpan: number, rowSpanKey: string | null, rowSpan: number}>} [props.spans]
  * @param {Object | null} [props.currentTheme]
  * @param {string} [props.currentBreakpoint]
@@ -84,7 +81,6 @@ export default function PositionInputWithSpan({
   options = heroTextPositionThemes,
   gridCols = 12,
   gridRows = 12,
-  id,
   spans = [], // Array of { key, label, color, positionKey, colSpanKey, colSpan, rowSpanKey, rowSpan }
   currentTheme = null,
   currentBreakpoint = '',
@@ -99,50 +95,8 @@ export default function PositionInputWithSpan({
 }: PositionInputWithSpanProps) {
   // Override gridRows for header (single row layout)
   const effectiveGridRows = componentType === 'header' ? 1 : gridRows;
-  const generatedId = useId();
-  const layoutId = `positionIndicator-${id || generatedId}`;
-
-  // Generate dynamic grid options based on gridCols and effectiveGridRows
-  const generateGridOptions = (cols: number, rows: number) => {
-    const options: string[] = [];
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        options.push(`${row}-${col}`);
-      }
-    }
-    return options;
-  };
-
-  // Convert options object to array of matrix coordinates if needed
-  let gridOptions: string[] = [];
-  if (options && typeof options === 'object' && !Array.isArray(options)) {
-    if (componentType === 'header') {
-      // For header, use all 12 columns in row 0: 0-0 through 0-11
-      gridOptions = Object.keys(options).filter(key => key.match(/^0-(0|[1-9]|1[0-1])$/));
-    } else {
-      // For hero, use the original complex pattern
-      const maxRow = effectiveGridRows - 1;
-      const maxCol = gridCols - 1;
-      const pattern = new RegExp(`^([0-9]|1[0-${maxRow > 9 ? '1' : ''}][${maxRow % 10}])-([0-9]|1[0-${maxCol > 9 ? '1' : ''}][${maxCol % 10}])$`);
-      gridOptions = Object.keys(options).filter(key => pattern.test(key));
-    }
-  } else if (Array.isArray(options)) {
-    gridOptions = options;
-  } else {
-    gridOptions = generateGridOptions(gridCols, effectiveGridRows);
-  }
-
-  // Determine the current selected option
-  let selectedOption: unknown = value;
-  const mapped = optionAt(options, value);
-  if (options && typeof options === 'object' && !Array.isArray(options)) {
-    if (typeof mapped === "string" && mapped.match(/^(0|[1-9]|1[01])-([0-9]|1[01])$/)) {
-      selectedOption = mapped;
-    }
-    else if (typeof value === 'string' && value.match(/^(0|[1-9]|1[01])-([0-9]|1[01])$/)) {
-      selectedOption = value;
-    }
-  }
+  const labelId = useId();
+  const { cells: gridCells, selected: selectedOption } = positionCells(options, value, gridCols, effectiveGridRows);
 
   // Parse the position to get row and column
   const parsePosition = (position: unknown) => {
@@ -206,7 +160,11 @@ export default function PositionInputWithSpan({
 
   return (
     <div className="flex flex-col gap-2 justify-between items-start">
-      {label && <div className="mb-1 text-xs">{label}</div>}
+      {label && (
+        <div id={labelId} className="mb-1 text-xs">
+          {label}
+        </div>
+      )}
 
       {/* Legend */}
       {processedSpans.length > 0 && (
@@ -220,57 +178,25 @@ export default function PositionInputWithSpan({
         </div>
       )}
 
-      <div
-        className={`${styles.positionInput} ${componentType === 'header' ? styles.singleRow : ''}`}
-        style={{
-          gridTemplateColumns: `repeat(${gridCols}, 1fr)`,
-        }}
-      >
-        {gridOptions.map((opt) => {
-          const cellType = getCellType(opt);
-          const isSelected = selectedOption === opt;
-
-          return (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => onChange(opt)}
-              className={`${styles.positionInputItem} ${isSelected ? styles.positionInputItemSelected : ''}`}
-              style={{
-                backgroundColor: cellType !== 'empty' ? (() => {
-                  const span = processedSpans.find(s => s.key === cellType);
-                  if (span) {
-                    const rgb = hexToRgb(span.color);
-                    return rgb ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3)` : undefined;
-                  }
-                  return undefined;
-                })() : undefined,
-                border: cellType !== 'empty' ? (() => {
-                  const span = processedSpans.find(s => s.key === cellType);
-                  if (span) {
-                    const rgb = hexToRgb(span.color);
-                    return rgb ? `1px solid rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.5)` : undefined;
-                  }
-                  return undefined;
-                })() : undefined,
-              }}
-              aria-label={`${opt} ${cellType !== 'empty' ? `(${processedSpans.find(s => s.key === cellType)?.label || cellType} span)` : ''}`}
-            >
-              {isSelected && (
-                <motion.div
-                  layoutId={layoutId}
-                  className={styles.indicator}
-                  transition={{
-                    type: "spring",
-                    stiffness: 100,
-                    damping: 15
-                  }}
-                />
-              )}
-            </button>
-          );
+      <GridPicker
+        label={label || "Position"}
+        labelledBy={label ? labelId : undefined}
+        cells={gridCells.map((cell) => {
+          const span = processedSpans.find((sp) => sp.key === getCellType(cell.value));
+          const rgb = span ? hexToRgb(span.color) : null;
+          return {
+            ...cell,
+            note: span ? `${span.label} span` : undefined,
+            style: rgb
+              ? { backgroundColor: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3)`, boxShadow: `inset 0 0 0 1px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.5)` }
+              : undefined,
+          };
         })}
-      </div>
+        selected={selectedOption}
+        onSelect={onChange}
+        cols={gridCols}
+        rows={effectiveGridRows}
+      />
 
       {/* Colspan and Rowspan controls for editable span - shown after the grid */}
       {editableSpanKey && (
