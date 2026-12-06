@@ -1,6 +1,6 @@
 import React from "react";
 import { useThemeContext } from "../context/themeContext";
-import type { BlockListData } from "../../lib/contentful/types";
+import type { ListBlock, BlockFields } from "../../lib/blocks/types";
 
 
 const getContentClass = (height: unknown) => {
@@ -23,26 +23,23 @@ const getContentClass = (height: unknown) => {
  * @component
  * @category blocks
  * @param {Object} props - Component props
- * @param {Object} props.data - Contentful entry data for the list block
+ * @param {Object} props.data - List block data (lib/blocks/types ListBlock)
  * @param {string} [props.data.title] - Section heading for the list
- * @param {string[]} [props.data.type] - List display type: "content", "feature", "timeline", or "results"
- * @param {Object} [props.data.itemsCollection] - Collection of list items from Contentful
- * @param {Object[]} [props.data.itemsCollection.items] - Array of list item entries
- * @param {string} [props.data.itemsCollection.items[].title] - Individual item title
- * @param {string} [props.data.itemsCollection.items[].content] - Individual item content text
- * @param {string} [props.data.itemsCollection.items[].number] - Numeric label (used in timeline type)
+ * @param {string} [props.data.listType] - List display type: "content", "feature", "timeline", or "results"
+ * @param {Object[]} props.data.items - List items
+ * @param {string} [props.data.items[].title] - Individual item title
+ * @param {string} [props.data.items[].content] - Individual item content text
+ * @param {string} [props.data.items[].number] - Numeric label (used in timeline type)
  * @example
  * // Feature list with cards
  * <BlockList
  *   data={{
  *     title: "Key Features",
- *     type: ["feature"],
- *     itemsCollection: {
- *       items: [
- *         { title: "Fast", content: "Lightning-fast performance" },
- *         { title: "Secure", content: "Enterprise-grade security" }
- *       ]
- *     }
+ *     listType: "feature",
+ *     items: [
+ *       { title: "Fast", content: "Lightning-fast performance" },
+ *       { title: "Secure", content: "Enterprise-grade security" }
+ *     ]
  *   }}
  * />
  * @example
@@ -50,26 +47,24 @@ const getContentClass = (height: unknown) => {
  * <BlockList
  *   data={{
  *     title: "Our Process",
- *     type: ["timeline"],
- *     itemsCollection: {
- *       items: [
- *         { number: "01", title: "Discovery", content: "Understanding your needs" },
- *         { number: "02", title: "Design", content: "Crafting the solution" }
- *       ]
- *     }
+ *     listType: "timeline",
+ *     items: [
+ *       { number: "01", title: "Discovery", content: "Understanding your needs" },
+ *       { number: "02", title: "Design", content: "Crafting the solution" }
+ *     ]
  *   }}
  * />
  */
-export default function BlockList({ data }: { data: BlockListData }) {
+export default function BlockList({ data }: { data: BlockFields<ListBlock> }) {
   
   const { currentTheme } = useThemeContext();
 
   const renderBlock = () => {
-    if (!data || !data.type || !data.type?.length) {
+    if (!data || !data.listType) {
       return <div>No data available</div>; // Handle the case when data is not available
     }
 
-    switch (data.type[0].trim()) {
+    switch (data.listType) {
       case "content":
         return (
           <article className="flex flex-col gap-4" id={data.title}>
@@ -85,8 +80,7 @@ export default function BlockList({ data }: { data: BlockListData }) {
                     {data.title}
                   </h2>
                 )}
-                {data.itemsCollection &&
-                  data.itemsCollection.items.map((item, index) => (
+                {data.items.map((item, index) => (
                     <div key={index} className="p-4 mb-3 rounded-b-lg"
                     style={{ backgroundColor: "var(--surface2)" }}
                     >
@@ -119,8 +113,7 @@ export default function BlockList({ data }: { data: BlockListData }) {
               <div
                 className="grid grid-cols-12 gap-3 @container"
               >
-                {data.itemsCollection &&
-                  data.itemsCollection.items.map((item, index) => (
+                {data.items.map((item, index) => (
                     <div key={index} className="col-span-12 @lg:col-span-4 px-6 py-4 rounded-md"
                     style={{ backgroundColor: "var(--surface1)" }}
 
@@ -165,8 +158,7 @@ export default function BlockList({ data }: { data: BlockListData }) {
                 {data.title && (
                   <h2 className="mb-4 text-sm font-normal" style={{color: 'var(--subtext-color)'}}>{data.title}</h2>
                 )}
-                {data.itemsCollection &&
-                  data.itemsCollection.items.map((item, index) => (
+                {data.items.map((item, index) => (
                     <div key={index} className="flex relative pl-16">
                       <div className="flex absolute left-0 flex-col flex-1 h-full">
                         {item.number && (
@@ -177,7 +169,7 @@ export default function BlockList({ data }: { data: BlockListData }) {
                             {item.number}
                           </span>
                         )}
-                        {index !== (data.itemsCollection?.items.length ?? 0) - 1 && (
+                        {index !== data.items.length - 1 && (
                           <span
                             className="h-full ml-3 w-[1px]"
                             style={{ backgroundColor: "var(--subtext-color)" }}
@@ -225,8 +217,7 @@ export default function BlockList({ data }: { data: BlockListData }) {
                     {data.title}
                   </h2>
                 )}
-                {data.itemsCollection &&
-                  data.itemsCollection.items.map((item, index) => (
+                {data.items.map((item, index) => (
                     <div key={index} className="mb-4">
                       {item.title && (
                         <h3
@@ -262,8 +253,7 @@ export default function BlockList({ data }: { data: BlockListData }) {
             )}
 
             <div className="grid grid-cols-12 gap-6">
-              {data.itemsCollection &&
-                data.itemsCollection.items.map((item, index) => (
+              {data.items.map((item, index) => (
                   <div key={index} className="flex flex-col col-span-3 gap-2">
                     {item.title && (
                       <h3

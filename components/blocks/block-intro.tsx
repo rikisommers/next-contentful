@@ -1,5 +1,5 @@
 import React from "react";
-import type { BlockIntroData } from "../../lib/contentful/types";
+import type { IntroBlock, BlockFields } from "../../lib/blocks/types";
 
 /**
  * Introduction block component that displays project metadata such as overview,
@@ -33,7 +33,7 @@ import type { BlockIntroData } from "../../lib/contentful/types";
  *   }}
  * />
  */
-export default function BlockIntro({ data }: { data: BlockIntroData }) {
+export default function BlockIntro({ data }: { data: BlockFields<IntroBlock> }) {
   return (
     <div
       className={`flex flex-col justify-end relative px-8 ${

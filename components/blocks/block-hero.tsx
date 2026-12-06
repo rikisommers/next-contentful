@@ -7,7 +7,7 @@ import {
   generateResponsiveGridCSS,
 } from "../../utils/styleUtils";
 import Message, { MessageType } from "../base/message/message";
-import type { ContentfulAsset, InfoMessage } from "../../lib/contentful/types";
+import type { Media as ContentfulAsset, InfoMessage } from "../../lib/blocks/types";
 
 interface BlockHeroProps {
   title?: string;

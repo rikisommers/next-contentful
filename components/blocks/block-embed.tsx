@@ -1,6 +1,6 @@
 import React from "react";
 import { toEmbedSrc } from "../utils/embed-urls";
-import type { BlockEmbedData } from "../../lib/contentful/types";
+import type { EmbedBlock, BlockFields } from "../../lib/blocks/types";
 
 /**
  * Embed block that renders an iframe with an optional caption.
@@ -27,7 +27,7 @@ import type { BlockEmbedData } from "../../lib/contentful/types";
  *   }}
  * />
  */
-export const BlockEmbed = ({ data }: { data?: BlockEmbedData | null }) => {
+export const BlockEmbed = ({ data }: { data?: BlockFields<EmbedBlock> | null }) => {
   if (!data?.url) return null;
   const isPrototype = /figma\.com\/proto\//i.test(data.url);
 

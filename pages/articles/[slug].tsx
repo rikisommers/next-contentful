@@ -11,19 +11,22 @@ import { ClipContainer } from "../../components/motion/clippath-container";
 import SEOMeta from "../../components/seo/seo-meta";
 import { isCaseStudyListed } from "../../lib/case-study-visibility";
 import { articleMarkdownPath } from "../../lib/site";
+import { blocksFromContentful } from "../../lib/blocks/from-contentful";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../../lib/contentful/global";
 
-type Blocks = { items?: { __typename?: string }[] } | null | undefined;
+/** Contentful's `csblocksCollection`, as fetched (from the page props or /api/protected-post). */
+type Blocks = unknown;
 
 /** Article blocks, with a screen-reader h1 when no hero block provides one. */
 function ArticleContent({ title, blocks }: { title?: string; blocks: Blocks }) {
-  const hasHero = (blocks?.items ?? []).some((i) => i.__typename === "BlockHero");
+  const plain = blocksFromContentful(blocks);
+  const hasHero = plain.some((b) => b.type === "hero");
   return (
     <>
       {!hasHero && <h1 className="sr-only">{title}</h1>}
-      {blocks && (
+      {plain.length > 0 && (
         <ClipContainer>
-          <PostBody content={blocks} />
+          <PostBody blocks={plain} />
         </ClipContainer>
       )}
     </>

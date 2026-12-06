@@ -13,52 +13,13 @@ import BlockHeader from "../blocks/block-header";
 import BlockHero from "../blocks/block-hero";
 import BlockIntro from "../blocks/block-intro";
 import { useThemeContext } from "../context/themeContext";
-import type {
-  BlockArticleData,
-  BlockArticlesData,
-  BlockCodeData,
-  BlockEmbedData,
-  BlockHeaderData,
-  BlockHotspotImageData,
-  BlockImageData,
-  BlockImagesData,
-  BlockIntroData,
-  BlockListData,
-  BlockQuoteData,
-  ContentfulAsset,
-  InfoMessage,
-} from "../../lib/contentful/types";
+import type { BlockData } from "../../lib/blocks/types";
 
 // Heavy, rarely-used blocks (Prism, generated component previews) load in their own chunks.
 const BlockCode = dynamic(() => import("../blocks/block-code"));
 const BlockPreviewGrid = dynamic(() =>
   import("../blocks/block_preview_grid").then((m) => m.BlockPreviewGrid)
 );
-
-interface BlockHeroData {
-  title?: string;
-  intro?: string;
-  tag?: string;
-  content?: string;
-  image?: ContentfulAsset;
-  infoMessage?: InfoMessage;
-}
-
-/** One entry of a `csblocksCollection`, discriminated by its GraphQL `__typename`. */
-export type CsBlock =
-  | ({ __typename: "BlockHero" } & BlockHeroData)
-  | ({ __typename: "BlockHeader" } & BlockHeaderData)
-  | { __typename: "BlockPreview" }
-  | ({ __typename: "BlockArticle" } & BlockArticleData)
-  | ({ __typename: "BlockArticles" | "BlockArticlesList" } & BlockArticlesData)
-  | ({ __typename: "BlockImage" } & BlockImageData)
-  | ({ __typename: "BlockHotspotImage" } & BlockHotspotImageData)
-  | ({ __typename: "BlockImages" } & BlockImagesData)
-  | ({ __typename: "BlockQuote" } & BlockQuoteData)
-  | ({ __typename: "BlockEmbed" } & BlockEmbedData)
-  | ({ __typename: "BlockCode" } & BlockCodeData)
-  | ({ __typename: "BlockList" } & BlockListData)
-  | ({ __typename: "BlockIntro" } & BlockIntroData);
 
 const WIDTH_CLASSES: Record<string, string> = {
   fluid: "w-full mx-auto", // No max width constraint
@@ -82,20 +43,19 @@ const ArticleWrapper = ({ children }: { children?: ReactNode }) => {
 
 
 interface PostBodyProps {
-  /** Blocks come straight from GraphQL; each is narrowed by its `__typename`. */
-  content: { items?: ReadonlyArray<{ __typename?: string }> | null } | null | undefined;
+  /** Plain block data (lib/blocks/types). Contentful blocks go through `blocksFromContentful` first. */
+  blocks: BlockData[];
   tags?: string[];
 }
 
 /**
- * Renders a list of Contentful blocks.
+ * Renders a list of blocks.
  * @param {Object} props
- * @param {{items?: Object[]} | null | undefined} props.content - The `csblocksCollection` to render
+ * @param {BlockData[]} props.blocks - The blocks to render, in order
  * @param {string[]} [props.tags] - Case study tags, for blocks that filter by tag
  */
-export default function PostBody({ content, tags }: PostBodyProps) {
+export default function PostBody({ blocks, tags }: PostBodyProps) {
   const { currentTheme } = useThemeContext();
-  const items = (content?.items ?? []) as CsBlock[];
   // Tailwind v4 max-width classes, defaulting to 'medium'
   const width = String(currentTheme.data.pageWidth || "medium");
 
@@ -106,99 +66,99 @@ export default function PostBody({ content, tags }: PostBodyProps) {
     `}>
 
       {/* max-w-6xl gap-32 mx-auto */}
-      {items.map((item, index) => {
+      {blocks.map((item, index) => {
           return (
             <section key={index} className="w-full">
-              {item.__typename === "BlockHero" && (
+              {item.type === "hero" && (
                 
                 <BlockHero
                   headingLevel={index === 0 ? "h1" : "h2"}
                   // clip={content.items.length === 1 ? false : true}
                   tag={item.tag}
-                  title={item.intro}
+                  title={item.title}
                   content={item.content}
                   image={item.image}
                   infoMessage={item.infoMessage}
                 />
                 
               )}
-              {item.__typename === "BlockHeader" && (
+              {item.type === "header" && (
                <ArticleWrapper>
                   <BlockHeader
                     data={item}
                   ></BlockHeader>
                 </ArticleWrapper>
               )}
-              {item.__typename === "BlockPreview" && (
+              {item.type === "preview" && (
                 <ArticleWrapper>
                   <BlockPreviewGrid />
                 </ArticleWrapper>
               )}
-              {item.__typename === "BlockArticle" && (
+              {item.type === "article" && (
                 <ArticleWrapper>
                   <BlockArticle data={item} />
                 </ArticleWrapper>
                 // </AnimatedElement>
               )}
-              {item.__typename === "BlockArticles" && (
+              {item.type === "articles" && item.display === "grid" && (
                   <BlockArticlesGrid
                     data={item}
                     tags={tags}
                   />
               )}
-              {item.__typename === "BlockArticlesList" && (
+              {item.type === "articles" && item.display === "list" && (
                   <BlockArticlesList
                     data={item}
                     tags={tags}
                   />
               )}
-              {item.__typename === "BlockImage" && (
+              {item.type === "image" && (
                 // <AnimatedElement type={AnimStyleEl.FADEIN}>
                 <ArticleWrapper>
                   <BlockImg data={item} />
                 </ArticleWrapper>
                 // </AnimatedElement>
               )}
-              {item.__typename === "BlockHotspotImage" && (
+              {item.type === "hotspotImage" && (
                 // <AnimatedElement type={AnimStyleEl.FADEIN}>
                 <ArticleWrapper>
                   <BlockHotspotImg data={item} />
                 </ArticleWrapper>
                 // </AnimatedElement>
               )}
-              {item.__typename === "BlockImages" && (
+              {item.type === "images" && (
                 // <AnimatedElement type={AnimStyleEl.FADEIN}>
                 <ArticleWrapper>
                   <BlockImages data={item} />
                 </ArticleWrapper>
                 // </AnimatedElement>
               )}
-              {item.__typename === "BlockQuote" && (
+              {item.type === "quote" && (
                 //  <AnimatedElement type={AnimStyleEl.FADEIN}>
                 <ArticleWrapper>
                   <BlockQuote data={item} />
                 </ArticleWrapper>
                 // </AnimatedElement>
               )}
-              {item.__typename === "BlockEmbed" && (
+              {item.type === "embed" && (
                 <ArticleWrapper>
                   <BlockEmbed data={item} />
                 </ArticleWrapper>
               )}
-              {item.__typename === "BlockCode" && (
+              {item.type === "code" && (
              
                  <ArticleWrapper>
                     <BlockCode data={item} />
                   </ArticleWrapper>
               )}
-              {item.__typename === "BlockList" && (
+              {item.type === "list" && (
                 <div className="mx-auto max-w-screen-xl">
                   <ArticleWrapper>
                     <BlockList data={item} />
                   </ArticleWrapper>
                 </div>
               )}
-              {item.__typename === "BlockIntro" && (
+              {item.type === "intro" && (
                 <div className="mx-auto max-w-screen-xl">
                   <ArticleWrapper>
                     <BlockIntro data={item} />

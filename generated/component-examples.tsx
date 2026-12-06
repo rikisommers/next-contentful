@@ -380,7 +380,7 @@ type={ButtonType.PRIMARY}
 data={{
 code: "console.log('Hello World');",
 title: "Basic JavaScript",
-type: "javascript"
+language: "javascript"
 }}
 maxHeight={300}
 />),

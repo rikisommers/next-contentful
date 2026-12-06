@@ -5,6 +5,7 @@ import { ClipContainer } from "../components/motion/clippath-container";
 import BackgroundGrad from "./background/background-grad";
 import TextureContainer from "./background/texture-container";
 import type { ContentfulEntry } from "../lib/contentful/api";
+import { blocksFromContentful } from "../lib/blocks/from-contentful";
 
 interface LandingPageProps {
   data: ContentfulEntry | null;
@@ -25,7 +26,7 @@ export default function LandingPage({ data, footerData, tags }: LandingPageProps
       <TextureContainer>  
         <ClipContainer background={<BackgroundGrad/>}>
             {data?.csblocksCollection?.items && (
-              <PostBody content={data.csblocksCollection} tags={tags} />
+              <PostBody blocks={blocksFromContentful(data.csblocksCollection)} tags={tags} />
             )}
         </ClipContainer>
         
