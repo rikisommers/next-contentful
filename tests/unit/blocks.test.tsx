@@ -42,8 +42,8 @@ describe('BlockList', () => {
       <BlockList
         data={{
           title: 'What changed',
-          type: ['results'],
-          itemsCollection: { items: [{ title: 'Faster', content: 'Builds take half the time.' }] },
+          listType: 'results',
+          items: [{ title: 'Faster', content: 'Builds take half the time.' }],
         }}
       />,
     );

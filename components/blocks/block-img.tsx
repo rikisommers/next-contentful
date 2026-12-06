@@ -1,6 +1,6 @@
 import React from "react";
 import Media from "../image/media";
-import type { BlockImageData } from "../../lib/contentful/types";
+import type { ImageBlock, BlockFields } from "../../lib/blocks/types";
 
 /**
  * Image block component that renders a Contentful image with a blend overlay
@@ -36,11 +36,11 @@ import type { BlockImageData } from "../../lib/contentful/types";
  *   }}
  * />
  */
-export const BlockImg = ({ data }: { data?: BlockImageData | null }) => {
+export const BlockImg = ({ data }: { data?: BlockFields<ImageBlock> | null }) => {
   if (!data?.image && !data?.video) return null;
 
-  // `size: ["full"]` lets a block break out to the page width; everything else sits in the column.
-  const fullWidth = Array.isArray(data.size) ? data.size.includes("full") : data.size === "full";
+  // `size: "full"` lets a block break out to the page width; everything else sits in the column.
+  const fullWidth = data.size === "full";
 
   return (
     <figure className="flex flex-col gap-3">

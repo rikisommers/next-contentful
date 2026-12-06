@@ -7,6 +7,8 @@
  * animation settings are dropped.
  */
 import { toPlainText } from '../components/utils/plain-text';
+import { blocksFromContentful } from './blocks/from-contentful';
+import type { BlockData, Media } from './blocks/types';
 
 export interface Inline {
   text: string;
@@ -28,7 +30,7 @@ export type DocNode =
   | { type: 'code'; language: string; code: string }
   | { type: 'rule' };
 
-// ---------- Contentful → document ----------
+// ---------- blocks → document ----------
 
 interface RichNode {
   nodeType: string;
@@ -38,18 +40,7 @@ interface RichNode {
   content?: RichNode[];
 }
 
-type Block = Record<string, unknown> & { __typename?: string };
-interface Asset {
-  url?: string | null;
-  title?: string | null;
-  description?: string | null;
-  contentType?: string | null;
-}
-
-const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const plain = (v: unknown) => toPlainText(str(v).replace(/^\s*#+\s*/gm, ''));
-const items = <T>(collection: unknown): T[] =>
-  ((collection as { items?: (T | null)[] } | null)?.items ?? []).filter((x): x is T => !!x);
+const plain = (v: string | undefined) => toPlainText((v ?? '').trim().replace(/^\s*#+\s*/gm, ''));
 const absolute = (url: string) => (url.startsWith('//') ? `https:${url}` : url);
 
 function inlinesOf(node: RichNode): Inline[] {
@@ -115,55 +106,56 @@ function richToNodes(node: RichNode): DocNode[] {
   }
 }
 
-function mediaNode(asset: Asset | null | undefined, caption?: string): DocNode[] {
-  if (!asset?.url) return [];
-  const url = absolute(asset.url);
-  if (asset.contentType?.startsWith('video/')) return [{ type: 'video', url, caption: caption || str(asset.title) || undefined }];
-  return [{ type: 'image', url, alt: str(asset.description) || str(asset.title), caption: caption || undefined }];
+function mediaNode(media: Media | undefined, caption?: string): DocNode[] {
+  if (!media?.url) return [];
+  const url = absolute(media.url);
+  if (media.contentType?.startsWith('video/')) return [{ type: 'video', url, caption: caption || media.title || undefined }];
+  return [{ type: 'image', url, alt: media.description || media.title || '', caption: caption || undefined }];
 }
 
-function blockToNodes(block: Block): DocNode[] {
-  switch (block.__typename) {
-    case 'BlockHero': {
+function blockToNodes(block: BlockData): DocNode[] {
+  switch (block.type) {
+    case 'hero': {
       const out: DocNode[] = [];
-      const intro = plain(block.intro);
+      const title = plain(block.title);
       const content = plain(block.content);
-      if (intro) out.push({ type: 'paragraph', inlines: [{ text: intro, bold: true }] });
+      if (title) out.push({ type: 'paragraph', inlines: [{ text: title, bold: true }] });
       if (content) out.push({ type: 'paragraph', inlines: [{ text: content }] });
       return out;
     }
-    case 'BlockIntro': {
+    case 'intro': {
       const rows = (['client', 'role', 'duration'] as const)
         .map((k) => [k[0].toUpperCase() + k.slice(1), plain(block[k])] as [string, string])
         .filter(([, v]) => v);
       const overview = plain(block.overview);
       return [...(rows.length ? [{ type: 'facts', rows } as DocNode] : []), ...(overview ? [{ type: 'paragraph', inlines: [{ text: overview }] } as DocNode] : [])];
     }
-    case 'BlockHeader': {
+    case 'header': {
       const text = plain(block.content) || plain(block.title);
       return text ? [{ type: 'heading', level: 2, text }] : [];
     }
-    case 'BlockArticle': {
-      const json = (block.contentRich as { json?: RichNode } | null)?.json;
+    case 'article': {
       const label = plain(block.title);
-      const body = json ? richToNodes(json) : [];
+      const body: DocNode[] = [
+        ...(block.text ? [{ type: 'paragraph', inlines: [{ text: plain(block.text) }] } as DocNode] : []),
+        ...(block.body ? richToNodes(block.body as unknown as RichNode) : []),
+      ];
       // The label sits above the text on the page; keep it only when it adds a sub-heading.
       const heading: DocNode[] = label && body.length && body[0].type !== 'heading' ? [{ type: 'heading', level: 3, text: label }] : [];
-      return [...heading, ...body, ...items<Asset>(block.imgCollection).flatMap((a) => mediaNode(a))];
+      return [...heading, ...body, ...(block.media ?? []).flatMap((m) => mediaNode(m))];
     }
-    case 'BlockImage': {
+    case 'image': {
       const caption = plain(block.title);
-      const video = str(block.video);
-      if (video) return [{ type: 'video', url: video, caption: caption || undefined }];
-      return mediaNode(block.image as Asset, caption);
+      if (block.video) return [{ type: 'video', url: block.video, caption: caption || undefined }];
+      return mediaNode(block.image, caption);
     }
-    case 'BlockImages':
-      return items<Asset>(block.imagesCollection).flatMap((a) => mediaNode(a, str(a.title)));
-    case 'BlockList': {
+    case 'images':
+      return block.media.flatMap((m) => mediaNode(m, m.title));
+    case 'list': {
       const title = plain(block.title);
       const intro = plain(block.content);
-      const listItems = items<{ title?: string; number?: string; content?: string }>(block.itemsCollection).map((it) => {
-        const head = [str(it.number), plain(it.title)].filter(Boolean).join('. ');
+      const listItems = block.items.map((it) => {
+        const head = [it.number?.trim(), plain(it.title)].filter(Boolean).join('. ');
         const body = plain(it.content);
         return [...(head ? [{ text: head, bold: true }] : []), ...(head && body ? [{ text: ': ' }] : []), ...(body ? [{ text: body }] : [])];
       });
@@ -173,20 +165,20 @@ function blockToNodes(block: Block): DocNode[] {
         ...(listItems.length ? [{ type: 'list', ordered: false, items: listItems.filter(hasText) } as DocNode] : []),
       ];
     }
-    case 'BlockQuote': {
+    case 'quote': {
       const text = plain(block.content);
-      const cite = [str(block.author), plain(block.title)].filter(Boolean).join(', ');
+      const cite = [block.author?.trim(), plain(block.title)].filter(Boolean).join(', ');
       return text ? [{ type: 'quote', inlines: [{ text }], cite: cite || undefined }] : [];
     }
-    case 'BlockCode': {
-      const code = typeof block.code === 'string' ? block.code.replace(/\s+$/, '') : '';
+    case 'code': {
+      const code = (block.code ?? '').replace(/\s+$/, '');
       const title = plain(block.title);
       return code
-        ? [...(title ? [{ type: 'paragraph', inlines: [{ text: title, italic: true }] } as DocNode] : []), { type: 'code', language: str(block.type) || 'text', code }]
+        ? [...(title ? [{ type: 'paragraph', inlines: [{ text: title, italic: true }] } as DocNode] : []), { type: 'code', language: block.language || 'text', code }]
         : [];
     }
-    case 'BlockEmbed': {
-      const url = str(block.url);
+    case 'embed': {
+      const url = block.url?.trim();
       return url ? [{ type: 'link', url, text: plain(block.caption) || plain(block.title) || url }] : [];
     }
     default:
@@ -194,9 +186,14 @@ function blockToNodes(block: Block): DocNode[] {
   }
 }
 
+/** Plain blocks as a neutral document. */
+export function blocksToDoc(blocks: BlockData[]): DocNode[] {
+  return blocks.flatMap(blockToNodes);
+}
+
 /** A case study entry (with `csblocksCollection`) as a neutral document. */
 export function articleDoc(entry: { csblocksCollection?: unknown } | null | undefined): DocNode[] {
-  return items<Block>(entry?.csblocksCollection).flatMap(blockToNodes);
+  return blocksToDoc(blocksFromContentful(entry?.csblocksCollection));
 }
 
 // ---------- document → Markdown ----------

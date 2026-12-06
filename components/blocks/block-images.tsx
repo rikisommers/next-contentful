@@ -1,49 +1,43 @@
 import React from "react";
 import Media from "../image/media";
 import GridLayout from "../grid/basic";
-import type { BlockImagesData } from "../../lib/contentful/types";
+import type { ImagesBlock, BlockFields } from "../../lib/blocks/types";
 /**
  * Image gallery block that renders a collection of images in a grid layout
  * with blend effects and overlay captions.
  * @component
  * @category blocks
  * @param {Object} props - Component props
- * @param {Object} props.data - Contentful entry data for the images block
- * @param {Object} [props.data.imagesCollection] - Collection of image assets from Contentful
- * @param {Object[]} [props.data.imagesCollection.items] - Array of image entries
- * @param {string} [props.data.imagesCollection.items[].title] - Image title used for alt text and caption
- * @param {string} [props.data.imagesCollection.items[].url] - Image source URL
+ * @param {Object} props.data - Images block data (lib/blocks/types ImagesBlock)
+ * @param {Object[]} props.data.media - Images or videos
+ * @param {string} [props.data.media[].title] - Image title used for alt text and caption
+ * @param {string} [props.data.media[].url] - Image source URL
  * @example
  * // Image gallery with multiple images
  * <BlockImages
  *   data={{
- *     imagesCollection: {
- *       items: [
- *         { title: "Mountain view", url: "https://images.example.com/mountain.jpg" },
- *         { title: "Ocean sunset", url: "https://images.example.com/ocean.jpg" }
- *       ]
- *     }
+ *     media: [
+ *       { title: "Mountain view", url: "https://images.example.com/mountain.jpg" },
+ *       { title: "Ocean sunset", url: "https://images.example.com/ocean.jpg" }
+ *     ]
  *   }}
  * />
  * @example
  * // Single image gallery
  * <BlockImages
  *   data={{
- *     imagesCollection: {
- *       items: [
- *         { title: "Hero image", url: "https://images.example.com/hero.jpg" }
- *       ]
- *     }
+ *     media: [
+ *       { title: "Hero image", url: "https://images.example.com/hero.jpg" }
+ *     ]
  *   }}
  * />
  */
-export const BlockImages = ({ data }: { data: BlockImagesData }) => {
+export const BlockImages = ({ data }: { data: BlockFields<ImagesBlock> }) => {
   return (
     <figure>
 
       <GridLayout maxCols={data.maxCols ?? undefined}>
-        {data.imagesCollection &&
-          data.imagesCollection.items.map((image) => {
+        {data.media.map((image) => {
             return (
               <figure className="overflow-hidden relative w-full h-full rounded-lg" key={image.url}>
                 <Media asset={image} sizes="(max-width: 768px) 100vw, 50vw" />

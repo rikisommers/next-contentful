@@ -5,7 +5,7 @@ import AnimatedText from "../motion/animated-text";
 import { useThemeContext } from "../context/themeContext";
 import Button from "../base/button/button";
 import { ButtonType } from "../base/button/button.util";
-import type { BlockQuoteData } from "../../lib/contentful/types";
+import type { QuoteBlock, BlockFields } from "../../lib/blocks/types";
 
 /**
  * Quote block component that renders a styled blockquote with optional title,
@@ -43,7 +43,7 @@ import type { BlockQuoteData } from "../../lib/contentful/types";
  *   }}
  * />
  */
-export const BlockQuote = ({ data }: { data: BlockQuoteData }) => {
+export const BlockQuote = ({ data }: { data: BlockFields<QuoteBlock> }) => {
   const { currentTheme } = useThemeContext();
   
   return (

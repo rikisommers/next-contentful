@@ -362,7 +362,7 @@
           "componentName": "BlockCode",
           "importPath": "../../../blocks/block-code",
           "category": "blocks",
-          "code": "<BlockCode\ndata={{\ncode: \"console.log('Hello World');\",\ntitle: \"Basic JavaScript\",\ntype: \"javascript\"\n}}\nmaxHeight={300}\n/>\n/",
+          "code": "<BlockCode\ndata={{\ncode: \"console.log('Hello World');\",\ntitle: \"Basic JavaScript\",\nlanguage: \"javascript\"\n}}\nmaxHeight={300}\n/>\n/",
           "parsedProps": {}
         }
       ]

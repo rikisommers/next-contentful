@@ -1,7 +1,7 @@
 "use client";
 import React, { useRef, useEffect, useState, useId } from "react";
 import { useToast } from "../context/toastContext";
-import type { BlockCodeData } from "../../lib/contentful/types";
+import type { CodeBlock, BlockFields } from "../../lib/blocks/types";
 import Prism from "prismjs"; // Import Prism.js
 import "prismjs/themes/prism-tomorrow.css"; // Dark theme
 import "prismjs/components/prism-javascript.min.js"; 
@@ -19,7 +19,7 @@ import "prismjs/components/prism-bash.min.js";
  * @param {Object} data - Code block data
  * @param {string} data.code - The code content to display
  * @param {string} data.title - Optional title for the code block
- * @param {string} data.type - Programming language for syntax highlighting (default: "javascript")
+ * @param {string} data.language - Programming language for syntax highlighting (default: "javascript")
  * @param {string} data.embedurl - Optional embed URL for iframe
  * @param {number} maxHeight - Maximum height in pixels before showing expand button (default: 400)
  * 
@@ -29,7 +29,7 @@ import "prismjs/components/prism-bash.min.js";
  *   data={{
  *     code: "console.log('Hello World');",
  *     title: "Basic JavaScript",
- *     type: "javascript"
+ *     language: "javascript"
  *   }}
  *   maxHeight={300}
  * />
@@ -39,12 +39,12 @@ import "prismjs/components/prism-bash.min.js";
  *   data={{
  *     code: "const greet = (name: string): string => `Hello, ${name}`;",
  *     title: "TypeScript Greeting",
- *     type: "typescript",
+ *     language: "typescript",
  *     embedurl: "https://codepen.io/example/embed",
  *   }}
  * />
  */
-export const BlockCode = ({ data, maxHeight = 400 }: { data: BlockCodeData; maxHeight?: number }) => {
+export const BlockCode = ({ data, maxHeight = 400 }: { data: BlockFields<CodeBlock>; maxHeight?: number }) => {
   const codeRef = useRef<HTMLElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -192,7 +192,7 @@ export const BlockCode = ({ data, maxHeight = 400 }: { data: BlockCodeData; maxH
                   maxHeight: isExpanded ? 'calc(100vh - 120px)' : `${maxHeight}px`,
                   viewTransitionName: `code-block-${uniqueId}`
                 }}
-                className={`p-4 rounded-md text-sm overflow-y-auto language-${data.type || "javascript"}`}
+                className={`p-4 rounded-md text-sm overflow-y-auto language-${data.language || "javascript"}`}
               >
                 <code ref={codeRef}>{data.code}</code>
               </pre>

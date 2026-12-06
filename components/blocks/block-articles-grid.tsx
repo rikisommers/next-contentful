@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { BlockTags } from "./block-tags";
 // import { useMousePos } from "../mousePosContext"
 import { useThemeContext } from "../context/themeContext";
-import type { ArticleSummary, BlockArticlesData } from "../../lib/contentful/types";
+import type { ArticleSummary, ArticlesBlock, BlockFields } from "../../lib/blocks/types";
 const GridBasic = dynamic(() => import("../articleList/grid-basic"));
 const GridBento = dynamic(() => import("../articleList/grid-bento"));
 const GridThings = dynamic(() => import("../articleList/grid-things"));
@@ -15,26 +15,21 @@ const GridThings = dynamic(() => import("../articleList/grid-things"));
  * @component
  * @category blocks
  * @param {Object} props - Component props
- * @param {Object} props.data - Contentful entry data for the articles grid block
- * @param {string} [props.data.type] - Grid layout type: "gridBasic", "gridbento", or "gridthings"
+ * @param {Object} props.data - Articles block data (lib/blocks/types ArticlesBlock) for the articles grid block
+ * @param {string} [props.data.layout] - Grid layout type: "gridBasic", "gridbento", or "gridthings"
  * @param {boolean} [props.data.filter] - Whether to show the tag filter navigation
- * @param {Object} props.data.articlesCollection - Collection of article entries from Contentful
- * @param {Object[]} props.data.articlesCollection.items - Array of article entries
- * @param {string} [props.data.articlesCollection.items[].title] - Article title
- * @param {string[]} [props.data.articlesCollection.items[].tags] - Tags associated with the article
+ * @param {Object[]} props.data.articles - Case studies to show (title, slug, tags, img, ...)
  * @param {string[]} [props.tags] - Array of unique tags extracted from all articles for the filter
  * @example
  * // Bento grid with tag filtering
  * <BlockArticlesGrid
  *   data={{
- *     type: "gridbento",
+ *     layout: "gridbento",
  *     filter: true,
- *     articlesCollection: {
- *       items: [
- *         { title: "Project Alpha", tags: ["design"] },
- *         { title: "Project Beta", tags: ["development"] }
- *       ]
- *     }
+ *     articles: [
+ *       { title: "Project Alpha", tags: ["design"] },
+ *       { title: "Project Beta", tags: ["development"] }
+ *     ]
  *   }}
  *   tags={["design", "development"]}
  * />
@@ -42,18 +37,16 @@ const GridThings = dynamic(() => import("../articleList/grid-things"));
  * // Basic grid without filtering
  * <BlockArticlesGrid
  *   data={{
- *     type: "gridBasic",
+ *     layout: "gridBasic",
  *     filter: false,
- *     articlesCollection: {
- *       items: [
- *         { title: "Case Study One" },
- *         { title: "Case Study Two" }
- *       ]
- *     }
+ *     articles: [
+ *       { title: "Case Study One" },
+ *       { title: "Case Study Two" }
+ *     ]
  *   }}
  * />
  */
-export const BlockArticlesGrid = ({ data, tags }: { data: BlockArticlesData; tags?: string[] }) => {
+export const BlockArticlesGrid = ({ data, tags }: { data: BlockFields<ArticlesBlock>; tags?: string[] }) => {
   // const { setVisible, setContent } = useMousePos();
 
   // const handleShowCursor = ({content}) => {
@@ -70,7 +63,7 @@ export const BlockArticlesGrid = ({ data, tags }: { data: BlockArticlesData; tag
 
   const { currentTheme } = useThemeContext();
 
-  const posts = data.articlesCollection?.items;
+  const posts = data.articles;
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const filteredPosts = selectedTag
     ? posts?.filter((post) => post.tags?.includes(selectedTag))
@@ -80,7 +73,7 @@ export const BlockArticlesGrid = ({ data, tags }: { data: BlockArticlesData; tag
     setSelectedTag(tag);
   };
 
-  const discoveredGridType = data.type ? data.type : currentTheme?.data?.gridType
+  const discoveredGridType = data.layout ? data.layout : currentTheme?.data?.gridType
 
   // Normalize and render grid component based on layout type
   const renderGridComponent = (layoutType: unknown, postsData: ArticleSummary[] = []) => {
@@ -116,7 +109,7 @@ export const BlockArticlesGrid = ({ data, tags }: { data: BlockArticlesData; tag
       </header>
       )}
       <div className={`flex flex-col gap-4 px-8 pb-10 w-full`}>
-        {!!data.articlesCollection?.items.length &&
+        {!!data.articles.length &&
           renderGridComponent(discoveredGridType, filteredPosts)
         }
       </div>
