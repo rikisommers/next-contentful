@@ -1,23 +1,27 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { useHydrated } from "../utils/use-hydrated";
 import { toPlainText } from "../utils/plain-text";
 
 import { TextAnimLinePosUp } from "./text-anim-line-pos-up";
-import { TextAnimLinear } from "./text-anim-linear";
-import { TextAnimRandom } from "./text-anim-random";
-import { TextAnimBlur } from "./text-anim-blur";
-import { TextAnimLineFadeInUp } from "./text-anim-line-fade-in-up";
-import { TextAnimWordMask } from "./text-anim-word-mask";
 import { TextAnimNone } from "./text-anim-none";
-import { TextAnimCode } from "./text-anim-code";
-import { TextAnimFigma } from "./text-anim-figma";
 import { useThemeContext } from "../context/themeContext";
-import { TextAnimNavigators } from "./text-anim-navigators";
-import { TextAnimWordPosUp } from "./text-anim-word-pos-up";
 import type { TextAlign } from "./types";
 import type { ThemeValue } from "../../utils/themes/config/default-theme";
+
+// Only the default (lines up) and static styles ship in the first load. The others render only
+// after hydration (the server outputs plain text), so they load on demand, client-side.
+const TextAnimLinear = dynamic(() => import("./text-anim-linear").then((mod) => mod.TextAnimLinear), { ssr: false });
+const TextAnimRandom = dynamic(() => import("./text-anim-random").then((mod) => mod.TextAnimRandom), { ssr: false });
+const TextAnimBlur = dynamic(() => import("./text-anim-blur").then((mod) => mod.TextAnimBlur), { ssr: false });
+const TextAnimLineFadeInUp = dynamic(() => import("./text-anim-line-fade-in-up").then((mod) => mod.TextAnimLineFadeInUp), { ssr: false });
+const TextAnimWordMask = dynamic(() => import("./text-anim-word-mask").then((mod) => mod.TextAnimWordMask), { ssr: false });
+const TextAnimCode = dynamic(() => import("./text-anim-code").then((mod) => mod.TextAnimCode), { ssr: false });
+const TextAnimFigma = dynamic(() => import("./text-anim-figma").then((mod) => mod.TextAnimFigma), { ssr: false });
+const TextAnimNavigators = dynamic(() => import("./text-anim-navigators").then((mod) => mod.TextAnimNavigators), { ssr: false });
+const TextAnimWordPosUp = dynamic(() => import("./text-anim-word-pos-up").then((mod) => mod.TextAnimWordPosUp), { ssr: false });
 
 const HighlightStyle = {
   NONE: "none",
