@@ -2,7 +2,6 @@
 import React, { useRef, useEffect, useState, useId } from "react";
 import { useToast } from "../context/toastContext";
 import type { CodeBlock, BlockFields } from "../../lib/blocks/types";
-import "../utils/prism-manual"; // must come before prismjs
 import Prism from "prismjs";
 import "prismjs/themes/prism-tomorrow.css"; // Dark theme
 import "prismjs/components/prism-javascript.min.js"; 
@@ -12,6 +11,12 @@ import "prismjs/components/prism-tsx.min.js";
 import "prismjs/components/prism-css.min.js";
 import "prismjs/components/prism-json.min.js";
 import "prismjs/components/prism-bash.min.js";
+
+// Prism highlights every code block on the page shortly after it loads (on the next frame) unless
+// `manual` is set by then. That would rewrite code blocks before React hydrates them, so turn it off
+// here; each BlockCode highlights its own element. Prism checks the flag when the callback runs, so
+// this works whatever order the bundler evaluates modules in.
+Prism.manual = true;
 /**
  * @component BlockCode
  * @description Interactive code block with syntax highlighting, copy functionality, and expandable modal view
