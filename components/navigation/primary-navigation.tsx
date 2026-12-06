@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import React, { useRef } from "react";
 import { useState } from "react";
 import ThemeTrigger from "../base/theme-trigger";
+import SearchLauncher from "../search/search-launcher";
 //import { useScrollPosition } from "../scrollPosContext";
 import Modal, {
   ModalDirection,
@@ -77,7 +78,7 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
       
           ${
           currentTheme.data.navLayoutPosition == navigationOptions.position.fixed
-            ? "fixed h-dvh grid grid-cols-[150px_1fr_1fr_1fr_150px] grid-rows-[auto_1fr_1fr_1fr_auto]"
+            ? "fixed h-dvh grid grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_150px] max-sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] grid-rows-[auto_1fr_1fr_1fr_auto]"
             : "absolute"
         } ${
           currentTheme.data.navBorder
@@ -103,8 +104,10 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
         <NavBar data={data} logo={logo} />
 
 
-<div className="flex col-start-5 row-start-1 gap-2 justify-end items-center">
+{/* On phones the top row is full (logo and nav bar), so the actions sit in the bottom row. */}
+<div className="flex col-start-5 row-start-1 max-sm:row-start-5 gap-2 justify-end items-center max-sm:items-end">
 
+        <SearchLauncher />
         <ThemeTrigger/>
         {IS_DEV && (
         <button 
