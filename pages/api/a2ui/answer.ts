@@ -4,6 +4,7 @@ import { catalogId } from '../../../lib/a2ui/catalog';
 import { AgentIncomplete, AgentRefusal, MAX_QUESTION_LENGTH, answerToMessages, askAgent } from '../../../lib/a2ui/agent';
 import { createLimiter, limitsFromEnv } from '../../../lib/a2ui/limits';
 import { getCorpus } from '../../../lib/a2ui/corpus';
+import { isEnabled } from '../../../lib/flags';
 
 let client: Anthropic | null = null;
 const check = createLimiter(limitsFromEnv());
@@ -16,7 +17,7 @@ function visitorKey(req: NextApiRequest): string {
 
 /**
  * POST { question } → { messages }: A2UI v1.0 messages for one surface, built from the site's
- * catalog and grounded in published content. Off unless A2UI_AGENT_ENABLED is "true".
+ * catalog and grounded in published content. Off unless the a2uiAgent flag is on (lib/flags.ts).
  */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
@@ -24,7 +25,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Allow', ['POST']);
     return res.status(405).json({ error: `Method ${req.method} Not Allowed` });
   }
-  if (process.env.A2UI_AGENT_ENABLED !== 'true') {
+  if (!isEnabled('a2uiAgent')) {
     return res.status(503).json({ error: 'Questions are switched off.' });
   }
 

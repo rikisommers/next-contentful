@@ -7,6 +7,7 @@ const TransitionWipeWithChild = dynamic(() => import("./transition-wipewithchild
 const TransitionTiltAndWipe = dynamic(() => import("./transition-tiltandwipe"));
 const TransitionCarousel = dynamic(() => import("./transition-carousel"));
 import { useReducedMotion } from "../utils/accessibility-helper";
+import { isEnabled } from "../../lib/flags";
 
 interface TransitionContainerProps {
   children?: React.ReactNode;
@@ -17,7 +18,7 @@ const TransitionContainer = ({ children }: TransitionContainerProps) => {
     const { currentTheme } = useThemeContext();
     // Visitors who ask for reduced motion get plain page changes (no overlay, tilt or cube).
     const reducedMotion = useReducedMotion();
-    if (reducedMotion) return <>{children}</>;
+    if (reducedMotion || !isEnabled("transitions")) return <>{children}</>;
 
   return (
     <>

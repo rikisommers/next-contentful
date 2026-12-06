@@ -6,6 +6,7 @@ import {
   useMotionValueEvent,
 } from "../../utils/motion";
 import { easing } from "../../lib/tokens/motion";
+import { isEnabled } from "../../lib/flags";
 
 interface ClipContainerProps {
   children?: React.ReactNode;
@@ -13,8 +14,17 @@ interface ClipContainerProps {
   background?: React.ReactNode;
 }
 
-/** Insets and rounds its content as the bottom of the container scrolls up. */
-export const ClipContainer = ({ children }: ClipContainerProps) => {
+/** Insets and rounds its content as the bottom of the container scrolls up. Plain when transitions are switched off. */
+export const ClipContainer = (props: ClipContainerProps) =>
+  isEnabled("transitions") ? (
+    <AnimatedClipContainer {...props} />
+  ) : (
+    <div className="relative z-10 w-full" style={{ backgroundColor: "var(--background-color)" }}>
+      {props.children}
+    </div>
+  );
+
+const AnimatedClipContainer = ({ children }: ClipContainerProps) => {
   const heroRef = useRef<HTMLDivElement>(null);
 
   const [clipPathValue, setClipPathValue] = useState(

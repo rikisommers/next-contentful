@@ -4,6 +4,7 @@ import { TagLinks, TagPageShell, type TagLink } from "../../components/tags/tag-
 import { getFooter, getTaggedArticles, type ContentfulEntry } from "../../lib/contentful/api";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../../lib/contentful/global";
 import { groupByTag } from "../../lib/tags";
+import { notFoundUnless } from '../../lib/flags';
 
 interface TopicsProps {
   tags: TagLink[];
@@ -27,6 +28,8 @@ export default function TopicsPage({ tags, total, footerData }: TopicsProps) {
 }
 
 export const getStaticProps: GetStaticProps<TopicsProps> = async () => {
+  const off = notFoundUnless('tags');
+  if (off) return { ...off, revalidate: REVALIDATE_SECONDS };
   const [articles, footerData, globalProps] = await Promise.all([getTaggedArticles(), getFooter(), getGlobalProps()]);
   const tags = groupByTag(articles).map((g) => ({ tag: g.tag, slug: g.slug, count: g.items.length }));
   return {

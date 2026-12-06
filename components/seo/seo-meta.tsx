@@ -6,6 +6,7 @@ import type { Media } from '../../lib/blocks/types';
 import { personJsonLd, profileDescription } from '../../lib/profile';
 import { useSite } from '../context/siteContext';
 import { toPlainText } from '../utils/plain-text';
+import { isEnabled } from '../../lib/flags';
 
 export interface SEOMetaProps {
   title?: string;
@@ -81,7 +82,8 @@ const SEOMeta = ({
     typeof image === 'string'
       ? { url: absoluteUrl(image), width: undefined, height: undefined, source: 'url' as const }
       : socialImage('linkCard', {
-          asset: image,
+          // Social images off: always the generated text card.
+          asset: isEnabled('socialImages') ? image : undefined,
           focus: isFocusArea(imageFocus) ? imageFocus : undefined,
           title: home ? profile.headline ?? profile.jobTitle ?? profile.name : cleanTitle,
           name: profile.name,

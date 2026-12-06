@@ -9,16 +9,18 @@ const CursorGabriel = dynamic(() => import("../components/cursor/cursor-gabriel"
 const CursorCta = dynamic(() => import("./cursor/cursor-cta"), { ssr: false });
 import { useThemeContext } from "./context/themeContext";
 import { useReducedMotion } from "./utils/accessibility-helper";
+import { isEnabled } from "../lib/flags";
 
 const Layout = ({ children }: { children?: React.ReactNode }) => {
 
   const { currentTheme } = useThemeContext();
   // Custom cursors follow the pointer with springs; keep the native cursor for reduced motion.
-  const cursor = useReducedMotion() ? "none" : currentTheme.data.cursor;
+  const reducedMotion = useReducedMotion();
+  const cursor = reducedMotion || !isEnabled("cursor") ? "none" : currentTheme.data.cursor;
 
   return (
     <TransitionPage>
-        <SpeedInsights />
+        {isEnabled("speedInsights") && <SpeedInsights />}
         {cursor === "dot" && <CursorDot />}
         {cursor === "gabriel" && <CursorGabriel />}
         {cursor === "cta" && <CursorCta />}

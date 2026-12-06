@@ -79,13 +79,18 @@ function tagPages(articles: FeedArticle[]): { path: string; lastmod: string | nu
   return [{ path: '/tags', lastmod: newest(articles) }, ...groups.map((g) => ({ path: `/tags/${g.slug}`, lastmod: newest(g.items) }))];
 }
 
-export function buildSitemap(pages: SitemapPage[], articles: FeedArticle[], space?: string): string {
+/** Which optional sections the sitemap lists (feature flags). */
+export interface SitemapOptions {
+  tags?: boolean;
+  llmsFiles?: boolean;
+}
+
+export function buildSitemap(pages: SitemapPage[], articles: FeedArticle[], space?: string, { tags = true, llmsFiles = true }: SitemapOptions = {}): string {
   const entries = [
     ...pages.map((p) => ({ path: pagePath(p.slug), lastmod: p.updatedAt })),
     ...listedArticles(articles, space).map((a) => ({ path: `/articles/${a.slug}`, lastmod: a.publishedAt })),
-    ...tagPages(listedArticles(articles, space)),
-    { path: '/llms.txt', lastmod: null },
-    { path: '/llms-full.txt', lastmod: null },
+    ...(tags ? tagPages(listedArticles(articles, space)) : []),
+    ...(llmsFiles ? [{ path: '/llms.txt', lastmod: null }, { path: '/llms-full.txt', lastmod: null }] : []),
   ];
 
   const urls = entries

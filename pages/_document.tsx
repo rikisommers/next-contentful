@@ -1,4 +1,5 @@
 import { Html, Head, Main, NextScript } from "next/document";
+import { isEnabled } from "../lib/flags";
 
 export default function Document() {
   return (
@@ -17,7 +18,7 @@ export default function Document() {
         <meta name="msapplication-TileColor" content="#000000" />
         <meta name="msapplication-config" content="/favicon/browserconfig.xml" />
 
-        <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/feed.xml" />
+        {isEnabled("rss") && <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/feed.xml" />}
       </Head>
       <body>
         <Main />

@@ -46,7 +46,8 @@ export function docText(doc: DocNode[]): string {
 
 const clip = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max).replace(/\s+\S*$/, '')}…`);
 
-export function buildSearchIndex(pages: SitemapPage[], articles: FeedArticle[], docs: ArticleDocs, space?: string): SearchIndex {
+/** `topics: false` leaves out topic results (tag pages switched off). */
+export function buildSearchIndex(pages: SitemapPage[], articles: FeedArticle[], docs: ArticleDocs, space?: string, { topics = true }: { topics?: boolean } = {}): SearchIndex {
   const listed = listedArticles(articles, space);
   const pageEntries: SearchEntry[] = pages
     .filter((p) => p.slug)
@@ -68,5 +69,5 @@ export function buildSearchIndex(pages: SitemapPage[], articles: FeedArticle[], 
     subtitle: `${g.items.length} ${g.items.length === 1 ? 'piece' : 'pieces'} of work`,
   }));
 
-  return { entries: [...pageEntries, ...articleEntries, ...topicEntries] };
+  return { entries: [...pageEntries, ...articleEntries, ...(topics ? topicEntries : [])] };
 }
