@@ -1,3 +1,4 @@
+import { groupByTag } from './tags';
 import { absoluteUrl, articleMarkdownPath } from './site';
 
 export { articleMarkdownPath };
@@ -70,10 +71,19 @@ export function buildArticleMarkdown(article: FeedArticle, doc: DocNode[]): stri
   return [...head, ...meta, '', toMarkdown(doc), ''].join('\n');
 }
 
+/** /tags and one page per tag, dated by their newest article. */
+function tagPages(articles: FeedArticle[]): { path: string; lastmod: string | null }[] {
+  const groups = groupByTag(articles.map((a) => ({ ...a, tags: a.skills })));
+  if (!groups.length) return [];
+  const newest = (items: FeedArticle[]) => items.map((a) => a.publishedAt).filter(Boolean).sort().pop() ?? null;
+  return [{ path: '/tags', lastmod: newest(articles) }, ...groups.map((g) => ({ path: `/tags/${g.slug}`, lastmod: newest(g.items) }))];
+}
+
 export function buildSitemap(pages: SitemapPage[], articles: FeedArticle[], space?: string): string {
   const entries = [
     ...pages.map((p) => ({ path: pagePath(p.slug), lastmod: p.updatedAt })),
     ...listedArticles(articles, space).map((a) => ({ path: `/articles/${a.slug}`, lastmod: a.publishedAt })),
+    ...tagPages(listedArticles(articles, space)),
     { path: '/llms.txt', lastmod: null },
     { path: '/llms-full.txt', lastmod: null },
   ];

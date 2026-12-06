@@ -10,6 +10,9 @@ import { POST_GRAPHQL_FIELDS } from './queries/post';
 import { LANDING_GRAPHQL_FIELDS } from './queries/landing';
 import type { ArticleDocs, FeedArticle, SitemapPage } from '../seo-feeds';
 import { articleDoc } from '../article-content';
+import { isCaseStudyListed } from '../case-study-visibility';
+import { mediaFromContentful } from '../blocks/from-contentful';
+import type { ArticleSummary } from '../blocks/types';
 
 /** A Contentful entry as returned by GraphQL: the queried fields, read field by field in components. */
 export type ContentfulEntry = Record<string, any>;
@@ -147,6 +150,44 @@ export async function getSocialImageEntries(): Promise<SocialImageEntry[]> {
       socialFocus: item.socialFocus ?? null,
       img: item.img?.url ? item.img : null,
     }));
+}
+
+/**
+ * Case studies for the tag pages, newest first, as article tiles. Only listed ones (with blocks,
+ * for this site) that are not password-protected: the same set the sitemap and feeds use.
+ */
+export async function getTaggedArticles(): Promise<ArticleSummary[]> {
+  const response = await fetchGraphQL(
+    `query {
+      caseStudyCollection(limit: 200, order: sys_firstPublishedAt_DESC) {
+        items {
+          slug title subtitle client color tags protected
+          img { url title description contentType width height }
+          contentfulMetadata { tags { id } }
+          csblocksCollection(limit: 1) { total }
+        }
+      }
+    }`
+  );
+  return extractItems<ContentfulEntry>(response, 'caseStudyCollection')
+    .filter(
+      (item) =>
+        item.slug &&
+        !item.protected &&
+        isCaseStudyListed({
+          blockCount: item.csblocksCollection?.total ?? 0,
+          tags: (item.contentfulMetadata?.tags ?? []).map((t: { id: string }) => t.id),
+        })
+    )
+    .map((item) => {
+      const summary: ArticleSummary = { slug: item.slug, title: item.title ?? undefined, tags: item.tags ?? [] };
+      if (item.subtitle) summary.subtitle = item.subtitle;
+      if (item.client) summary.client = item.client;
+      if (item.color) summary.color = item.color;
+      const img = mediaFromContentful(item.img);
+      if (img) summary.img = img;
+      return summary;
+    });
 }
 
 /** Every distinct tag used on case studies, for the tag filter. */
