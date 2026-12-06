@@ -6,6 +6,7 @@ import { getFooter, getTaggedArticles, type ContentfulEntry } from "../../lib/co
 import { getGlobalProps, REVALIDATE_SECONDS } from "../../lib/contentful/global";
 import { groupByTag } from "../../lib/tags";
 import type { ArticleSummary, BlockData } from "../../lib/blocks/types";
+import { isEnabled } from '../../lib/flags';
 
 interface TagProps {
   tag: string;
@@ -45,12 +46,14 @@ export default function TagPage({ tag, articles, nearby, footerData }: TagProps)
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
+  if (!isEnabled('tags')) return { paths: [], fallback: "blocking" };
   const groups = groupByTag(await getTaggedArticles());
   // New tags render on first request.
   return { paths: groups.map((g) => `/tags/${g.slug}`), fallback: "blocking" };
 };
 
 export const getStaticProps: GetStaticProps<TagProps, { tag: string }> = async ({ params }) => {
+  if (!isEnabled('tags')) return { notFound: true, revalidate: 60 };
   const [articles, footerData, globalProps] = await Promise.all([getTaggedArticles(), getFooter(), getGlobalProps()]);
   const groups = groupByTag(articles);
   const group = groups.find((g) => g.slug === params?.tag);

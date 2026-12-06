@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useThemeContext } from '../context/themeContext';
 import type { ThemeValue } from '../../utils/themes/config/default-theme';
+import { isEnabled } from '../../lib/flags';
 
 const SOUND_FILES = {
   click: "/audio/click_04.wav",
@@ -45,7 +46,7 @@ export const playAudio = (
   volume: ThemeValue,
   isAudio: ThemeValue
 ) => {
-  if (audioRef && isAudio) {
+  if (audioRef && isAudio && isEnabled('audio')) {
     try {
       audioRef.volume = Number(volume) || 0;
       audioRef.currentTime = 0;

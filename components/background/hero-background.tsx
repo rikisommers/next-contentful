@@ -13,6 +13,7 @@ import { useReducedMotion } from "../utils/accessibility-helper";
 import type { EffectConfig } from "./effects/postprocessing-effects";
 import type { Theme, ThemeValue } from "../../utils/themes/config/default-theme";
 import type { ContentfulAsset } from "../../lib/contentful/types";
+import { isEnabled } from "../../lib/flags";
 
 // Lazy imports for heavy components - only load when needed
 const UnifiedCanvas = React.lazy(() => import("./unified-canvas"));
@@ -216,7 +217,8 @@ export default function HeroBackground({ heroBackground, image, theme }: HeroBac
   };
 
   // Animated WebGL backgrounds are replaced by the static CSS gradient for reduced-motion visitors.
-  if (reducedMotion && String(heroBackground).startsWith("canvas")) {
+  // Also when 3D backgrounds are switched off (lib/flags.ts).
+  if ((reducedMotion || !isEnabled("threeD")) && String(heroBackground).startsWith("canvas")) {
     return <BackgroundCssGrad />;
   }
 

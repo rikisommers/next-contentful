@@ -18,6 +18,7 @@ import { TagLinks } from "../../components/tags/tag-page";
 import { tagSlug } from "../../lib/tags";
 import { pickRelated } from "../../lib/related";
 import type { ArticleSummary, BlockData } from "../../lib/blocks/types";
+import { isEnabled } from "../../lib/flags";
 
 /** Contentful's `csblocksCollection`, as fetched (from the page props or /api/protected-post). */
 type Blocks = unknown;
@@ -47,14 +48,16 @@ interface PostProps {
   listed: boolean;
   /** Picked in Contentful's `related` field first, then case studies sharing tags. */
   related: ArticleSummary[];
+  /** Feature flags read at build time (lib/flags.ts): Topics links and the Markdown alternate. */
+  features?: { tags: boolean; markdown: boolean };
   footerData: ContentfulEntry | null;
 }
 
 /** A case study or blog post. Protected ones render a password gate instead of their blocks. */
-export default function Post({ post, slug, footerData, listed = true, related = [] }: PostProps) {
+export default function Post({ post, slug, footerData, listed = true, related = [], features = { tags: true, markdown: true } }: PostProps) {
   // Listed, public articles appear on their tag pages, so these links always resolve.
   const topics =
-    listed && !post?.protected && (post?.tags?.length ?? 0) > 0 ? (
+    features.tags && listed && !post?.protected && (post?.tags?.length ?? 0) > 0 ? (
       <div className="flex flex-col gap-3 pb-16 mx-auto w-[min(65ch,calc(100%-4rem))]">
         <h2 className="text-sm text-[var(--subtext-color)]">Topics</h2>
         <TagLinks
@@ -92,12 +95,12 @@ export default function Post({ post, slug, footerData, listed = true, related = 
         skills={post?.tags ?? []}
         noindex={!listed || !!post?.protected}
       >
-        {listed && !post?.protected && (
+        {features.markdown && listed && !post?.protected && (
           <link rel="alternate" type="text/markdown" title="Markdown" href={articleMarkdownPath(slug)} />
         )}
       </SEOMeta>
 
-      <SpeedInsights />
+      {isEnabled("speedInsights") && <SpeedInsights />}
       <TransitionPage>
         <main id="main-content">
           {post?.protected ? (
@@ -126,7 +129,7 @@ export const getStaticProps: GetStaticProps<PostProps, { slug: string }> = async
     tags: (entry.contentfulMetadata?.tags ?? []).map((t: { id: string }) => t.id),
   });
   // Related work is shown on listed, public articles, like the Topics row.
-  const showRelated = listed && !entry.protected;
+  const showRelated = listed && !entry.protected && isEnabled("related");
   const [footerData, globalProps, candidates] = await Promise.all([
     getFooter(),
     getGlobalProps(),
@@ -145,6 +148,7 @@ export const getStaticProps: GetStaticProps<PostProps, { slug: string }> = async
       // Unfinished or other-site case studies stay reachable but are not indexed.
       listed,
       related,
+      features: { tags: isEnabled("tags"), markdown: isEnabled("llmsFiles") },
       footerData: footerData || null,
       ...globalProps,
     },

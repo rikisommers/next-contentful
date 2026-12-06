@@ -20,6 +20,7 @@ import type { MenuItem } from "../context/menuContext";
 import type { ContentfulAsset } from "../../lib/contentful/types";
 import type { ContentfulEntry } from "../../lib/contentful/api";
 import type { ThemeEditorPanelProps } from "./theme-editor-panel";
+import { isEnabled } from "../../lib/flags";
 
 interface NavigationProps {
   /** Menu entries from the Contentful settings entry */
@@ -107,7 +108,7 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
 {/* On phones the top row is full (logo and nav bar), so the actions sit in the bottom row. */}
 <div className="flex col-start-5 row-start-1 max-sm:row-start-5 gap-2 justify-end items-center max-sm:items-end">
 
-        <SearchLauncher />
+        {isEnabled("search") && <SearchLauncher />}
         <ThemeTrigger/>
         {IS_DEV && (
         <button 
