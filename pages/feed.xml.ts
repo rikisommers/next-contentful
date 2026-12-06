@@ -1,6 +1,6 @@
 import type { GetServerSideProps } from 'next';
-import { getFooter, getLoading, getSitemapEntries } from '../lib/contentful/api';
-import { buildRssFeed } from '../lib/seo-feeds';
+import { getArticleDocs, getFooter, getLoading, getSitemapEntries } from '../lib/contentful/api';
+import { buildRssFeed, listedArticles } from '../lib/seo-feeds';
 import { buildProfile } from '../lib/profile';
 
 export default function FeedXml() {
@@ -9,9 +9,10 @@ export default function FeedXml() {
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const [{ articles }, settings, footer] = await Promise.all([getSitemapEntries(), getLoading(), getFooter()]);
+  const docs = await getArticleDocs(listedArticles(articles, process.env.SPACE));
   res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
-  res.write(buildRssFeed(articles, buildProfile(settings, footer), process.env.SPACE));
+  res.write(buildRssFeed(articles, buildProfile(settings, footer), process.env.SPACE, docs));
   res.end();
   return { props: {} };
 };

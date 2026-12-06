@@ -23,7 +23,7 @@ To run a second server beside an existing one: `NEXT_DIST_DIR=.next-build yarn b
 - `pages/` -- every page fetches its data (including global nav/theme via `lib/contentful/global.ts`) in `getStaticProps` with ISR. Do not add `_app.getInitialProps`.
 - `lib/site.ts` -- URL (`NEXT_PUBLIC_SITE_URL`), `absoluteUrl`, OG image URL. No identity here.
 - `lib/profile.ts` -- the owner's identity (name, job title, summary, location, skills, profile links, CV) built from the Contentful `settings` entry + footer social links; exposed via `useSite()` (`components/context/siteContext.tsx`).
-- `lib/seo-feeds.ts` -- sitemap, robots, RSS, `/llms.txt`, `/resume.json`. `lib/case-study-visibility.ts` decides which case studies are indexed (no blocks, or tagged only for another site = hidden).
+- `lib/seo-feeds.ts` -- sitemap, robots, RSS (full text), `/llms.txt`, `/llms-full.txt`, `/articles/<slug>.md`, `/resume.json`. Article bodies come from `lib/article-content.ts` (blocks -> a neutral document -> Markdown or HTML). Protected case studies are left out of every feed. `lib/case-study-visibility.ts` decides which case studies are indexed (no blocks, or tagged only for another site = hidden).
 - `components/seo/seo-meta.tsx` -- all per-page metadata and JSON-LD (Person, WebSite, ProfilePage, Article). Pages must render one `h1`.
 - `AnimatedText` renders plain text on the server and swaps to the animation after hydration, so crawlers read whole words.
 - `lib/contentful/` -- `client.ts` (`fetchGraphQL`, `gqlString`), `api.ts`, `queries/`. Always wrap interpolated values in `gqlString()`.
