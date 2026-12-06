@@ -3,15 +3,18 @@
 import { useState } from "react";
 import React from "react";
 import BlockCode from "./block-code";
+import type { BlockFields, CodeBlock } from "../../lib/blocks/types";
 
 interface BlockPreviewProps {
   component: React.ReactElement;
   code?: string;
   title?: string;
   description?: string;
+  /** Language of `code` (default "jsx"). */
+  language?: string;
 }
 
-export const BlockPreview = ({ component, code, title, description }: BlockPreviewProps) => {
+export const BlockPreview = ({ component, code, title, description, language = "jsx" }: BlockPreviewProps) => {
   const [activeView, setActiveView] = useState("preview");
   const [renderKey, setRenderKey] = useState(0);
 
@@ -20,10 +23,10 @@ export const BlockPreview = ({ component, code, title, description }: BlockPrevi
   };
 
   // Create a data object for BlockCode
-  const codeData = {
+  const codeData: BlockFields<CodeBlock> = {
     title: title || "Code Preview",
     code: code,
-    type: "jsx",
+    language,
   };
 
   return (
@@ -89,7 +92,7 @@ export const BlockPreview = ({ component, code, title, description }: BlockPrevi
                     color: "var(--text-color-inv)",
                   }}
                 >
-                  <div className="p-4">
+                  <div className="flex flex-col gap-1 p-4">
                     <span
                       className="text-xs"
                       style={{
