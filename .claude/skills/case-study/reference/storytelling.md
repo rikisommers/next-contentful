@@ -46,6 +46,8 @@ Every arc follows STAR so it can be skimmed:
 
 ## Arcs
 
+The same arcs exist as patterns and page types in `lib/blocks/patterns.ts` (browse them at `/patterns` in development). Change both together.
+
 Pick one, then adapt. Block names refer to `schema.md`. Section headers (`BlockHeader.content`) are **descriptive**: they say what was done and what it found or achieved, never a bare label like "Research" or "The problem". The `title` field is internal and can stay short.
 
 ### Design systems engineering

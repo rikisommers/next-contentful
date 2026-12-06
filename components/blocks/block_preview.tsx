@@ -10,9 +10,11 @@ interface BlockPreviewProps {
   code?: string;
   title?: string;
   description?: string;
+  /** Language of `code` (default "jsx"). */
+  language?: string;
 }
 
-export const BlockPreview = ({ component, code, title, description }: BlockPreviewProps) => {
+export const BlockPreview = ({ component, code, title, description, language = "jsx" }: BlockPreviewProps) => {
   const [activeView, setActiveView] = useState("preview");
   const [renderKey, setRenderKey] = useState(0);
 
@@ -24,7 +26,7 @@ export const BlockPreview = ({ component, code, title, description }: BlockPrevi
   const codeData: BlockFields<CodeBlock> = {
     title: title || "Code Preview",
     code: code,
-    language: "jsx",
+    language,
   };
 
   return (
@@ -90,7 +92,7 @@ export const BlockPreview = ({ component, code, title, description }: BlockPrevi
                     color: "var(--text-color-inv)",
                   }}
                 >
-                  <div className="p-4">
+                  <div className="flex flex-col gap-1 p-4">
                     <span
                       className="text-xs"
                       style={{

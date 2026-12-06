@@ -46,6 +46,8 @@ interface PostBodyProps {
   /** Plain block data (lib/blocks/types). Contentful blocks go through `blocksFromContentful` first. */
   blocks: BlockData[];
   tags?: string[];
+  /** Heading level of a hero in first place. Use "h2" when the blocks sit inside another page (previews). */
+  firstHeading?: "h1" | "h2";
 }
 
 /**
@@ -53,8 +55,9 @@ interface PostBodyProps {
  * @param {Object} props
  * @param {BlockData[]} props.blocks - The blocks to render, in order
  * @param {string[]} [props.tags] - Case study tags, for blocks that filter by tag
+ * @param {"h1"|"h2"} [props.firstHeading] - Heading level of a hero in first place (default "h1")
  */
-export default function PostBody({ blocks, tags }: PostBodyProps) {
+export default function PostBody({ blocks, tags, firstHeading = "h1" }: PostBodyProps) {
   const { currentTheme } = useThemeContext();
   // Tailwind v4 max-width classes, defaulting to 'medium'
   const width = String(currentTheme.data.pageWidth || "medium");
@@ -72,7 +75,7 @@ export default function PostBody({ blocks, tags }: PostBodyProps) {
               {item.type === "hero" && (
                 
                 <BlockHero
-                  headingLevel={index === 0 ? "h1" : "h2"}
+                  headingLevel={index === 0 ? firstHeading : "h2"}
                   // clip={content.items.length === 1 ? false : true}
                   tag={item.tag}
                   title={item.title}

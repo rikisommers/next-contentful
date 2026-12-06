@@ -7,6 +7,7 @@ import { BlockPreview } from "./block_preview"
 import previewData from "../../generated/component-preview-data.json"
 // Import the rendered examples
 import { exampleComponents } from "../../generated/component-examples"
+import { PatternGallery } from "./block_pattern_gallery"
 
 export const BlockPreviewGrid = () => {
   // Get the highlight value from the current theme
@@ -40,6 +41,8 @@ export const BlockPreviewGrid = () => {
           </div>
         </div>
       ))}
+
+      <PatternGallery />
 
       {/* Show message if no components found */}
       {Object.keys(previewData.categories).length === 0 && (
