@@ -6,19 +6,18 @@ type TextInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChang
   onChange: (value: string) => void;
 };
 
-export default function TextInput({ label, value, onChange, ...props }: TextInputProps) {
+/** Labelled text input (`pf-field` markup, styled by elements/components/pf-field.css). */
+export default function TextInput({ label, value, onChange, className, ...props }: TextInputProps) {
   return (
-    <div className="flex gap-2 justify-between items-center">
-    <label>
-      {label && <span className="flex-grow text-xs">{label}</span>}
+    <label className={label ? "pf-field" : "pf-field pf-field--bare"}>
+      {label && <span>{label}</span>}
       <input
         type="text"
         value={value}
-        onChange={e => onChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         {...props}
-        style={{ padding: 4, borderRadius: 4, border: '1px solid #ccc' }}
+        className={["pf-field__control", className].filter(Boolean).join(" ")}
       />
     </label>
-    </div>
   );
-} 
+}

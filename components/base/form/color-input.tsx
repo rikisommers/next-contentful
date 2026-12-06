@@ -6,18 +6,18 @@ type ColorInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChan
   onChange: (value: string) => void;
 };
 
-export default function ColorInput({ label, value, onChange, ...props }: ColorInputProps) {
+/** Labelled colour swatch (`pf-field` markup, styled by elements/components/pf-field.css). */
+export default function ColorInput({ label, value, onChange, className, ...props }: ColorInputProps) {
   return (
-    <label  className="grid grid-cols-[1fr_100px] items-center justify-between gap-2">
-      {label && <span className="flex-grow text-xs">{label}</span>}
+    <label className={label ? "pf-field" : "pf-field pf-field--bare"}>
+      {label && <span>{label}</span>}
       <input
-        className="flex-grow w-full h-10"
         type="color"
         value={value}
-        onChange={e => onChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         {...props}
-        style={{ width: 32, height: 32, border: 'none', background: 'none' }}
+        className={["pf-field__control", className].filter(Boolean).join(" ")}
       />
     </label>
   );
-} 
+}

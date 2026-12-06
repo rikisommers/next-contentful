@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Button, { ButtonType, ButtonSize } from "../components/base/button/button";
+import TextInput from "../components/base/form/TextInput";
+import CheckboxInput from "../components/base/form/checkbox-input";
+import SelectInput from "../components/base/form/select-input";
+import ColorInput from "../components/base/form/color-input";
+import ColorInputContrast from "../components/base/form/color-input-contrast";
+import SliderInput from "../components/base/form/slider-input";
 import type { GetStaticProps } from "next";
 import Layout from "../components/layout";
 import ScrollContainer from "../components/utils/scroll-container";
@@ -63,8 +69,35 @@ function ButtonSection() {
   );
 }
 
+/** The form inputs: native controls in `pf-field` markup; the slider is enhanced by `<pf-slider>`. */
+function FormSection() {
+  const [text, setText] = useState("Hello");
+  const [on, setOn] = useState(true);
+  const [choice, setChoice] = useState("medium");
+  const [color, setColor] = useState("#5762ff");
+  const [amount, setAmount] = useState(40);
+  return (
+    <section aria-labelledby="form-inputs" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="form-inputs" className="text-2xl font-bold">Form inputs</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Native controls styled by <code>pf-field</code> CSS. <code>&lt;pf-slider&gt;</code> keeps the slider&apos;s fill and value in step,
+        also in plain HTML.
+      </p>
+      <div className="flex flex-col gap-3 max-w-sm">
+        <TextInput label="Text" value={text} onChange={setText} />
+        <CheckboxInput label="Checkbox" checked={on} onChange={setOn} />
+        <SelectInput label="Select" value={choice} options={["small", "medium", "large"]} onChange={setChoice} />
+        <ColorInput label="Colour" value={color} onChange={setColor} />
+        <ColorInputContrast label="Colour with contrast" value={color} onChange={setColor} contrastAgainst="#000000" contrastLabel="body text" />
+        <SliderInput label="Slider" value={amount} onChange={setAmount} />
+        <SliderInput label="Disabled" value={70} onChange={() => {}} disabled />
+      </div>
+    </section>
+  );
+}
+
 /**
- * The sample A2UI answer rendered by the Lit elements (`<pf-page>`), and every Button variant (`<pf-button>`), for comparing with the React
+ * The sample A2UI answer rendered by the Lit elements (`<pf-page>`), every Button variant (`<pf-button>`) and the form inputs, for comparing with the React
  * blocks at /a2ui. Development only: 404 when deployed.
  */
 export default function ElementsPreview({ messages, articles, id }: ElementsPreviewProps) {
@@ -108,6 +141,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
             )}
           </div>
           <ButtonSection />
+          <FormSection />
           <h2 className="mx-auto w-[min(65ch,calc(100%-4rem))] text-2xl font-bold">A2UI blocks</h2>
           <div ref={host} />
         </main>
