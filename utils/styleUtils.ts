@@ -1,6 +1,7 @@
 "use client";
 
 import { resolveTheme } from './themes/config/default-theme';
+import { motionCssVars } from '../lib/tokens/motion';
 import { heroBackgroundThemes, heroCssGradientThemes, heroTextImageThemes, heroTextPositionThemes, textAlignThemes, textAnimationThemes } from './theme';
 
 /** Anything with `style.setProperty`: an element, or a collector for server rendering. */
@@ -228,6 +229,9 @@ export const setStyleProperties = (rawTheme?: ThemeInput, root: StyleTarget = do
     set("--halftone-invert", theme.data.halftoneInvert ? "true" : "false");
     set("--dot-scale", theme.data.dotScale || 0.6);
   }
+
+  // Motion tokens (lib/tokens/motion): the same easings and durations as the JS animations.
+  for (const [name, value] of Object.entries(motionCssVars())) set(name, value);
 };
 
 /**

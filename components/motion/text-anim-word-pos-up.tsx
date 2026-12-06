@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import { motion, useInView } from "../../utils/motion";
 import type { Variants } from "motion/react";
 import type { TextAnimProps } from "./types";
+import { easing } from "../../lib/tokens/motion";
 
 /**
  * @component
@@ -48,7 +49,7 @@ export const TextAnimWordPosUp = ({
     visible: {
       y: 0,
       transition: {
-        ease: [0.33, 1, 0.68, 1],
+        ease: easing.outCubic,
         duration: 1.2,
       },
     },

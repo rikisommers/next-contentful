@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion, useInView } from "../../utils/motion";
+import { easing } from "../../lib/tokens/motion";
 
 const useViewportHeight = () => {
     const [height, setHeight] = useState(0);
@@ -38,7 +39,7 @@ const ElementAnimPosUp = ({ delay, offset, children }: ElementAnimProps) => {
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 100 }}
             transition={{
                 delay: delay,
-                ease: [0.33, 1, 0.68, 1],
+                ease: easing.outCubic,
                 duration: 1.2,
             }}
         >
@@ -58,7 +59,7 @@ const ElementAnimFadeIn = ({ delay, offset, children }: ElementAnimProps) => {
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
             transition={{
                 delay: delay,
-                ease: [0.33, 1, 0.68, 1],
+                ease: easing.outCubic,
                 duration: 1.2,
             }}
         >
@@ -78,7 +79,7 @@ const ElementAnimFadeInLeft = ({ delay, offset, children }: ElementAnimProps) =>
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 10 }}
             transition={{
                 delay: delay,
-                ease: [0.33, 1, 0.68, 1],
+                ease: easing.outCubic,
                 duration: 1.2,
             }}
         >

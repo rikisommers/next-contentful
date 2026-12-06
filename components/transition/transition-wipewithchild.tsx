@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion, LayoutGroup } from "../../utils/motion";
+import { easing } from "../../lib/tokens/motion";
 
 const TransitionContent = () => (
   <motion.div
@@ -9,7 +10,7 @@ const TransitionContent = () => (
     style={{ backgroundColor:  'var(--body-background-color)', }}
     initial={{ y: "100%" }}
     exit={{ y: -40, zIndex: 40 }}
-    transition={{ ease: [0.33, 1, 0.68, 1], duration: 0.4, delay: 0 }}
+    transition={{ ease: easing.outCubic, duration: 0.4, delay: 0 }}
   >
     <div className="flex items-center justify-center w-full h-full rounded-xl"></div>
   </motion.div>
@@ -22,7 +23,7 @@ const Overlay = () => (
     initial={{ opacity: 0 }}
     animate={{ opacity: 0 }}
     exit={{ zIndex: 10, opacity: 0.5 }}
-    transition={{ ease: [0.33, 1, 0.68, 1], duration: 0.4, delay: 0 }}
+    transition={{ ease: easing.outCubic, duration: 0.4, delay: 0 }}
   ></motion.div>
 );
 

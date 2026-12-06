@@ -2,10 +2,11 @@
 
 import React from "react";
 import { motion, LayoutGroup } from "../../utils/motion";
+import { easing } from "../../lib/tokens/motion";
 
 // Used by the tilt-and-wipe transition: the panel rises with the tilt (TILT_EXIT in
 // transition-tiltandwipe). The ease-in-out start keeps it low while the tilt plays.
-const wipeTransition = { ease: [0.65, 0, 0.35, 1] as const, duration: 0.55 };
+const wipeTransition = { ease: easing.inOutCubic, duration: 0.55 };
 
 const TransitionContent = () => (
   <motion.div
@@ -29,7 +30,7 @@ const Overlay = () => (
     initial={{ opacity: 0 }}
     animate={{ opacity: 0 }}
     exit={{ zIndex: 10, opacity: 0.5 }}
-    transition={{ ease: [0.33, 1, 0.68, 1], duration: 0.5 }}
+    transition={{ ease: easing.outCubic, duration: 0.5 }}
   ></motion.div>
 );
 

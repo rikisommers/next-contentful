@@ -1,6 +1,7 @@
 import type React from "react";
 import { motion } from "../../utils/motion";
 import type { Variants } from "motion/react";
+import { easing } from "../../lib/tokens/motion";
 
 interface TransitionTiltProps {
   /** Enables the tilt/blur variants; when false the children render without animation. */
@@ -63,7 +64,7 @@ const TransitionTilt = ({ active, children, exitDuration = 0.3, exitStyle = "fad
       transition: {
         duration: .6, // custom duration for opacity property only
         opacity: {
-          ease: [0.33, 1, 0.68, 1],
+          ease: easing.outCubic,
           duration: .6 // custom duration for opacity property only
         },
 

@@ -5,6 +5,7 @@ import { motion, useInView } from "../../utils/motion";
 import FadeInWhenVisible from "../utils/fade-in-visible";
 import AnimatedElement, { AnimStyleEl } from "../motion/animated-element";
 import type { PostTileProps } from "./types";
+import { easing } from "../../lib/tokens/motion";
 
 /**
  * @component
@@ -88,7 +89,7 @@ export default function PostTileMonks({ post, aspect, layout }: PostTileProps) {
             }}
             transition={{
               duration: 4,
-              ease: [0.16, 1, 0.3, 1],
+              ease: easing.outExpo,
             }}
           >
             <FadeInWhenVisible>

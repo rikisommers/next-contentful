@@ -5,6 +5,7 @@ import { motion } from "../../../utils/motion"
 import type { Variants } from "motion/react";
 import { useAudioControls } from "../../navigation/audio-utils";
 import { ButtonType, ButtonSound, type ButtonTypeValue, type ButtonSoundValue } from "./button.util";
+import { easing } from "../../../lib/tokens/motion";
 
 /**
  * Advanced button component with Monks-style animations and effects
@@ -144,7 +145,7 @@ const ButtonMonks = ({ label, click, type = ButtonType.DEFAULT, sound }: Props) 
     initial: {  scale: 1},
     animate: {
       scale: [1, 0.95, 1.05, 1],
-      transition: { ease: [0.36, 0, 0.66, -0.56], duration: 0.6 },
+      transition: { ease: easing.inBack, duration: 0.6 },
     },
   }
 

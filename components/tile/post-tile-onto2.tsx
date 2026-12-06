@@ -6,6 +6,7 @@ import BlendImage from "../image/blend-image";
 import Link from "next/link";
 import { motion } from "../../utils/motion";
 import type { PostTileProps } from "./types";
+import { easing } from "../../lib/tokens/motion";
 
 /**
  * @component
@@ -58,7 +59,7 @@ export default function PostTileOnto2({ post, aspect }: PostTileProps) {
             }}
             transition={{
               duration: 1.6,
-              ease: [0.16, 1, 0.3, 1],
+              ease: easing.outExpo,
             }}
           >
             <BlendImage

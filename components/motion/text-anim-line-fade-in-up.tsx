@@ -8,6 +8,7 @@ import { TextAnimImg } from "./text-anim-img";
 import { processTextWithBoldAndLineBreaks } from "../utils/text-processing";
 import type { Variants } from "motion/react";
 import type { TextAnimProps } from "./types";
+import { easing } from "../../lib/tokens/motion";
 /**
  * @component
  * @description Text that animates line by line with a fade effect.
@@ -53,7 +54,7 @@ export const TextAnimLineFadeInUp = ({
       opacity: 1,
       transition: {
         y: {
-          ease: [0.33, 1, 0.68, 1],
+          ease: easing.outCubic,
           duration: 0.8,  // Shorter duration for movement
         },
         opacity: {

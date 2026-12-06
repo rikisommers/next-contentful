@@ -3,6 +3,7 @@
 import React from "react";
 import { motion, LayoutGroup } from "../../utils/motion";
 import { useThemeContext } from "../context/themeContext";
+import { easing } from "../../lib/tokens/motion";
 
 const Overlay = ({ backgroundColor }: { backgroundColor?: string }) => (
   <motion.div
@@ -11,8 +12,8 @@ const Overlay = ({ backgroundColor }: { backgroundColor?: string }) => (
     style={{ backgroundColor }}
     initial={{ opacity: 1 }}
     animate={{ opacity: 0 }}
-    exit={{ opacity: 1, transition: { ease: [0.33, 1, 0.68, 1], duration: 0.15 } }}
-    transition={{ ease: [0.33, 1, 0.68, 1], duration: 0.3, delay: 0 }}
+    exit={{ opacity: 1, transition: { ease: easing.outCubic, duration: 0.15 } }}
+    transition={{ ease: easing.outCubic, duration: 0.3, delay: 0 }}
   />
 );
 

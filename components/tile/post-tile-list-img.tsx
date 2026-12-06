@@ -8,6 +8,7 @@ import FadeInWhenVisible from "../utils/fade-in-visible";
 import { useRouteAudio } from "../audio/audio-trigger";
 import { useThemeContext } from "../context/themeContext";
 import type { PostTileProps, StyleWithVars } from "./types";
+import { easing } from "../../lib/tokens/motion";
 /**
  * @component
  * @description A post tile with Reone-specific styling and layout.
@@ -158,7 +159,7 @@ export default function PostTileListImg({
             }}
             transition={{
               duration: 4,
-              ease: [0.16, 1, 0.3, 1],
+              ease: easing.outExpo,
             }}
           >
             <FadeInWhenVisible>
