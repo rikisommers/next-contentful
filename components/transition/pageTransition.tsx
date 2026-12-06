@@ -1,10 +1,11 @@
+import dynamic from "next/dynamic";
 import React from "react";
 import { useThemeContext } from '../context/themeContext';
-import TransitionTilt from "./transition-tilt";
-import TransitionFade from "./transition-fade";
-import TransitionWipeWithChild from "./transition-wipewithchild";
-import TransitionTiltAndWipe from "./transition-tiltandwipe";
-import TransitionCarousel from "./transition-carousel";
+const TransitionTilt = dynamic(() => import("./transition-tilt"));
+const TransitionFade = dynamic(() => import("./transition-fade"));
+const TransitionWipeWithChild = dynamic(() => import("./transition-wipewithchild"));
+const TransitionTiltAndWipe = dynamic(() => import("./transition-tiltandwipe"));
+const TransitionCarousel = dynamic(() => import("./transition-carousel"));
 import { useReducedMotion } from "../utils/accessibility-helper";
 
 interface TransitionContainerProps {

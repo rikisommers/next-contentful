@@ -1,9 +1,10 @@
+import dynamic from "next/dynamic";
 import React from "react";
 import { useThemeContext } from "../context/themeContext";
 
-import FooterDefault from "../footer/footer-default";
-import FooterFormat from "../footer/footer-format";
-import FooterOnto from "../footer/footer-ondo";
+const FooterDefault = dynamic(() => import("../footer/footer-default"));
+const FooterFormat = dynamic(() => import("../footer/footer-format"));
+const FooterOnto = dynamic(() => import("../footer/footer-ondo"));
 import { useMenuContext } from "../context/menuContext";
 import { pagePathFromSlug } from "../utils/links";
 import type { BlockFooterData } from "../../lib/contentful/types";
