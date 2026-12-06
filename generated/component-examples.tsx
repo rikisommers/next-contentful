@@ -3,8 +3,6 @@ import React from 'react';
 import GridBasic from '../components/articleList/grid-basic';
 import GridBento from '../components/articleList/grid-bento';
 import GridThings from '../components/articleList/grid-things';
-import ButtonMonks from '../components/base/button/button-monks';
-import ButtonSwap from '../components/base/button/button-swap';
 import Button from '../components/base/button/button';
 import BlockCode from '../components/blocks/block-code';
 import CursorCta from '../components/cursor/cursor-cta';
@@ -279,56 +277,6 @@ description: "Non-profit campaign"
               <PostContent post={examplePost} />
             </AudioGridTile>
           </div>),
-  "ButtonMonks_0": (<ButtonMonks
-label="Discover"
-type={ButtonType.DEFAULT}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonMonks_1": (<ButtonMonks
-label="Get Started"
-type={ButtonType.PRIMARY}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonMonks_2": (<ButtonMonks
-label="Activate"
-type={ButtonType.SECONDARY}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonMonks_3": (<ButtonMonks
-label="Close"
-type={ButtonType.TRANSPARENT}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonMonks_4": (<ButtonMonks
-label="🚀 Launch"
-type={ButtonType.PRIMARY}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonSwap_0": (<ButtonSwap
-label="Default Swap"
-type={ButtonType.DEFAULT}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonSwap_1": (<ButtonSwap
-label="Download Now"
-type={ButtonType.PRIMARY}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonSwap_2": (<ButtonSwap
-label="Learn More"
-type={ButtonType.SECONDARY}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonSwap_3": (<ButtonSwap
-label="Cancel"
-type={ButtonType.TRANSPARENT}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonSwap_4": (<ButtonSwap
-label="Hover to Swap"
-type={ButtonType.PRIMARY}
-sound={ButtonSound.CLICK}
-/>),
   "ButtonWipe_0": (<Button effect="wipe"
 label="Default Wipe"
 type={ButtonType.DEFAULT}
