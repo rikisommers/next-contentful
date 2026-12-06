@@ -17,6 +17,7 @@
     "setup": "node ./contentful/setup.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@contentful/rich-text-react-renderer": "^16",
     "@contentful/rich-text-types": "^17.2",
     "@phosphor-icons/react": "^2.0.8",
