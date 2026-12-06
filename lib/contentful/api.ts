@@ -123,6 +123,8 @@ export interface SocialImageEntry {
   title: string | null;
   subtitle: string | null;
   protected: boolean;
+  /** Focus area for social crops (`socialFocus` field); `null` = center. */
+  socialFocus: string | null;
   img: { url: string; title?: string; description?: string; contentType?: string; width?: number; height?: number } | null;
 }
 
@@ -131,7 +133,7 @@ export async function getSocialImageEntries(): Promise<SocialImageEntry[]> {
   const response = await fetchGraphQL(
     `query {
       caseStudyCollection(limit: 200, order: sys_firstPublishedAt_DESC) {
-        items { slug title subtitle protected img { url title description contentType width height } }
+        items { slug title subtitle protected socialFocus img { url title description contentType width height } }
       }
     }`
   );
@@ -142,6 +144,7 @@ export async function getSocialImageEntries(): Promise<SocialImageEntry[]> {
       title: item.title ?? null,
       subtitle: item.subtitle ?? null,
       protected: item.protected === true,
+      socialFocus: item.socialFocus ?? null,
       img: item.img?.url ? item.img : null,
     }));
 }

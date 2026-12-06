@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { SITE_LOCALE, absoluteUrl } from '../../lib/site';
-import { socialImage } from '../../lib/social-images';
+import { isFocusArea, socialImage } from '../../lib/social-images';
 import type { Media } from '../../lib/blocks/types';
 import { personJsonLd, profileDescription } from '../../lib/profile';
 import { useSite } from '../context/siteContext';
@@ -15,6 +15,8 @@ export interface SEOMetaProps {
    * too small, a video or an SVG); a URL string is used as given. Defaults to a text card.
    */
   image?: Media | string | null;
+  /** Focus area for the crop (the case study's `socialFocus`); default center. */
+  imageFocus?: string | null;
   /** Home page: title is "<name> | <job title>" and the page describes the person. */
   home?: boolean;
   /** Profile page (e.g. /bio): marked up as a ProfilePage about the person. */
@@ -48,6 +50,7 @@ const SEOMeta = ({
   title,
   description,
   image,
+  imageFocus,
   home = false,
   profilePage = false,
   article = false,
@@ -79,6 +82,7 @@ const SEOMeta = ({
       ? { url: absoluteUrl(image), width: undefined, height: undefined, source: 'url' as const }
       : socialImage('linkCard', {
           asset: image,
+          focus: isFocusArea(imageFocus) ? imageFocus : undefined,
           title: home ? profile.headline ?? profile.jobTitle ?? profile.name : cleanTitle,
           name: profile.name,
           subtitle: roleLine,

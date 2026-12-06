@@ -24,6 +24,7 @@ export const POST_GRAPHQL_FIELDS = `
   color
   protected
   tags
+  socialFocus
   img {
     title
     url

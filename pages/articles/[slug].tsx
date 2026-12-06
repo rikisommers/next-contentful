@@ -50,6 +50,7 @@ export default function Post({ post, slug, footerData, listed = true }: PostProp
         title={post?.title}
         description={post?.subtitle}
         image={post?.img}
+        imageFocus={post?.socialFocus}
         article
         publishedTime={post?.sys?.firstPublishedAt}
         modifiedTime={post?.sys?.publishedAt}

@@ -9,6 +9,13 @@
  *   node --env-file=.env.local scripts/contentful-patch.mjs publish <entryId> [...]
  *   node --env-file=.env.local scripts/contentful-patch.mjs unpublish <entryId> [...] [--dry-run]
  *   node --env-file=.env.local scripts/contentful-patch.mjs archive <entryId> [...] [--dry-run]   (unpublishes first; reversible)
+ *   node --env-file=.env.local scripts/contentful-patch.mjs add-field <contentTypeId> <field.json> [--dry-run]
+ *
+ * add-field adds one new field to a content type and activates (publishes) the content type so the
+ * field appears in the editor and the GraphQL API. It never changes or removes existing fields and
+ * refuses a field id that already exists. field.json is a Contentful field definition plus an
+ * optional "helpText" for the editor:
+ *   { "id": "x", "name": "X", "type": "Symbol", "validations": [{ "in": ["a", "b"] }], "helpText": "..." }
  *
  * patch.json: [{ "entry": "<id>", "set": { "<field>": <value> }, "unset": ["<field>"], "addTags": ["<tagId>"], "removeTags": ["<tagId>"] }]
  * Values are written to the en-US locale. A published entry becomes "changed" until someone
@@ -133,6 +140,28 @@ async function unpublishOrArchive(ids, archive, dryRun) {
   if (dryRun) out('\nDry run: nothing was written.');
 }
 
+async function addField(typeId, file, dryRun) {
+  if (!typeId || !file) fail('usage: add-field <contentTypeId> <field.json> [--dry-run]');
+  const { helpText, ...field } = JSON.parse(readFileSync(file, 'utf8'));
+  if (!field.id || !field.name || !field.type) fail('field.json needs id, name and type');
+  const { env } = await connect();
+  const type = await env.getContentType(typeId);
+  if (type.fields.some((f) => f.id === field.id)) fail(`${typeId} already has a field "${field.id}"; nothing changed`);
+  out(`${typeId}: add field ${field.id} (${field.type})  ${JSON.stringify(field.validations ?? [])}${helpText ? `\n  help text: ${helpText}` : ''}`);
+  if (dryRun) return out('\nDry run: nothing was written.');
+  type.fields.push({ localized: false, required: false, disabled: false, omitted: false, ...field });
+  const saved = await type.update();
+  await saved.publish();
+  out(`  added and content type activated`);
+  if (helpText) {
+    const ui = await env.getEditorInterfaceForContentType(typeId);
+    const widgetId = field.validations?.some((v) => v.in) ? 'dropdown' : undefined;
+    ui.controls = [...(ui.controls ?? []).filter((c) => c.fieldId !== field.id), { fieldId: field.id, ...(widgetId && { widgetId, widgetNamespace: 'builtin' }), settings: { helpText } }];
+    await ui.update();
+    out(`  editor help text set`);
+  }
+}
+
 // Print only the API error details, never the request (its headers carry the token).
 process.on('unhandledRejection', (err) => {
   let detail = err?.message ?? String(err);
@@ -149,5 +178,6 @@ if (cmd === 'list') await list(args[0]);
 else if (cmd === 'show') await show(args.filter((a) => a !== '--full'));
 else if (cmd === 'apply') await apply(args[0], args.includes('--dry-run'));
 else if (cmd === 'publish') await publish(args);
+else if (cmd === 'add-field') await addField(args[0], args[1], args.includes('--dry-run'));
 else if (cmd === 'unpublish' || cmd === 'archive') await unpublishOrArchive(args.filter((a) => !a.startsWith('--')), cmd === 'archive', args.includes('--dry-run'));
-else fail('usage: list <contentTypeId> | show <entryId> [...] | apply <patch.json> [--dry-run] | publish <entryId> [...] | unpublish|archive <entryId> [...] [--dry-run]');
+else fail('usage: list <contentTypeId> | show <entryId> [...] | apply <patch.json> [--dry-run] | publish <entryId> [...] | unpublish|archive <entryId> [...] [--dry-run] | add-field <contentTypeId> <field.json> [--dry-run]');

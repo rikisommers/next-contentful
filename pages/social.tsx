@@ -11,6 +11,7 @@ import {
   SOCIAL_FORMATS,
   SOCIAL_FORMAT_IDS,
   isCroppable,
+  isFocusArea,
   isTooSmall,
   socialImage,
   type FocusArea,
@@ -19,7 +20,8 @@ import {
 /** One case study's image in every social format, with a focus picker and download links. */
 function EntryImages({ entry }: { entry: SocialImageEntry }) {
   const profile = useSite();
-  const [focus, setFocus] = useState<FocusArea>("center");
+  const saved: FocusArea = isFocusArea(entry.socialFocus) ? entry.socialFocus : "center";
+  const [focus, setFocus] = useState<FocusArea>(saved);
   const asset = entry.img ?? undefined;
   const note = !asset
     ? "No image: every format uses the text card."
@@ -38,7 +40,7 @@ function EntryImages({ entry }: { entry: SocialImageEntry }) {
         </div>
         {asset && isCroppable(asset) && (
           <label className="flex gap-2 items-center text-sm">
-            Focus
+            Focus {focus === saved ? "(saved in Contentful)" : `(preview only; saved: ${saved})`}
             <select
               value={focus}
               onChange={(e) => setFocus(e.target.value as FocusArea)}
