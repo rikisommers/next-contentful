@@ -8,11 +8,26 @@ async function firstArticlePath(request: APIRequestContext): Promise<string | un
   return match?.[1];
 }
 
+/** First tag page listed in the sitemap. */
+async function firstTagPath(request: APIRequestContext): Promise<string | undefined> {
+  const xml = await (await request.get('/sitemap.xml')).text();
+  const match = xml.match(/<loc>https?:\/\/[^/<]+(\/tags\/[^<]+)<\/loc>/);
+  return match?.[1];
+}
+
+const PAGES: Record<string, string | ((request: APIRequestContext) => Promise<string | undefined>)> = {
+  home: '/',
+  work: '/work',
+  article: firstArticlePath,
+  topics: '/tags',
+  tag: firstTagPath,
+};
+
 test.describe('Accessibility', () => {
-  for (const name of ['home', 'work', 'article']) {
+  for (const [name, target] of Object.entries(PAGES)) {
     test(`${name} page should have no WCAG A/AA violations and one main landmark`, async ({ page, request }) => {
-      const path = name === 'home' ? '/' : name === 'work' ? '/work' : await firstArticlePath(request);
-      test.skip(!path, 'No case study in the sitemap');
+      const path = typeof target === 'string' ? target : await target(request);
+      test.skip(!path, `No ${name} page in the sitemap`);
       await page.goto(path!);
       await page.waitForLoadState('networkidle');
 

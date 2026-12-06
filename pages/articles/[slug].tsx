@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { GetStaticPaths, GetStaticProps } from "next";
 import { getCaseStudySlugs, getPost, getFooter, type ContentfulEntry } from "../../lib/contentful/api";
 
@@ -13,12 +14,14 @@ import { isCaseStudyListed } from "../../lib/case-study-visibility";
 import { articleMarkdownPath } from "../../lib/site";
 import { blocksFromContentful } from "../../lib/blocks/from-contentful";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../../lib/contentful/global";
+import { TagLinks } from "../../components/tags/tag-page";
+import { tagSlug } from "../../lib/tags";
 
 /** Contentful's `csblocksCollection`, as fetched (from the page props or /api/protected-post). */
 type Blocks = unknown;
 
 /** Article blocks, with a screen-reader h1 when no hero block provides one. */
-function ArticleContent({ title, blocks }: { title?: string; blocks: Blocks }) {
+function ArticleContent({ title, blocks, after }: { title?: string; blocks: Blocks; after?: ReactNode }) {
   const plain = blocksFromContentful(blocks);
   const hasHero = plain.some((b) => b.type === "hero");
   return (
@@ -27,6 +30,7 @@ function ArticleContent({ title, blocks }: { title?: string; blocks: Blocks }) {
       {plain.length > 0 && (
         <ClipContainer>
           <PostBody blocks={plain} />
+          {after}
         </ClipContainer>
       )}
     </>
@@ -44,6 +48,20 @@ interface PostProps {
 
 /** A case study or blog post. Protected ones render a password gate instead of their blocks. */
 export default function Post({ post, slug, footerData, listed = true }: PostProps) {
+  // Listed, public articles appear on their tag pages, so these links always resolve.
+  const topics =
+    listed && !post?.protected && (post?.tags?.length ?? 0) > 0 ? (
+      <div className="flex flex-col gap-3 pb-16 mx-auto w-[min(65ch,calc(100%-4rem))]">
+        <h2 className="text-sm text-[var(--subtext-color)]">Topics</h2>
+        <TagLinks
+          label="Topics"
+          tags={(post.tags as string[])
+            .map((tag) => ({ tag: tag.trim(), slug: tagSlug(tag) }))
+            .filter((t, i, all) => t.slug && all.findIndex((o) => o.slug === t.slug) === i)}
+        />
+      </div>
+    ) : null;
+
   return (
     <ScrollContainer>
       <SEOMeta
@@ -70,7 +88,7 @@ export default function Post({ post, slug, footerData, listed = true }: PostProp
               {(content: { csblocksCollection: Blocks }) => <ArticleContent title={post.title} blocks={content.csblocksCollection} />}
             </PasswordGate>
           ) : (
-            <ArticleContent title={post?.title} blocks={post?.csblocksCollection} />
+            <ArticleContent title={post?.title} blocks={post?.csblocksCollection} after={topics} />
           )}
         </main>
 
