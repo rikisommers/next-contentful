@@ -82,6 +82,10 @@ pf-button {
   border: 1px solid var(--accent-sec);
   color: var(--accent-sec);
 }
+.pf-button--wipe.pf-button--secondary:hover {
+  /* The label is the highlight's colour, so it changes as the highlight rises. */
+  color: var(--text-color-inv, var(--body-background-color, Canvas));
+}
 .pf-button--wipe::before {
   background-color: var(--accent-sec);
   border-radius: 0;
@@ -91,11 +95,14 @@ pf-button {
   pointer-events: none;
   position: absolute;
   top: 0.75rem;
-  transform: translateY(100%) scale(1.5);
+  transform: translateY(100%);
   z-index: -1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .pf-button--wipe {
+    transition: color var(--duration-slow, 0.6s) var(--ease-in-out-cubic, ease-in-out);
+  }
   .pf-button--wipe::before {
     transition:
       transform var(--duration-slow, 0.6s) var(--ease-in-out-cubic, ease-in-out),

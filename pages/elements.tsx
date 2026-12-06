@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Button, { ButtonType, ButtonSize } from "../components/base/button/button";
 import type { GetStaticProps } from "next";
 import Layout from "../components/layout";
 import ScrollContainer from "../components/utils/scroll-container";
@@ -17,8 +18,53 @@ interface ElementsPreviewProps {
   id: string;
 }
 
+const TYPES = Object.values(ButtonType);
+const SIZES = Object.values(ButtonSize);
+
+/** Every Button type, size and effect, as links and buttons. */
+function ButtonSection() {
+  return (
+    <section aria-labelledby="buttons" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="buttons" className="text-2xl font-bold">Button</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        <code>&lt;pf-button&gt;</code> around a server-rendered <code>&lt;button&gt;</code> (an action) or <code>&lt;a&gt;</code> (goes somewhere).
+        The look and the wipe are CSS; the element adds the theme&apos;s click sound (turn on Audio in the theme editor).
+      </p>
+      {[
+        { title: "Types", effect: undefined },
+        { title: "Types with the wipe", effect: "wipe" as const },
+      ].map(({ title, effect }) => (
+        <div key={title} className="flex flex-col gap-2">
+          <h3 className="text-sm text-[var(--subtext-color)]">{title}</h3>
+          <div className="flex flex-wrap gap-3 items-center">
+            {TYPES.map((type) => (
+              <Button key={type} label={type} type={type} effect={effect} />
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm text-[var(--subtext-color)]">Sizes</h3>
+        <div className="flex flex-wrap gap-3 items-center">
+          {SIZES.map((size) => (
+            <Button key={size} label={`Size ${size}`} size={size} type={ButtonType.PRIMARY} />
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm text-[var(--subtext-color)]">Links, disabled, own sound</h3>
+        <div className="flex flex-wrap gap-3 items-center">
+          <Button href="/elements#buttons" label="Link" type={ButtonType.SECONDARY} effect="wipe" />
+          <Button label="Disabled" type={ButtonType.PRIMARY} disabled />
+          <Button label="Marimba" type={ButtonType.DEFAULT} sound="marimba" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /**
- * The sample A2UI answer rendered by the Lit elements (`<pf-page>`), for comparing with the React
+ * The sample A2UI answer rendered by the Lit elements (`<pf-page>`), and every Button variant (`<pf-button>`), for comparing with the React
  * blocks at /a2ui. Development only: 404 when deployed.
  */
 export default function ElementsPreview({ messages, articles, id }: ElementsPreviewProps) {
@@ -61,6 +107,8 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
               </div>
             )}
           </div>
+          <ButtonSection />
+          <h2 className="mx-auto w-[min(65ch,calc(100%-4rem))] text-2xl font-bold">A2UI blocks</h2>
           <div ref={host} />
         </main>
       </ScrollContainer>
