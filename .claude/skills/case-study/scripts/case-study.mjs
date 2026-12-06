@@ -41,6 +41,7 @@ export const SCHEMA = {
       protected: { kind: 'boolean' },
       publishToWeb: { kind: 'boolean' },
       related: { kind: 'entries' },
+      socialFocus: { kind: 'symbol', values: ['center', 'top', 'bottom', 'left', 'right', 'top_left', 'top_right', 'bottom_left', 'bottom_right', 'face', 'faces'] },
     },
   },
   blocks: {
@@ -255,6 +256,7 @@ function checkField(def, value, where, specDir, errors, warnings) {
       if (value.length > 256) errors.push(`${where}: longer than 256 characters (Contentful short text)`);
       if (def.pattern && !def.pattern.test(value)) errors.push(`${where}: "${value}" does not match ${def.pattern}`);
       if (def.url && !isUrl(value)) errors.push(`${where}: must be an absolute http(s) URL`);
+      if (def.values && !def.values.includes(value)) errors.push(`${where}: must be one of ${def.values.join(', ')}`);
       break;
     case 'text':
     case 'markdown':

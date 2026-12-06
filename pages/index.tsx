@@ -29,7 +29,7 @@ const Index = ({ data, footerData }: IndexProps) => {
         home
         title={data.title}
         description={data.description}
-        image={data.heroImage?.url}
+        image={data.heroImage}
       />
       <ScrollContainer>
         <LandingPage data={data} footerData={footerData} />

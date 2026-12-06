@@ -24,10 +24,14 @@ export const POST_GRAPHQL_FIELDS = `
   color
   protected
   tags
+  socialFocus
   img {
     title
     url
     description
+    contentType
+    width
+    height
   }
   csblocksCollection(limit: 20) {
     items {

@@ -37,7 +37,7 @@ const HomePage = ({ data, footerData, tags, slug }: LandingProps) => {
         canonical={slug === "home" ? "/" : undefined}
         title={data.title || slug}
         description={data.description}
-        image={data.heroImage?.url}
+        image={data.heroImage}
       />
       <ScrollContainer>
         <LandingPage data={data} footerData={footerData} tags={tags} />
