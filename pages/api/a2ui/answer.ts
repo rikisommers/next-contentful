@@ -1,25 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getArticleDocs, getFooter, getLoading, getSitemapEntries } from '../../../lib/contentful/api';
-import { buildLlmsFullTxt, listedArticles } from '../../../lib/seo-feeds';
-import { buildProfile } from '../../../lib/profile';
 import { catalogId } from '../../../lib/a2ui/catalog';
 import { AgentIncomplete, AgentRefusal, MAX_QUESTION_LENGTH, answerToMessages, askAgent } from '../../../lib/a2ui/agent';
 import { createLimiter, limitsFromEnv } from '../../../lib/a2ui/limits';
+import { getCorpus } from '../../../lib/a2ui/corpus';
 
-const CORPUS_TTL_MS = 60 * 60_000;
-let corpus: { text: string; at: number } | null = null;
 let client: Anthropic | null = null;
 const check = createLimiter(limitsFromEnv());
-
-/** Published content as Markdown (the /llms-full.txt text), refreshed hourly. Protected case studies are never included. */
-async function getCorpus(): Promise<string> {
-  if (corpus && Date.now() - corpus.at < CORPUS_TTL_MS) return corpus.text;
-  const [{ pages, articles }, settings, footer] = await Promise.all([getSitemapEntries(), getLoading(), getFooter()]);
-  const docs = await getArticleDocs(listedArticles(articles, process.env.SPACE));
-  corpus = { text: buildLlmsFullTxt(buildProfile(settings, footer), pages, articles, docs, process.env.SPACE), at: Date.now() };
-  return corpus.text;
-}
 
 function visitorKey(req: NextApiRequest): string {
   const forwarded = req.headers['x-forwarded-for'];

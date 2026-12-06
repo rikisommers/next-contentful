@@ -49,15 +49,19 @@ function toOutputSchema(node: unknown): unknown {
   return out;
 }
 
+/** Every catalog block except Page, as structured-output schemas. */
+export function blockSchemas(): Schema[] {
+  return Object.entries(COMPONENTS)
+    .filter(([name]) => name !== 'Page')
+    .map(([, schema]) => toOutputSchema(schema) as Schema);
+}
+
 /** The JSON the model answers with: the Page's blocks, in order (the server adds the Page). */
 export function answerSchema(): Schema {
-  const blocks = Object.entries(COMPONENTS)
-    .filter(([name]) => name !== 'Page')
-    .map(([, schema]) => toOutputSchema(schema));
   return {
     type: 'object',
     properties: {
-      blocks: { type: 'array', description: `The answer's blocks, in reading order (2 to ${MAX_BLOCKS}).`, items: { anyOf: blocks } },
+      blocks: { type: 'array', description: `The answer's blocks, in reading order (2 to ${MAX_BLOCKS}).`, items: { anyOf: blockSchemas() } },
     },
     required: ['blocks'],
     additionalProperties: false,
@@ -87,10 +91,10 @@ The published content follows.`,
 }
 
 /** Wraps the model's blocks in A2UI messages: a surface with a Page root, then the blocks. */
-export function answerToMessages(answer: AgentAnswer, surfaceId: string, catalogId: string): A2uiMessage[] {
+export function answerToMessages(answer: AgentAnswer, surfaceId: string, catalogId: string, maxBlocks = MAX_BLOCKS): A2uiMessage[] {
   const blocks = (Array.isArray(answer?.blocks) ? answer.blocks : [])
     .filter((b) => b && typeof b.component === 'string' && b.component !== 'Page')
-    .slice(0, MAX_BLOCKS);
+    .slice(0, maxBlocks);
   const components: ComponentInstance[] = blocks.map((b, i) => ({ ...b, id: `block-${i + 1}` }) as ComponentInstance);
   return [
     { version: A2UI_VERSION, createSurface: { surfaceId, catalogId } },
@@ -107,24 +111,35 @@ export function answerToMessages(answer: AgentAnswer, surfaceId: string, catalog
 export class AgentRefusal extends Error {}
 export class AgentIncomplete extends Error {}
 
-/** Asks the model. Throws AgentRefusal or AgentIncomplete when there's no usable answer; API errors pass through. */
-export async function askAgent(client: Anthropic, question: string, corpus: string): Promise<AgentAnswer> {
+/**
+ * One structured-output call. Throws AgentRefusal or AgentIncomplete when there's no usable
+ * answer; API errors pass through.
+ */
+export async function requestJson<T>(
+  client: Anthropic,
+  { system, user, schema, effort = 'low', maxTokens = MAX_TOKENS }: { system: Anthropic.Beta.BetaTextBlockParam[]; user: string; schema: Schema; effort?: 'low' | 'medium' | 'high'; maxTokens?: number }
+): Promise<T> {
   const response = await client.beta.messages.create({
     model: AGENT_MODEL,
-    max_tokens: MAX_TOKENS,
+    max_tokens: maxTokens,
     // On a safety decline the API retries on a fallback model in the same call.
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: answerSchema() } },
-    system: systemPrompt(corpus),
-    messages: [{ role: 'user', content: question }],
+    output_config: { effort, format: { type: 'json_schema', schema } },
+    system,
+    messages: [{ role: 'user', content: user }],
   });
   if (response.stop_reason === 'refusal') throw new AgentRefusal('declined');
   if (response.stop_reason === 'max_tokens') throw new AgentIncomplete('too long');
   const text = response.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')?.text;
   try {
-    return JSON.parse(text ?? '') as AgentAnswer;
+    return JSON.parse(text ?? '') as T;
   } catch {
     throw new AgentIncomplete('no JSON');
   }
+}
+
+/** Answers a visitor's question with blocks. */
+export function askAgent(client: Anthropic, question: string, corpus: string): Promise<AgentAnswer> {
+  return requestJson<AgentAnswer>(client, { system: systemPrompt(corpus), user: question, schema: answerSchema() });
 }

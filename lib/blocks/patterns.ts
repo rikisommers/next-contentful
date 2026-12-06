@@ -270,6 +270,41 @@ const SITE_PATTERNS: Pattern[] = [
       },
     ],
   },
+  {
+    id: 'requirements-evidence',
+    title: 'Requirements and evidence',
+    summary: 'A pitch: each requirement from the job ad with one sentence of proof from published work. Requirements without evidence are left out, not stretched.',
+    audience: 'portfolio',
+    blocks: [
+      { type: 'header', title: 'What the role needs', content: 'Where I have done it before' },
+      {
+        type: 'list',
+        listType: 'results',
+        items: [
+          { title: 'A requirement from the ad', content: 'One sentence of proof, from the case study that shows it.' },
+          { title: 'Another requirement', content: 'One sentence of proof, from the case study that shows it.' },
+          { title: 'A third requirement', content: 'One sentence of proof, from the case study that shows it.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'relevant-work',
+    title: 'Most relevant work',
+    summary: 'A pitch: the two or three case studies that best answer the ad, most relevant first.',
+    audience: 'portfolio',
+    blocks: [
+      { type: 'header', title: 'The work', content: 'The projects closest to this role' },
+      { type: 'articles', display: 'grid', articles: [1, 2, 3].map(sampleArticle) },
+    ],
+  },
+  {
+    id: 'next-step',
+    title: 'Next step',
+    summary: 'Ends a pitch: the CV and how to get in touch.',
+    audience: 'portfolio',
+    blocks: [{ type: 'article', title: 'Next step', body: paragraphs('A line inviting a conversation, with links to the CV and contact details.') }],
+  },
 ];
 
 export const PATTERNS: Pattern[] = [...CASE_STUDY_PATTERNS, ...SITE_PATTERNS];
@@ -330,6 +365,12 @@ export const PAGE_TYPES: PageType[] = [
     summary: 'What is for sale, why to buy it, and proof.',
     sections: ['opener', 'product-grid', 'features', 'testimonial'],
     gaps: ['Product block (price, variants, stock)', 'Buy or add-to-cart action', 'Product schema (JSON-LD) and a checkout'],
+  },
+  {
+    id: 'pitch',
+    title: 'Tailored pitch',
+    summary: 'For one job ad: the role in the headline, each requirement matched to evidence, the most relevant work, then the CV. Generated at /a2ui/pitch in development and reviewed before sending.',
+    sections: ['opener', 'requirements-evidence', 'relevant-work', 'testimonial', 'next-step'],
   },
 ];
 
