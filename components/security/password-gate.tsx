@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { motion } from '../../utils/motion';
+import { easing } from "../../lib/tokens/motion";
 
 type Status = 'checking' | 'locked' | 'unlocked';
 
@@ -86,7 +87,7 @@ export default function PasswordGate<T>({ slug, title, children }: PasswordGateP
       style={{ backgroundColor: 'var(--background-color)' }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: [0.33, 1, 0.68, 1] }}
+      transition={{ duration: 0.3, ease: easing.outCubic }}
     >
       <div className="flex flex-col w-full max-w-sm">
         {title && (

@@ -8,6 +8,7 @@ import AnimatedElement,{ AnimStyleEl} from "../motion/animated-element";
 import FadeInWhenVisible from "../utils/fade-in-visible";
 import { useRouteAudio } from "../audio/audio-trigger";
 import type { PostTileProps } from "./types";
+import { easing } from "../../lib/tokens/motion";
 
 /**
  * @component
@@ -160,7 +161,7 @@ export default function PostTileReone({ post, layout, aspect, 'data-audio-click'
             }}
             transition={{
               duration: 4,
-              ease: [0.16, 1, 0.3, 1], // direct array syntax
+              ease: easing.outExpo, // direct array syntax
             }}
           >
             <FadeInWhenVisible>

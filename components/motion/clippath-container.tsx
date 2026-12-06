@@ -5,6 +5,7 @@ import {
   useScroll,
   useMotionValueEvent,
 } from "../../utils/motion";
+import { easing } from "../../lib/tokens/motion";
 
 interface ClipContainerProps {
   children?: React.ReactNode;
@@ -53,7 +54,7 @@ export const ClipContainer = ({ children }: ClipContainerProps) => {
         className="flex flex-col w-full h-full"
         transition={{
           duration: 4,
-          ease: [0.16, 1, 0.3, 1], // direct array syntax
+          ease: easing.outExpo, // direct array syntax
         }}
       >
         {children}

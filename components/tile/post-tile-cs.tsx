@@ -8,6 +8,7 @@ import {
 } from "../../utils/motion";
 import { useRouteAudio } from "../audio/audio-trigger";
 import type { PostTileProps } from "./types";
+import { easing } from "../../lib/tokens/motion";
 
 /**
  * @component
@@ -114,7 +115,7 @@ export default function PostTileCs({
           }}
           transition={{
             duration: 0.55,
-            ease: [0.16, 1, 0.3, 1], // direct array syntax
+            ease: easing.outExpo, // direct array syntax
           }}
           style={{
             color: "var(--text-color)",
@@ -131,7 +132,7 @@ export default function PostTileCs({
           }}
           transition={{
             duration: 0.55,
-            ease: [0.16, 1, 0.3, 1], // direct array syntax
+            ease: easing.outExpo, // direct array syntax
           }}
           style={{
             color: "var(--text-color)",

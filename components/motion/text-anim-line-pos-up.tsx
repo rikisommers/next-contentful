@@ -8,6 +8,7 @@ import { TextAnimImg } from "./text-anim-img";
 import { processTextWithBoldAndLineBreaks } from "../utils/text-processing";
 import type { Variants } from "motion/react";
 import type { TextAnimProps } from "./types";
+import { easing } from "../../lib/tokens/motion";
 /**
  * @component
  * @description Text that animates with lines moving up.
@@ -51,7 +52,7 @@ export const TextAnimLinePosUp = ({
     visible: {
       y: 0,
       transition: {
-        ease: [0.33, 1, 0.68, 1],
+        ease: easing.outCubic,
         duration: 1.2,
       },
     },

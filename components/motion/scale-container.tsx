@@ -4,6 +4,7 @@ import {
   useTransform,
   useScroll,
 } from "../../utils/motion";
+import { easing } from "../../lib/tokens/motion";
 
 interface ScaleContainerProps {
   children?: React.ReactNode;
@@ -32,7 +33,7 @@ export const ScaleContainer = ({ children }: ScaleContainerProps) => {
         }}
         transition={{
           duration: 4,
-          ease: [0.16, 1, 0.3, 1],
+          ease: easing.outExpo,
         }}
       >
         {children}

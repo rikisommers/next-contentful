@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "../../utils/motion";
 import type { Variants } from "motion/react";
 import Close from "../base/close";
+import { easing } from "../../lib/tokens/motion";
 
 export const ModalDirection = {
   LEFT: "left",
@@ -120,7 +121,7 @@ const Modal = ({
           variants={selectedVariant}
           transition={{
             duration: 0,
-            ease: [0.33, 1, 0.68, 1],
+            ease: easing.outCubic,
           }}
           className={modalClasses}
         >

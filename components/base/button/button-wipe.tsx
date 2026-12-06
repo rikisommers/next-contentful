@@ -5,6 +5,7 @@ import { motion } from "../../../utils/motion"
 import type { Variants } from "motion/react";
 import { useAudioControls } from "../../navigation/audio-utils";
 import { ButtonType, ButtonSound, type ButtonTypeValue, type ButtonSoundValue } from "./button.util";
+import { easing } from "../../../lib/tokens/motion";
 
 /**
  * Button component with wipe animation effect on hover
@@ -148,7 +149,7 @@ const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }: Props) =
     initial: {  scale: 1},
     animate: {
       scale: [1, 0.95, 1.05, 1],
-      transition: { ease: [0.36, 0, 0.66, -0.56], duration: 0.6 },
+      transition: { ease: easing.inBack, duration: 0.6 },
     },
   }
 
@@ -164,7 +165,7 @@ const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }: Props) =
       borderRadius:'50%',
       transition: { 
         duration: 0.6, // Set a longer duration for the animate state
-        ease: [0.65, 0, 0.35, 1],
+        ease: easing.inOutCubic,
       }
     },
     exit: { 
@@ -173,7 +174,7 @@ const ButtonWipe = ({ label, click, type = ButtonType.DEFAULT, sound }: Props) =
       borderRadius:0,
       transition: { 
         duration: 0.6, // Optional: Set a different duration for the exit state
-        ease: [0.65, 0, 0.35, 1],
+        ease: easing.inOutCubic,
       }
     },
   };
