@@ -78,7 +78,7 @@ export default function BlockFooter({ data }: { data: BlockFooterData }) {
 
   // Footer page links mirror the CMS navigation menu; the static list is only a fallback.
   const pages = menuData?.length
-    ? menuData.map((item: { slug: string; title: string }) => ({ id: item.slug, title: item.title, url: pagePathFromSlug(item.slug) }))
+    ? menuData.map((item) => ({ id: item.slug, title: item.title, url: pagePathFromSlug(item.slug) }))
     : FALLBACK_PAGES;
 
   return renderFooterComponent(discoveredFooterType, data);
