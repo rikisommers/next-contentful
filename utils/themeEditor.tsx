@@ -242,6 +242,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
         width={ModalWidth.PANEL_SM}
         position={ModalPosition.CENTER}
         bodyClass="custom-modal-body"
+        ariaLabel="Save theme"
       >
         <h3 className="text-md">Save theme</h3>
 
@@ -277,6 +278,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
         width={ModalWidth.PANEL_SM}
         position={ModalPosition.CENTER}
         bodyClass="custom-modal-body"
+        ariaLabel="Delete theme"
       >
         <h3 className="text-md">Delete theme</h3>
 

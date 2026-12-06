@@ -1,0 +1,260 @@
+/*
+ * Dialog and toast. The dialog is a native <dialog> opened by pf-dialog; enter and exit animate in
+ * CSS (@starting-style, and allow-discrete so the exit plays before it hides). Browsers without
+ * those features open and close without animating. Imported in pages/_app.tsx.
+ */
+pf-dialog,
+pf-toast {
+  display: contents;
+}
+
+/* Dialog */
+.pf-dialog {
+  --pf-dialog-from: translateX(100%);
+  --pf-dialog-fade: 1;
+  background: transparent;
+  border: 0;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  color: inherit;
+  inset: auto;
+  margin: 0;
+  max-height: 100dvh;
+  max-width: 100vw;
+  overflow: auto;
+  padding: 0;
+  position: fixed;
+  width: 20rem;
+  z-index: 50;
+}
+.pf-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.pf-dialog--top-left {
+  left: 0;
+  top: 0;
+}
+.pf-dialog--top-right {
+  right: 0;
+  top: 0;
+}
+.pf-dialog--bottom-left {
+  bottom: 0;
+  left: 0;
+}
+.pf-dialog--bottom-right {
+  bottom: 0;
+  right: 0;
+}
+.pf-dialog--center {
+  /* A centred dialog stands on the backdrop, so it gets a surface of its own. */
+  background: var(--surface1);
+  border-radius: 0.5rem;
+  color: var(--text-color);
+  height: fit-content;
+  inset: 0;
+  margin: auto;
+  padding: 1rem;
+}
+
+.pf-dialog--full {
+  width: 100%;
+}
+.pf-dialog--half {
+  width: 50%;
+}
+.pf-dialog--third {
+  width: 33.333%;
+}
+.pf-dialog--quarter {
+  width: 25%;
+}
+
+.pf-dialog--from-left {
+  --pf-dialog-from: translateX(-100%);
+}
+.pf-dialog--from-top {
+  --pf-dialog-from: translateY(-100%);
+}
+.pf-dialog--from-bottom {
+  --pf-dialog-from: translateY(100%);
+}
+.pf-dialog--from-origin {
+  --pf-dialog-from: none;
+  --pf-dialog-fade: 0;
+}
+
+.pf-dialog__body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-dialog {
+    opacity: var(--pf-dialog-fade);
+    transform: var(--pf-dialog-from);
+    transition:
+      transform var(--duration-base, 0.3s) var(--ease-out-cubic, ease-out),
+      opacity var(--duration-base, 0.3s) var(--ease-out-cubic, ease-out),
+      display var(--duration-base, 0.3s) allow-discrete,
+      overlay var(--duration-base, 0.3s) allow-discrete;
+  }
+  .pf-dialog[open] {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .pf-dialog[open] {
+      opacity: var(--pf-dialog-fade);
+      transform: var(--pf-dialog-from);
+    }
+  }
+  .pf-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--duration-base, 0.3s) ease-out,
+      display var(--duration-base, 0.3s) allow-discrete,
+      overlay var(--duration-base, 0.3s) allow-discrete;
+  }
+  .pf-dialog[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .pf-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* Toasts: a stack per corner, and each notification */
+.pf-toasts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 420px;
+  min-width: min(320px, calc(100vw - 2rem));
+  pointer-events: none;
+  position: fixed;
+  z-index: 60;
+}
+.pf-toasts--top-left {
+  left: 1rem;
+  top: 1rem;
+}
+.pf-toasts--top-center {
+  left: 50%;
+  top: 1rem;
+  translate: -50% 0;
+}
+.pf-toasts--top-right {
+  right: 1rem;
+  top: 1rem;
+}
+.pf-toasts--bottom-left {
+  bottom: 1rem;
+  left: 1rem;
+}
+.pf-toasts--bottom-center {
+  bottom: 1rem;
+  left: 50%;
+  translate: -50% 0;
+}
+.pf-toasts--bottom-right {
+  bottom: 1rem;
+  right: 1rem;
+}
+
+.pf-toast {
+  --pf-toast-bg: #eff6ff;
+  --pf-toast-border: #bfdbfe;
+  --pf-toast-text: #1e40af;
+  --pf-toast-icon: #60a5fa;
+  align-items: flex-start;
+  backdrop-filter: blur(4px);
+  background: var(--pf-toast-bg);
+  border: 1px solid var(--pf-toast-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  color: var(--pf-toast-text);
+  display: flex;
+  font-size: 0.875rem;
+  gap: 0.75rem;
+  line-height: 1.25rem;
+  padding: 1rem;
+  pointer-events: auto;
+}
+.pf-toast--success {
+  --pf-toast-bg: #f0fdf4;
+  --pf-toast-border: #bbf7d0;
+  --pf-toast-text: #166534;
+  --pf-toast-icon: #4ade80;
+}
+.pf-toast--error {
+  --pf-toast-bg: #fef2f2;
+  --pf-toast-border: #fecaca;
+  --pf-toast-text: #991b1b;
+  --pf-toast-icon: #f87171;
+}
+.pf-toast--warning {
+  --pf-toast-bg: #fefce8;
+  --pf-toast-border: #fef08a;
+  --pf-toast-text: #854d0e;
+  --pf-toast-icon: #facc15;
+}
+.pf-toast__icon {
+  color: var(--pf-toast-icon);
+  flex-shrink: 0;
+  height: 1.25rem;
+  width: 1.25rem;
+}
+.pf-toast__body {
+  flex: 1;
+}
+.pf-toast__title {
+  font-weight: 500;
+  margin: 0 0 0.25rem;
+}
+.pf-toast__message {
+  margin: 0;
+}
+.pf-toast__close {
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #9ca3af;
+  cursor: pointer;
+  flex-shrink: 0;
+  height: 1.25rem;
+  padding: 0;
+  width: 1.25rem;
+}
+.pf-toast__close:hover {
+  color: #111827;
+}
+.pf-toast__close:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-toast {
+    animation: pf-toast-in var(--duration-fast, 0.2s) var(--ease-out-cubic, ease-out);
+  }
+  pf-toast[leaving] .pf-toast {
+    animation: pf-toast-out var(--duration-fast, 0.2s) var(--ease-out-cubic, ease-in) forwards;
+  }
+}
+@keyframes pf-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+}
+@keyframes pf-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+}

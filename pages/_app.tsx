@@ -12,6 +12,7 @@ import "../styles/index.scss";
 import "../elements/components/pf-button.css";
 import "../elements/components/pf-field.css";
 import "../elements/components/pf-controls.css";
+import "../elements/components/pf-overlays.css";
 
 const PRELOAD_MAX_MS = 700;
 const VISITED_KEY = "visited";

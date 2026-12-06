@@ -54,6 +54,9 @@ Base components used on the site's pages enhance HTML that React renders on the 
 | `pf-grid-picker` | `components/base/form/grid-picker.tsx` (used by `position-input` and `position-input-with-span`) | Arrow keys in two dimensions across a radio grid; the dot's slide is CSS |
 | `pf-joystick` | `components/base/form/joystick-input.tsx` | Dragging with mouse, touch or pen (pointer capture) and arrow keys; fires `pf-change` with `{ x, y }` |
 
+| `pf-dialog` | `components/base/modal.tsx` | Opens a native `<dialog>`: `showModal()` (page inert, focus kept inside) or, with `modeless`, `show()` for a side panel. Esc, the backdrop and `data-close` buttons fire `pf-close`; the owner closes it |
+| `pf-toast` | `components/base/toast/toast.tsx` | The auto-dismiss timer, paused while hovered or focused; the exit animation; then `pf-dismiss` |
+
 Groups of controls have one Tab stop (the selected one) and move with the arrow keys (`components/keys.ts`). Their styles are in `components/pf-controls.css`. An element that reports values fires a `pf-*` event; the React wrapper listens with a ref.
 
 Not every component needs an element. Text, checkbox, select and colour inputs are native controls styled by `pf-field` classes (`components/pf-field.css`): a `label.pf-field` holding a text `span` and a `.pf-field__control`, with `pf-field--bare` when the control is named another way. Add an element only for behaviour HTML and CSS can't give.
@@ -70,6 +73,8 @@ Use Lit templates (`PfElement`, `PfBlockElement`) only where nothing is server-r
 - **BEM-style classes:** `pf-block`, `pf-block__part`, `pf-block--variant`.
 - **Properties without decorators.** The project compiles with `useDefineForClassFields`, so declare reactive properties with `static properties` and `declare` fields.
 - **Motion.** `PfBlockElement` reveals its `revealTargets()` on scroll with the Web Animations API and the named tokens (`easing.outExpo`, `duration.slow`). Nothing is hidden under reduced motion or without IntersectionObserver.
+- **Boolean attributes default to off,** as in HTML (`modeless`, not `modal="false"`). React leaves out `false` on an element that hasn't loaded yet, so a default of on would win.
+- **Events about the element itself don't bubble** (`pf-close`), so a dialog nested in another can't close the outer one. Listeners check `event.target`.
 - **JSDoc** on every element: `@category`, `@description`, `@prop`, `@event`.
 - **Client-only.** Import from the browser (e.g. `import('../elements')` in an effect).
 

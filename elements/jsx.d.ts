@@ -11,6 +11,8 @@ declare module 'react' {
       'pf-tabs': ElementProps<object>;
       'pf-grid-picker': ElementProps<{ cols?: number }>;
       'pf-joystick': ElementProps<{ x?: number; y?: number }>;
+      'pf-dialog': ElementProps<{ open?: boolean; modeless?: boolean }>;
+      'pf-toast': ElementProps<{ timeout?: number }>;
     }
   }
 }
