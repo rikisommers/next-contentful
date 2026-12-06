@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useSite } from '../context/siteContext';
 import { linkProps } from '../utils/links';
-import ButtonWipe from '../base/button/button-wipe';
+import Button from '../base/button/button';
 import { ButtonType } from '../base/button/button.util';
 import Ticker from '../base/ticker';
 import type { BlockFooterData } from '../../lib/contentful/types';
@@ -121,9 +121,7 @@ export default function FooterFormat({ data, pages }: { data: BlockFooterData; p
             </div>
             <div className="flex justify-start items-end md:justify-end grow">
               {data?.ctalink && data?.cta && (
-                <Link {...linkProps(data.ctalink)} className="no-underline">
-                  <ButtonWipe label={data.cta} type={ButtonType.PRIMARY} />
-                </Link>
+                <Button {...linkProps(data.ctalink)} label={data.cta} type={ButtonType.PRIMARY} effect="wipe" />
               )}
             </div>
           </div>

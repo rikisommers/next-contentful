@@ -1,175 +1,100 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
-import { motion } from "../../../utils/motion";
-import { useAudioControls, playAudio } from "../../navigation/audio-utils";
 import { ButtonType, ButtonSound, ButtonSize, type ButtonTypeValue, type ButtonSizeValue } from "./button.util";
-import { useThemeContext } from "../../context/themeContext";
 
 /**
- * Basic button component with customizable styling and sound effects
+ * A button or link styled as a button. The server renders a real `<button>` or `<a>` inside
+ * `<pf-button>`: it works and is styled by CSS (elements/components/pf-button.css) before any
+ * JavaScript. The Lit element loads after hydration and adds the theme's click sound.
  * @component
  * @category buttons
- * @param {Object} props - Component props
- * @param {string} [props.label] - Button text
- * @param {() => void} [props.onClick] - Click handler
- * @param {string} [props.type] - Button style type (DEFAULT, PRIMARY, SECONDARY, TRANSPARENT)
- * @param {React.ReactNode} [props.children] - Child elements
- * @param {string} [props.size] - Button size (SM, MD, LG)
  * @example
- * // Default button with click sound
- * <Button 
- *   label="Default Button" 
- *   type={ButtonType.DEFAULT} 
- *   sound={ButtonSound.CLICK} 
- * />
+ * <Button label="Submit" type={ButtonType.PRIMARY} onClick={submit} />
  * @example
- * // Primary button with click handler
- * <Button
- *   label="Submit Form"
- *   type={ButtonType.PRIMARY}
- *   sound={ButtonSound.CLICK}
- * />
+ * // A link with the hover wipe
+ * <Button href="/contact" label="Get in touch" type={ButtonType.PRIMARY} effect="wipe" />
  * @example
- * // Secondary button with click sound
- * <Button
- *   label="Secondary Action"
- *   type={ButtonType.SECONDARY}
- *   sound={ButtonSound.CLICK}
- * />
- * @example
- * // Transparent button with click sound
- * <Button
- *   label="Cancel"
- *   type={ButtonType.TRANSPARENT}
- *   sound={ButtonSound.CLICK}
- * />
- * @example
- * // Button with children content
- * <Button
- *   type={ButtonType.PRIMARY}
- *   sound={ButtonSound.CLICK}
- * >
- *   <span>🚀 Launch App</span>
- * </Button>
+ * // Icon-only: give it a name
+ * <Button aria-label="Close" onClick={close}><CloseIcon /></Button>
  */
 export interface ButtonProps {
   label?: string;
   onClick?: () => void;
   /** Renders a link styled as a button instead of a `<button>`. */
   href?: string;
+  /** For links, e.g. from `linkProps()`. */
+  target?: string;
+  rel?: string;
   /** Visual style, not the HTML type: the element is always `type="button"`. */
   type?: ButtonTypeValue | string;
   size?: ButtonSizeValue | string;
+  /** Hover effect. `wipe`: a highlight rises behind the label. */
+  effect?: "wipe";
+  /** A sound name instead of the theme's primary button sound. */
+  sound?: string;
   children?: React.ReactNode;
   /** Accessible name; required when the button has only an icon. */
-  'aria-label'?: string;
+  "aria-label"?: string;
   className?: string;
   disabled?: boolean;
 }
 
-const MotionLink = motion.create(Link);
+const TYPES = new Set<string>(Object.values(ButtonType));
+const SIZES = new Set<string>(Object.values(ButtonSize));
+
+/** The CSS classes for a button: the same markup works without React (see pf-button.css). */
+export function buttonClasses({ type, size, effect, className }: Pick<ButtonProps, "type" | "size" | "effect" | "className">): string {
+  return [
+    "pf-button",
+    `pf-button--${TYPES.has(String(type)) ? type : ButtonType.DEFAULT}`,
+    size && size !== ButtonSize.MD && SIZES.has(String(size)) ? `pf-button--${size}` : "",
+    effect ? `pf-button--${effect}` : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** Loads the Lit element after hydration (once; the module registers itself). */
+const loadElement = () => import("../../../elements/components/pf-button");
 
 const Button = ({
   label,
   onClick,
   href,
+  target,
+  rel,
   type = ButtonType.DEFAULT,
-  children,
   size = ButtonSize.MD,
-  'aria-label': ariaLabel,
-  className = '',
+  effect,
+  sound,
+  children,
+  "aria-label": ariaLabel,
+  className,
   disabled,
 }: ButtonProps) => {
+  useEffect(() => {
+    loadElement();
+  }, []);
 
-  const { currentTheme } = useThemeContext();
-  const sound = String(currentTheme?.data?.audioPrimaryButton || "click");
-
-  const { audioRefs } = useAudioControls();
-
-  // Determine button style based on type
-  const getButtonTheme = (type: string) => {
-    switch (type) {
-      case ButtonType.DEFAULT:
-        return {
-          backgroundColor: 'var(--button-default-bg)',
-          color: 'var(--button-default-text)',
-        };
-      case ButtonType.PRIMARY:
-        return {
-          backgroundColor: 'var(--button-primary-bg)',
-          color: 'var(--button-primary-text)',
-        };
-      case ButtonType.SECONDARY:
-        return {
-          backgroundColor: 'var(--button-secondary-bg)',
-          color: 'var(--button-secondary-text)',
-        };
-      case ButtonType.TRANSPARENT:
-        return {
-          backgroundColor: 'transparent',
-          color: 'var(--text-color)',
-        };
-      default:
-        return {
-          backgroundColor: 'var(--button-default-bg)',
-          color: 'var(--button-default-text)',
-        };
-    }
-  };
-
-  const getButtonClasses = (size: string) => {
-    const baseClasses = 'flex relative items-center rounded-lg cursor-pointer uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50';
-    const sizeClasses: Record<string, string> = {
-      [ButtonSize.SM]: 'text-xs px-2 py-1',
-      [ButtonSize.MD]: 'text-sm px-3 py-2',
-      [ButtonSize.LG]: 'text-base px-4 py-3'
-    };
-    return `${baseClasses} ${sizeClasses[size] || sizeClasses[ButtonSize.MD]}`;
-  };
-  const getSound = (soundName: string) => {
-    const audioRef = audioRefs[soundName];
-    if (audioRef) {
-      playAudio(
-        audioRef, 
-        currentTheme?.data?.audioVolume || 1, 
-        currentTheme?.data?.audioEnabled ?? true
-      );
-    }
-  };
-  
-  const handleClick = () => {
-    getSound(sound);
-    if (onClick) {
-      onClick();
-    }
-  };
-
-  const classes = `${getButtonClasses(size)} ${className}`.trim();
-  const style = getButtonTheme(type);
-
-  if (href) {
-    return (
-      <MotionLink href={href} onClick={handleClick} className={classes} style={style} aria-label={ariaLabel}>
-        {label}
-        {children}
-      </MotionLink>
-    );
-  }
+  const classes = buttonClasses({ type, size, effect, className });
 
   return (
-    <motion.button
-      type="button"
-      onClick={handleClick}
-      className={classes}
-      style={style}
-      aria-label={ariaLabel}
-      disabled={disabled}
-    >
-      {label}
-      {children}
-    </motion.button>
+    <pf-button sound={sound}>
+      {href ? (
+        <Link href={href} target={target} rel={rel} onClick={onClick} className={classes} aria-label={ariaLabel}>
+          {label}
+          {children}
+        </Link>
+      ) : (
+        <button type="button" onClick={onClick} className={classes} aria-label={ariaLabel} disabled={disabled}>
+          {label}
+          {children}
+        </button>
+      )}
+    </pf-button>
   );
 };
 

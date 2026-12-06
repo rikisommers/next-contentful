@@ -6,7 +6,7 @@
  * without the theme and is easy to restyle. Elements are client-only: import them in the browser.
  * @module elements/base
  */
-import { LitElement } from 'lit';
+import { LitElement, ReactiveElement } from 'lit';
 import { cssEasing, duration, easing } from '../lib/tokens/motion';
 import { installStyles } from './styles';
 
@@ -25,6 +25,22 @@ export class PfElement extends LitElement {
     return this;
   }
 }
+
+/**
+ * The base for elements that enhance server-rendered HTML instead of rendering it: the page's
+ * markup inside the tag works and is styled before any JavaScript, and the element only adds
+ * behaviour once it loads. Reactive properties, no template, light DOM. Their styles live in the
+ * site's stylesheet, so they apply on first paint.
+ */
+export class PfEnhancer extends ReactiveElement {
+  protected override createRenderRoot(): HTMLElement {
+    return this;
+  }
+}
+
+/** Reads a theme CSS variable from an element ("" when unset). */
+export const cssVar = (el: Element, name: string): string =>
+  typeof getComputedStyle === 'function' ? getComputedStyle(el).getPropertyValue(name).trim() : '';
 
 /**
  * Fades and lifts targets in as they enter the viewport, with the site's named easing and
