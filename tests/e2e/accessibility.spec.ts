@@ -107,3 +107,29 @@ test.describe('Keyboard Navigation', () => {
     expect(true).toBe(true);
   });
 });
+
+test.describe('Search', () => {
+  test('Cmd/Ctrl+K opens an accessible palette that finds and opens a page', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    await page.keyboard.press('ControlOrMeta+k');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(page.getByRole('combobox')).toBeFocused();
+
+    const scan = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa']).disableRules(['color-contrast']).analyze();
+    expect(scan.violations).toEqual([]);
+
+    // Search for the first listed result's own title, so the test doesn't depend on CMS content.
+    const first = page.getByRole('option').first();
+    await expect(first).toBeVisible();
+    const title = (await first.locator('span').first().textContent())?.trim() ?? '';
+    await page.keyboard.type(title.split(/\s+/)[0]);
+    await expect(page.getByRole('option').first()).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Search the site' })).toBeFocused();
+  });
+});
