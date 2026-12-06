@@ -33,3 +33,6 @@ export function ogImageUrl(title?: string, name?: string, subtitle?: string): st
   const query = params.toString();
   return absoluteUrl(`/api/og${query ? `?${query}` : ''}`);
 }
+
+/** The Markdown version of an article (served by pages/api/article-markdown.ts). */
+export const articleMarkdownPath = (slug: string) => `/articles/${slug}.md`;

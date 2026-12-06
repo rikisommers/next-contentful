@@ -1,7 +1,10 @@
-import { absoluteUrl } from './site';
+import { absoluteUrl, articleMarkdownPath } from './site';
+
+export { articleMarkdownPath };
 import { isCaseStudyListed } from './case-study-visibility';
 import { profileDescription, type Profile } from './profile';
 import { toPlainText } from '../components/utils/plain-text';
+import { toHtml, toMarkdown, type DocNode } from './article-content';
 
 /** CMS text as one clean sentence fragment: no markup, headings or trailing full stop. */
 const fragment = (text?: string | null) =>
@@ -24,7 +27,12 @@ export interface FeedArticle {
   firstPublishedAt: string | null;
   siteTags?: string[];
   blockCount?: number;
+  /** Password-protected (NDA) case study: noindexed, so it is left out of every feed. */
+  protected?: boolean;
 }
+
+/** Article bodies keyed by slug, built from their blocks (lib/article-content). */
+export type ArticleDocs = Record<string, DocNode[]>;
 
 const escapeXml = (text: string) =>
   text
@@ -37,11 +45,29 @@ const escapeXml = (text: string) =>
 /** `home` is served at `/`, so `/home` must not appear as a second URL. */
 export const pagePath = (slug: string) => (slug === 'home' ? '/' : `/${slug}`);
 
-/** Case studies that belong to this site and have content. Entries without visibility data are kept. */
+/**
+ * Case studies that belong to this site, have content and are not password-protected.
+ * Entries without visibility data are kept.
+ */
 export function listedArticles(articles: FeedArticle[], space?: string): FeedArticle[] {
-  return articles.filter((a) =>
-    a.blockCount === undefined ? true : isCaseStudyListed({ blockCount: a.blockCount, tags: a.siteTags }, space)
+  return articles.filter(
+    (a) =>
+      !a.protected &&
+      (a.blockCount === undefined ? true : isCaseStudyListed({ blockCount: a.blockCount, tags: a.siteTags }, space))
   );
+}
+
+/** One article as Markdown: title, summary, canonical link, then the body from its blocks. */
+export function buildArticleMarkdown(article: FeedArticle, doc: DocNode[]): string {
+  const head = [`# ${fragment(article.title) || article.slug}`, ''];
+  if (article.subtitle) head.push(`> ${fragment(article.subtitle)}`, '');
+  const meta = [
+    `Source: ${absoluteUrl(`/articles/${article.slug}`)}`,
+    article.client && `Client: ${fragment(article.client)}`,
+    article.skills?.length && `Skills: ${article.skills.map((s) => s.trim()).filter(Boolean).join(', ')}`,
+    (article.firstPublishedAt || article.publishedAt) && `Published: ${(article.firstPublishedAt || article.publishedAt)!.slice(0, 10)}`,
+  ].filter(Boolean);
+  return [...head, ...meta, '', toMarkdown(doc), ''].join('\n');
 }
 
 export function buildSitemap(pages: SitemapPage[], articles: FeedArticle[], space?: string): string {
@@ -49,6 +75,7 @@ export function buildSitemap(pages: SitemapPage[], articles: FeedArticle[], spac
     ...pages.map((p) => ({ path: pagePath(p.slug), lastmod: p.updatedAt })),
     ...listedArticles(articles, space).map((a) => ({ path: `/articles/${a.slug}`, lastmod: a.publishedAt })),
     { path: '/llms.txt', lastmod: null },
+    { path: '/llms-full.txt', lastmod: null },
   ];
 
   const urls = entries
@@ -71,18 +98,18 @@ export function buildRobots(): string {
   return ['User-agent: *', 'Allow: /', 'Disallow: /api/', '', `Sitemap: ${absoluteUrl('/sitemap.xml')}`, ''].join('\n');
 }
 
-export function buildRssFeed(articles: FeedArticle[], profile: Profile, space?: string): string {
+export function buildRssFeed(articles: FeedArticle[], profile: Profile, space?: string, docs: ArticleDocs = {}): string {
   const items = listedArticles(articles, space)
     .map((a) => {
       const link = absoluteUrl(`/articles/${a.slug}`);
       const pubDate = a.firstPublishedAt || a.publishedAt;
       return `<item><title>${escapeXml(a.title || a.slug)}</title><link>${escapeXml(link)}</link><guid isPermaLink="true">${escapeXml(link)}</guid>${
         a.subtitle ? `<description>${escapeXml(a.subtitle)}</description>` : ''
-      }${pubDate ? `<pubDate>${new Date(pubDate).toUTCString()}</pubDate>` : ''}</item>`;
+      }${docs[a.slug]?.length ? `<content:encoded><![CDATA[${toHtml(docs[a.slug]).replace(/]]>/g, ']]]]><![CDATA[>')}]]></content:encoded>` : ''}${pubDate ? `<pubDate>${new Date(pubDate).toUTCString()}</pubDate>` : ''}</item>`;
     })
     .join('');
 
-  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${escapeXml(
+  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>${escapeXml(
     profile.name
   )}</title><link>${escapeXml(absoluteUrl('/'))}</link><description>${escapeXml(
     profileDescription(profile)
@@ -109,13 +136,14 @@ export function buildLlmsTxt(profile: Profile, pages: SitemapPage[], articles: F
     const details = [fragment(a.subtitle), a.client && `Client: ${fragment(a.client)}`, skills.length && `Skills: ${skills.join(', ')}`]
       .filter(Boolean)
       .join('. ');
-    return `- [${fragment(a.title) || a.slug}](${absoluteUrl(`/articles/${a.slug}`)})${details ? `: ${details}` : ''}`;
+    return `- [${fragment(a.title) || a.slug}](${absoluteUrl(`/articles/${a.slug}`)})${details ? `: ${details}` : ''} ([Markdown](${absoluteUrl(articleMarkdownPath(a.slug))}))`;
   };
 
   if (work.length) lines.push('## Case studies', '', ...work.map(entry), '');
   if (writing.length) lines.push('## Writing', '', ...writing.map(entry), '');
 
   const links = [
+    `- [Full text of every case study and post](${absoluteUrl('/llms-full.txt')})`,
     ...pages.map((p) => `- [${p.title || p.slug}](${absoluteUrl(pagePath(p.slug))})`),
     `- [Résumé (JSON Resume)](${absoluteUrl('/resume.json')})`,
     ...(profile.resumeUrl ? [`- [Résumé (PDF)](${absoluteUrl('/resume')})`] : []),
@@ -123,6 +151,32 @@ export function buildLlmsTxt(profile: Profile, pages: SitemapPage[], articles: F
   ];
   lines.push('## Links', '', ...links, '');
   return lines.join('\n');
+}
+
+/** Every Markdown heading one level deeper (outside code fences), to nest an article under the file. */
+function demoteHeadings(markdown: string): string {
+  let inFence = false;
+  return markdown
+    .split('\n')
+    .map((line) => {
+      if (line.startsWith('```')) inFence = !inFence;
+      return !inFence && /^#{1,5} /.test(line) ? `#${line}` : line;
+    })
+    .join('\n');
+}
+
+/** /llms-full.txt: the llms.txt summary followed by the full Markdown of every listed article. */
+export function buildLlmsFullTxt(
+  profile: Profile,
+  pages: SitemapPage[],
+  articles: FeedArticle[],
+  docs: ArticleDocs,
+  space?: string
+): string {
+  const bodies = listedArticles(articles, space)
+    .filter((a) => docs[a.slug]?.length)
+    .map((a) => demoteHeadings(buildArticleMarkdown(a, docs[a.slug])));
+  return [buildLlmsTxt(profile, pages, articles, space), '---', '', ...bodies].join('\n');
 }
 
 /** JSON Resume (jsonresume.org) built from Contentful: basics, skills and projects. */

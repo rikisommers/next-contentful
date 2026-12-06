@@ -8,7 +8,8 @@ import { fetchGraphQL, buildSpaceFilter, gqlString, type GraphQLResponse } from 
 import { FOOTER_GRAPHQL_FIELDS, GLOBAL_GRAPHQL_FIELDS, THEME_GRAPHQL_FIELDS } from './queries/page';
 import { POST_GRAPHQL_FIELDS } from './queries/post';
 import { LANDING_GRAPHQL_FIELDS } from './queries/landing';
-import type { FeedArticle, SitemapPage } from '../seo-feeds';
+import type { ArticleDocs, FeedArticle, SitemapPage } from '../seo-feeds';
+import { articleDoc } from '../article-content';
 
 /** A Contentful entry as returned by GraphQL: the queried fields, read field by field in components. */
 export type ContentfulEntry = Record<string, any>;
@@ -193,6 +194,7 @@ interface SitemapCaseStudy {
   client?: string | null;
   tags?: string[] | null;
   blog?: boolean | null;
+  protected?: boolean | null;
   sys?: { publishedAt?: string | null; firstPublishedAt?: string | null };
   contentfulMetadata?: { tags?: { id: string }[] };
   csblocksCollection?: { total?: number };
@@ -211,7 +213,7 @@ export async function getSitemapEntries(): Promise<{ pages: SitemapPage[]; artic
       }
       caseStudyCollection(limit: 200, order: sys_firstPublishedAt_DESC) {
         items {
-          slug title subtitle client tags blog
+          slug title subtitle client tags blog protected
           sys { publishedAt firstPublishedAt }
           contentfulMetadata { tags { id } }
           csblocksCollection(limit: 1) { total }
@@ -240,6 +242,20 @@ export async function getSitemapEntries(): Promise<{ pages: SitemapPage[]; artic
       firstPublishedAt: a.sys?.firstPublishedAt ?? null,
       siteTags: (a.contentfulMetadata?.tags ?? []).map((t) => t.id),
       blockCount: a.csblocksCollection?.total ?? 0,
+      protected: a.protected === true,
     })),
   };
+}
+
+/**
+ * The full body of each article, keyed by slug, for RSS `content:encoded`, Markdown and
+ * /llms-full.txt. Pass only listed articles (`listedArticles`): protected ones are skipped anyway.
+ */
+export async function getArticleDocs(articles: FeedArticle[]): Promise<ArticleDocs> {
+  const entries = await Promise.all(
+    articles
+      .filter((a) => !a.protected)
+      .map(async (a) => [a.slug, articleDoc(await getPost(a.slug))] as const)
+  );
+  return Object.fromEntries(entries);
 }

@@ -10,6 +10,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ClipContainer } from "../../components/motion/clippath-container";
 import SEOMeta from "../../components/seo/seo-meta";
 import { isCaseStudyListed } from "../../lib/case-study-visibility";
+import { articleMarkdownPath } from "../../lib/site";
 import { getGlobalProps, REVALIDATE_SECONDS } from "../../lib/contentful/global";
 
 type Blocks = { items?: { __typename?: string }[] } | null | undefined;
@@ -51,7 +52,11 @@ export default function Post({ post, slug, footerData, listed = true }: PostProp
         modifiedTime={post?.sys?.publishedAt}
         skills={post?.tags ?? []}
         noindex={!listed || !!post?.protected}
-      />
+      >
+        {listed && !post?.protected && (
+          <link rel="alternate" type="text/markdown" title="Markdown" href={articleMarkdownPath(slug)} />
+        )}
+      </SEOMeta>
 
       <SpeedInsights />
       <TransitionPage>
