@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import type { GetStaticProps } from "next";
 import Layout from "../../components/layout";
 import ScrollContainer from "../../components/utils/scroll-container";
@@ -7,6 +7,7 @@ import PostBody from "../../components/post/post-body";
 import { getGlobalProps } from "../../lib/contentful/global";
 import { getTaggedArticles } from "../../lib/contentful/api";
 import { catalogId, CATALOG_PATH } from "../../lib/a2ui/catalog";
+import { MAX_QUESTION_LENGTH } from "../../lib/a2ui/agent";
 import { applyMessages, type A2uiMessage, type Issue } from "../../lib/a2ui/surface";
 import { sampleMessages } from "../../lib/a2ui/sample";
 import { blocksFromA2ui } from "../../lib/blocks/from-a2ui";
@@ -18,16 +19,44 @@ interface A2uiPreviewProps {
   id: string;
 }
 
+/** The surface the messages create (one per answer). */
+const surfaceIdOf = (messages: A2uiMessage[]) =>
+  messages.map((m) => ("createSurface" in m ? m.createSurface.surfaceId : null)).find(Boolean) ?? "";
+
 /**
  * A sample A2UI answer rendered with the site's blocks. Move the slider to apply the
- * messages one at a time, as they would stream in. Development only: 404 when deployed.
+ * messages one at a time, as they would stream in, or ask the agent (/api/a2ui/answer) a
+ * question. Development only: 404 when deployed.
  */
-export default function A2uiPreview({ messages, articles, id }: A2uiPreviewProps) {
-  const [applied, setApplied] = useState(messages.length);
+export default function A2uiPreview({ messages: sample, articles, id }: A2uiPreviewProps) {
+  const [messages, setMessages] = useState(sample);
+  const [applied, setApplied] = useState(sample.length);
+  const [question, setQuestion] = useState("");
+  const [status, setStatus] = useState("");
+
+  const ask = async (e: FormEvent) => {
+    e.preventDefault();
+    setStatus("Asking…");
+    try {
+      const res = await fetch("/api/a2ui/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const body = (await res.json()) as { messages?: A2uiMessage[]; error?: string };
+      if (!res.ok || !body.messages) throw new Error(body.error ?? String(res.status));
+      setMessages(body.messages);
+      setApplied(body.messages.length);
+      setStatus("");
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  };
+
   const { blocks, issues } = useMemo(() => {
     const found: Issue[] = [];
     const surfaces = applyMessages(messages.slice(0, applied), found);
-    const surface = surfaces["sample-answer"];
+    const surface = surfaces[surfaceIdOf(messages)];
     return { blocks: surface ? blocksFromA2ui(surface, { catalogId: id, articles }, found) : [], issues: found };
   }, [messages, applied, articles, id]);
 
@@ -41,6 +70,21 @@ export default function A2uiPreview({ messages, articles, id }: A2uiPreviewProps
             <p>
               Catalog: <a href={CATALOG_PATH} className="underline">{id}</a>
             </p>
+            <form onSubmit={ask} className="flex gap-2">
+              <label className="sr-only" htmlFor="a2ui-question">Question</label>
+              <input
+                id="a2ui-question"
+                value={question}
+                maxLength={MAX_QUESTION_LENGTH}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="Ask about the work, e.g. What design systems work has been done?"
+                className="flex-1 px-3 py-2 rounded-lg border border-[var(--subtext-color)]/30 bg-transparent"
+              />
+              <button type="submit" disabled={question.trim().length < 3 || status === "Asking…"} className="px-4 py-2 rounded-lg bg-[var(--accent-pri)] disabled:opacity-50">
+                Ask
+              </button>
+            </form>
+            <p role="status" className="empty:hidden text-sm">{status}</p>
             <label className="flex flex-col gap-2">
               <span>
                 Messages applied: {applied} of {messages.length}
