@@ -3,6 +3,7 @@
 import { useState } from "react";
 import React from "react";
 import BlockCode from "./block-code";
+import type { BlockFields, CodeBlock } from "../../lib/blocks/types";
 
 interface BlockPreviewProps {
   component: React.ReactElement;
@@ -20,10 +21,10 @@ export const BlockPreview = ({ component, code, title, description }: BlockPrevi
   };
 
   // Create a data object for BlockCode
-  const codeData = {
+  const codeData: BlockFields<CodeBlock> = {
     title: title || "Code Preview",
     code: code,
-    type: "jsx",
+    language: "jsx",
   };
 
   return (
