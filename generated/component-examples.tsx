@@ -5,7 +5,6 @@ import GridBento from '../components/articleList/grid-bento';
 import GridThings from '../components/articleList/grid-things';
 import ButtonMonks from '../components/base/button/button-monks';
 import ButtonSwap from '../components/base/button/button-swap';
-import ButtonWipe from '../components/base/button/button-wipe';
 import Button from '../components/base/button/button';
 import BlockCode from '../components/blocks/block-code';
 import CursorCta from '../components/cursor/cursor-cta';
@@ -330,27 +329,27 @@ label="Hover to Swap"
 type={ButtonType.PRIMARY}
 sound={ButtonSound.CLICK}
 />),
-  "ButtonWipe_0": (<ButtonWipe
+  "ButtonWipe_0": (<Button effect="wipe"
 label="Default Wipe"
 type={ButtonType.DEFAULT}
 sound={ButtonSound.CLICK}
 />),
-  "ButtonWipe_1": (<ButtonWipe
+  "ButtonWipe_1": (<Button effect="wipe"
 label="Submit Form"
 type={ButtonType.PRIMARY}
 sound={ButtonSound.CLICK}
 />),
-  "ButtonWipe_2": (<ButtonWipe
+  "ButtonWipe_2": (<Button effect="wipe"
 label="Enable Feature"
 type={ButtonType.SECONDARY}
 sound={ButtonSound.CLICK}
 />),
-  "ButtonWipe_3": (<ButtonWipe
+  "ButtonWipe_3": (<Button effect="wipe"
 label="Disable"
 type={ButtonType.TRANSPARENT}
 sound={ButtonSound.CLICK}
 />),
-  "ButtonWipe_4": (<ButtonWipe
+  "ButtonWipe_4": (<Button effect="wipe"
 label="Learn More"
 type={ButtonType.SECONDARY}
 sound={ButtonSound.CLICK}

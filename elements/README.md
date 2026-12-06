@@ -32,6 +32,26 @@ Each block element also works on its own: set `block` to plain block data from `
 | `pf-embed` | `embed` (a link card; no iframes) |
 | `pf-case-studies` | `articles` |
 
+## Base components: enhance, don't render
+
+Base components used on the site's pages enhance HTML that React renders on the server, instead of rendering their own. The markup inside the tag works and is styled before any JavaScript; the element only adds behaviour once its script loads. Nothing pops in late, crawlers see the links, and the page still works if the script fails.
+
+```html
+<pf-button><a class="pf-button pf-button--primary pf-button--wipe" href="/contact">Get in touch</a></pf-button>
+```
+
+- Extend `PfEnhancer` (`base.ts`): reactive properties, light DOM, no template.
+- The look and any CSS-only effects go in a stylesheet beside the element (`components/pf-button.css`), imported in `pages/_app.tsx` so it applies on first paint.
+- The React component renders the markup inside the tag and loads the element in an effect (`import(...)`), so Lit is not in the first-load bundle.
+- Read theme settings from CSS variables (`cssVar()`), not React props, so the element also works outside the site.
+- Add the tag to `jsx.d.ts`.
+
+| Element | React component | Adds |
+|---|---|---|
+| `pf-button` | `components/base/button/button.tsx` (`effect="wipe"`, `sound`) | The theme's click sound (`--audio-enabled`, `--audio-volume`, `--audio-primary-button`) |
+
+Use Lit templates (`PfElement`, `PfBlockElement`) only where nothing is server-rendered: the A2UI blocks above, and later the modal and toast.
+
 ## Conventions
 
 - **Prefix `pf-`, one element per file** in `blocks/`, registered with a `customElements.get` guard so loading twice is safe.
@@ -45,6 +65,6 @@ Each block element also works on its own: set `block` to plain block data from `
 
 ## Checks
 
-- `yarn test tests/unit/elements.test.ts`: rendering, grounding, styles and reveal in happy-dom.
+- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx`: rendering, grounding, styles, reveal and button behaviour in happy-dom.
 - `yarn size:elements`: builds `pf-elements.js` and fails above 30 KB gzip.
 - `/elements` in development: the sample answer from `/a2ui`, rendered by `<pf-page>`.

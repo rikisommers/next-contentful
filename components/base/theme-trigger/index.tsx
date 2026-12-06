@@ -2,7 +2,8 @@
 import React from "react";
 import { useThemeContext } from "../../context/themeContext";
 import { themes } from "../../../utils/theme";
-import ButtonWipe, { ButtonType } from "../button/button-wipe";
+import { buttonClasses } from "../button/button";
+import { ButtonType } from "../button/button.util";
 
 export default function ThemeTrigger() {
   const { currentTheme, updateTheme } = useThemeContext();
@@ -36,7 +37,8 @@ export default function ThemeTrigger() {
           >
             {currentTheme.name}
           </div>
-          <ButtonWipe type={ButtonType.PRIMARY} />
+          {/* Decorative: the wipe on hover; the whole trigger is the control. */}
+          <span aria-hidden="true" className={buttonClasses({ type: ButtonType.PRIMARY, effect: "wipe" })} />
         </div>
 {/* 
         <div
