@@ -1,5 +1,4 @@
-import { PfEnhancer, cssVar } from '../base';
-import { playSound } from '../../lib/audio';
+import { PfEnhancer, playThemeSound } from '../base';
 
 /**
  * @category Buttons
@@ -29,8 +28,7 @@ export class PfButton extends PfEnhancer {
   #onClick = (event: Event): void => {
     const control = (event.target as Element | null)?.closest?.('button, a, [role="button"]');
     if (control?.matches(':disabled, [aria-disabled="true"]')) return;
-    const name = this.sound || cssVar(this, '--audio-primary-button') || 'click';
-    playSound(name, cssVar(this, '--audio-volume') || 1, cssVar(this, '--audio-enabled') === 'true');
+    playThemeSound(this, '--audio-primary-button', this.sound);
   };
 }
 if (!customElements.get('pf-button')) customElements.define('pf-button', PfButton);

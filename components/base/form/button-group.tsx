@@ -1,31 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "../../../utils/motion";
+import React, { useEffect, useId, useState } from "react";
 import { ButtonSize, type ButtonSizeValue } from "../button/button.util";
-import { useThemeContext } from "../../context/themeContext";
-import { useAudioControls, playAudio } from "../../navigation/audio-utils";
 
 /**
- * ButtonGroup form component for progressive disclosure of theme controls
+ * A row of tabs that reveals the selected option's content (progressive disclosure). Real
+ * `role="tab"` buttons, server-rendered; `<pf-tabs>` adds arrow-key navigation and the theme's
+ * secondary button sound. Styles: elements/components/pf-controls.css.
  * @component
  * @category forms
- * @param {Object} props - Component props
- * @param {Array} props.options - Array of option objects with { value, label, content }
- * @param {string} props.defaultValue - Default selected option value
- * @param {Function} props.onChange - Callback when selection changes
- * @param {string} [props.className] - Additional CSS classes
- * @param {ButtonSize} [props.size] - Button size
  * @example
- * // Text layout controls with progressive disclosure
  * <ButtonGroup
+ *   label="Breakpoint"
  *   options={[
- *     { value: 'basic', label: 'Basic', content: <BasicTextControls /> },
- *     { value: 'layout', label: 'Text Layout', content: <TextLayoutControls /> },
- *     { value: 'subtext', label: 'Subtext Layout', content: <SubtextLayoutControls /> }
+ *     { value: 'sm', label: 'Small', content: <SmallControls /> },
+ *     { value: 'lg', label: 'Large', content: <LargeControls /> },
  *   ]}
- *   defaultValue="basic"
- *   onChange={(value) => console.log('Selected:', value)}
+ *   defaultValue="sm"
  * />
  */
 export interface ButtonGroupOption {
@@ -38,122 +29,60 @@ interface ButtonGroupProps {
   options?: ButtonGroupOption[];
   defaultValue?: string;
   onChange?: (value: string) => void;
+  /** Accessible name for the tab list. */
+  label?: string;
   className?: string;
   size?: ButtonSizeValue | string;
 }
 
-const ButtonGroup = ({
-  options = [],
-  defaultValue,
-  onChange,
-  className = "",
-  size = ButtonSize.SM,
-}: ButtonGroupProps) => {
-  const { currentTheme } = useThemeContext();
-  const { audioRefs } = useAudioControls();
-  const sound = String(currentTheme?.data?.audioSecondaryButton || "click");
-
+const ButtonGroup = ({ options = [], defaultValue, onChange, label, className = "", size = ButtonSize.SM }: ButtonGroupProps) => {
+  const id = useId();
   const [selectedValue, setSelectedValue] = useState(defaultValue || options[0]?.value);
 
-  const getSound = (soundName: string) => {
-    const audioRef = audioRefs[soundName];
-    if (audioRef) {
-      playAudio(
-        audioRef, 
-        currentTheme?.data?.audioVolume || 1, 
-        currentTheme?.data?.audioEnabled ?? true
-      );
-    }
-  };
+  useEffect(() => {
+    import("../../../elements/components/pf-tabs");
+  }, []);
 
-  const handleOptionClick = (value: string) => {
-    getSound(sound);
+  const select = (value: string) => {
     setSelectedValue(value);
-    if (onChange) {
-      onChange(value);
-    }
+    onChange?.(value);
   };
 
-  const getButtonClasses = (isSelected: boolean) => {
-    const baseClasses = 'flex relative items-center justify-center cursor-pointer transition-all duration-200 border';
-    const sizeClasses: Record<string, string> = {
-      [ButtonSize.SM]: 'text-xs px-2 py-1',
-      [ButtonSize.MD]: 'text-sm px-3 py-2',
-      [ButtonSize.LG]: 'text-base px-4 py-3'
-    };
-    
-    const stateClasses = isSelected 
-      ? 'bg-[var(--accent-pri)] text-[var(--text-color-inv)] border-[var(--accent-pri)]'
-      : 'bg-[var(--surface2)] text-[var(--text-color)] border-[var(--surface3)] hover:bg-[var(--surface3)]';
-
-    return `${baseClasses} ${sizeClasses[size] || sizeClasses[ButtonSize.SM]} ${stateClasses}`;
-  };
-
-  const getFirstButtonClasses = (isSelected: boolean) => {
-    return `${getButtonClasses(isSelected)} rounded-l-lg border-r-0`;
-  };
-
-  const getMiddleButtonClasses = (isSelected: boolean) => {
-    return `${getButtonClasses(isSelected)} border-r-0`;
-  };
-
-  const getLastButtonClasses = (isSelected: boolean) => {
-    return `${getButtonClasses(isSelected)} rounded-r-lg`;
-  };
-
-  const getButtonClassesForIndex = (index: number, isSelected: boolean) => {
-    if (options.length === 1) {
-      return `${getButtonClasses(isSelected)} rounded-lg`;
-    }
-    if (index === 0) {
-      return getFirstButtonClasses(isSelected);
-    }
-    if (index === options.length - 1) {
-      return getLastButtonClasses(isSelected);
-    }
-    return getMiddleButtonClasses(isSelected);
-  };
-
-  const selectedOption = options.find(option => option.value === selectedValue);
+  const selected = options.find((o) => o.value === selectedValue);
+  const tabId = (value: string) => `${id}-tab-${value}`;
+  const panelId = `${id}-panel`;
+  const sizeClass = size === ButtonSize.MD || size === ButtonSize.LG ? ` pf-tabs__tab--${size}` : "";
 
   return (
-    <div className={`flex flex-col gap-3 ${className}`}>
-      {/* Button Group */}
-      <div className="flex">
-        {options.map((option, index) => (
-          <motion.button
-            key={option.value}
-            onClick={() => handleOptionClick(option.value)}
-            className={getButtonClassesForIndex(index, selectedValue === option.value)}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            type="button"
-          >
-            {option.label}
-          </motion.button>
-        ))}
-      </div>
-
-      {/* Progressive Disclosure Content */}
-      <AnimatePresence mode="wait">
-        {selectedOption?.content && (
-          <motion.div
-            key={selectedValue}
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{
-              duration: 0.3,
-              ease: "easeInOut"
-            }}
-          >
-            <div className="rounded-lg bg-[var(--surface2)] p-3 border border-[var(--surface3)]">
-              {selectedOption.content}
-            </div>
-          </motion.div>
+    <pf-tabs>
+      <div className={["pf-tabs", className].filter(Boolean).join(" ")}>
+        <div role="tablist" className="pf-tabs__list" aria-label={label}>
+          {options.map((option) => {
+            const isSelected = option.value === selectedValue;
+            return (
+              <button
+                key={option.value}
+                id={tabId(option.value)}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={isSelected && option.content ? panelId : undefined}
+                tabIndex={isSelected ? 0 : -1}
+                className={`pf-tabs__tab${sizeClass}`}
+                onClick={() => select(option.value)}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+        {selected?.content && (
+          <div key={selected.value} id={panelId} role="tabpanel" aria-labelledby={tabId(selected.value)} className="pf-tabs__panel">
+            {selected.content}
+          </div>
         )}
-      </AnimatePresence>
-    </div>
+      </div>
+    </pf-tabs>
   );
 };
 

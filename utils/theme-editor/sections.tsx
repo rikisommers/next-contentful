@@ -107,6 +107,7 @@ export const renderSection = (sectionName: string, sectionConfig: ControlGroup |
           {sectionName}
         </legend>
         <ButtonGroup
+          label="Breakpoint"
           options={buttonGroupOptions}
           defaultValue="sm"
           onChange={() => {}}
@@ -169,6 +170,7 @@ export const renderSection = (sectionName: string, sectionConfig: ControlGroup |
           {sectionName}
         </legend>
         <ButtonGroup
+          label="Breakpoint"
           options={buttonGroupOptions}
           defaultValue="sm"
           onChange={() => {}}
@@ -224,6 +226,7 @@ export const renderSection = (sectionName: string, sectionConfig: ControlGroup |
           Grid Columns
         </legend>
         <ButtonGroup
+          label="Breakpoint"
           options={buttonGroupOptions}
           defaultValue="lg"
           onChange={() => {}}

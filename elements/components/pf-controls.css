@@ -1,0 +1,178 @@
+/*
+ * Tabs, grid picker and joystick: the theme editor's own controls. Native buttons styled here,
+ * enhanced by pf-tabs, pf-grid-picker and pf-joystick. Imported in pages/_app.tsx.
+ */
+pf-tabs,
+pf-grid-picker,
+pf-joystick {
+  display: contents;
+}
+
+/* Tabs: a segmented row of buttons, and the selected tab's panel */
+.pf-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.pf-tabs__list {
+  display: flex;
+}
+.pf-tabs__tab {
+  align-items: center;
+  background: var(--surface2);
+  border: 1px solid var(--surface3);
+  color: var(--text-color);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 0.75rem;
+  justify-content: center;
+  line-height: 1rem;
+  padding: 0.25rem 0.5rem;
+}
+.pf-tabs__tab + .pf-tabs__tab {
+  border-left: 0;
+}
+.pf-tabs__tab:first-child {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+.pf-tabs__tab:last-child {
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.pf-tabs__tab:only-child {
+  border-radius: 0.5rem;
+}
+.pf-tabs__tab:hover {
+  background: var(--surface3);
+}
+.pf-tabs__tab[aria-selected='true'] {
+  background: var(--accent-pri);
+  border-color: var(--accent-pri);
+  color: var(--text-color-inv, var(--text-color));
+}
+.pf-tabs__tab:focus-visible {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: 2px;
+  position: relative;
+}
+.pf-tabs__tab--md {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  padding: 0.5rem 0.75rem;
+}
+.pf-tabs__tab--lg {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  padding: 0.75rem 1rem;
+}
+.pf-tabs__panel {
+  background: var(--surface2);
+  border: 1px solid var(--surface3);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-tabs__panel {
+    animation: pf-tabs-in var(--duration-base, 0.3s) var(--ease-out-cubic, ease-out);
+  }
+}
+@keyframes pf-tabs-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* Grid picker: radio cells placed by row and column, and a dot that slides to the selection */
+.pf-grid-picker {
+  aspect-ratio: var(--cols) / var(--rows);
+  background: var(--surface3);
+  border: 1px solid var(--surface3);
+  border-radius: 4px;
+  display: grid;
+  gap: 1px;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+  max-width: 400px;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+.pf-grid-picker--row {
+  max-width: 600px;
+}
+.pf-grid-picker__cell {
+  background: var(--surface1);
+  border: 0;
+  cursor: pointer;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+}
+.pf-grid-picker__cell:hover {
+  background: var(--surface2);
+}
+.pf-grid-picker__cell:focus-visible {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: -2px;
+}
+.pf-grid-picker__indicator {
+  aspect-ratio: 1;
+  background: var(--accent-pri);
+  border-radius: 50%;
+  left: calc((var(--col) + 0.5) / var(--cols) * 100%);
+  pointer-events: none;
+  position: absolute;
+  top: calc((var(--row) + 0.5) / var(--rows) * 100%);
+  transform: translate(-50%, -50%);
+  width: calc(60% / var(--cols));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-grid-picker__indicator {
+    transition:
+      left var(--duration-slow, 0.6s) var(--ease-out-expo, ease-out),
+      top var(--duration-slow, 0.6s) var(--ease-out-expo, ease-out);
+  }
+}
+
+/* Joystick: a square pad with crosshairs and a knob at --x, --y */
+.pf-joystick {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  gap: 0.5rem;
+}
+.pf-joystick__pad {
+  background:
+    linear-gradient(var(--surface3), var(--surface3)) center / 1px 100% no-repeat,
+    linear-gradient(var(--surface3), var(--surface3)) center / 100% 1px no-repeat,
+    var(--surface1);
+  border: 1px solid var(--surface3);
+  border-radius: 0.5rem;
+  cursor: crosshair;
+  height: 8rem;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  width: 8rem;
+}
+.pf-joystick__pad:focus-visible {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: 2px;
+}
+.pf-joystick__knob {
+  background: var(--accent-pri);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--accent-pri), inset 0 0 0 6px #fff;
+  height: 0.75rem;
+  left: var(--x, 50%);
+  pointer-events: none;
+  position: absolute;
+  top: var(--y, 50%);
+  transform: translate(-50%, -50%);
+  width: 0.75rem;
+}
+.pf-joystick__value {
+  color: var(--text-accent);
+  font-family: ui-monospace, monospace;
+}

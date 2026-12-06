@@ -9,6 +9,7 @@
 import { LitElement, ReactiveElement } from 'lit';
 import { cssEasing, duration, easing } from '../lib/tokens/motion';
 import { installStyles } from './styles';
+import { playSound } from '../lib/audio';
 
 /** True when the reader asks for less motion. */
 export const prefersReducedMotion = (): boolean =>
@@ -41,6 +42,15 @@ export class PfEnhancer extends ReactiveElement {
 /** Reads a theme CSS variable from an element ("" when unset). */
 export const cssVar = (el: Element, name: string): string =>
   typeof getComputedStyle === 'function' ? getComputedStyle(el).getPropertyValue(name).trim() : '';
+
+/**
+ * Plays a theme sound for an element: `sound` if given, else the sound named by the theme variable
+ * (`--audio-primary-button`, `--audio-secondary-button`...). Silent unless `--audio-enabled` is "true".
+ */
+export function playThemeSound(el: Element, variable: string, sound?: string): void {
+  const name = sound || cssVar(el, variable) || 'click';
+  playSound(name, cssVar(el, '--audio-volume') || 1, cssVar(el, '--audio-enabled') === 'true');
+}
 
 /**
  * Fades and lifts targets in as they enter the viewport, with the site's named easing and
