@@ -24,12 +24,16 @@ export function absoluteUrl(path = '/'): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-/** Social preview image rendered on demand by /api/og. */
-export function ogImageUrl(title?: string, name?: string, subtitle?: string): string {
+/**
+ * Social preview image rendered on demand by /api/og. `format` is a social format id
+ * (lib/social-images.ts); the default is the 1200x630 link card.
+ */
+export function ogImageUrl(title?: string, name?: string, subtitle?: string, format?: string): string {
   const params = new URLSearchParams();
   if (title) params.set('title', title.slice(0, 120));
   if (name) params.set('name', name.slice(0, 60));
   if (subtitle) params.set('subtitle', subtitle.slice(0, 80));
+  if (format && format !== 'linkCard') params.set('format', format);
   const query = params.toString();
   return absoluteUrl(`/api/og${query ? `?${query}` : ''}`);
 }

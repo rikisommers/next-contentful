@@ -117,6 +117,35 @@ export async function getPost(slug: string, preview = false): Promise<Contentful
   return extractFirstItem(response, 'caseStudyCollection');
 }
 
+/** A case study's main image and texts, for the social image preview (/social, development only). */
+export interface SocialImageEntry {
+  slug: string;
+  title: string | null;
+  subtitle: string | null;
+  protected: boolean;
+  img: { url: string; title?: string; description?: string; contentType?: string; width?: number; height?: number } | null;
+}
+
+/** Every case study with its main image, newest first. */
+export async function getSocialImageEntries(): Promise<SocialImageEntry[]> {
+  const response = await fetchGraphQL(
+    `query {
+      caseStudyCollection(limit: 200, order: sys_firstPublishedAt_DESC) {
+        items { slug title subtitle protected img { url title description contentType width height } }
+      }
+    }`
+  );
+  return extractItems<ContentfulEntry>(response, 'caseStudyCollection')
+    .filter((item) => item.slug)
+    .map((item) => ({
+      slug: item.slug,
+      title: item.title ?? null,
+      subtitle: item.subtitle ?? null,
+      protected: item.protected === true,
+      img: item.img?.url ? item.img : null,
+    }));
+}
+
 /** Every distinct tag used on case studies, for the tag filter. */
 export async function getAllBlogTags(preview = false): Promise<string[]> {
   const response = await fetchGraphQL(

@@ -22,6 +22,7 @@ To run a second server beside an existing one: `NEXT_DIST_DIR=.next-build yarn b
 
 - `pages/` -- every page fetches its data (including global nav/theme via `lib/contentful/global.ts`) in `getStaticProps` with ISR. Do not add `_app.getInitialProps`.
 - `lib/site.ts` -- URL (`NEXT_PUBLIC_SITE_URL`), `absoluteUrl`, OG image URL. No identity here.
+- `lib/social-images.ts` -- social formats (LinkedIn, Bluesky, YouTube, Instagram sizes) cropped from a Contentful asset by the Images API (`fit=fill`, named focus areas only; no crop rectangle). Too-small images, videos and SVGs fall back to the `/api/og` text card at the same size. `SEOMeta` takes an asset and uses the 1200x630 crop. Preview every case study's crops at `/social` in development.
 - `lib/profile.ts` -- the owner's identity (name, job title, summary, location, skills, profile links, CV) built from the Contentful `settings` entry + footer social links; exposed via `useSite()` (`components/context/siteContext.tsx`).
 - `lib/seo-feeds.ts` -- sitemap, robots, RSS (full text), `/llms.txt`, `/llms-full.txt`, `/articles/<slug>.md`, `/resume.json`. Article bodies come from `lib/article-content.ts` (blocks -> a neutral document -> Markdown or HTML). Protected case studies are left out of every feed. `lib/case-study-visibility.ts` decides which case studies are indexed (no blocks, or tagged only for another site = hidden).
 - `components/seo/seo-meta.tsx` -- all per-page metadata and JSON-LD (Person, WebSite, ProfilePage, Article). Pages must render one `h1`.

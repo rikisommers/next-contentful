@@ -1,6 +1,8 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { SITE_LOCALE, absoluteUrl, ogImageUrl } from '../../lib/site';
+import { SITE_LOCALE, absoluteUrl } from '../../lib/site';
+import { socialImage } from '../../lib/social-images';
+import type { Media } from '../../lib/blocks/types';
 import { personJsonLd, profileDescription } from '../../lib/profile';
 import { useSite } from '../context/siteContext';
 import { toPlainText } from '../utils/plain-text';
@@ -8,8 +10,11 @@ import { toPlainText } from '../utils/plain-text';
 export interface SEOMetaProps {
   title?: string;
   description?: string;
-  /** Absolute or site-relative image URL. Defaults to a generated card. */
-  image?: string;
+  /**
+   * Share image. A Contentful asset is cropped to the 1200x630 link card (a text card when it is
+   * too small, a video or an SVG); a URL string is used as given. Defaults to a text card.
+   */
+  image?: Media | string | null;
   /** Home page: title is "<name> | <job title>" and the page describes the person. */
   home?: boolean;
   /** Profile page (e.g. /bio): marked up as a ProfilePage about the person. */
@@ -69,10 +74,18 @@ const SEOMeta = ({
       ? `${cleanTitle} | ${profile.name}`
       : profile.name;
   const metaDescription = trim(toPlainText(description ?? '') || profileDescription(profile));
-  const imageUrl = image
-    ? absoluteUrl(image)
-    : ogImageUrl(home ? profile.headline ?? profile.jobTitle ?? profile.name : cleanTitle, profile.name, roleLine);
-  const imageAlt = `${cleanTitle || profile.name} preview image`;
+  const share =
+    typeof image === 'string'
+      ? { url: absoluteUrl(image), width: undefined, height: undefined, source: 'url' as const }
+      : socialImage('linkCard', {
+          asset: image,
+          title: home ? profile.headline ?? profile.jobTitle ?? profile.name : cleanTitle,
+          name: profile.name,
+          subtitle: roleLine,
+        });
+  const imageUrl = share.url;
+  const imageAlt =
+    (share.source === 'crop' && typeof image === 'object' && image?.description) || `${cleanTitle || profile.name} preview image`;
 
   const person = personJsonLd(profile);
   const personRef = { '@id': person['@id'] };
@@ -142,6 +155,8 @@ const SEOMeta = ({
       <meta property="og:description" content={metaDescription} />
       <meta property="og:image" content={imageUrl} />
       <meta property="og:image:alt" content={imageAlt} />
+      {share.width && <meta property="og:image:width" content={String(share.width)} />}
+      {share.height && <meta property="og:image:height" content={String(share.height)} />}
       <meta property="og:site_name" content={profile.name} />
       <meta property="og:locale" content="en_US" />
 
