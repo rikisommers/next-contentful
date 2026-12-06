@@ -7,6 +7,7 @@ declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
       'pf-button': ElementProps<{ sound?: string }>;
+      'pf-slider': ElementProps<object>;
     }
   }
 }

@@ -64,7 +64,6 @@ export default function ColorInputContrast({
           className="text-[10px] px-1 py-0.5 rounded bg-green-800/30 text-green-400"
           title={`Contrast ratio ${ratioDisplay}:1 – Passes WCAG AA`}
           role="status"
-          aria-live="polite"
         >
           AA {ratioDisplay}:1
         </span>
@@ -77,7 +76,6 @@ export default function ColorInputContrast({
           className="text-[10px] px-1 py-0.5 rounded bg-yellow-800/30 text-yellow-400"
           title={`Contrast ratio ${ratioDisplay}:1 – Passes for large text only (18pt+)`}
           role="status"
-          aria-live="polite"
         >
           AA-lg {ratioDisplay}:1
         </span>
@@ -88,8 +86,7 @@ export default function ColorInputContrast({
       <span
         className="text-[10px] px-1 py-0.5 rounded bg-red-800/30 text-red-400"
         title={`Contrast ratio ${ratioDisplay}:1 – Does not meet WCAG AA (needs 4.5:1${contrastLabel ? ` for ${contrastLabel}` : ''})`}
-        role="alert"
-        aria-live="assertive"
+        role="status"
       >
         ⚠ {ratioDisplay}:1
       </span>
@@ -97,17 +94,16 @@ export default function ColorInputContrast({
   };
 
   return (
-    <label className="grid grid-cols-[1fr_auto_32px] items-center justify-between gap-2">
-      {label && <span className="flex-grow text-xs">{label}</span>}
+    <label className="pf-field pf-field--color">
+      {label && <span>{label}</span>}
       {getContrastIndicator()}
       <input
-        className="flex-grow w-full h-10"
+        className="pf-field__control"
         type="color"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label || "Color picker"}
         {...props}
-        style={{ width: 32, height: 32, border: "none", background: "none" }}
       />
     </label>
   );

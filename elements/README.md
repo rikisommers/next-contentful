@@ -49,6 +49,11 @@ Base components used on the site's pages enhance HTML that React renders on the 
 | Element | React component | Adds |
 |---|---|---|
 | `pf-button` | `components/base/button/button.tsx` (`effect="wipe"`, `sound`) | The theme's click sound (`--audio-enabled`, `--audio-volume`, `--audio-primary-button`) |
+| `pf-slider` | `components/base/form/slider-input.tsx` | Keeps the filled track (`--pf-progress`) and the value readout in step while dragging |
+
+Not every component needs an element. Text, checkbox, select and colour inputs are native controls styled by `pf-field` classes (`components/pf-field.css`): a `label.pf-field` holding a text `span` and a `.pf-field__control`, with `pf-field--bare` when the control is named another way. Add an element only for behaviour HTML and CSS can't give.
+
+Inside a `label`, use a `span` for extra text such as a readout, never `output`: a label names the first labellable element inside it, and `output` is one.
 
 Use Lit templates (`PfElement`, `PfBlockElement`) only where nothing is server-rendered: the A2UI blocks above, and later the modal and toast.
 
@@ -65,6 +70,6 @@ Use Lit templates (`PfElement`, `PfBlockElement`) only where nothing is server-r
 
 ## Checks
 
-- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx`: rendering, grounding, styles, reveal and button behaviour in happy-dom.
+- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx`: rendering, grounding, styles, reveal and button behaviour in happy-dom.
 - `yarn size:elements`: builds `pf-elements.js` and fails above 30 KB gzip.
-- `/elements` in development: the sample answer from `/a2ui`, rendered by `<pf-page>`.
+- `/elements` in development: every Button variant, the form inputs, and the sample answer from `/a2ui` rendered by `<pf-page>`.

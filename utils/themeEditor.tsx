@@ -315,6 +315,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
         </div>
         <div className="grid grid-cols-2 gap-4 items-center mb-0">
           <SelectInput
+            aria-label="Preset theme"
             value={currentTheme.data.key}
             options={Object.keys(presetThemes).map((key) => ({
               value: key,
@@ -324,6 +325,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
           />
           {customThemes && customThemes.length > 0 && (
             <SelectInput
+              aria-label="Custom theme"
               value={currentTheme.data.key}
               options={customThemes.map((theme) => ({
                 value: theme.data.key,
@@ -373,6 +375,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
       /> */}
 
       <SelectInput
+      aria-label="Settings category"
       value={activeCategory}
       options={categoryTabs.map((key) => ({
           value: key,

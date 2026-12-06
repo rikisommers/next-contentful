@@ -6,17 +6,18 @@ type CheckboxInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onC
   onChange: (checked: boolean) => void;
 };
 
-export default function CheckboxInput({ label, checked, onChange, ...props }: CheckboxInputProps) {
+/** Labelled checkbox (`pf-field` markup, styled by elements/components/pf-field.css). */
+export default function CheckboxInput({ label, checked, onChange, className, ...props }: CheckboxInputProps) {
   return (
-    <label  className="flex items-center gap-2">
-      {label && <span className="text-xs">{label}</span>}
+    <label className={label ? "pf-field" : "pf-field pf-field--bare"}>
+      {label && <span>{label}</span>}
       <input
         type="checkbox"
         checked={checked}
-        onChange={e => onChange(e.target.checked)}
+        onChange={(e) => onChange(e.target.checked)}
         {...props}
-        style={{ marginRight: 8 }}
+        className={["pf-field__control", className].filter(Boolean).join(" ")}
       />
     </label>
   );
-} 
+}

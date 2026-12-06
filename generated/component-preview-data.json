@@ -70,146 +70,6 @@
       "description": "Interactive button components with various styles and animations",
       "components": [
         {
-          "id": "ButtonMonks_0",
-          "title": "Default Monks button with click sound",
-          "description": "Advanced button component with Monks-style animations and effects - Default Monks button with click sound",
-          "componentName": "ButtonMonks",
-          "importPath": "../../../base/button/button-monks",
-          "category": "buttons",
-          "code": "<ButtonMonks\nlabel=\"Discover\"\ntype={ButtonType.DEFAULT}\nsound={ButtonSound.CLICK}\n/>",
-          "parsedProps": {
-            "label": "Discover",
-            "type": "DEFAULT",
-            "sound": "CLICK"
-          }
-        },
-        {
-          "id": "ButtonMonks_1",
-          "title": "Primary Monks button with interaction",
-          "description": "Advanced button component with Monks-style animations and effects - Primary Monks button with interaction",
-          "componentName": "ButtonMonks",
-          "importPath": "../../../base/button/button-monks",
-          "category": "buttons",
-          "code": "<ButtonMonks\nlabel=\"Get Started\"\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n/>",
-          "parsedProps": {
-            "label": "Get Started",
-            "type": "PRIMARY",
-            "sound": "CLICK"
-          }
-        },
-        {
-          "id": "ButtonMonks_2",
-          "title": "Secondary Monks button with click sound",
-          "description": "Advanced button component with Monks-style animations and effects - Secondary Monks button with click sound",
-          "componentName": "ButtonMonks",
-          "importPath": "../../../base/button/button-monks",
-          "category": "buttons",
-          "code": "<ButtonMonks\nlabel=\"Activate\"\ntype={ButtonType.SECONDARY}\nsound={ButtonSound.CLICK}\n/>",
-          "parsedProps": {
-            "label": "Activate",
-            "type": "SECONDARY",
-            "sound": "CLICK"
-          }
-        },
-        {
-          "id": "ButtonMonks_3",
-          "title": "Transparent Monks button with click sound",
-          "description": "Advanced button component with Monks-style animations and effects - Transparent Monks button with click sound",
-          "componentName": "ButtonMonks",
-          "importPath": "../../../base/button/button-monks",
-          "category": "buttons",
-          "code": "<ButtonMonks\nlabel=\"Close\"\ntype={ButtonType.TRANSPARENT}\nsound={ButtonSound.CLICK}\n/>",
-          "parsedProps": {
-            "label": "Close",
-            "type": "TRANSPARENT",
-            "sound": "CLICK"
-          }
-        },
-        {
-          "id": "ButtonMonks_4",
-          "title": "Monks button with custom content and children",
-          "description": "Advanced button component with Monks-style animations and effects - Monks button with custom content and children",
-          "componentName": "ButtonMonks",
-          "importPath": "../../../base/button/button-monks",
-          "category": "buttons",
-          "code": "<ButtonMonks\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n>\n<span>\ud83d\ude80 Launch</span>\n</ButtonMonks>\n/",
-          "parsedProps": {
-            "type": "PRIMARY",
-            "sound": "CLICK",
-            "children": "\ud83d\ude80 Launch"
-          }
-        },
-        {
-          "id": "ButtonSwap_0",
-          "title": "Default swap button with click sound",
-          "description": "Button component with text swap animation on hover - Default swap button with click sound",
-          "componentName": "ButtonSwap",
-          "importPath": "../../../base/button/button-swap",
-          "category": "buttons",
-          "code": "<ButtonSwap\nlabel=\"Default Swap\"\ntype={ButtonType.DEFAULT}\nsound={ButtonSound.CLICK}\n/>",
-          "parsedProps": {
-            "label": "Default Swap",
-            "type": "DEFAULT",
-            "sound": "CLICK"
-          }
-        },
-        {
-          "id": "ButtonSwap_1",
-          "title": "Primary swap button with action",
-          "description": "Button component with text swap animation on hover - Primary swap button with action",
-          "componentName": "ButtonSwap",
-          "importPath": "../../../base/button/button-swap",
-          "category": "buttons",
-          "code": "<ButtonSwap\nlabel=\"Download Now\"\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n/>",
-          "parsedProps": {
-            "label": "Download Now",
-            "type": "PRIMARY",
-            "sound": "CLICK"
-          }
-        },
-        {
-          "id": "ButtonSwap_2",
-          "title": "Secondary swap button with click sound",
-          "description": "Button component with text swap animation on hover - Secondary swap button with click sound",
-          "componentName": "ButtonSwap",
-          "importPath": "../../../base/button/button-swap",
-          "category": "buttons",
-          "code": "<ButtonSwap\nlabel=\"Learn More\"\ntype={ButtonType.SECONDARY}\nsound={ButtonSound.CLICK}\n/>",
-          "parsedProps": {
-            "label": "Learn More",
-            "type": "SECONDARY",
-            "sound": "CLICK"
-          }
-        },
-        {
-          "id": "ButtonSwap_3",
-          "title": "Transparent swap button with click sound",
-          "description": "Button component with text swap animation on hover - Transparent swap button with click sound",
-          "componentName": "ButtonSwap",
-          "importPath": "../../../base/button/button-swap",
-          "category": "buttons",
-          "code": "<ButtonSwap\nlabel=\"Cancel\"\ntype={ButtonType.TRANSPARENT}\nsound={ButtonSound.CLICK}\n/>",
-          "parsedProps": {
-            "label": "Cancel",
-            "type": "TRANSPARENT",
-            "sound": "CLICK"
-          }
-        },
-        {
-          "id": "ButtonSwap_4",
-          "title": "Swap button with hover interaction",
-          "description": "Button component with text swap animation on hover - Swap button with hover interaction",
-          "componentName": "ButtonSwap",
-          "importPath": "../../../base/button/button-swap",
-          "category": "buttons",
-          "code": "<ButtonSwap\nlabel=\"Hover to Swap\"\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n/>\n/",
-          "parsedProps": {
-            "label": "Hover to Swap",
-            "type": "PRIMARY",
-            "sound": "CLICK"
-          }
-        },
-        {
           "id": "ButtonWipe_0",
           "title": "Default wipe button with click sound",
           "description": "Button component with wipe animation effect on hover - Default wipe button with click sound",
@@ -342,11 +202,11 @@
           "componentName": "Button",
           "importPath": "../../../base/button/button",
           "category": "buttons",
-          "code": "<Button\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n>\n<span>\ud83d\ude80 Launch App</span>\n</Button>\n/",
+          "code": "<Button\ntype={ButtonType.PRIMARY}\nsound={ButtonSound.CLICK}\n>\n<span>🚀 Launch App</span>\n</Button>\n/",
           "parsedProps": {
             "type": "PRIMARY",
             "sound": "CLICK",
-            "children": "\ud83d\ude80 Launch App"
+            "children": "🚀 Launch App"
           }
         }
       ]
