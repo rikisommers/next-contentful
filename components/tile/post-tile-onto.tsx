@@ -1,12 +1,11 @@
 // Layout inspired by https://studio-onto.com/work
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import { motion } from "../../utils/motion";
 import type { PostTileProps } from "./types";
-import { easing } from "../../lib/tokens/motion";
+import { growOnHover } from "./tile-motion";
 
 /**
  * @component
@@ -39,35 +38,20 @@ import { easing } from "../../lib/tokens/motion";
  * @exports PostTileImg
  */
 export default function PostTileOnto({ post, aspect }: PostTileProps) {
-  const [isHovered, setIsHovered] = useState(false); // State to track hover
 
   return (
     <Link
       href={`${post?.slug ? `/articles/${post?.slug}` : '/'}`}
       className={`@container relative grid grid-cols-1 grid-rows-[1fr_auto] w-full h-full decoration-none overflow-hidden group ${aspect ? `aspect-${aspect}` : ""}`}
-      onMouseEnter={() => setIsHovered(true)} 
-      onMouseLeave={() => setIsHovered(false)} // Set hover state to false on mouse leave
     >
  
 
 
       {post?.img && (
         <div className="overflow-hidden w-full h-full">
-              <motion.div
-              className="w-full h-full"
-              animate={{
-                scale: isHovered ? 1.1 : 1,
-              }}
-              transition={{
-                duration: 1.6,
-                ease: easing.outExpo, 
-              }}
-            >
-              <BlendImage
-                alt={`Cover Image for ${post?.title}`}
-                src={post.img.url}
-              />
-            </motion.div>
+              <div className={`w-full h-full transition-[scale] duration-[1600ms] ease-[var(--ease-out-expo)] ${growOnHover}`}>
+            <BlendImage alt={`Cover Image for ${post?.title}`} src={post.img.url} />
+          </div>
         </div>
       )}
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Button, { ButtonType, ButtonSize } from "../components/base/button/button";
 import TextInput from "../components/base/form/TextInput";
@@ -14,6 +14,20 @@ import Modal, { ModalDirection, ModalPosition } from "../components/base/modal";
 import { useToast } from "../components/context/toastContext";
 import Ticker from "../components/base/ticker";
 import Popover from "../components/base/popover";
+import PostTileReone from "../components/tile/post-tile-reone";
+import PostTileMonks from "../components/tile/post-tile-monks";
+import PostTileCs from "../components/tile/post-tile-cs";
+import PostTileFunky from "../components/tile/post-tile-funky";
+import PostTileImg from "../components/tile/post-tile-img";
+import PostTileColabs from "../components/tile/post-tile-colabs";
+import PostTileFormFun from "../components/tile/post-tile-formfun";
+import PostTileMount from "../components/tile/post-tile-mount";
+import PostTileOnto from "../components/tile/post-tile-onto";
+import PostTileOnto2 from "../components/tile/post-tile-onto2";
+import PostTileListImg from "../components/tile/post-tile-list-img";
+import PostTileText from "../components/tile/post-tile-text";
+import PostTileProjects from "../components/tile/post-tile-projects";
+import type { PostTileProps } from "../components/tile/types";
 import type { GetStaticProps } from "next";
 import Layout from "../components/layout";
 import ScrollContainer from "../components/utils/scroll-container";
@@ -187,6 +201,41 @@ function DisplaySection() {
   );
 }
 
+/** Grid tiles by theme card layout (`cardLayout`), then the list tiles. */
+const GRID_TILES: [string, React.ComponentType<PostTileProps>][] = [
+  ["reone", PostTileReone], ["monks", PostTileMonks], ["formal", PostTileCs], ["funky", PostTileFunky],
+  ["img", PostTileImg], ["colabs", PostTileColabs], ["formfun", PostTileFormFun], ["mount", PostTileMount],
+  ["onto", PostTileOnto], ["onto2", PostTileOnto2],
+];
+
+/** Every post tile, with a published case study that has a cover image. */
+function TilesSection({ articles }: { articles: Record<string, ArticleSummary> }) {
+  const list = Object.values(articles);
+  const post = list.find((a) => a.img?.url && !a.img.contentType?.startsWith("video/")) ?? list[0];
+  if (!post) return null;
+  return (
+    <section aria-labelledby="tiles" className="flex flex-col gap-6 px-8">
+      <h2 id="tiles" className="mx-auto w-[min(65ch,calc(100%-4rem))] text-2xl font-bold">Tiles</h2>
+      <p className="mx-auto w-[min(65ch,calc(100%-4rem))] text-sm text-[var(--subtext-color)]">
+        Hover or Tab to each tile: the effects are CSS. <code>&lt;pf-tile&gt;</code> settles the image from a zoom once the tile is in view
+        (reone, monks, list image).
+      </p>
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+        {GRID_TILES.map(([name, Tile]) => (
+          <div key={name} data-tile={name} className="flex flex-col gap-2">
+            <h3 className="text-sm font-mono text-[var(--subtext-color)]">{name}</h3>
+            <Tile post={post} aspect="square" />
+          </div>
+        ))}
+      </div>
+      <h3 className="text-sm font-mono text-[var(--subtext-color)]">list image, text, projects</h3>
+      <PostTileListImg post={post} />
+      <PostTileText post={post} />
+      <PostTileProjects post={post} />
+    </section>
+  );
+}
+
 /**
  * The sample A2UI answer rendered by the Lit elements (`<pf-page>`), every Button variant (`<pf-button>`) and the form inputs, for comparing with the React
  * blocks at /a2ui. Development only: 404 when deployed.
@@ -236,6 +285,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <EditorControlsSection />
           <OverlaysSection />
           <DisplaySection />
+          <TilesSection articles={articles} />
           <h2 className="mx-auto w-[min(65ch,calc(100%-4rem))] text-2xl font-bold">A2UI blocks</h2>
           <div ref={host} />
         </main>
