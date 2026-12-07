@@ -10,6 +10,7 @@ import { navigationOptions } from "../../utils/theme";
 import type { MenuItem } from "../context/menuContext";
 import type { ContentfulAsset } from "../../lib/contentful/types";
 import { THEME_EDITOR_ID } from "./theme-editor-sidebar";
+import SidebarTrigger from "../base/sidebar/sidebar-trigger";
 import { isEnabled } from "../../lib/flags";
 
 interface NavigationProps {
@@ -70,20 +71,8 @@ export default function Navigation({ data, logo, title }: NavigationProps) {
         {isEnabled("search") && <SearchLauncher />}
         <ThemeTrigger/>
         {IS_DEV && (
-        <button 
-          className="cursor-pointer flex pointer-events-auto gap-1 items-center p-1 bg-[var(--accent-pri)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-sec)] focus:ring-offset-2"
-          type="button"
-          // The theme editor sidebar toggles itself and keeps aria-expanded and aria-controls in step.
-          data-sidebar={THEME_EDITOR_ID}
-          aria-label="Theme editor"
-        >
-            {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
-            <img 
-              className="w-[30px] h-[30px]" 
-              src="/icons/change.svg" 
-              alt=""
-            />
-        </button> 
+        // The theme editor sidebar keeps the trigger's aria-expanded and aria-controls in step.
+        <SidebarTrigger target={THEME_EDITOR_ID} side="right" label="Theme editor" className="pointer-events-auto bg-[var(--surface2)] text-[var(--text-color)]" />
         )}
 </div>
 

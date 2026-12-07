@@ -266,4 +266,47 @@ describe('pf-sidebar resizing', () => {
     await settle();
     expect(nav.querySelector('.pf-sidebar__resize')).toHaveProperty('hidden', true);
   });
+
+  it('max-width="none" stops only at the space the sidebar is in', async () => {
+    render(<Demo resizable minWidth="200px" maxWidth="none" style={{ width: '700px' }} />);
+    await settle();
+    const handle = sidebar().querySelector<HTMLElement>('.pf-sidebar__resize')!;
+    fireEvent.keyDown(handle, { key: 'End' });
+    expect(sidebar().querySelector('nav')!.style.getPropertyValue('--pf-sidebar-width')).toBe('700px');
+  });
+
+  it('new bounds clamp the width without forgetting the chosen one, and turning resizing off drops it', async () => {
+    const { rerender } = render(<Demo resizable minWidth="200px" maxWidth="400px" storageKey="test-width" />);
+    await settle();
+    const nav = sidebar().querySelector('nav')!;
+    const width = () => nav.style.getPropertyValue('--pf-sidebar-width');
+    fireEvent.keyDown(sidebar().querySelector('.pf-sidebar__resize')!, { key: 'End' });
+    expect(width()).toBe('400px');
+
+    rerender(<Demo resizable minWidth="200px" maxWidth="300px" storageKey="test-width" />);
+    await settle();
+    expect(width()).toBe('300px');
+    expect(localStorage.getItem('test-width')).toBe('400');
+    rerender(<Demo resizable minWidth="200px" maxWidth="500px" storageKey="test-width" />);
+    await settle();
+    expect(width()).toBe('400px');
+
+    rerender(<Demo minWidth="200px" maxWidth="500px" storageKey="test-width" />);
+    await settle();
+    expect(width()).toBe('');
+    expect(nav.querySelector('.pf-sidebar__resize')).toBeNull();
+  });
+
+  it('warns when two resizable sidebars share a storage key', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <>
+        <Sidebar id="one" nav={null} resizable storageKey="shared" />
+        <Sidebar id="two" nav={null} resizable storageKey="shared" />
+      </>,
+    );
+    await settle();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('"shared"');
+  });
 });

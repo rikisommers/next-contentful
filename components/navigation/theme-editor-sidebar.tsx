@@ -20,7 +20,7 @@ interface ThemeEditorSidebarProps {
 
 /**
  * In development, the theme editor is a sidebar on the right that pushes the site aside
- * (`<pf-sidebar>`); the nav's button toggles it. In production it renders only the site.
+ * (`<pf-sidebar>`); the nav's button toggles it. Its inner edge drags its width (remembered). In production it renders only the site.
  * Fixed elements make room with `--pf-sidebar-right`, which the sidebar sets.
  */
 export default function ThemeEditorSidebar({ customThemes, children }: ThemeEditorSidebarProps) {
@@ -35,6 +35,10 @@ export default function ThemeEditorSidebar({ customThemes, children }: ThemeEdit
       size="xs"
       defaultOpen={false}
       padding={false}
+      resizable
+      minWidth="280px"
+      maxWidth="60vw"
+      storageKey="pf-theme-editor-width"
       nav={<ThemeEditorPanel customThemes={customThemes} />}
     >
       {children}

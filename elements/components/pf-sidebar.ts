@@ -11,6 +11,12 @@ const STEP = 16;
 const FINE_STEP = 4;
 
 /**
+ * Storage keys in use by resizable sidebars on the page. Two sharing one would overwrite each
+ * other's width without any visible sign, so the second warns (as ATUI's at-sidebar does).
+ */
+const claimedKeys = new Map<string, number>();
+
+/**
  * @category Navigation
  * @description A collapsible sidebar beside the page (ATUI's `at-sidebar` family) on
  * server-rendered markup: a `nav.pf-sidebar` (header, content, footer) and the page in
@@ -18,7 +24,8 @@ const FINE_STEP = 4;
  * sidebar shrinks to an icon rail (`collapsible="icon"`, submenus open as flyouts), slides away
  * (`offcanvas`) or stays (`none`). `mode="over"` lays it over the page instead of pushing it;
  * below 40rem a pushing sidebar overlays the page too, with a backdrop. `resizable` adds a drag
- * handle (arrow keys, Home and End too), remembered under `storage-key`. Buttons with
+ * handle (arrow keys, Home and End too), remembered under `storage-key`; the width never exceeds
+ * the space the sidebar is in, and shrinks back within it when that narrows. Buttons with
  * `data-sidebar-toggle` inside it, and elements with `data-sidebar="<id>"` anywhere, toggle it;
  * their `aria-expanded` and `aria-controls` are kept in step. Sidebars nest: put one in another's
  * inset for a second rail (ATUI's provider and inset).
@@ -30,7 +37,8 @@ const FINE_STEP = 4;
  * @prop collapsible - `icon` (default), `offcanvas` or `none`.
  * @prop backdrop - In `over` mode, a backdrop behind the open sidebar: the page goes inert and Esc
  * or a click outside closes it.
- * @prop resizable - The handle drags the width between `min-width` and `max-width` (CSS lengths).
+ * @prop resizable - The handle drags the width between `min-width` and `max-width` (CSS lengths;
+ * `max-width="none"` for no limit but the space the sidebar is in). Can be turned on and off.
  * @prop storage-key - With `resizable`, the width is kept in localStorage under this key.
  * @event pf-toggle - Expanded or collapsed, by any path; `detail.open`. Doesn't bubble.
  * @event pf-resize - The width changed by drag or keys; `detail.width` in px. Doesn't bubble.
@@ -64,6 +72,11 @@ export class PfSidebar extends PfEnhancer {
   /** The trigger that opened an overlay sidebar, to return focus to on close. */
   #opener: HTMLElement | null = null;
   #drag: { start: number; width: number } | null = null;
+  /** The width the user chose (dragged, keyed or remembered); shown clamped to the room there is. */
+  #preferred: number | undefined;
+  #claimedKey: string | undefined;
+  #room: ResizeObserver | undefined;
+  #ready = false;
 
   constructor() {
     super();
@@ -120,6 +133,7 @@ export class PfSidebar extends PfEnhancer {
     this.addEventListener('pointerdown', this.#onPointerDown);
     this.ownerDocument.addEventListener('click', this.#onDocumentClick);
     this.ownerDocument.addEventListener('keydown', this.#onDocumentKey);
+    if (this.#ready) this.#applyResizable(false);
   }
 
   override disconnectedCallback(): void {
@@ -132,18 +146,22 @@ export class PfSidebar extends PfEnhancer {
     this.ownerDocument.removeEventListener('click', this.#onDocumentClick);
     this.ownerDocument.removeEventListener('keydown', this.#onDocumentKey);
     this.#endDrag();
+    this.#room?.disconnect();
+    this.#claimKey(undefined);
   }
 
   protected override firstUpdated(): void {
     const panel = this.panel;
     if (panel && !panel.id && this.id) panel.id = `${this.id}-panel`;
-    if (this.resizable && this.storageKey) {
-      const saved = Number(this.#storage()?.getItem(this.storageKey));
-      if (saved > 0) this.#setWidth(saved, false);
-    }
+    this.#applyResizable(true);
   }
 
-  protected override updated(): void {
+  protected override updated(props: Map<string, unknown>): void {
+    // Resizing settings changed after the first render: turned on or off, new bounds or a new key.
+    if (this.#ready && ['resizable', 'minWidth', 'maxWidth', 'storageKey'].some((key) => props.has(key))) {
+      this.#applyResizable(props.has('resizable') || props.has('storageKey'));
+    }
+    this.#ready = true;
     const changed = this.#reported !== this.open;
     if (changed) {
       this.#reported = this.open;
@@ -340,13 +358,67 @@ export class PfSidebar extends PfEnhancer {
     }
   }
 
-  /** `min-width` and `max-width` in px, resolved by the browser (any CSS length). */
+  /**
+   * `min-width` and `max-width` in px, resolved by the browser (any CSS length; `none` for no
+   * limit). The width never exceeds the space the sidebar is in, as ATUI caps it at its group.
+   */
   #bounds(): { min: number; max: number } {
     const panel = this.panel;
     if (!panel) return { min: 0, max: Infinity };
     const min = this.#resolve(this.minWidth);
-    const max = this.#resolve(this.maxWidth) || Infinity;
+    let max = this.maxWidth === 'none' ? Infinity : this.#resolve(this.maxWidth) || Infinity;
+    const room = this.getBoundingClientRect().width;
+    if (room > 0) max = Math.min(max, room);
     return { min, max: Math.max(min, max) };
+  }
+
+  /**
+   * Applies `resizable`, its bounds and its key: on, the remembered (or last chosen) width within
+   * the bounds, and a watch on the space the sidebar is in; off, the width its size class gives.
+   */
+  #applyResizable(reload: boolean): void {
+    const panel = this.panel;
+    this.#claimKey(this.resizable ? this.storageKey : undefined);
+    if (!panel) return;
+    if (!this.resizable) {
+      this.#endDrag();
+      this.#room?.disconnect();
+      panel.style.removeProperty('--pf-sidebar-width');
+      this.#preferred = undefined;
+      this.#syncHandle();
+      this.#syncRoom();
+      return;
+    }
+    if (reload && this.storageKey) {
+      const saved = Number(this.#storage()?.getItem(this.storageKey));
+      if (saved > 0) this.#preferred = saved;
+    }
+    if (this.#preferred !== undefined) this.#setWidth(this.#preferred, false, false);
+    if (typeof ResizeObserver === 'function') {
+      this.#room ??= new ResizeObserver(this.#onRoom);
+      this.#room.observe(this);
+    }
+    this.#syncHandle();
+  }
+
+  /** The space the sidebar is in changed: keep the chosen width, within the room there is now. */
+  #onRoom = (): void => {
+    if (this.resizable && !this.#drag && this.#preferred !== undefined) this.#setWidth(this.#preferred, true, false);
+  };
+
+  #claimKey(key: string | undefined): void {
+    if (key === this.#claimedKey) return;
+    const old = this.#claimedKey;
+    if (old !== undefined) {
+      const count = (claimedKeys.get(old) ?? 1) - 1;
+      if (count > 0) claimedKeys.set(old, count);
+      else claimedKeys.delete(old);
+    }
+    this.#claimedKey = key;
+    if (key === undefined) return;
+    const count = claimedKeys.get(key) ?? 0;
+    if (count > 0) console.warn(`pf-sidebar: storage-key "${key}" is used by another resizable sidebar on this page; give each its own, or they overwrite each other's width.`);
+    claimedKeys.set(key, count + 1);
   }
 
   /** The open width: the one last set, else as rendered (not mid-transition). */
@@ -355,20 +427,32 @@ export class PfSidebar extends PfEnhancer {
     return set > 0 ? set : (this.panel?.getBoundingClientRect().width ?? 0);
   }
 
-  #setWidth(px: number, report = true): void {
+  /**
+   * Sets the open width within the bounds. `choose` records it as the user's choice (a drag or a
+   * key); a clamp to the room there is doesn't, so the width comes back when the room does.
+   */
+  #setWidth(px: number, report = true, choose = true): void {
     const panel = this.panel;
     if (!panel) return;
     const { min, max } = this.#bounds();
     const width = Math.round(Math.min(max, Math.max(min, px)));
+    const before = panel.style.getPropertyValue('--pf-sidebar-width');
     panel.style.setProperty('--pf-sidebar-width', `${width}px`);
+    if (choose) this.#preferred = width;
     this.#syncHandle(width, min, max);
     this.#syncRoom();
-    if (report) this.dispatchEvent(new CustomEvent('pf-resize', { detail: { width } }));
+    if (report && (choose || before !== `${width}px`)) this.dispatchEvent(new CustomEvent('pf-resize', { detail: { width } }));
   }
 
+  /** Remembers the width the user chose (not one clamped to a narrow window). */
   #save(): void {
-    const width = parseFloat(this.panel?.style.getPropertyValue('--pf-sidebar-width') ?? '');
-    if (this.storageKey && width > 0) this.#storage()?.setItem(this.storageKey, String(width));
+    const width = this.#preferred;
+    if (!this.storageKey || !width) return;
+    try {
+      this.#storage()?.setItem(this.storageKey, String(width));
+    } catch {
+      // No storage (private browsing, quota): resizing still works, it just isn't remembered.
+    }
   }
 
   #syncHandle(width?: number, min?: number, max?: number): void {
@@ -394,6 +478,8 @@ export class PfSidebar extends PfEnhancer {
     this.#drag = { start: event.clientX, width: this.#width() };
     handle.setAttribute('data-dragging', '');
     this.setAttribute('data-resizing', '');
+    // The resize cursor and no text selection on the whole page, even outside the sidebar.
+    this.ownerDocument.documentElement.setAttribute('data-pf-resizing', 'x');
     this.ownerDocument.addEventListener('pointermove', this.#onPointerMove);
     this.ownerDocument.addEventListener('pointerup', this.#endDrag);
     this.ownerDocument.addEventListener('pointercancel', this.#endDrag);
@@ -411,6 +497,7 @@ export class PfSidebar extends PfEnhancer {
     this.#drag = null;
     this.#handle()?.removeAttribute('data-dragging');
     this.removeAttribute('data-resizing');
+    this.ownerDocument.documentElement.removeAttribute('data-pf-resizing');
     this.#save();
   };
 

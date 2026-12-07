@@ -410,6 +410,14 @@ pf-sidebar[data-resizing] {
   cursor: col-resize;
   user-select: none;
 }
+/* While dragging, the whole page shows the resize cursor and selects no text (as pf-resizable.css). */
+:root[data-pf-resizing] {
+  user-select: none;
+}
+:root[data-pf-resizing="x"],
+:root[data-pf-resizing="x"] * {
+  cursor: col-resize !important;
+}
 pf-sidebar[data-resizing] > .pf-sidebar {
   transition: none;
 }
