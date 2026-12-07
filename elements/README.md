@@ -4,7 +4,7 @@ Web components in two parts, kept apart so the first can become its own package:
 
 | Folder | What | May import |
 |---|---|---|
-| `components/` | **The component library.** Elements that enhance server-rendered markup (`pf-button`, `pf-slider`, `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`), their CSS, helpers and the motion tokens. Contract (markup, attributes, events, CSS variables): [`components/README.md`](components/README.md). | `lit` and its own files only (ESLint `no-restricted-imports`) |
+| `components/` | **The component library.** Elements that enhance server-rendered markup (`pf-button`, `pf-slider`, `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`, `pf-ticker`, `pf-popover`), their CSS, helpers and the motion tokens. Contract (markup, attributes, events, CSS variables): [`components/README.md`](components/README.md). | `lit` and its own files only (ESLint `no-restricted-imports`) |
 | `site/` | **The site's block elements.** `pf-page` and the A2UI catalog blocks (`pf-hero`, `pf-article`...), rendered with Lit templates from the site's plain block data and grounding. | The library, and the app's `lib/` |
 
 The app depends on the library, never the other way round. What the library needs from the app it is handed: theme settings as CSS variables, and sounds through `setSoundPlayer()` (registered in `pages/_app.tsx` with `lib/audio`). The JSX types for the tags are the app's (`types/pf-elements.d.ts`). The motion tokens live in the library (`components/motion.ts`); `lib/tokens/motion.ts` re-exports them for the app.
@@ -62,9 +62,10 @@ Base components used on the site's pages enhance HTML that React renders on the 
 | `pf-tabs` | `components/base/form/button-group.tsx` | Arrow keys, Home and End between `role="tab"` buttons; the theme's secondary button sound |
 | `pf-grid-picker` | `components/base/form/grid-picker.tsx` (used by `position-input` and `position-input-with-span`) | Arrow keys in two dimensions across a radio grid; the dot's slide is CSS |
 | `pf-joystick` | `components/base/form/joystick-input.tsx` | Dragging with mouse, touch or pen (pointer capture) and arrow keys; fires `pf-change` with `{ x, y }` |
-
 | `pf-dialog` | `components/base/modal.tsx` | Opens a native `<dialog>`: `showModal()` (page inert, focus kept inside) or, with `modeless`, `show()` for a side panel. Esc, the backdrop and `data-close` buttons fire `pf-close`; the owner closes it |
 | `pf-toast` | `components/base/toast/toast.tsx` | The auto-dismiss timer, paused while hovered or focused; the exit animation; then `pf-dismiss` |
+| `pf-ticker` | `components/base/ticker.tsx` (the footer) | The pause button (WCAG 2.2.2); pauses while off screen. The scrolling, hover pause and reduced motion are CSS |
+| `pf-popover` | `components/base/popover.tsx` (hotspot images) | Opening on hover for mouse and pen; placement where CSS anchor positioning is missing. Opening, closing and placement are native |
 
 Groups of controls have one Tab stop (the selected one) and move with the arrow keys (`components/keys.ts`). Their styles are in `components/pf-controls.css`. An element that reports values fires a `pf-*` event; the React wrapper listens with a ref.
 
@@ -90,6 +91,6 @@ Use Lit templates (`PfElement`, `PfBlockElement` in `site/base.ts`) only where n
 
 ## Checks
 
-- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx tests/unit/pf-controls.test.tsx tests/unit/pf-overlays.test.tsx`: rendering, grounding, styles, reveal and component behaviour in happy-dom.
+- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx tests/unit/pf-controls.test.tsx tests/unit/pf-overlays.test.tsx tests/unit/pf-display.test.tsx`: rendering, grounding, styles, reveal and component behaviour in happy-dom.
 - `yarn size:elements`: builds `pf-elements.js` and fails above 30 KB gzip.
-- `/elements` in development: every Button variant, the form inputs, the editor controls, dialogs and toasts, and the sample answer from `/a2ui` rendered by `<pf-page>`.
+- `/elements` in development: every Button variant, the form inputs, the editor controls, dialogs and toasts, the ticker and popover, and the sample answer from `/a2ui` rendered by `<pf-page>`.

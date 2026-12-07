@@ -258,3 +258,79 @@ pf-toast {
     transform: translateY(-20px) scale(0.95);
   }
 }
+
+/*
+ * Popover: a native [popover] placed beside its button with CSS anchor positioning. The anchor
+ * name comes from --pf-anchor on pf-popover (unique per instance), so the button and its popover
+ * pair up; it inherits into the popover, which stays in the DOM tree in the top layer. Browsers
+ * without anchor positioning get the UA's centred popover until pf-popover places it.
+ */
+pf-popover {
+  display: inline-block;
+}
+
+.pf-popover__trigger {
+  anchor-name: var(--pf-anchor);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pf-popover__trigger:focus-visible {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.pf-popover {
+  position-anchor: var(--pf-anchor);
+  position-area: right;
+  position-try-fallbacks: flip-inline, flip-block;
+  inset: auto;
+  margin: 0.5rem;
+  max-width: min(20rem, calc(100vw - 2rem));
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--surface3, #ccc);
+  border-radius: 0.75rem;
+  background: var(--surface1, #fff);
+  color: var(--text-color, #111);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
+  opacity: 0;
+  scale: 0.95;
+  transition:
+    opacity var(--duration-fast, 0.2s) var(--ease-out-cubic, ease-out),
+    scale var(--duration-fast, 0.2s) var(--ease-out-cubic, ease-out),
+    overlay var(--duration-fast, 0.2s) allow-discrete,
+    display var(--duration-fast, 0.2s) allow-discrete;
+}
+
+.pf-popover:popover-open {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .pf-popover:popover-open {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+.pf-popover--top {
+  position-area: top;
+  position-try-fallbacks: flip-block, flip-inline;
+}
+
+.pf-popover--bottom {
+  position-area: bottom;
+  position-try-fallbacks: flip-block, flip-inline;
+}
+
+.pf-popover--left {
+  position-area: left;
+}

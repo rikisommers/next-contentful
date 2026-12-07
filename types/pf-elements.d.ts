@@ -13,6 +13,8 @@ declare module 'react' {
       'pf-joystick': ElementProps<{ x?: number; y?: number }>;
       'pf-dialog': ElementProps<{ open?: boolean; modeless?: boolean }>;
       'pf-toast': ElementProps<{ timeout?: number }>;
+      'pf-ticker': ElementProps<{ paused?: boolean }>;
+      'pf-popover': ElementProps<{ hover?: boolean; placement?: 'top' | 'right' | 'bottom' | 'left' }>;
     }
   }
 }

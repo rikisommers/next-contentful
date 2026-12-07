@@ -1,6 +1,6 @@
 /**
  * The component library: elements that enhance server-rendered markup (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`, `pf-ticker`, `pf-popover`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -17,3 +17,5 @@ export { PfGridPicker } from './pf-grid-picker';
 export { PfJoystick, clampPosition } from './pf-joystick';
 export { PfDialog } from './pf-dialog';
 export { PfToast } from './pf-toast';
+export { PfTicker } from './pf-ticker';
+export { PfPopover } from './pf-popover';

@@ -16,6 +16,7 @@ import './elements/components/index.js';     // or all of them
 @import './elements/components/pf-field.css';
 @import './elements/components/pf-controls.css';
 @import './elements/components/pf-overlays.css';
+@import './elements/components/pf-ticker.css';
 ```
 
 Load the CSS with the page (the site imports it in `pages/_app.tsx`). Load the elements when convenient: the site imports each one in an effect, so Lit stays out of the first-load bundle. Elements register with a `customElements.get` guard, so loading twice is safe. They are client-only: never import an element module from server code. Pure helpers that the server or the first-load bundle need live in Lit-free files (`env.ts`, `sound.ts`, `keys.ts`, `motion.ts`, `pf-slider-progress.ts`).
@@ -200,6 +201,51 @@ A notification that dismisses itself after `timeout` ms. The timer pauses while 
 | Attributes | `timeout`: ms before it dismisses itself; `0` keeps it. The element sets `leaving` while the exit animation runs. |
 | Events | `pf-dismiss` (bubbles), after the exit animation |
 | Reads | `--surface1`, `--text-color`, `--ease-out-cubic`, `--duration-base` |
+
+### `pf-ticker`
+
+Text scrolling sideways in a loop. The scrolling is CSS: it runs before any JavaScript, pauses on hover and focus, and stays still for reduced motion. The element adds the pause button (moving content that runs longer than five seconds needs one, WCAG 2.2.2) and pauses while the ticker is off screen.
+
+```html
+<pf-ticker>
+  <div class="pf-ticker" style="--pf-ticker-duration: 20s">
+    <span class="pf-ticker__label">Let's make something great</span>
+    <span class="pf-ticker__track" aria-hidden="true">
+      <span class="pf-ticker__group"><span class="pf-ticker__item">Let's make something great</span>…</span>
+      <span class="pf-ticker__group"><span class="pf-ticker__item">Let's make something great</span>…</span>
+    </span>
+    <button type="button" class="pf-ticker__toggle" aria-pressed="false" aria-label="Pause scrolling text">
+      <svg class="pf-ticker__pause" aria-hidden="true">…</svg><svg class="pf-ticker__play" aria-hidden="true">…</svg>
+    </button>
+  </div>
+</pf-ticker>
+```
+
+| | |
+|---|---|
+| Markup | `.pf-ticker` holding a visually hidden `.pf-ticker__label` (the text, read once), an `aria-hidden` `.pf-ticker__track` of two identical `.pf-ticker__group`s of `.pf-ticker__item`s (enough copies to fill the band), and a `button.pf-ticker__toggle` with `aria-pressed`. The button stays hidden until the element loads, since only it can pause. |
+| Attributes | `paused` (reflected). The element sets `offscreen` while the ticker is out of view. |
+| Events | `pf-toggle` (does not bubble): `detail` is `{ paused }` |
+| Reads | `--pf-ticker-duration` (one loop, default 20s), `--pf-ticker-separator` (between copies, default `"*"`); the button uses `--surface1`, `--surface3`, `--text-color`, `--accent-pri` |
+
+### `pf-popover`
+
+A button that shows a small panel beside it: a native popover. The browser opens and closes it (click, Enter, Esc, a click outside), puts it in the top layer and links the button to it, and CSS anchor positioning places it; all before any JavaScript. The element adds opening on hover for mouse and pen, and places the popover in browsers without anchor positioning. It is not a menu (`role="menu"` with arrow keys): use it for labels, notes and small panels.
+
+```html
+<pf-popover hover placement="right" style="--pf-anchor: --kitchen">
+  <button type="button" class="pf-popover__trigger" popovertarget="kitchen" aria-label="Kitchen">●</button>
+  <div id="kitchen" popover="auto" class="pf-popover pf-popover--right">Kitchen bench</div>
+</pf-popover>
+```
+
+| | |
+|---|---|
+| Markup | A `button.pf-popover__trigger` with `popovertarget` and an accessible name, and its `.pf-popover[popover]`. Set `--pf-anchor` on the element to a name unique in the page, so the button and its popover pair up. |
+| Classes | `pf-popover--top`, `--right` (default), `--bottom`, `--left`. Each flips to the other side when it doesn't fit. |
+| Attributes | `hover`: also open while a mouse or pen rests on the button (a click then keeps it open); `placement`: the side, for the fallback placement |
+| Events | None: the popover's native `toggle` |
+| Reads | `--pf-anchor`; `--surface1`, `--surface3`, `--text-color`, `--accent-pri`, `--ease-out-cubic`, `--duration-fast` |
 
 ## Helpers
 

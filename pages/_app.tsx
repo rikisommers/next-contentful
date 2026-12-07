@@ -16,6 +16,7 @@ import "../elements/components/pf-button.css";
 import "../elements/components/pf-field.css";
 import "../elements/components/pf-controls.css";
 import "../elements/components/pf-overlays.css";
+import "../elements/components/pf-ticker.css";
 
 // The component library plays no sound by itself: the site supplies its audio files (and the
 // audio flag). The library checks the theme's --audio-enabled and --audio-volume first.
