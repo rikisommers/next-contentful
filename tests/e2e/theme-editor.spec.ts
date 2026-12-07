@@ -7,13 +7,23 @@ test('theme editor opens and renders its sections without errors', async ({ page
   await page.goto('/');
   await page.waitForLoadState('networkidle');
 
-  const open = page.getByRole('button', { name: 'Open theme editor' });
+  const open = page.locator('[data-sidebar="theme-editor"]');
   test.skip((await open.count()) === 0, 'Theme editor is development only');
+  await expect(open).toHaveAccessibleName('Theme editor');
   await open.click();
+  await expect(open).toHaveAttribute('aria-expanded', 'true');
 
-  const dialog = page.locator('[aria-labelledby="theme-editor-title"]');
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('fieldset').first()).toBeVisible();
-  expect(await dialog.locator('fieldset').count()).toBeGreaterThan(10);
+  // A sidebar on the right that pushes the page and the fixed navigation aside.
+  const panel = page.getByRole('navigation', { name: 'Theme editor' });
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('fieldset').first()).toBeVisible();
+  expect(await panel.locator('fieldset').count()).toBeGreaterThan(10);
+  const navigation = page.locator('#navigation');
+  await expect
+    .poll(async () => Math.round((await navigation.boundingBox())!.width + (await panel.boundingBox())!.width))
+    .toBe(page.viewportSize()!.width);
+
+  await panel.locator('[data-sidebar-toggle]').click();
+  await expect(open).toHaveAttribute('aria-expanded', 'false');
   expect(errors).toEqual([]);
 });

@@ -1,68 +1,31 @@
 "use client";
-import dynamic from "next/dynamic";
-
 import React, { useRef } from "react";
-import { useState } from "react";
 import ThemeTrigger from "../base/theme-trigger";
 import SearchLauncher from "../search/search-launcher";
 //import { useScrollPosition } from "../scrollPosContext";
-import SidePanel from "../base/dialog/side-panel";
 import { useThemeContext } from "../context/themeContext";
 import NavBar from "./navbar";
 import Logo from "./logo";
 import { navigationOptions } from "../../utils/theme";
-import { useFocusManagement, handleKeyboardNavigation } from "../utils/accessibility-helper";
 import type { MenuItem } from "../context/menuContext";
 import type { ContentfulAsset } from "../../lib/contentful/types";
-import type { ContentfulEntry } from "../../lib/contentful/api";
-import type { ThemeEditorPanelProps } from "./theme-editor-panel";
+import { THEME_EDITOR_ID } from "./theme-editor-sidebar";
 import { isEnabled } from "../../lib/flags";
 
 interface NavigationProps {
   /** Menu entries from the Contentful settings entry */
   data?: MenuItem[] | null;
   logo?: ContentfulAsset | null;
-  /** Saved themes for the theme editor (development only) */
-  customThemes?: ContentfulEntry[];
   /** Site title, used as the logo text */
   title?: string | null;
 }
 
-// The theme editor is a developer tool: it is only bundled and rendered in development.
+// The theme editor is a developer tool: its button is only rendered in development.
 const IS_DEV = process.env.NODE_ENV === "development";
-const ThemeEditorPanel = IS_DEV
-  ? dynamic(() => import("./theme-editor-panel"), { ssr: false })
-  : null;
 
-export default function Navigation({ data, logo, customThemes, title }: NavigationProps) {
+export default function Navigation({ data, logo, title }: NavigationProps) {
   const containerRef = useRef<HTMLElement>(null);
-  const modalRef = useRef<HTMLDivElement>(null);
-
-  //const { scrollPosition } = useScrollPosition();
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const { currentTheme } = useThemeContext();
-  
-  // Accessibility hooks
-  const { saveFocus, restoreFocus } = useFocusManagement();
-
-
-  // Function to toggle the ThemeEditor modal
-  const toggleThemeEditor = () => {
-    if (!isModalOpen) {
-      saveFocus();
-      setIsModalOpen(true);
-    } else {
-      setIsModalOpen(false);
-      restoreFocus();
-    }
-  };
-
-  // Handle modal close with accessibility
-  const closeModal = () => {
-    setIsModalOpen(false);
-    restoreFocus();
-  };
-
 
   return (
     <>
@@ -109,21 +72,16 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
         {IS_DEV && (
         <button 
           className="cursor-pointer flex pointer-events-auto gap-1 items-center p-1 bg-[var(--accent-pri)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-sec)] focus:ring-offset-2"
-          onClick={toggleThemeEditor}
-          onKeyDown={(e) => handleKeyboardNavigation(e, { 
-            onEnter: toggleThemeEditor, 
-            onSpace: toggleThemeEditor 
-          })}
-          aria-label="Open theme editor"
-          aria-expanded={isModalOpen}
-          aria-haspopup="dialog"
+          type="button"
+          // The theme editor sidebar toggles itself and keeps aria-expanded and aria-controls in step.
+          data-sidebar={THEME_EDITOR_ID}
+          aria-label="Theme editor"
         >
             {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
             <img 
               className="w-[30px] h-[30px]" 
               src="/icons/change.svg" 
-              alt="Theme settings icon"
-              role="img"
+              alt=""
             />
         </button> 
         )}
@@ -133,24 +91,6 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
 
       </nav>
 
-      {IS_DEV && ThemeEditorPanel && (
-        <SidePanel
-          open={isModalOpen}
-          onClose={closeModal}
-          size="xs"
-          push
-          closeButton={false}
-          padding={false}
-          ariaLabel="Theme editor"
-        >
-          <ThemeEditorPanel
-            ref={modalRef}
-            // Theme entries from Contentful (`sys`, `name`, `data`), as the editor expects.
-            customThemes={customThemes as ThemeEditorPanelProps["customThemes"]}
-            onClose={closeModal}
-          />
-                </SidePanel>
-      )}
     </>
   );
 }

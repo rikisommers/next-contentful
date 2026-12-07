@@ -183,6 +183,46 @@ describe('pf-sidebar behaviour', () => {
   });
 });
 
+describe('pf-sidebar and the page', () => {
+  it('publishes the room it takes, for fixed elements in the page', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const width = this.style.width === '16rem' ? 256 : this.style.width === 'var(--pf-sidebar-rail)' ? 56 : parseFloat(this.style.width) || 0;
+      return { width, height: 0, top: 0, left: 0, right: width, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+    });
+    render(<Demo />);
+    await settle();
+    expect(sidebar().style.getPropertyValue('--pf-sidebar-left')).toBe('256px');
+    sidebar().close();
+    await settle();
+    expect(sidebar().style.getPropertyValue('--pf-sidebar-left')).toBe('56px');
+    vi.restoreAllMocks();
+  });
+
+  it('closes an off-canvas panel on Esc when the focus is in it, but leaves Esc to a dialog inside', async () => {
+    render(
+      <Sidebar id="editor" side="right" collapsible="offcanvas" nav={<><button>Field</button><dialog open><button>In dialog</button></dialog></>}>
+        <p>Page</p>
+      </Sidebar>,
+    );
+    await settle();
+    const el = sidebar('editor');
+    (document.querySelector('dialog button') as HTMLButtonElement).focus();
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await settle();
+    expect(el.open).toBe(true);
+
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await settle();
+    expect(el.open).toBe(true); // the focus is not in it
+
+    (document.querySelector('nav button:not([data-sidebar-toggle])') as HTMLButtonElement).focus();
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await settle();
+    expect(el.open).toBe(false);
+  });
+});
+
 describe('pf-sidebar resizing', () => {
   // happy-dom does no layout: an element is as wide as its inline px width (the bounds probe sets one).
   beforeEach(() => {

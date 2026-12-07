@@ -38,6 +38,8 @@ export interface SidebarProps {
   trigger?: boolean;
   /** The panel's content, usually SidebarMenus (ATUI slot `sidebar-content`). */
   nav: React.ReactNode;
+  /** Pad the content (ATUI `padding`). Default true. */
+  padding?: boolean;
   /** ATUI slot `sidebar-footer`. */
   footer?: React.ReactNode;
   /** The page beside the sidebar (ATUI slot `page-content` / at-sidebar-inset). */
@@ -75,6 +77,7 @@ export default function Sidebar({
   header,
   trigger = collapsible !== "none",
   nav,
+  padding = true,
   footer,
   children,
   onToggle,
@@ -125,7 +128,7 @@ export default function Sidebar({
       className={className}
       style={style}
     >
-      <nav id={`${id}-panel`} className={`pf-sidebar${size === "menu" ? "" : ` pf-sidebar--${size}`}`} aria-label={label}>
+      <nav id={`${id}-panel`} className={["pf-sidebar", size !== "menu" && `pf-sidebar--${size}`, !padding && "pf-sidebar--flush"].filter(Boolean).join(" ")} aria-label={label}>
         {hasHeader && (
           <div className="pf-sidebar__header">
             {title && <span className="pf-sidebar__title">{title}</span>}

@@ -137,6 +137,9 @@ pf-sidebar[data-modal] > .pf-sidebar__backdrop {
   min-width: 0;
   padding: 0.5rem;
 }
+.pf-sidebar--flush > .pf-sidebar__content {
+  padding: 0;
+}
 .pf-sidebar__header:empty,
 .pf-sidebar__footer:empty {
   display: none;

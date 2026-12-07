@@ -172,6 +172,34 @@ export class PfSidebar extends PfEnhancer {
     // Collapsed off-canvas, nothing inside may take focus.
     if (panel) panel.inert = !this.open && this.collapsible === 'offcanvas';
     this.#syncHandle();
+    this.#syncRoom();
+  }
+
+  /**
+   * Publishes the room the panel takes from the page as `--pf-sidebar-left` or `--pf-sidebar-right`
+   * on the host, so fixed elements in the inset (which don't follow its width) can make room too.
+   */
+  #syncRoom(): void {
+    const panel = this.panel;
+    if (!panel) return;
+    const rail = this.collapsible === 'icon' ? this.#resolve('var(--pf-sidebar-rail)') : 0;
+    let room: number;
+    if (this.overlays) room = rail;
+    else if (this.open || this.collapsible === 'none') room = this.#resolve(getComputedStyle(panel).getPropertyValue('--pf-sidebar-width') || '16rem');
+    else room = rail;
+    this.style.setProperty(`--pf-sidebar-${this.side === 'right' ? 'right' : 'left'}`, `${Math.round(room)}px`);
+  }
+
+  /** A CSS length in px, resolved in the panel (rem, var(), px…). */
+  #resolve(length: string): number {
+    const panel = this.panel;
+    if (!panel) return 0;
+    const probe = this.ownerDocument.createElement('div');
+    probe.style.cssText = `position:absolute;visibility:hidden;width:${length}`;
+    panel.append(probe);
+    const width = probe.getBoundingClientRect().width;
+    probe.remove();
+    return width;
   }
 
   /** `data-sidebar-toggle` buttons in this sidebar (not a nested one), and `data-sidebar="<id>"` anywhere. */
@@ -230,6 +258,8 @@ export class PfSidebar extends PfEnhancer {
   /** Esc closes a flyout first, then a sidebar lying over the page. */
   #onDocumentKey = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
+    // A dialog or popover the focus is in (one opened from the sidebar, say) owns Esc.
+    if (this.ownerDocument.activeElement?.closest('dialog[open], :popover-open')) return;
     const flyout = this.#flyouts()[0];
     if (flyout) {
       event.preventDefault();
@@ -237,7 +267,10 @@ export class PfSidebar extends PfEnhancer {
       flyout.querySelector('summary')?.focus();
       return;
     }
-    if (this.open && this.overlays && this.collapsible !== 'none' && (this.modal || this.contains(this.ownerDocument.activeElement))) {
+    // Over the page (or focus is in it), or an off-canvas panel the focus is in, such as an editor.
+    const focused = !!this.panel?.contains(this.ownerDocument.activeElement);
+    const closes = this.overlays ? this.modal || focused : this.collapsible === 'offcanvas' && focused;
+    if (this.open && this.collapsible !== 'none' && closes) {
       event.preventDefault();
       this.close();
     }
@@ -311,13 +344,8 @@ export class PfSidebar extends PfEnhancer {
   #bounds(): { min: number; max: number } {
     const panel = this.panel;
     if (!panel) return { min: 0, max: Infinity };
-    const probe = this.ownerDocument.createElement('div');
-    probe.style.cssText = `position:absolute;visibility:hidden;width:${this.minWidth};max-width:none`;
-    panel.append(probe);
-    const min = probe.getBoundingClientRect().width;
-    probe.style.width = this.maxWidth;
-    const max = probe.getBoundingClientRect().width || Infinity;
-    probe.remove();
+    const min = this.#resolve(this.minWidth);
+    const max = this.#resolve(this.maxWidth) || Infinity;
     return { min, max: Math.max(min, max) };
   }
 
@@ -334,6 +362,7 @@ export class PfSidebar extends PfEnhancer {
     const width = Math.round(Math.min(max, Math.max(min, px)));
     panel.style.setProperty('--pf-sidebar-width', `${width}px`);
     this.#syncHandle(width, min, max);
+    this.#syncRoom();
     if (report) this.dispatchEvent(new CustomEvent('pf-resize', { detail: { width } }));
   }
 
