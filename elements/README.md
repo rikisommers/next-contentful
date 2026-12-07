@@ -1,6 +1,15 @@
 # Lit elements (`pf-*`)
 
-Web components that render the site's A2UI catalog blocks without React: in an MCP view, a page on another site, or anywhere a standalone module can load. They follow the ATUI component library's conventions (light DOM, one element per component, JSDoc on every element).
+Web components in two parts, kept apart so the first can become its own package:
+
+| Folder | What | May import |
+|---|---|---|
+| `components/` | **The component library.** Elements that enhance server-rendered markup (`pf-button`, `pf-slider`, `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`), their CSS, helpers and the motion tokens. Contract (markup, attributes, events, CSS variables): [`components/README.md`](components/README.md). | `lit` and its own files only (ESLint `no-restricted-imports`) |
+| `site/` | **The site's block elements.** `pf-page` and the A2UI catalog blocks (`pf-hero`, `pf-article`...), rendered with Lit templates from the site's plain block data and grounding. | The library, and the app's `lib/` |
+
+The app depends on the library, never the other way round. What the library needs from the app it is handed: theme settings as CSS variables, and sounds through `setSoundPlayer()` (registered in `pages/_app.tsx` with `lib/audio`). The JSX types for the tags are the app's (`types/pf-elements.d.ts`). The motion tokens live in the library (`components/motion.ts`); `lib/tokens/motion.ts` re-exports them for the app.
+
+`index.ts` exports both parts and is the entry of the standalone module (`yarn size:elements`).
 
 ## Use
 
@@ -17,7 +26,7 @@ Web components that render the site's A2UI catalog blocks without React: in an M
 
 `<pf-page>` applies the messages and turns the surface into blocks through `lib/blocks/from-a2ui.ts`, the same grounding the site uses: case-study cards only for slugs in `articles`, images only from Contentful, links and embeds only over https. Anything left out is reported in a `pf-issues` event.
 
-Each block element also works on its own: set `block` to plain block data from `lib/blocks/types.ts`.
+Each block element (`site/blocks/`) also works on its own: set `block` to plain block data from `lib/blocks/types.ts`.
 
 | Element | Block |
 |---|---|
@@ -40,11 +49,11 @@ Base components used on the site's pages enhance HTML that React renders on the 
 <pf-button><a class="pf-button pf-button--primary pf-button--wipe" href="/contact">Get in touch</a></pf-button>
 ```
 
-- Extend `PfEnhancer` (`base.ts`): reactive properties, light DOM, no template.
+- Extend `PfEnhancer` (`components/base.ts`): reactive properties, light DOM, no template.
 - The look and any CSS-only effects go in a stylesheet beside the element (`components/pf-button.css`), imported in `pages/_app.tsx` so it applies on first paint.
 - The React component renders the markup inside the tag and loads the element in an effect (`import(...)`), so Lit is not in the first-load bundle.
 - Read theme settings from CSS variables (`cssVar()`), not React props, so the element also works outside the site.
-- Add the tag to `jsx.d.ts`.
+- Write its contract in `components/README.md` and add the tag to `types/pf-elements.d.ts`.
 
 | Element | React component | Adds |
 |---|---|---|
@@ -63,23 +72,24 @@ Not every component needs an element. Text, checkbox, select and colour inputs a
 
 Inside a `label`, use a `span` for extra text such as a readout, never `output`: a label names the first labellable element inside it, and `output` is one.
 
-Use Lit templates (`PfElement`, `PfBlockElement`) only where nothing is server-rendered: the A2UI blocks above, and later the modal and toast.
+Use Lit templates (`PfElement`, `PfBlockElement` in `site/base.ts`) only where nothing is server-rendered: the A2UI blocks above.
 
 ## Conventions
 
-- **Prefix `pf-`, one element per file** in `blocks/`, registered with a `customElements.get` guard so loading twice is safe.
-- **Light DOM.** `createRenderRoot()` returns the element, so the page's styles and the theme's tokens apply and the markup stays in the document. Styles live in `styles.ts` and are installed once by the first element that connects.
+- **Prefix `pf-`, one element per file** (`components/`, `site/blocks/`), registered with a `customElements.get` guard so loading twice is safe.
+- **Light DOM.** `createRenderRoot()` returns the element, so the page's styles and the theme's tokens apply and the markup stays in the document. Block styles live in `site/styles.ts` and are installed once by the first block element that connects; library styles are the CSS files in `components/`.
 - **Tokens only.** Colours, fonts, easing and durations come from the theme's CSS variables (`/tokens.css`), each with a neutral fallback.
 - **BEM-style classes:** `pf-block`, `pf-block__part`, `pf-block--variant`.
 - **Properties without decorators.** The project compiles with `useDefineForClassFields`, so declare reactive properties with `static properties` and `declare` fields.
-- **Motion.** `PfBlockElement` reveals its `revealTargets()` on scroll with the Web Animations API and the named tokens (`easing.outExpo`, `duration.slow`). Nothing is hidden under reduced motion or without IntersectionObserver.
+- **Motion.** Use the named tokens from `components/motion.ts`, never literal curves. `PfBlockElement` reveals its `revealTargets()` on scroll with the Web Animations API and the named tokens (`easing.outExpo`, `duration.slow`). Nothing is hidden under reduced motion or without IntersectionObserver.
 - **Boolean attributes default to off,** as in HTML (`modeless`, not `modal="false"`). React leaves out `false` on an element that hasn't loaded yet, so a default of on would win.
 - **Events about the element itself don't bubble** (`pf-close`), so a dialog nested in another can't close the outer one. Listeners check `event.target`.
 - **JSDoc** on every element: `@category`, `@description`, `@prop`, `@event`.
 - **Client-only.** Import from the browser (e.g. `import('../elements')` in an effect).
+- **The boundary.** Nothing in `components/` imports the app, a framework or `site/`; `yarn lint` fails if it does. Code both parts need goes in `components/`.
 
 ## Checks
 
-- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx tests/unit/pf-controls.test.tsx`: rendering, grounding, styles, reveal and button behaviour in happy-dom.
+- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx tests/unit/pf-controls.test.tsx tests/unit/pf-overlays.test.tsx`: rendering, grounding, styles, reveal and component behaviour in happy-dom.
 - `yarn size:elements`: builds `pf-elements.js` and fails above 30 KB gzip.
-- `/elements` in development: every Button variant, the form inputs, the editor controls, and the sample answer from `/a2ui` rendered by `<pf-page>`.
+- `/elements` in development: every Button variant, the form inputs, the editor controls, dialogs and toasts, and the sample answer from `/a2ui` rendered by `<pf-page>`.

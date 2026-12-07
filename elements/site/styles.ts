@@ -2,7 +2,7 @@
  * Styles for the pf-* elements (light DOM), installed into the document once by the first element
  * that connects, so the bundle is self-contained. Every value comes from the theme's CSS variables
  * (/tokens.css), with neutral fallbacks so the markup still reads without the theme.
- * @module elements/styles
+ * @module elements/site/styles
  */
 export const ELEMENT_STYLES = `
 pf-page,

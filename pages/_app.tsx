@@ -8,11 +8,20 @@ import Preloader from "../components/utils/preloader";
 import SvgFilters from "../components/base/svg-filters";
 import { SkipLinks } from "../components/utils/accessibility-helper";
 import type { ContentfulEntry } from "../lib/contentful/api";
+import { setSoundPlayer } from "../elements/components/sound";
+import { playSound } from "../lib/audio";
+import { isEnabled } from "../lib/flags";
 import "../styles/index.scss";
 import "../elements/components/pf-button.css";
 import "../elements/components/pf-field.css";
 import "../elements/components/pf-controls.css";
 import "../elements/components/pf-overlays.css";
+
+// The component library plays no sound by itself: the site supplies its audio files (and the
+// audio flag). The library checks the theme's --audio-enabled and --audio-volume first.
+if (typeof window !== "undefined" && isEnabled("audio")) {
+  setSoundPlayer((name, volume) => playSound(name, volume, true));
+}
 
 const PRELOAD_MAX_MS = 700;
 const VISITED_KEY = "visited";

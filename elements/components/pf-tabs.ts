@@ -1,4 +1,5 @@
-import { PfEnhancer, playThemeSound } from '../base';
+import { PfEnhancer } from './base';
+import { playThemeSound } from './sound';
 import { nextIndex } from './keys';
 
 /**

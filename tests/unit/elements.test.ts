@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import '../../elements';
 import type { PfPage } from '../../elements';
-import { highlightParts, reveal } from '../../elements/base';
+import { highlightParts, reveal } from '../../elements/site/base';
 import { sampleMessages } from '../../lib/a2ui/sample';
 import type { A2uiMessage, Issue } from '../../lib/a2ui/surface';
 import type { ArticleSummary } from '../../lib/blocks/types';

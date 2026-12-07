@@ -1,4 +1,4 @@
-import { PfEnhancer } from '../base';
+import { PfEnhancer } from './base';
 import { nextIndex } from './keys';
 
 /**
@@ -6,7 +6,7 @@ import { nextIndex } from './keys';
  * @description Enhances a server-rendered grid of radio buttons (a position picker): arrow keys
  * move the selection in two dimensions, Home and End go to the ends of the row (with Ctrl, of the
  * grid). The cells are buttons, so they work by click before any JavaScript. The selection dot
- * slides between cells in CSS (pf-grid-picker.css).
+ * slides between cells in CSS (pf-controls.css).
  * @slot - A `[role=radiogroup]` of `button[role=radio]` in row order, with `--cols` set.
  * @prop cols - Columns in the grid (default: the group's `--cols`, else 12).
  */

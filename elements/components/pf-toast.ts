@@ -1,4 +1,4 @@
-import { PfEnhancer, prefersReducedMotion } from '../base';
+import { PfEnhancer, prefersReducedMotion } from './base';
 
 /**
  * @category Overlays

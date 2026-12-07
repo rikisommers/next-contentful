@@ -32,6 +32,21 @@ export default defineConfig([
     },
   },
   {
+    // The component library depends only on lit, so it can move to its own package: no app code,
+    // no framework, nothing from elements/site. The app hands it what it needs (setSoundPlayer, CSS variables).
+    files: ['elements/components/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { regex: '^(?!lit(/|$)|\\./)', message: 'elements/components imports only lit and its own files (./).' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Command-line scripts print their results.
     files: ['.claude/skills/**/scripts/**', 'contentful/**'],
     rules: { 'no-console': 'off' },

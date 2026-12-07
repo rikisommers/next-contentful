@@ -1,4 +1,4 @@
-import { PfEnhancer } from '../base';
+import { PfEnhancer } from './base';
 import { rangeProgress } from './pf-slider-progress';
 
 export { rangeProgress };

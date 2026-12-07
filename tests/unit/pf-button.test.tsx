@@ -3,15 +3,18 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { render, screen } from '@testing-library/react';
 
-vi.mock('../../lib/audio', () => ({ playSound: vi.fn() }));
-import { playSound } from '../../lib/audio';
 import Button, { buttonClasses, ButtonType, ButtonSize } from '../../components/base/button/button';
 import { linkProps } from '../../components/utils/links';
 import '../../elements/components/pf-button';
+import { setSoundPlayer } from '../../elements/components/sound';
+
+// The library plays sounds only through the player the host registers.
+const playSound = vi.fn();
+setSoundPlayer(playSound);
 
 afterEach(() => {
   document.body.replaceChildren();
-  vi.mocked(playSound).mockClear();
+  playSound.mockClear();
 });
 
 describe('Button markup', () => {
@@ -42,20 +45,26 @@ describe('pf-button', () => {
 
   it('plays the theme sound from its CSS variables on click', () => {
     mount('<pf-button><button class="pf-button">Go</button></pf-button>').querySelector('button')!.click();
-    expect(playSound).toHaveBeenCalledWith('plink', '0.4', true);
+    expect(playSound).toHaveBeenCalledWith('plink', 0.4);
   });
 
   it('uses its own sound when given one', () => {
     mount('<pf-button sound="drip"><button class="pf-button">Go</button></pf-button>').querySelector('button')!.click();
-    expect(playSound).toHaveBeenCalledWith('drip', '0.4', true);
+    expect(playSound).toHaveBeenCalledWith('drip', 0.4);
   });
 
   it('stays silent without the theme, and for disabled controls', () => {
     mount('<pf-button><button class="pf-button">Go</button></pf-button>', '').querySelector('button')!.click();
-    expect(playSound).toHaveBeenCalledWith('click', 1, false);
-    vi.mocked(playSound).mockClear();
+    expect(playSound).not.toHaveBeenCalled();
     mount('<pf-button><a class="pf-button" aria-disabled="true">Go</a></pf-button>').querySelector('a')!.click();
     expect(playSound).not.toHaveBeenCalled();
+  });
+
+  it('stays silent when the host registers no player', () => {
+    setSoundPlayer(null);
+    mount('<pf-button><button class="pf-button">Go</button></pf-button>').querySelector('button')!.click();
+    expect(playSound).not.toHaveBeenCalled();
+    setSoundPlayer(playSound);
   });
 
   it('renders nothing of its own: the markup inside is untouched', async () => {

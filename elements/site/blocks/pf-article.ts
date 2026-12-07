@@ -1,8 +1,8 @@
 import { html, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { PfBlockElement } from '../base';
-import { blocksToDoc, toHtml } from '../../lib/article-content';
-import type { ArticleBlock } from '../../lib/blocks/types';
+import { blocksToDoc, toHtml } from '../../../lib/article-content';
+import type { ArticleBlock } from '../../../lib/blocks/types';
 
 /**
  * @category Blocks
