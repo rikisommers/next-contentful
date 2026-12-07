@@ -12,6 +12,8 @@ import PositionInput from "../components/base/form/position-input";
 import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
 import Modal, { ModalDirection, ModalPosition } from "../components/base/modal";
 import { useToast } from "../components/context/toastContext";
+import Ticker from "../components/base/ticker";
+import Popover from "../components/base/popover";
 import type { GetStaticProps } from "next";
 import Layout from "../components/layout";
 import ScrollContainer from "../components/utils/scroll-container";
@@ -164,6 +166,27 @@ function OverlaysSection() {
   );
 }
 
+/** The ticker (`<pf-ticker>`) and popovers (`<pf-popover>`) on every side. */
+function DisplaySection() {
+  const dot = <span className="block w-4 h-4 rounded-full bg-[var(--accent-pri)]" aria-hidden="true" />;
+  return (
+    <section aria-labelledby="display" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="display" className="text-2xl font-bold">Ticker and popover</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        The ticker scrolls in CSS and pauses on hover and focus; <code>&lt;pf-ticker&gt;</code> adds the pause button. Popovers are
+        native (<code>popover</code>, anchor positioning); <code>&lt;pf-popover hover&gt;</code> also opens them on hover.
+      </p>
+      <Ticker text="Let's make something great" className="text-4xl font-medium uppercase py-2 bg-[var(--surface1)]" speed={15} />
+      <div className="flex flex-wrap gap-10 items-center py-8">
+        <Popover label="Click me (right)" trigger={dot}>Opens on click, Enter or Space. Esc or a click outside closes it.</Popover>
+        <Popover label="Hover me (top)" trigger={dot} hover placement="top">Opens on hover too.</Popover>
+        <Popover label="Bottom" trigger={dot} placement="bottom">Below the button.</Popover>
+        <Popover label="Left" trigger={dot} hover placement="left">Left of the button; flips when there is no room.</Popover>
+      </div>
+    </section>
+  );
+}
+
 /**
  * The sample A2UI answer rendered by the Lit elements (`<pf-page>`), every Button variant (`<pf-button>`) and the form inputs, for comparing with the React
  * blocks at /a2ui. Development only: 404 when deployed.
@@ -212,6 +235,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <FormSection />
           <EditorControlsSection />
           <OverlaysSection />
+          <DisplaySection />
           <h2 className="mx-auto w-[min(65ch,calc(100%-4rem))] text-2xl font-bold">A2UI blocks</h2>
           <div ref={host} />
         </main>

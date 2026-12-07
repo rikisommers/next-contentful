@@ -1,7 +1,9 @@
 import React from "react";
 import ContentfulImage from "../image/contentful-image";
-import CtxMenu from "../base/ctx-menu";
+import Popover from "../base/popover";
 import type { HotspotImageBlock, BlockFields } from "../../lib/blocks/types";
+const dot = <span className="block w-4 h-4 rounded-full bg-[var(--accent-pri)] ring-2 ring-[var(--surface1)]" aria-hidden="true" />;
+
 export const BlockHotspotImg = ({ data }: { data?: BlockFields<HotspotImageBlock> | null }) => {
   return (
     <figure className="relative">
@@ -19,16 +21,13 @@ export const BlockHotspotImg = ({ data }: { data?: BlockFields<HotspotImageBlock
                     height: `${item.height}%`,
                   }}
                 >
-                  <CtxMenu
-                    menuContent={
-                    <div className="w-40 bg-red-400">
+                  {item.name ? (
+                    <Popover hover label={item.name} trigger={dot}>
                       {item.name}
-                      </div>
-                  }
-                    buttonContent={
-                      <div className="w-4 h-4 bg-orange-500 rounded-full"></div>
-                    }
-                  ></CtxMenu>
+                    </Popover>
+                  ) : (
+                    dot
+                  )}
                 </div>
               );
             })}
