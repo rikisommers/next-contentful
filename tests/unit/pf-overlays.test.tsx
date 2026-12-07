@@ -4,7 +4,8 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import '../../elements/components/pf-dialog';
 import '../../elements/components/pf-toast';
 import type { PfDialog } from '../../elements/components/pf-dialog';
-import Modal from '../../components/base/modal';
+import Dialog from '../../components/base/dialog/dialog';
+import SidePanel from '../../components/base/dialog/side-panel';
 import Toast from '../../components/base/toast/toast';
 import { ToastType } from '../../components/base/toast/toast-types';
 import { ToastProvider, useToast } from '../../components/context/toastContext';
@@ -18,49 +19,164 @@ const settle = () => act(async () => {
   await Promise.all([...document.querySelectorAll('pf-dialog, pf-toast')].map((el) => (el as PfDialog).updateComplete));
 });
 
-describe('Modal (pf-dialog)', () => {
-  function Harness({ modal = true }: { modal?: boolean }) {
+describe('Dialog (pf-dialog)', () => {
+  function Harness({ onClose }: { onClose?: (reason: string) => void }) {
     const [open, setOpen] = useState(false);
     return (
       <>
         <button onClick={() => setOpen(true)}>Open</button>
-        <Modal isOpen={open} onClose={() => setOpen(false)} modal={modal} ariaLabel="Save theme">
+        <Dialog
+          open={open}
+          onClose={(reason) => {
+            onClose?.(reason);
+            setOpen(false);
+          }}
+          title="Save theme"
+          subtitle="Name it"
+          footer={<button onClick={() => setOpen(false)}>Cancel</button>}
+        >
           <p>Body</p>
-        </Modal>
+        </Dialog>
       </>
     );
   }
 
-  it('opens the native dialog, named, and closes when asked with Esc', async () => {
+  it('renders ATUI\'s parts: header (title, subtitle, close), body, footer; named by its title', () => {
     render(<Harness />);
     const dialog = document.querySelector('dialog')!;
-    expect(dialog.open).toBe(false);
+    expect(dialog.className).toContain('pf-dialog--center');
+    expect(dialog.querySelector('.pf-dialog__header .pf-dialog__title')).toHaveTextContent('Save theme');
+    expect(dialog.querySelector('.pf-dialog__subtitle')).toHaveTextContent('Name it');
+    expect(dialog.querySelector('.pf-dialog__footer')).toHaveTextContent('Cancel');
+    const title = dialog.querySelector('.pf-dialog__title')!;
+    expect(dialog.getAttribute('aria-labelledby')).toBe(title.id);
+  });
+
+  it('opens modally and closes on Esc, telling the owner why', async () => {
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} />);
+    const dialog = document.querySelector('dialog')!;
     fireEvent.click(screen.getByText('Open'));
     await settle();
     expect(dialog.open).toBe(true);
-    expect(dialog).toHaveAttribute('aria-label', 'Save theme');
-    // Esc on a modal fires cancel; pf-dialog turns it into pf-close and the owner closes it.
     const cancel = new Event('cancel', { cancelable: true });
     dialog.dispatchEvent(cancel);
     expect(cancel.defaultPrevented).toBe(true);
     await settle();
     expect(dialog.open).toBe(false);
+    expect(onClose).toHaveBeenCalledWith('escape');
   });
 
-  it('closes a non-modal panel with Esc from inside it, and with the close button', async () => {
-    render(<Harness modal={false} />);
+  it('closes from the header button with reason "button"', async () => {
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} />);
     fireEvent.click(screen.getByText('Open'));
     await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Close', hidden: true }));
+    await settle();
+    expect(document.querySelector('dialog')!.open).toBe(false);
+    expect(onClose).toHaveBeenCalledWith('button');
+  });
+
+  it('is an alertdialog when asked, and ignores Esc when persistent', async () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog open onClose={onClose} role="alertdialog" persistent title="Delete theme">
+        <p>Sure?</p>
+      </Dialog>
+    );
+    await settle();
     const dialog = document.querySelector('dialog')!;
+    expect(dialog).toHaveAttribute('role', 'alertdialog');
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await settle();
+    expect(onClose).not.toHaveBeenCalled();
     expect(dialog.open).toBe(true);
+  });
+});
+
+describe('SidePanel (pf-dialog)', () => {
+  it('is a modeless panel at the chosen edge and size, closed by Esc from inside', async () => {
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <SidePanel open={open} onClose={() => setOpen(false)} side="left" size="md" title="Filters">
+          <p>Body</p>
+        </SidePanel>
+      );
+    }
+    render(<Harness />);
+    await settle();
+    const host = document.querySelector('pf-dialog')!;
+    const dialog = host.querySelector('dialog')!;
+    expect((host as PfDialog).modeless).toBe(true);
+    expect(dialog.className).toContain('pf-dialog--panel-left');
+    expect(dialog.className).toContain('pf-dialog--md');
     fireEvent.keyDown(screen.getByText('Body'), { key: 'Escape' });
     await settle();
     expect(dialog.open).toBe(false);
-    fireEvent.click(screen.getByText('Open'));
+  });
+
+  it('is modal with a backdrop, and pushes the page aside while open', async () => {
+    const { rerender } = render(<SidePanel open backdrop push size="sm" onClose={() => {}} ariaLabel="Editor" />);
     await settle();
-    fireEvent.click(screen.getByRole('button', { name: 'Close dialog', hidden: true }));
-    await settle();
-    expect(dialog.open).toBe(false);
+    expect((document.querySelector('pf-dialog') as PfDialog).modeless).toBe(false);
+    expect(document.querySelector('dialog')).toHaveAttribute('aria-label', 'Editor');
+    expect(document.body.classList.contains('pf-pushed-right')).toBe(true);
+    expect(document.body.style.getPropertyValue('--pf-push-width')).toBe('400px');
+    rerender(<SidePanel open={false} backdrop push size="sm" onClose={() => {}} ariaLabel="Editor" />);
+    expect(document.body.classList.contains('pf-pushed-right')).toBe(false);
+  });
+});
+
+describe('pf-dialog without a framework', () => {
+  const mount = () => {
+    document.body.innerHTML = `
+      <button data-dialog="plain">Open</button>
+      <pf-dialog id="plain">
+        <dialog class="pf-dialog"><button data-close>Close</button><p>Body</p></dialog>
+      </pf-dialog>`;
+    return document.querySelector('pf-dialog') as PfDialog;
+  };
+
+  it('opens from a data-dialog trigger and closes itself, firing pf-close then pf-toggle', async () => {
+    const el = mount();
+    const events: string[] = [];
+    el.addEventListener('pf-close', (e) => events.push(`close:${(e as CustomEvent).detail.reason}`));
+    el.addEventListener('pf-toggle', (e) => events.push(`toggle:${(e as CustomEvent).detail.open}`));
+    (document.querySelector('[data-dialog]') as HTMLElement).click();
+    await el.updateComplete;
+    expect(el.dialog!.open).toBe(true);
+    expect(el.hasAttribute('open')).toBe(true);
+    (el.querySelector('[data-close]') as HTMLElement).click();
+    await el.updateComplete;
+    expect(el.dialog!.open).toBe(false);
+    expect(events).toEqual(['toggle:true', 'close:button', 'toggle:false']);
+  });
+
+  it('has ATUI\'s methods: show, close, toggle', async () => {
+    const el = mount();
+    el.show();
+    await el.updateComplete;
+    expect(el.dialog!.open).toBe(true);
+    el.toggle();
+    await el.updateComplete;
+    expect(el.dialog!.open).toBe(false);
+    el.toggle();
+    await el.updateComplete;
+    el.close();
+    await el.updateComplete;
+    expect(el.open).toBe(false);
+  });
+
+  it('keeps open in step when a form closes the dialog natively', async () => {
+    const el = mount();
+    el.show();
+    await el.updateComplete;
+    el.dialog!.close();
+    el.dialog!.dispatchEvent(new Event('close'));
+    await el.updateComplete;
+    expect(el.open).toBe(false);
   });
 });
 
@@ -123,11 +239,11 @@ describe('nested dialogs', () => {
       const [panel, setPanel] = useState(true);
       const [inner, setInner] = useState(true);
       return (
-        <Modal isOpen={panel} onClose={() => setPanel(false)} modal={false} ariaLabel="Panel" bodyClass="">
-          <Modal isOpen={inner} onClose={() => setInner(false)} ariaLabel="Inner" bodyClass="">
+        <SidePanel open={panel} onClose={() => setPanel(false)} ariaLabel="Panel">
+          <Dialog open={inner} onClose={() => setInner(false)} ariaLabel="Inner">
             <input aria-label="Name" />
-          </Modal>
-        </Modal>
+          </Dialog>
+        </SidePanel>
       );
     }
     render(<Harness />);

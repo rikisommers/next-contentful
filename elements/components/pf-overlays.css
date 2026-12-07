@@ -128,6 +128,168 @@ pf-toast {
   }
 }
 
+/*
+ * Dialog parts (ATUI at-dialog / at-side-panel slots): a header with title, subtitle, actions and a
+ * close button; the body; a footer. Header and footer stay in view while the body scrolls.
+ */
+.pf-dialog:has(> .pf-dialog__header),
+.pf-dialog:has(> .pf-dialog__footer) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.pf-dialog:has(> .pf-dialog__header):not([open]),
+.pf-dialog:has(> .pf-dialog__footer):not([open]) {
+  display: none;
+}
+
+.pf-dialog__header,
+.pf-dialog__footer {
+  align-items: center;
+  background: var(--surface1, Canvas);
+  display: flex;
+  flex: none;
+  gap: 0.75rem;
+  padding: 1rem;
+  position: sticky;
+  z-index: 1;
+}
+.pf-dialog__header {
+  border-bottom: 1px solid var(--surface3, #ddd);
+  top: 0;
+}
+.pf-dialog__footer {
+  border-top: 1px solid var(--surface3, #ddd);
+  bottom: 0;
+  justify-content: flex-end;
+}
+
+.pf-dialog__titles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.pf-dialog__title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+.pf-dialog__subtitle {
+  color: var(--subtext-color, inherit);
+  font-size: 0.875rem;
+  margin: 0;
+}
+.pf-dialog__actions {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pf-dialog__close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0.375rem;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  height: 2rem;
+  justify-content: center;
+  padding: 0;
+  width: 2rem;
+}
+.pf-dialog__close:hover {
+  background: var(--surface2, rgb(0 0 0 / 0.06));
+}
+.pf-dialog__close:focus-visible {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: 2px;
+}
+.pf-dialog__close svg {
+  height: 1rem;
+  width: 1rem;
+}
+
+.pf-dialog:has(> .pf-dialog__header) > .pf-dialog__body,
+.pf-dialog:has(> .pf-dialog__footer) > .pf-dialog__body {
+  flex: 1 1 auto;
+  /* The body scrolls between the header and footer, so the scrollbar stays below the header. */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+}
+.pf-dialog--flush > .pf-dialog__body {
+  padding: 0 !important;
+}
+
+/* A centred dialog with parts: a card of its own (sizes as for panels; sm by default). */
+.pf-dialog--center:has(> .pf-dialog__header) {
+  max-height: min(90dvh, 48rem);
+  overflow: auto;
+  padding: 0;
+  width: min(var(--pf-dialog-width, 400px), calc(100vw - 2rem));
+}
+
+/* Side panel (at-side-panel): full height at one edge, slides in from it. */
+.pf-dialog--panel {
+  background: var(--surface1, Canvas);
+  color: var(--text-color, inherit);
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: auto;
+  top: 0;
+  width: min(var(--pf-dialog-width, 320px), 100vw);
+}
+.pf-dialog--panel-right {
+  right: 0;
+}
+.pf-dialog--panel-left {
+  --pf-dialog-from: translateX(-100%);
+  left: 0;
+}
+/* Inside its nearest positioned ancestor instead of the viewport (opened modeless). */
+.pf-dialog--contained {
+  height: 100%;
+  max-height: 100%;
+  position: absolute;
+}
+
+/* ATUI's panel widths. */
+.pf-dialog--xs {
+  --pf-dialog-width: 320px;
+}
+.pf-dialog--sm {
+  --pf-dialog-width: 400px;
+}
+.pf-dialog--md {
+  --pf-dialog-width: 500px;
+}
+.pf-dialog--lg {
+  --pf-dialog-width: 600px;
+}
+.pf-dialog--xl {
+  --pf-dialog-width: 700px;
+}
+
+/* Push: the page makes room beside an open panel instead of being covered (set by SidePanel). */
+body.pf-pushed-right {
+  margin-right: var(--pf-push-width);
+}
+body.pf-pushed-left {
+  margin-left: var(--pf-push-width);
+}
+@media (max-width: 40rem) {
+  /* No room to push on a phone: the panel covers the page. */
+  body.pf-pushed-right,
+  body.pf-pushed-left {
+    margin: 0;
+  }
+}
+
 /* Toasts: a stack per corner, and each notification */
 .pf-toasts {
   display: flex;
