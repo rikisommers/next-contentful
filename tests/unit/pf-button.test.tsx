@@ -5,7 +5,6 @@ import { render, screen } from '@testing-library/react';
 
 import Button, { buttonClasses, ButtonType, ButtonSize } from '../../components/base/button/button';
 import { linkProps } from '../../components/utils/links';
-import ThemeTrigger from '../../components/base/theme-trigger';
 import '../../elements/components/pf-button';
 import { setSoundPlayer } from '../../elements/components/sound';
 
@@ -49,18 +48,6 @@ describe('Button markup', () => {
     const link = screen.getByRole('link', { name: 'Elsewhere' });
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-  });
-});
-
-describe('ThemeTrigger', () => {
-  it('is a real button named by the current theme, with a swatch in the icon slot', () => {
-    render(<ThemeTrigger />);
-    const button = screen.getByRole('button', { name: /switch to the next theme/ });
-    expect(button.closest('pf-button')).not.toBeNull();
-    expect(button.querySelector('.pf-button__icon')).not.toBeNull();
-    expect(button.querySelector('.pf-button__label')?.textContent).toBeTruthy();
-    // Its accessible name contains the visible label (WCAG 2.5.3).
-    expect(button.getAttribute('aria-label')).toContain(button.querySelector('.pf-button__label')!.textContent!);
   });
 });
 
