@@ -4,7 +4,7 @@ Web components in two parts, kept apart so the first can become its own package:
 
 | Folder | What | May import |
 |---|---|---|
-| `components/` | **The component library.** Elements that enhance server-rendered markup (`pf-button`, `pf-slider`, `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`, `pf-ticker`, `pf-popover`, `pf-tile`), their CSS, helpers and the motion tokens. Contract (markup, attributes, events, CSS variables): [`components/README.md`](components/README.md). | `lit` and its own files only (ESLint `no-restricted-imports`) |
+| `components/` | **The component library.** Elements that enhance server-rendered markup (`pf-button`, `pf-slider`, `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-sidebar`), their CSS, helpers and the motion tokens. Contract (markup, attributes, events, CSS variables): [`components/README.md`](components/README.md). | `lit` and its own files only (ESLint `no-restricted-imports`) |
 | `site/` | **The site's block elements.** `pf-page` and the A2UI catalog blocks (`pf-hero`, `pf-article`...), rendered with Lit templates from the site's plain block data and grounding. | The library, and the app's `lib/` |
 
 The app depends on the library, never the other way round. What the library needs from the app it is handed: theme settings as CSS variables, and sounds through `setSoundPlayer()` (registered in `pages/_app.tsx` with `lib/audio`). The JSX types for the tags are the app's (`types/pf-elements.d.ts`). The motion tokens live in the library (`components/motion.ts`); `lib/tokens/motion.ts` re-exports them for the app.
@@ -67,6 +67,7 @@ Base components used on the site's pages enhance HTML that React renders on the 
 | `pf-ticker` | `components/base/ticker.tsx` (the footer) | The pause button (WCAG 2.2.2); pauses while off screen. The scrolling, hover pause and reduced motion are CSS |
 | `pf-tile` | `components/tile/tile-reveal.tsx` (the reone, monks and list-img tiles) | Marks a tile `in-view` once, for its CSS entrance (the image settles from a zoom). Every tile's hover effects are CSS (`components/tile/tile-motion.ts`) |
 | `pf-popover` | `components/base/popover.tsx` (hotspot images) | Opening on hover for mouse and pen; placement where CSS anchor positioning is missing. Opening, closing and placement are native |
+| `pf-sidebar` | `components/base/sidebar/` (`Sidebar`, `SidebarTrigger`, `SidebarMenu`, `SidebarItem`, `SidebarSubmenu`; the `/elements` demo) | Toggles from its own and remote triggers (keeping `aria-expanded`), closes and restores submenus, places icon-rail flyouts, the backdrop and inert page when it lies over the page, and drag or keyboard resizing remembered in localStorage. Layout, the rail and off-canvas states are CSS |
 
 Groups of controls have one Tab stop (the selected one) and move with the arrow keys (`components/keys.ts`). Their styles are in `components/pf-controls.css`. An element that reports values fires a `pf-*` event; the React wrapper listens with a ref.
 

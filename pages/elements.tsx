@@ -12,6 +12,9 @@ import PositionInput from "../components/base/form/position-input";
 import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
 import Dialog from "../components/base/dialog/dialog";
 import SidePanel from "../components/base/dialog/side-panel";
+import Sidebar from "../components/base/sidebar/sidebar";
+import SidebarTrigger from "../components/base/sidebar/sidebar-trigger";
+import { SidebarItem, SidebarMenu, SidebarSubmenu } from "../components/base/sidebar/sidebar-menu";
 import { useToast } from "../components/context/toastContext";
 import Ticker from "../components/base/ticker";
 import Popover from "../components/base/popover";
@@ -235,6 +238,95 @@ function DisplaySection() {
   );
 }
 
+/** Small line icons for the sidebar demo. */
+const icon = (d: string) => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);
+const ICONS = {
+  home: icon("M3 9l7-6 7 6v8H3zM8 17v-5h4v5"),
+  inbox: icon("M3 11l2-7h10l2 7v5H3zM3 11h4l1 2h4l1-2h4"),
+  folder: icon("M2.5 5.5h5l2 2h8v8h-15z"),
+  chart: icon("M3 17h14M6 14V9M10 14V5M14 14v-3"),
+  settings: icon("M10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"),
+};
+
+/** Sidebars (`<pf-sidebar>`): an icon rail that resizes, with a second sidebar over the page inside it. */
+function SidebarSection() {
+  const [width, setWidth] = useState<number | null>(null);
+  return (
+    <section aria-labelledby="sidebar" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="sidebar" className="text-2xl font-bold">Sidebar</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Collapses to an icon rail (submenus open as flyouts there), drags or arrow-keys to resize (remembered), and nests: the
+        details panel is a second sidebar over the page, with a backdrop. Below 40rem the menu lies over the page too.
+      </p>
+      <div className="overflow-auto h-[28rem] rounded-xl border border-[var(--surface2)]">
+        <Sidebar
+          id="demo-sidebar"
+          label="Workspace"
+          title="Workspace"
+          resizable
+          storageKey="pf-demo-sidebar"
+          onResize={setWidth}
+          style={{ "--pf-sidebar-height": "28rem", minHeight: "100%" } as React.CSSProperties}
+          nav={
+            <>
+              <SidebarMenu>
+                <SidebarItem href="/elements#sidebar" icon={ICONS.home} label="Overview" active />
+                <SidebarItem href="/elements#sidebar" icon={ICONS.inbox} label="Inbox" badge={3} />
+                <SidebarSubmenu icon={ICONS.folder} label="Projects" defaultOpen>
+                  <SidebarItem href="/elements#sidebar" label="Design tokens" />
+                  <SidebarItem href="/elements#sidebar" label="Component library" />
+                  <SidebarSubmenu label="Archive">
+                    <SidebarItem href="/elements#sidebar" label="2025" />
+                  </SidebarSubmenu>
+                </SidebarSubmenu>
+              </SidebarMenu>
+              <SidebarMenu label="Insights">
+                <SidebarItem href="/elements#sidebar" icon={ICONS.chart} label="Reports" />
+                <SidebarItem label="Analytics (button)" />
+              </SidebarMenu>
+            </>
+          }
+          footer={
+            <SidebarMenu>
+              <SidebarItem href="/elements#sidebar" icon={ICONS.settings} label="Settings" />
+            </SidebarMenu>
+          }
+        >
+          <Sidebar
+            id="demo-details"
+            label="Details"
+            title="Details"
+            side="right"
+            mode="over"
+            collapsible="offcanvas"
+            backdrop
+            defaultOpen={false}
+            size="xs"
+            style={{ "--pf-sidebar-height": "28rem", minHeight: "28rem" } as React.CSSProperties}
+            nav={<p className="p-2 text-sm">Over the page with a backdrop: Esc, a click outside or the toggle closes it.</p>}
+          >
+            <div className="flex flex-col gap-3 p-6">
+              <p className="text-sm">The page. The menu pushes it aside; the details panel lies over it.</p>
+              <p className="text-sm">Width: {width === null ? "not resized" : `${width}px`}</p>
+              <div className="flex gap-2 items-center">
+                <SidebarTrigger target="demo-details" label="Details" side="right" />
+                <span className="text-sm">Toggles the details from outside (<code>data-sidebar</code>)</span>
+              </div>
+              <div className="flex gap-2 items-center">
+                <button type="button" className="pf-button pf-button--default" data-sidebar="demo-sidebar">Toggle menu</button>
+              </div>
+            </div>
+          </Sidebar>
+        </Sidebar>
+      </div>
+    </section>
+  );
+}
+
 /** Grid tiles by theme card layout (`cardLayout`), then the list tiles. */
 const GRID_TILES: [string, React.ComponentType<PostTileProps>][] = [
   ["reone", PostTileReone], ["monks", PostTileMonks], ["formal", PostTileCs], ["funky", PostTileFunky],
@@ -319,6 +411,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <EditorControlsSection />
           <OverlaysSection />
           <DisplaySection />
+          <SidebarSection />
           <TilesSection articles={articles} />
           <h2 className="mx-auto w-[min(65ch,calc(100%-4rem))] text-2xl font-bold">A2UI blocks</h2>
           <div ref={host} />

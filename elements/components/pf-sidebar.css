@@ -1,0 +1,430 @@
+/*
+ * pf-sidebar: a collapsible sidebar beside the page (ATUI's at-sidebar family). Works before
+ * JavaScript: `open`, `side`, `mode` and `collapsible` are attributes on the host, rendered by the
+ * server. The element adds the toggles, flyouts, backdrop and resizing. Contract: README.md.
+ *
+ *   --pf-sidebar-width    the open width (size classes set it; resizing sets it inline)
+ *   --pf-sidebar-rail     the collapsed icon rail (3.5rem)
+ *   --pf-sidebar-top      offset from the top of the viewport for the sticky panel (0)
+ *   --pf-sidebar-height   the panel's height (the viewport below --pf-sidebar-top)
+ *   --pf-sidebar-current  the width it has now; --pf-sidebar-flow  the room it keeps in the page
+ */
+
+pf-sidebar {
+  --pf-sidebar-rail: 3.5rem;
+  display: flex;
+  position: relative;
+  align-items: flex-start;
+}
+pf-sidebar[side="right"] {
+  flex-direction: row-reverse;
+}
+
+/* ── The panel ─────────────────────────────────────────────────────────── */
+
+/* The default width, at no specificity so the size classes and an inline width win. */
+:where(pf-sidebar > .pf-sidebar) {
+  --pf-sidebar-width: 16rem;
+}
+pf-sidebar > .pf-sidebar {
+  --pf-sidebar-current: var(--pf-sidebar-width);
+  /* The room kept in the page when it lies over it: the icon rail, or nothing. */
+  --pf-sidebar-flow: var(--pf-sidebar-rail);
+  position: sticky;
+  top: var(--pf-sidebar-top, 0);
+  z-index: 20;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--pf-sidebar-current);
+  height: var(--pf-sidebar-height, calc(100dvh - var(--pf-sidebar-top, 0px)));
+  background: var(--surface1, Canvas);
+  color: var(--text-color, CanvasText);
+  border-right: 1px solid var(--surface2, rgb(0 0 0 / 0.1));
+  transition:
+    width var(--duration-base, 0.3s) var(--ease-out-cubic, ease),
+    margin var(--duration-base, 0.3s) var(--ease-out-cubic, ease),
+    visibility 0s;
+}
+pf-sidebar[side="right"] > .pf-sidebar {
+  border-right: 0;
+  border-left: 1px solid var(--surface2, rgb(0 0 0 / 0.1));
+}
+pf-sidebar[collapsible="offcanvas"] > .pf-sidebar,
+pf-sidebar[collapsible="none"] > .pf-sidebar {
+  --pf-sidebar-flow: 0px;
+}
+
+/* Sizes (ATUI's menu and panel widths). */
+.pf-sidebar--xs { --pf-sidebar-width: 320px; }
+.pf-sidebar--sm { --pf-sidebar-width: 400px; }
+.pf-sidebar--md { --pf-sidebar-width: 500px; }
+.pf-sidebar--lg { --pf-sidebar-width: 600px; }
+.pf-sidebar--xl { --pf-sidebar-width: 700px; }
+
+/* Collapsed: an icon rail, or off canvas (gone, and nothing inside can take focus). */
+pf-sidebar:not([open]) > .pf-sidebar {
+  overflow: clip;
+}
+pf-sidebar:not([open], [collapsible="offcanvas"], [collapsible="none"]) > .pf-sidebar {
+  --pf-sidebar-current: var(--pf-sidebar-rail);
+}
+pf-sidebar[collapsible="offcanvas"]:not([open]) > .pf-sidebar {
+  --pf-sidebar-current: 0px;
+  visibility: hidden;
+  border-width: 0;
+  transition-property: width, margin, visibility;
+  transition-delay: 0s, 0s, var(--duration-base, 0.3s);
+}
+
+/* Over the page: a negative margin gives the page back the room the panel takes beyond its flow. */
+pf-sidebar[mode="over"] > .pf-sidebar {
+  margin-right: calc(var(--pf-sidebar-flow) - var(--pf-sidebar-current));
+}
+pf-sidebar[mode="over"][side="right"] > .pf-sidebar {
+  margin-right: 0;
+  margin-left: calc(var(--pf-sidebar-flow) - var(--pf-sidebar-current));
+}
+
+/* Below 40rem a pushing sidebar lies over the page too (the element adds the backdrop). Before
+   the element loads, it is hidden rather than covering the page. */
+@media (max-width: 40rem) {
+  pf-sidebar:not([mode="over"]) > .pf-sidebar {
+    margin-right: calc(var(--pf-sidebar-flow) - var(--pf-sidebar-current));
+  }
+  pf-sidebar:not([mode="over"])[side="right"] > .pf-sidebar {
+    margin-right: 0;
+    margin-left: calc(var(--pf-sidebar-flow) - var(--pf-sidebar-current));
+  }
+  pf-sidebar:not(:defined, [mode="over"]) > .pf-sidebar {
+    display: none;
+  }
+}
+
+pf-sidebar > .pf-sidebar__inset {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+pf-sidebar > .pf-sidebar__backdrop {
+  display: none;
+}
+pf-sidebar[data-modal] > .pf-sidebar__backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: rgb(0 0 0 / 0.35);
+  opacity: 1;
+  transition: opacity var(--duration-base, 0.3s) var(--ease-out-cubic, ease);
+}
+@starting-style {
+  pf-sidebar[data-modal] > .pf-sidebar__backdrop {
+    opacity: 0;
+  }
+}
+
+/* ── Header, content, footer ───────────────────────────────────────────── */
+
+.pf-sidebar__header,
+.pf-sidebar__content,
+.pf-sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0.5rem;
+}
+.pf-sidebar__header:empty,
+.pf-sidebar__footer:empty {
+  display: none;
+}
+.pf-sidebar__header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+}
+.pf-sidebar__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pf-sidebar__title {
+  overflow: hidden;
+  padding-inline: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+pf-sidebar:not([open]) > .pf-sidebar > .pf-sidebar__header {
+  justify-content: center;
+}
+pf-sidebar:not([open]) > .pf-sidebar > .pf-sidebar__header > .pf-sidebar__title {
+  display: none;
+}
+
+/* The toggle: its icon points the way it will move the sidebar. */
+.pf-sidebar__trigger {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.pf-sidebar__trigger:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.pf-sidebar__trigger:focus-visible {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: -2px;
+}
+.pf-sidebar__trigger svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: scale var(--duration-fast, 0.15s);
+}
+.pf-sidebar__trigger[aria-expanded="false"] svg,
+.pf-sidebar__trigger[data-side="right"]:not([aria-expanded="false"]) svg {
+  scale: -1 1;
+}
+.pf-sidebar__trigger[data-side="right"][aria-expanded="false"] svg {
+  scale: 1 1;
+}
+
+/* ── Menus ─────────────────────────────────────────────────────────────── */
+
+.pf-sidebar__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-sidebar__group-label {
+  padding: 0.75rem 0.5rem 0.25rem;
+  color: var(--subtext-color, inherit);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.pf-sidebar__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.375rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+}
+.pf-sidebar__item::-webkit-details-marker {
+  display: none;
+}
+.pf-sidebar__item:hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.pf-sidebar__item:focus-visible {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: -2px;
+}
+.pf-sidebar__item:is([aria-current]:not([aria-current="false"]), [data-active]) {
+  background: color-mix(in srgb, var(--accent-pri, currentColor) 20%, transparent);
+  font-weight: 600;
+}
+.pf-sidebar__icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.pf-sidebar__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.pf-sidebar__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf-sidebar__badge {
+  flex: none;
+  min-width: 1.25rem;
+  padding: 0 0.375rem;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--accent-pri, currentColor);
+  color: var(--text-color-inv, #fff);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.pf-sidebar__chevron {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  transition: rotate var(--duration-fast, 0.15s);
+}
+.pf-sidebar__submenu[open] > .pf-sidebar__item .pf-sidebar__chevron {
+  rotate: 180deg;
+}
+/* A submenu's own items line up with its label. */
+.pf-sidebar__submenu > .pf-sidebar__menu {
+  margin-block: 2px 0.5rem;
+  padding-inline-start: 2rem;
+}
+
+/* ── The icon rail ─────────────────────────────────────────────────────── */
+
+/* Top-level labels, badges and chevrons hide (labels stay readable by assistive technology). */
+pf-sidebar:not([open], [collapsible="offcanvas"], [collapsible="none"]) > .pf-sidebar
+  > :is(.pf-sidebar__header, .pf-sidebar__content, .pf-sidebar__footer) > .pf-sidebar__menu > li
+  > :is(.pf-sidebar__item, .pf-sidebar__submenu > .pf-sidebar__item) {
+  justify-content: center;
+  gap: 0;
+}
+pf-sidebar:not([open], [collapsible="offcanvas"], [collapsible="none"]) > .pf-sidebar
+  > :is(.pf-sidebar__header, .pf-sidebar__content, .pf-sidebar__footer) > .pf-sidebar__menu > li
+  > :is(.pf-sidebar__item, .pf-sidebar__submenu > .pf-sidebar__item) > .pf-sidebar__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+pf-sidebar:not([open], [collapsible="offcanvas"], [collapsible="none"]) > .pf-sidebar
+  > :is(.pf-sidebar__header, .pf-sidebar__content, .pf-sidebar__footer) > .pf-sidebar__menu > li
+  > :is(.pf-sidebar__item, .pf-sidebar__submenu > .pf-sidebar__item) > .pf-sidebar__chevron,
+pf-sidebar:not([open], [collapsible="offcanvas"], [collapsible="none"]) > .pf-sidebar .pf-sidebar__group-label {
+  display: none;
+}
+/* The badge becomes a dot on the icon. */
+pf-sidebar:not([open], [collapsible="offcanvas"], [collapsible="none"]) > .pf-sidebar
+  > :is(.pf-sidebar__header, .pf-sidebar__content, .pf-sidebar__footer) > .pf-sidebar__menu > li
+  > :is(.pf-sidebar__item, .pf-sidebar__submenu > .pf-sidebar__item) > .pf-sidebar__badge {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  min-width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+}
+/* An item without an icon shows its first letter. */
+pf-sidebar:not([open], [collapsible="offcanvas"], [collapsible="none"]) > .pf-sidebar
+  > :is(.pf-sidebar__header, .pf-sidebar__content, .pf-sidebar__footer) > .pf-sidebar__menu > li
+  > :is(.pf-sidebar__item, .pf-sidebar__submenu > .pf-sidebar__item):not(:has(> .pf-sidebar__icon))::before {
+  content: attr(data-initial);
+  display: inline-grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  font-weight: 600;
+}
+
+/* On the rail an open submenu is a flyout beside it (the element places it). */
+pf-sidebar:not([open], [collapsible="offcanvas"], [collapsible="none"]) .pf-sidebar__submenu[open] > .pf-sidebar__menu {
+  position: fixed;
+  top: var(--pf-flyout-top, 0);
+  left: var(--pf-flyout-inline, var(--pf-sidebar-rail));
+  z-index: 30;
+  box-sizing: border-box;
+  min-width: 12rem;
+  max-height: calc(100dvh - var(--pf-flyout-top, 0px) - 0.5rem);
+  margin: 0 0 0 0.375rem;
+  padding: 0.375rem;
+  overflow-y: auto;
+  border: 1px solid var(--surface2, rgb(0 0 0 / 0.1));
+  border-radius: 0.75rem;
+  background: var(--surface1, Canvas);
+  color: var(--text-color, CanvasText);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+pf-sidebar[side="right"]:not([open], [collapsible="offcanvas"], [collapsible="none"]) .pf-sidebar__submenu[open] > .pf-sidebar__menu {
+  left: auto;
+  right: var(--pf-flyout-inline, var(--pf-sidebar-rail));
+  margin: 0 0.375rem 0 0;
+}
+
+/* ── Resizing ──────────────────────────────────────────────────────────── */
+
+/* The handle straddles the inner edge, wider than the border so it is easy to grab. */
+.pf-sidebar__resize {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  z-index: 1;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.pf-sidebar__resize[hidden] {
+  display: none;
+}
+pf-sidebar[side="right"] > .pf-sidebar > .pf-sidebar__resize {
+  right: auto;
+  left: -5px;
+}
+.pf-sidebar__resize:is(:hover, :focus-visible, [data-dragging])::after {
+  content: "";
+  position: absolute;
+  inset: 0 3px;
+  border-radius: 2px;
+  background: var(--accent-pri, currentColor);
+}
+.pf-sidebar__resize:focus-visible {
+  outline: none;
+}
+pf-sidebar[data-resizing] {
+  cursor: col-resize;
+  user-select: none;
+}
+pf-sidebar[data-resizing] > .pf-sidebar {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  pf-sidebar > .pf-sidebar,
+  pf-sidebar > .pf-sidebar__backdrop,
+  .pf-sidebar__trigger svg,
+  .pf-sidebar__chevron {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* An open submenu shows its active child instead; collapsed (or on the rail) the summary shows it. */
+.pf-sidebar__submenu[open] > .pf-sidebar__item[data-active] {
+  background: none;
+}
+pf-sidebar:not([open]) .pf-sidebar__submenu > .pf-sidebar__item[data-active] {
+  background: color-mix(in srgb, var(--accent-pri, currentColor) 20%, transparent);
+}

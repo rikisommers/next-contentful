@@ -15,6 +15,17 @@ declare module 'react' {
       'pf-toast': ElementProps<{ timeout?: number }>;
       'pf-ticker': ElementProps<{ paused?: boolean }>;
       'pf-tile': ElementProps<{ threshold?: number }>;
+      'pf-sidebar': ElementProps<{
+        open?: boolean;
+        side?: 'left' | 'right';
+        mode?: 'push' | 'over';
+        collapsible?: 'icon' | 'offcanvas' | 'none';
+        backdrop?: boolean;
+        resizable?: boolean;
+        'min-width'?: string;
+        'max-width'?: string;
+        'storage-key'?: string;
+      }>;
       'pf-popover': ElementProps<{ hover?: boolean; placement?: 'top' | 'right' | 'bottom' | 'left' }>;
     }
   }

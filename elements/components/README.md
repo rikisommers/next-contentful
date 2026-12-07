@@ -296,6 +296,67 @@ Marks a tile once it has scrolled into view, so CSS can play its entrance. Every
 | Events | None |
 | Reads | `--ease-out-expo`, `--ease-out-cubic`, `--duration-slow` |
 
+### `pf-sidebar`
+
+A collapsible sidebar beside the page (ATUI's `at-sidebar` family). The server renders its first state; before JavaScript it is already laid out, open or collapsed. The element adds the toggles, the icon rail's flyouts, the backdrop and resizing. Menus are plain lists of links (`aria-current="page"` on the current one), not ARIA menus; submenus are `<details>`.
+
+```html
+<pf-sidebar id="docs" open side="left" mode="push" collapsible="icon" resizable storage-key="docs-width">
+  <nav class="pf-sidebar" id="docs-panel" aria-label="Docs">
+    <div class="pf-sidebar__header">
+      <span class="pf-sidebar__title">Docs</span>
+      <button class="pf-sidebar__trigger" data-sidebar-toggle aria-label="Docs">…</button>
+    </div>
+    <div class="pf-sidebar__content">
+      <div class="pf-sidebar__group-label" id="g1">Guides</div>
+      <ul class="pf-sidebar__menu" aria-labelledby="g1">
+        <li><a class="pf-sidebar__item" href="/start" aria-current="page" data-initial="S">
+          <span class="pf-sidebar__icon" aria-hidden="true">…</span>
+          <span class="pf-sidebar__label">Start</span>
+          <span class="pf-sidebar__badge">3</span>
+        </a></li>
+        <li><details class="pf-sidebar__submenu" open>
+          <summary class="pf-sidebar__item" data-initial="T">…<span class="pf-sidebar__label">Tokens</span><svg class="pf-sidebar__chevron">…</svg></summary>
+          <ul class="pf-sidebar__menu">…</ul>
+        </details></li>
+      </ul>
+    </div>
+    <div class="pf-sidebar__footer">…</div>
+    <div class="pf-sidebar__resize" role="separator" aria-orientation="vertical" aria-label="Resize docs" tabindex="0"></div>
+  </nav>
+  <div class="pf-sidebar__backdrop" aria-hidden="true"></div>
+  <div class="pf-sidebar__inset">The page</div>
+</pf-sidebar>
+
+<button data-sidebar="docs" aria-label="Docs">…</button>
+```
+
+| | |
+|---|---|
+| Markup | `nav.pf-sidebar` (`__header`, `__content`, `__footer`, and `__resize` when resizable), `.pf-sidebar__backdrop` and `.pf-sidebar__inset`, all direct children. Items are `.pf-sidebar__item` links or buttons (`__icon`, `__label`, `__badge`; `data-initial` is the letter the rail shows when there is no icon; `data-active` marks a button or summary as current). Groups: `.pf-sidebar__menu` lists, optionally named by a `.pf-sidebar__group-label`. Submenus: `details.pf-sidebar__submenu` with a `summary.pf-sidebar__item` and a nested menu. |
+| Classes | Width `pf-sidebar--xs`, `--sm`, `--md`, `--lg`, `--xl` (320–700px; default 16rem). |
+| Attributes | `open` (reflected); `side` (`left`, `right`); `mode` (`push`: the page moves aside; `over`: it lies over the page); `collapsible` (`icon`: a 3.5rem rail, `offcanvas`: gone and inert, `none`); `backdrop` (with `over`: the page is inert, Esc and a click outside close it); `resizable`, `min-width`, `max-width` (CSS lengths, default 12rem and 32rem), `storage-key` (localStorage) |
+| Behaviour | `[data-sidebar-toggle]` inside and `[data-sidebar="<id>"]` anywhere toggle it; their `aria-expanded` and `aria-controls` follow. Collapsing closes submenus and expanding reopens the same ones; on the rail a submenu opens as a flyout (Esc or a click outside closes it). A link chosen while the sidebar lies over the page closes it. Esc closes a sidebar over the page. The handle drags, or takes arrow keys (16px, 4px with Shift), Home and End. Below 40rem a pushing sidebar starts collapsed and opens over the page with a backdrop. Sidebars nest: put one in another's inset. |
+| Methods | `show()`, `close()`, `toggle()` |
+| Events | `pf-toggle` (`detail.open`); `pf-resize` (`detail.width`, px). Neither bubbles. |
+| Reads | `--surface1`, `--surface2`, `--text-color`, `--text-color-inv`, `--subtext-color`, `--accent-pri`, `--ease-out-cubic`, `--duration-base`, `--duration-fast`; layout: `--pf-sidebar-top` (sticky offset), `--pf-sidebar-height`, `--pf-sidebar-rail` |
+
+ATUI mapping:
+
+| ATUI | Here |
+|---|---|
+| `at-sidebar` `side`, `mode`, `collapsible`, `backdrop`, `resizable`, `min_width`, `max_width`, `storage_key` | the same attributes (kebab-case) |
+| `width` (`menu`, `panel-xs` … `panel-xl`) | default, `pf-sidebar--xs` … `--xl` |
+| `default_open` | server-rendered `open` |
+| `trigger_id` | the element's `id`, with `data-sidebar="<id>"` |
+| `toggleSidebar()`, `getIsOpen()` | `toggle()`, `open` |
+| `atuiSidebarChange`, `atuiSidebarResize` | `pf-toggle`, `pf-resize` |
+| `at-sidebar-trigger` | `button.pf-sidebar__trigger[data-sidebar-toggle]` (or `[data-sidebar]` outside) |
+| `at-sidebar-menu`, `at-sidebar-menuitem` (`icon`, `label`, `badge`, `is_active`) | `ul.pf-sidebar__menu`, `a.pf-sidebar__item` (`__icon`, `__label`, `__badge`, `aria-current`) |
+| `at-sidebar-submenu` (accordion; hover menu when collapsed) | `details.pf-sidebar__submenu` (flyout on the rail) |
+| slots `sidebar-header`, `sidebar-content`, `sidebar-footer`, `page-content` | `__header`, `__content`, `__footer`, `__inset` |
+| `at-sidebar-provider`, `at-sidebar-inset` | nesting: a sidebar inside another's inset |
+
 ## Helpers
 
 | Export | File | |
