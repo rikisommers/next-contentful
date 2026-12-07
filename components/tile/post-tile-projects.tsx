@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React from "react";
 import Link from "next/link";
 import { useRouteAudio } from "../audio/audio-trigger";
 import type { PostTileProps, StyleWithVars } from "./types";
@@ -53,8 +53,6 @@ export default function PostTileProjects({
   ...props
 }: PostTileProps) {
 
-  const ref = useRef<HTMLAnchorElement>(null); // Unique ref for each instance
-  const [, setIsHovered] = useState(false); // State to track hover
 
   // Use audio hook with data attribute sounds
   const audioProps = useRouteAudio({
@@ -67,14 +65,9 @@ export default function PostTileProjects({
 
   return (
     <Link
-      ref={ref}
       href={`/articles/${post.slug}`}
       className={`grid relative grid-cols-2 px-16 py-6 w-full no-underline rounded-lg border-b group hover:bg-opacity-100 hover:bg-slate-700 border-slate-700`}
-      onMouseEnter={() => {
-        setIsHovered(true);
-        audioProps.onMouseEnter?.();
-      }}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={audioProps.onMouseEnter}
       onClick={audioProps.onClick}
       {...props}
       style={{
@@ -128,35 +121,6 @@ export default function PostTileProjects({
           )}
         </div>
       </div>
-
-  
-
-      {/* {post.img && (
-        <motion.div
-          className={`overflow-hidden absolute top-0 right-0 flex-grow w-[300px] h-[300px] aspect-square`}
-          style={{
-            backgroundColor: "var(--accent-pri)",
-          }}
-        >
-          <motion.div
-            className="w-full h-full"
-            animate={{
-              scale: inView ? 1 : 1.3,
-            }}
-            transition={{
-              duration: 4,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-          >
-            <FadeInWhenVisible>
-              <BlendImage
-                alt={`Cover Image for ${post.title}`}
-                src={post.img.url}
-              />
-            </FadeInWhenVisible>
-          </motion.div>
-        </motion.div>
-      )} */}
     </Link>
   );
 }

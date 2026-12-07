@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef } from "react";
+import React from "react";
 import Link from "next/link";
 import { useRouteAudio } from "../audio/audio-trigger";
 import { useThemeContext } from "../context/themeContext";
@@ -53,8 +53,6 @@ export default function PostTileText({
   ...props
 }: PostTileProps) {
 
-  const ref = useRef<HTMLAnchorElement>(null); // Unique ref for each instance
-  const [, setIsHovered] = useState(false); // State to track hover
   
   // Use audio hook with data attribute sounds
   const audioProps = useRouteAudio({
@@ -69,14 +67,9 @@ export default function PostTileText({
 
   return (
     <Link
-      ref={ref}
       href={`/articles/${post.slug}`}
       className={`group flex relative z-20 flex-col gap-3 justify-between p-4 w-full no-underline ${currentTheme.data.fontScale === 'fluid' ? 'fluid-type' : ''} group`}
-      onMouseEnter={() => {
-        setIsHovered(true);
-        audioProps.onMouseEnter?.();
-      }}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={audioProps.onMouseEnter}
       onClick={audioProps.onClick}
       {...props}
       style={{
@@ -85,7 +78,7 @@ export default function PostTileText({
     >
 
           <h2
-            className="text-2xl font-light transition-colors duration-300 text-balance  text-[var(--text-color)] group-hover:text-[var(--text-color)]/60"
+            className="text-2xl font-light transition-colors duration-300 text-balance  text-[var(--text-color)] group-hover:text-[var(--text-color)]/60 group-focus-visible:text-[var(--text-color)]/60"
 
           >
             {post?.subtitle}

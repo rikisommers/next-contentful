@@ -1,10 +1,9 @@
 //https://www.formandfun.co/
 "use client"
 
-import React, { useState } from "react";
+import React from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import FadeInWhenVisible from "../utils/fade-in-visible";
 import { AnimTextOrder } from "../motion/animated-text";
 import { TextAnimWordPosUp } from "../motion/text-anim-word-pos-up";
 import type { PostTileProps } from "./types";
@@ -39,7 +38,6 @@ import type { PostTileProps } from "./types";
  * @exports PostTileFormFun
  */
 export default function PostTileFormFun({ post, aspect }: PostTileProps) {
-  const [, setIsHovered] = useState(false); // State to track hover
 
   return (
     <Link
@@ -48,8 +46,6 @@ export default function PostTileFormFun({ post, aspect }: PostTileProps) {
       style={{
         backgroundColor: "var(--surface3)",
       }}
-      onMouseEnter={() => setIsHovered(true)} 
-      onMouseLeave={() => setIsHovered(false)} // Set hover state to false on mouse leave
     >
       <div
         className="flex absolute top-3 left-3 flex-col gap-4"
@@ -115,12 +111,12 @@ export default function PostTileFormFun({ post, aspect }: PostTileProps) {
         <figure
           className="w-full h-full"
         >
-          <FadeInWhenVisible>
+          <div className="relative z-[1] w-full h-full bg-[var(--accent-sec)]">
           <BlendImage
             alt={`Cover Image for ${post?.title}`}
             src={post?.img.url}
           />
-          </FadeInWhenVisible>
+          </div>
         </figure>
       )}
     </Link>

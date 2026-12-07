@@ -17,6 +17,7 @@ import './elements/components/index.js';     // or all of them
 @import './elements/components/pf-controls.css';
 @import './elements/components/pf-overlays.css';
 @import './elements/components/pf-ticker.css';
+@import './elements/components/pf-tile.css';
 ```
 
 Load the CSS with the page (the site imports it in `pages/_app.tsx`). Load the elements when convenient: the site imports each one in an effect, so Lit stays out of the first-load bundle. Elements register with a `customElements.get` guard, so loading twice is safe. They are client-only: never import an element module from server code. Pure helpers that the server or the first-load bundle need live in Lit-free files (`env.ts`, `sound.ts`, `keys.ts`, `motion.ts`, `pf-slider-progress.ts`).
@@ -246,6 +247,28 @@ A button that shows a small panel beside it: a native popover. The browser opens
 | Attributes | `hover`: also open while a mouse or pen rests on the button (a click then keeps it open); `placement`: the side, for the fallback placement |
 | Events | None: the popover's native `toggle` |
 | Reads | `--pf-anchor`; `--surface1`, `--surface3`, `--text-color`, `--accent-pri`, `--ease-out-cubic`, `--duration-fast` |
+
+### `pf-tile`
+
+Marks a tile once it has scrolled into view, so CSS can play its entrance. Everything else about a tile, hover effects included, is CSS on the tile link. The element is `display: contents`, so it doesn't change a grid's layout; it watches its first child.
+
+```html
+<pf-tile>
+  <a class="group" href="/articles/design-systems">
+    <h2 class="pf-tile__enter">Design systems</h2>
+    <span class="pf-tile__nudge"><img class="pf-tile__arrow" src="/arrow_forward.svg" alt=""></span>
+    <div class="pf-tile__zoom"><img src="cover.jpg" alt="…"></div>
+  </a>
+</pf-tile>
+```
+
+| | |
+|---|---|
+| Markup | One tile, usually a link with the class `group` (hover and `:focus-visible` effects key off it). |
+| Classes | `pf-tile__zoom`: settles from a 1.3 zoom over 4s once in view. `pf-tile__enter`: slides in from the left once in view. `pf-tile__arrow`: passes through its circle on hover or focus. `pf-tile__nudge`: nudges right and bounces back on hover or focus. The in-view states apply only once `pf-tile` is defined, so nothing is left zoomed or hidden without JavaScript; reduced motion shows the settled state. |
+| Attributes | `threshold`: how much of the tile must be visible, 0–1 (default 0.5). The element sets `in-view` once. |
+| Events | None |
+| Reads | `--ease-out-expo`, `--ease-out-cubic`, `--duration-slow` |
 
 ## Helpers
 

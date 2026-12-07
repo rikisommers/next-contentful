@@ -1,10 +1,7 @@
-"use client";
-
-import React, { useState, useRef } from "react";
+import React from "react";
 import Link from "next/link";
-import { motion } from "../../utils/motion";
 import type { PostTileProps } from "./types";
-import { easing } from "../../lib/tokens/motion";
+import { hoverTransition, settleOnHover } from "./tile-motion";
 
 /**
  * @component
@@ -38,123 +35,45 @@ import { easing } from "../../lib/tokens/motion";
  * />
  * @exports PostTileColabs
  */
-export default function PostTileColabs(props: PostTileProps) {
-  // Bail out before any hooks run: useScroll needs its target element to be rendered.
-  if (!props.post) return null;
-  return <PostTileColabsTile {...props} post={props.post} />;
-}
-
-function PostTileColabsTile({
-  post,
-  aspect,
-  ...props
-}: PostTileProps & { post: NonNullable<PostTileProps["post"]> }) {
-
-  const [isHovered, setIsHovered] = useState(false);
-  const tileRef = useRef<HTMLAnchorElement>(null);
-
-  // Parallax scroll effect setup
-
-
+export default function PostTileColabs({ post, aspect, ...props }: PostTileProps) {
+  if (!post) return null;
 
   return (
     <Link
-      ref={tileRef}
-      className={`group goo ${
-        aspect ? `aspect-${aspect}` : "aspect-[4/5]"
-      } relative flex flex-col overflow-hidden no-underline`}
+      className={`group goo ${aspect ? `aspect-${aspect}` : "aspect-[4/5]"} relative flex flex-col overflow-hidden no-underline`}
       {...props}
       href={`/articles/${post.slug}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
-
-      <div
-        className="flex top-0 left-0 z-10 flex-col gap-4 items-start w-full"
-        style={{
-          color: "var(--text-color-inv)",
-        }}
-      >
-     
-          
+      <div className="flex top-0 left-0 z-10 flex-col gap-4 items-start w-full" style={{ color: "var(--text-color-inv)" }}>
         <div className="flex flex-col gap-3 p-6">
-
-        {post.tags && (
+          {post.tags && (
             <div className="flex gap-1 mb-4">
-              {post.tags.slice(0, 2).map((tag, index) => {
-                return (
-                  <div
-                    key={index}
-                    className="px-2 py-1 text-xs rounded-full"
-                    style={{
-                      backgroundColor: "var(--body-background-color)",
-                    }}
-                  >
-                    {tag}
-                  </div>
-                );
-              })}
+              {post.tags.slice(0, 2).map((tag, index) => (
+                <div key={index} className="px-2 py-1 text-xs rounded-full" style={{ backgroundColor: "var(--body-background-color)" }}>
+                  {tag}
+                </div>
+              ))}
             </div>
           )}
-          
-          <h3
-            className="font-mono text-xl font-medium"
-            style={{
-              color: "var(--text-color)",
-            }}
-          >
-            {post?.title}
+
+          <h3 className="font-mono text-xl font-medium" style={{ color: "var(--text-color)" }}>
+            {post.title}
           </h3>
-          {post?.subtitle && (
-            <motion.p className="font-mono text-sm text-[var(--subtext-color)]">
-              {post?.subtitle}
-            </motion.p>
-          )}
+          {post.subtitle && <p className="font-mono text-sm text-[var(--subtext-color)]">{post.subtitle}</p>}
         </div>
       </div>
 
-
-
-      <svg className="absolute top-0 left-0"
-           width="100%" 
-           height="100%"
-           viewBox="0 0 1 1" 
-           preserveAspectRatio="none">
-        <rect x="0" y="0" width="1" height="1" fill={`var(--accent-pri)`} clipPath="url(#notchClip)"/>
+      <svg className="absolute top-0 left-0" width="100%" height="100%" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="0" y="0" width="1" height="1" fill="var(--accent-pri)" clipPath="url(#notchClip)" />
       </svg>
 
-
-      <motion.div
-          className="flex absolute right-0 bottom-0 z-10 items-center px-2 py-2 m-2 text-sm"
-          animate={{
-            scale: isHovered ? 1 : 1.2,
-          }}
-          transition={{
-            duration: 0.55,
-            ease: easing.outExpo, // direct array syntax
-          }}
-          style={{
-            color: "var(--text-color)",
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- small icon or logo; next/image has nothing to optimise */}
-          <img
-            src="/arrow_forward.svg" alt="" aria-hidden="true" width={20} height={20}
-            className="z-10 w-5 h-5"
-            style={{
-              color: "var(--accent-pri)",
-            }}
-          ></img>
-        </motion.div>
-      {/* {post.img && (
-              <BlendImage
-                alt={post.img.description || `Cover image for ${post.title}`}
-                src={post.img.url}
-                className="object-cover absolute top-0 left-0 w-full h-full transition-transform duration-700 group-hover:scale-110"
-              />
-  
-           
-        )} */}
+      <div
+        className={`flex absolute right-0 bottom-0 z-10 items-center px-2 py-2 m-2 text-sm ${hoverTransition} ${settleOnHover}`}
+        style={{ color: "var(--text-color)" }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- small icon; next/image has nothing to optimise */}
+        <img src="/arrow_forward.svg" alt="" aria-hidden="true" width={20} height={20} className="z-10 w-5 h-5" style={{ color: "var(--accent-pri)" }} />
+      </div>
     </Link>
   );
 }

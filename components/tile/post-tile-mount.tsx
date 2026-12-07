@@ -1,12 +1,11 @@
 //https://mount.jp/
 "use client"
 
-import React, { useState } from "react";
+import React from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import { motion } from "../../utils/motion";
 import type { PostTileProps } from "./types";
-import { easing } from "../../lib/tokens/motion";
+import { growOnHover } from "./tile-motion";
 
 /**
  * @component
@@ -39,7 +38,6 @@ import { easing } from "../../lib/tokens/motion";
  * @exports PostTileMount
  */
 export default function PostTileMount({ post, aspect }: PostTileProps) {
-  const [isHovered, setIsHovered] = useState(false); // State to track hover
 
 
 
@@ -50,8 +48,6 @@ export default function PostTileMount({ post, aspect }: PostTileProps) {
       style={{
         backgroundColor: "var(--surface3)",
       }}
-      onMouseEnter={() => setIsHovered(true)} 
-      onMouseLeave={() => setIsHovered(false)} // Set hover state to false on mouse leave
     >
       <div
         className="flex absolute top-3 left-3 flex-col gap-4"
@@ -93,21 +89,9 @@ export default function PostTileMount({ post, aspect }: PostTileProps) {
        
       </div>
       {post?.img && (
-         <motion.div
-         className="w-full h-full"
-         animate={{
-           scale: isHovered ? 1.1 : 1,
-         }}
-         transition={{
-           duration: 0.33,
-           ease: easing.outExpo, 
-         }}
-       >
-         <BlendImage
-           alt={`Cover Image for ${post?.title}`}
-           src={post.img.url}
-         />
-       </motion.div>
+        <div className={`w-full h-full transition-[scale] duration-[330ms] ease-[var(--ease-out-expo)] ${growOnHover}`}>
+          <BlendImage alt={`Cover Image for ${post?.title}`} src={post.img.url} />
+        </div>
 
       )}
     </Link>
