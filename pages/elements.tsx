@@ -10,6 +10,8 @@ import SliderInput from "../components/base/form/slider-input";
 import ButtonGroup from "../components/base/form/button-group";
 import PositionInput from "../components/base/form/position-input";
 import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
+import Modal, { ModalDirection, ModalPosition } from "../components/base/modal";
+import { useToast } from "../components/context/toastContext";
 import type { GetStaticProps } from "next";
 import Layout from "../components/layout";
 import ScrollContainer from "../components/utils/scroll-container";
@@ -126,6 +128,42 @@ function EditorControlsSection() {
   );
 }
 
+/** Dialogs (native <dialog> via pf-dialog) and toasts (pf-toast). */
+function OverlaysSection() {
+  const [dialog, setDialog] = useState(false);
+  const [panel, setPanel] = useState(false);
+  const toast = useToast();
+  return (
+    <section aria-labelledby="overlays" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="overlays" className="text-2xl font-bold">Dialogs and toasts</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        <code>&lt;pf-dialog&gt;</code> opens a native <code>&lt;dialog&gt;</code>: modal (page inert, focus kept inside) or a side panel
+        beside the page. <code>&lt;pf-toast&gt;</code> pauses its timer while hovered or focused.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <Button label="Open dialog" type={ButtonType.PRIMARY} onClick={() => setDialog(true)} />
+        <Button label="Open side panel" type={ButtonType.SECONDARY} onClick={() => setPanel(true)} />
+        <Button label="Success toast" onClick={() => toast.showSuccess("Code copied to clipboard!")} />
+        <Button label="Error toast" onClick={() => toast.showError("Failed to save theme.", { title: "Error" })} />
+        <Button label="Info toast, bottom" onClick={() => toast.showInfo("Saved as a draft.", { position: "bottom-center" as never })} />
+      </div>
+      <Modal isOpen={dialog} onClose={() => setDialog(false)} position={ModalPosition.CENTER} direction={ModalDirection.BOTTOM} ariaLabel="Example dialog" bodyClass="">
+        <div className="flex flex-col gap-3">
+          <h3 className="font-bold">Example dialog</h3>
+          <TextInput label="Name" value="" onChange={() => {}} />
+          <Button label="Done" type={ButtonType.PRIMARY} onClick={() => setDialog(false)} />
+        </div>
+      </Modal>
+      <Modal isOpen={panel} onClose={() => setPanel(false)} position={ModalPosition.TOP_RIGHT} modal={false} ariaLabel="Example panel" bodyClass="">
+        <div className="p-4 h-dvh bg-[var(--surface1)] flex flex-col gap-3">
+          <h3 className="font-bold">Side panel</h3>
+          <p className="text-sm">The page stays usable beside this panel. Esc closes it.</p>
+        </div>
+      </Modal>
+    </section>
+  );
+}
+
 /**
  * The sample A2UI answer rendered by the Lit elements (`<pf-page>`), every Button variant (`<pf-button>`) and the form inputs, for comparing with the React
  * blocks at /a2ui. Development only: 404 when deployed.
@@ -173,6 +211,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <ButtonSection />
           <FormSection />
           <EditorControlsSection />
+          <OverlaysSection />
           <h2 className="mx-auto w-[min(65ch,calc(100%-4rem))] text-2xl font-bold">A2UI blocks</h2>
           <div ref={host} />
         </main>

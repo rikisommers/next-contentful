@@ -1,5 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { AnimatePresence } from '../../utils/motion';
+import React, { createContext, useContext, useState, useCallback, useRef, ReactNode } from 'react';
 import Toast from '../base/toast/toast';
 import { ToastType, ToastPosition, ToastOptions, Toast as ToastInterface, DEFAULT_TOAST_OPTIONS } from '../base/toast/toast-types';
 
@@ -57,14 +56,13 @@ export const useToast = (): ToastContextType => {
  */
 export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastInterface[]>([]);
-  const [toastId, setToastId] = useState<number>(0);
+  const nextId = useRef(0);
 
   /**
    * Show a toast message
    */
   const show = useCallback((type: ToastType, content: string, options: ToastOptions = {}): number => {
-    const id = toastId;
-    setToastId(prev => prev + 1);
+    const id = nextId.current++;
 
     const toastOptions: ToastOptions = {
       ...DEFAULT_TOAST_OPTIONS,
@@ -81,7 +79,7 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
     setToasts(prev => [...prev, toast]);
 
     return id;
-  }, [toastId]);
+  }, []);
 
   /**
    * Convenience methods for different toast types
@@ -117,30 +115,6 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
   }, []);
 
   /**
-   * Get position styles for toast container
-   */
-  const getPositionStyles = (position: ToastPosition): string => {
-    const baseStyles = 'fixed z-nav flex flex-col pointer-events-none';
-
-    switch (position) {
-      case ToastPosition.TOP_LEFT:
-        return `${baseStyles} top-4 left-4`;
-      case ToastPosition.TOP_CENTER:
-        return `${baseStyles} top-4 left-1/2 -translate-x-1/2`;
-      case ToastPosition.TOP_RIGHT:
-        return `${baseStyles} top-4 right-4`;
-      case ToastPosition.BOTTOM_LEFT:
-        return `${baseStyles} bottom-4 left-4`;
-      case ToastPosition.BOTTOM_CENTER:
-        return `${baseStyles} bottom-4 left-1/2 -translate-x-1/2`;
-      case ToastPosition.BOTTOM_RIGHT:
-        return `${baseStyles} bottom-4 right-4`;
-      default:
-        return `${baseStyles} top-4 right-4`;
-    }
-  };
-
-  /**
    * Group toasts by position
    */
   const toastsByPosition: ToastsByPosition = toasts.reduce((acc: ToastsByPosition, toast) => {
@@ -166,22 +140,13 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
     <ToastContext.Provider value={value}>
       {children}
 
-      {/* Render toast containers for each position */}
-      {Object.entries(toastsByPosition).map(([position, positionToasts]) => (
-        <div
-          key={position}
-          className={getPositionStyles(position as ToastPosition)}
-          style={{ maxWidth: '420px', minWidth: '320px' }}
-        >
-          <AnimatePresence mode="popLayout">
-            {positionToasts.map((toast) => (
-              <Toast
-                key={toast.id}
-                {...toast}
-                onClose={closeToast}
-              />
-            ))}
-          </AnimatePresence>
+      {/* One stack per corner in use; the default corner is always there, so its status region
+          exists before the first toast arrives and screen readers announce it. */}
+      {[...new Set<string>([ToastPosition.TOP_RIGHT, ...Object.keys(toastsByPosition)])].map((position) => (
+        <div key={position} className={`pf-toasts pf-toasts--${position}`} role="status">
+          {(toastsByPosition[position] ?? []).map((toast) => (
+            <Toast key={toast.id} {...toast} onClose={closeToast} />
+          ))}
         </div>
       ))}
     </ToastContext.Provider>

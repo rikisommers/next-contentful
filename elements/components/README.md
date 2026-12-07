@@ -1,0 +1,222 @@
+# Component library (`elements/components`)
+
+Elements that enhance markup already in the page. The markup inside the tag works and is styled before any JavaScript; the element only adds behaviour once it loads. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+
+This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
+
+## Install
+
+```js
+import './elements/components/pf-button.js'; // one element
+import './elements/components/index.js';     // or all of them
+```
+
+```css
+@import './elements/components/pf-button.css'; /* the look, needed before any JavaScript */
+@import './elements/components/pf-field.css';
+@import './elements/components/pf-controls.css';
+@import './elements/components/pf-overlays.css';
+```
+
+Load the CSS with the page (the site imports it in `pages/_app.tsx`). Load the elements when convenient: the site imports each one in an effect, so Lit stays out of the first-load bundle. Elements register with a `customElements.get` guard, so loading twice is safe. They are client-only: never import an element module from server code. Pure helpers that the server or the first-load bundle need live in Lit-free files (`env.ts`, `sound.ts`, `keys.ts`, `motion.ts`, `pf-slider-progress.ts`).
+
+## What the host provides
+
+**Theme variables.** Every colour, easing and duration comes from CSS custom properties on an ancestor (the site sets them on `:root` from the Contentful theme; `/tokens.css` serves the same set). Each has a neutral fallback, so the components read well without a theme.
+
+| Variable | Used for |
+|---|---|
+| `--text-color`, `--text-color-inv`, `--text-accent` | Text, text on accent, highlights |
+| `--accent-pri`, `--accent-sec` | Accent fills, focus rings |
+| `--surface1`, `--surface2`, `--surface3` | Panels, tracks, borders |
+| `--body-background-color` | The wipe's hover colour |
+| `--button-{default,primary,secondary}-{bg,text}` | Button colours by type |
+| `--ease-out-expo`, `--ease-out-cubic`, `--ease-in-out-cubic`, `--ease-in-back` | Easings (`motion.ts`) |
+| `--duration-fast`, `--duration-base`, `--duration-slow` | Durations (`motion.ts`) |
+| `--audio-enabled` (`"true"` to play), `--audio-volume` (0–1) | Whether and how loud sounds play |
+| `--audio-primary-button`, `--audio-secondary-button` | Sound names for buttons and tabs |
+
+`motion.ts` holds the easings and durations as values (`easing.outExpo`, `duration.slow`) and writes the matching variables (`motionCssVars()`), so a host can set them without the site's theme.
+
+**Sound.** The library plays nothing by itself. Register a player and elements will call it with a sound name and a volume, but only while `--audio-enabled` is `"true"`:
+
+```js
+import { setSoundPlayer } from './elements/components/sound.js';
+setSoundPlayer((name, volume) => { /* play the file for `name` */ });
+```
+
+The site registers `lib/audio` (its sound files and the audio feature flag) in `pages/_app.tsx`. `setSoundPlayer(null)` turns sound off.
+
+## Components
+
+Booleans are HTML booleans: present means on, and they default to off. Events about the element itself don't bubble; events a parent may want do.
+
+### `pf-button`
+
+Adds the theme's click sound to a link or button. The look, including the hover wipe, is CSS.
+
+```html
+<pf-button><a class="pf-button pf-button--primary pf-button--wipe" href="/contact">Get in touch</a></pf-button>
+```
+
+| | |
+|---|---|
+| Markup | One `button.pf-button` or `a.pf-button`. Use `a` when it navigates. `:disabled` or `aria-disabled="true"` stays silent. |
+| Classes | `pf-button--default`, `--primary`, `--secondary`, `--transparent`; `--sm`, `--lg`; `--wipe` (hover wipe) |
+| Attributes | `sound`: a sound name instead of `--audio-primary-button` |
+| Events | None |
+| Reads | `--audio-enabled`, `--audio-volume`, `--audio-primary-button`; colours `--button-*`, `--accent-*`, `--text-color*`, `--surface1`, `--body-background-color`; `--ease-in-out-cubic`, `--ease-in-back`, `--duration-slow` |
+
+### `pf-field` (CSS only) and `pf-slider`
+
+Text, checkbox, select and colour inputs are native controls styled by `pf-field.css`; there is no element. `pf-slider` adds the live fill and readout to a range input.
+
+```html
+<label class="pf-field"><span>Name</span><input class="pf-field__control" type="text"></label>
+
+<pf-slider>
+  <label class="pf-field pf-field--range">
+    <span>Volume</span><span class="pf-field__value" aria-hidden="true">50</span>
+    <input class="pf-field__control" type="range" min="0" max="100" value="50" style="--pf-progress: 50%">
+  </label>
+</pf-slider>
+```
+
+| | |
+|---|---|
+| Markup | `label.pf-field` holding a text `span` and a `.pf-field__control`. Readouts are a `span`, never `output` (a label names the first labellable element inside it, and `output` is one). |
+| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--range`, `--color`; `pf-field__value` (readout) |
+| Attributes | None |
+| Events | None: the input's own `input` and `change` |
+| Reads | `--pf-progress` (the fill; set it in the markup so it's right before JavaScript, `rangeProgress()` computes it); `--accent-*`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
+
+### `pf-tabs`
+
+Arrow keys, Home and End move between tabs and select them; selecting plays the secondary button sound. The tabs are buttons, so click and Tab work before any JavaScript.
+
+```html
+<pf-tabs>
+  <div role="tablist" class="pf-tabs__list" aria-label="Breakpoint">
+    <button role="tab" class="pf-tabs__tab" aria-selected="true" tabindex="0">Small</button>
+    <button role="tab" class="pf-tabs__tab" aria-selected="false" tabindex="-1">Large</button>
+  </div>
+</pf-tabs>
+```
+
+| | |
+|---|---|
+| Markup | A `[role=tablist]` with an accessible name, of `button[role=tab]`; one Tab stop (the selected tab has `tabindex="0"`). Optional `.pf-tabs__panel[role=tabpanel]`. |
+| Classes | `pf-tabs__tab--md`, `--lg` (sizes) |
+| Attributes | None |
+| Events | None: arrow keys click the tab, so listen for `click` |
+| Reads | `--audio-enabled`, `--audio-volume`, `--audio-secondary-button`; `--surface*`, `--accent-pri`, `--text-color*`, `--ease-out-expo`, `--duration-base` |
+
+### `pf-grid-picker`
+
+A grid of radio buttons (a position picker). Arrow keys move in two dimensions; Home and End go to the ends of the row, with Ctrl to the ends of the grid. The selection dot slides in CSS.
+
+```html
+<pf-grid-picker cols="3">
+  <div role="radiogroup" aria-label="Position" class="pf-grid-picker" style="--cols: 3; --rows: 1; --row: 0; --col: 1">
+    <button role="radio" class="pf-grid-picker__cell" aria-checked="false" tabindex="-1" aria-label="Left"></button>
+    <button role="radio" class="pf-grid-picker__cell" aria-checked="true" tabindex="0" aria-label="Centre"></button>
+    <button role="radio" class="pf-grid-picker__cell" aria-checked="false" tabindex="-1" aria-label="Right"></button>
+    <span class="pf-grid-picker__indicator" aria-hidden="true"></span>
+  </div>
+</pf-grid-picker>
+```
+
+| | |
+|---|---|
+| Markup | A named `[role=radiogroup]` of `button[role=radio]` in row order; one Tab stop (the checked cell). |
+| Classes | `pf-grid-picker--row` (a single row) |
+| Attributes | `cols`: columns (default: the group's `--cols`, else 12) |
+| Events | None: arrow keys click the cell, so listen for `click` |
+| Reads | `--cols`, `--rows` (grid size), `--row`, `--col` (the dot's cell); `--surface*`, `--accent-pri`, `--ease-out-expo`, `--duration-base` |
+
+### `pf-joystick`
+
+A 2D position pad, x and y from 0 to 100. Drag with a mouse, finger or pen, or use the arrow keys (Shift for steps of 10, Home to centre).
+
+```html
+<pf-joystick x="50" y="50">
+  <div class="pf-joystick">
+    <div class="pf-joystick__pad" role="slider" tabindex="0" aria-label="Position"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="X 50%, Y 50%"
+         style="--x: 50%; --y: 50%">
+      <span class="pf-joystick__knob"></span>
+    </div>
+  </div>
+</pf-joystick>
+```
+
+| | |
+|---|---|
+| Markup | A focusable `.pf-joystick__pad` with `role="slider"`, holding a `.pf-joystick__knob`. Optional `.pf-joystick__value` readout. |
+| Attributes | `x`, `y`: the position, 0–100 |
+| Events | `pf-change` (bubbles): `detail` is `{ x, y }`. The element updates `--x`, `--y` and `aria-valuenow`/`aria-valuetext` itself. |
+| Reads | `--x`, `--y` (percentages; the knob's place); `--surface*`, `--accent-pri`, `--text-*`, `--ease-out-cubic`, `--duration-base` |
+
+### `pf-dialog`
+
+Opens and closes a native `<dialog>`. Modal dialogs use `showModal()` (the page behind is inert, focus stays inside); `modeless` ones use `show()`, for a panel beside the page. The dialog never closes itself: it fires `pf-close` and waits for `open` to change.
+
+```html
+<pf-dialog open>
+  <dialog class="pf-dialog pf-dialog--center pf-dialog--third" aria-label="Save theme">
+    <div class="pf-dialog__body">…<button data-close>Cancel</button></div>
+  </dialog>
+</pf-dialog>
+```
+
+| | |
+|---|---|
+| Markup | One `dialog.pf-dialog` with an accessible name. Buttons with `data-close` ask to close. |
+| Classes | Position `pf-dialog--center`, `--top-left`, `--top-right`, `--bottom-left`, `--bottom-right`; width `--quarter`, `--third`, `--half`, `--full`; entry `--from-left`, `--from-top`, `--from-bottom`, `--from-origin` (default: from the right) |
+| Attributes | `open`; `modeless` |
+| Events | `pf-close` (does not bubble): Esc, a backdrop click (modal only) or a `data-close` button. Events from a dialog nested inside are ignored. |
+| Reads | `--surface1`, `--text-color`, `--ease-out-cubic`, `--duration-base`, `--duration-fast` (animations use `@starting-style`) |
+
+### `pf-toast`
+
+A notification that dismisses itself after `timeout` ms. The timer pauses while the pointer is over it or focus is inside it. Dismissing plays the exit animation (skipped for reduced motion), then fires `pf-dismiss` for the host to remove it.
+
+```html
+<div class="pf-toasts pf-toasts--top-right" role="status">
+  <pf-toast timeout="5000">
+    <div class="pf-toast pf-toast--success">
+      <span class="pf-toast__icon" aria-hidden="true">✓</span>
+      <div class="pf-toast__body"><p class="pf-toast__title">Saved</p><p class="pf-toast__message">Theme saved.</p></div>
+      <button class="pf-toast__close" data-dismiss aria-label="Dismiss">×</button>
+    </div>
+  </pf-toast>
+</div>
+```
+
+| | |
+|---|---|
+| Markup | One `.pf-toast` (give it `role="alert"` for errors and warnings); a button with `data-dismiss` dismisses. Put toasts in a `.pf-toasts` region that is always in the page (`role="status"`). |
+| Classes | `pf-toast--success`, `--error`, `--warning`; region `pf-toasts--{top,bottom}-{left,center,right}` |
+| Attributes | `timeout`: ms before it dismisses itself; `0` keeps it. The element sets `leaving` while the exit animation runs. |
+| Events | `pf-dismiss` (bubbles), after the exit animation |
+| Reads | `--surface1`, `--text-color`, `--ease-out-cubic`, `--duration-base` |
+
+## Helpers
+
+| Export | File | |
+|---|---|---|
+| `PfEnhancer` | `base.ts` | Base class: reactive properties, light DOM, no template |
+| `cssVar(el, name)` | `env.ts` (also from `base.ts`) | Reads a CSS variable (`""` when unset) |
+| `prefersReducedMotion()` | `env.ts` (also from `base.ts`) | |
+| `setSoundPlayer(fn)`, `playThemeSound(el, variable, sound?)` | `sound.ts` | The host's sound player, and a themed call to it |
+| `nextIndex(key, index, count, { cols, ctrl })` | `keys.ts` | Arrow, Home and End navigation for one-Tab-stop groups |
+| `rangeProgress(input)` | `pf-slider-progress.ts` | The `--pf-progress` value for a range input (safe on the server) |
+| `clampPosition({ x, y })` | `pf-joystick.ts` | |
+| `easing`, `duration`, `cssEasing`, `cssDuration`, `motionCssVars` | `motion.ts` | Motion tokens; the site re-exports them from `lib/tokens/motion.ts` |
+
+## Adding a component
+
+- Extend `PfEnhancer`; read settings from attributes and CSS variables, never from the app.
+- Put the look in a CSS file here, so it works before JavaScript; the site imports it in `pages/_app.tsx`.
+- Write its section above (markup, classes, attributes, events, variables) and add its JSX type to `types/pf-elements.d.ts` (the app's typing, not the library's).
+- Add an element only for behaviour HTML and CSS can't give.

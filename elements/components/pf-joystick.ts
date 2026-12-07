@@ -1,4 +1,4 @@
-import { PfEnhancer } from '../base';
+import { PfEnhancer } from './base';
 
 export interface JoystickPosition {
   x: number;

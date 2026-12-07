@@ -1,6 +1,6 @@
 import { html, nothing } from 'lit';
 import { PfBlockElement } from '../base';
-import type { ImageBlock } from '../../lib/blocks/types';
+import type { ImageBlock } from '../../../lib/blocks/types';
 
 /**
  * @category Blocks

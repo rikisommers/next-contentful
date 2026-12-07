@@ -1,8 +1,8 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { PfElement } from './base';
-import { applyMessages, type A2uiMessage, type Issue } from '../lib/a2ui/surface';
-import { blocksFromA2ui } from '../lib/blocks/from-a2ui';
-import type { ArticleSummary, BlockData } from '../lib/blocks/types';
+import { applyMessages, type A2uiMessage, type Issue } from '../../lib/a2ui/surface';
+import { blocksFromA2ui } from '../../lib/blocks/from-a2ui';
+import type { ArticleSummary, BlockData } from '../../lib/blocks/types';
 import './blocks/pf-hero';
 import './blocks/pf-intro';
 import './blocks/pf-section-header';

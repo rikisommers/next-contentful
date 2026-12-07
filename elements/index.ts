@@ -1,17 +1,19 @@
 /**
- * The site's Lit elements. Importing this registers every `pf-*` element (client-only).
- * Conventions: elements/README.md.
+ * Every `pf-*` element: the component library (elements/components) and the site's block
+ * elements (elements/site). Importing this registers them all (client-only); it is the entry of
+ * the standalone module (`yarn size:elements`). Conventions: elements/README.md.
  * @module elements
  */
-export { PfElement, PfBlockElement, reveal, prefersReducedMotion } from './base';
-export { PfPage } from './pf-page';
-export { PfHero } from './blocks/pf-hero';
-export { PfIntro } from './blocks/pf-intro';
-export { PfSectionHeader } from './blocks/pf-section-header';
-export { PfArticle } from './blocks/pf-article';
-export { PfImage } from './blocks/pf-image';
-export { PfQuote } from './blocks/pf-quote';
-export { PfList } from './blocks/pf-list';
-export { PfCode } from './blocks/pf-code';
-export { PfEmbed } from './blocks/pf-embed';
-export { PfCaseStudies } from './blocks/pf-case-studies';
+export * from './components';
+export { PfElement, PfBlockElement, reveal, highlightParts } from './site/base';
+export { PfPage } from './site/pf-page';
+export { PfHero } from './site/blocks/pf-hero';
+export { PfIntro } from './site/blocks/pf-intro';
+export { PfSectionHeader } from './site/blocks/pf-section-header';
+export { PfArticle } from './site/blocks/pf-article';
+export { PfImage } from './site/blocks/pf-image';
+export { PfQuote } from './site/blocks/pf-quote';
+export { PfList } from './site/blocks/pf-list';
+export { PfCode } from './site/blocks/pf-code';
+export { PfEmbed } from './site/blocks/pf-embed';
+export { PfCaseStudies } from './site/blocks/pf-case-studies';

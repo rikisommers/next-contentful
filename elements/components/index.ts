@@ -1,0 +1,19 @@
+/**
+ * The component library: elements that enhance server-rendered markup (`pf-button`, `pf-slider`,
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`), their helpers and the
+ * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
+ * Importing this registers every element (client-only). Contract: elements/components/README.md.
+ * @module elements/components
+ */
+export { PfEnhancer, cssVar, prefersReducedMotion } from './base';
+export { setSoundPlayer, playThemeSound, type SoundPlayer } from './sound';
+export { nextIndex } from './keys';
+export * from './motion';
+export { PfButton } from './pf-button';
+export { PfSlider } from './pf-slider';
+export { rangeProgress } from './pf-slider-progress';
+export { PfTabs } from './pf-tabs';
+export { PfGridPicker } from './pf-grid-picker';
+export { PfJoystick, clampPosition } from './pf-joystick';
+export { PfDialog } from './pf-dialog';
+export { PfToast } from './pf-toast';

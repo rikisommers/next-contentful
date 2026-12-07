@@ -144,6 +144,8 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
           direction={ModalDirection.ORIGIN}
           width={ModalWidth.PANEL_SM}
           position={ModalPosition.TOP_RIGHT}
+          modal={false}
+          ariaLabel="Theme editor"
         >
           <ThemeEditorPanel
             ref={modalRef}

@@ -1,13 +1,14 @@
-import { PfEnhancer, playThemeSound } from '../base';
+import { PfEnhancer } from './base';
+import { playThemeSound } from './sound';
 
 /**
  * @category Buttons
  * @description Enhances a server-rendered `<button>` or `<a>` (class `pf-button`). The control
  * works and is styled by CSS before any JavaScript, including the hover wipe; this element adds
  * the theme's click sound. Sound settings come from the theme's CSS variables (`--audio-enabled`,
- * `--audio-volume`, `--audio-primary-button`), so outside the site it stays silent.
+ * `--audio-volume`, `--audio-primary-button`); without a sound player (`setSoundPlayer`) it is silent.
  * @slot - One `button.pf-button` or `a.pf-button`.
- * @prop sound - A sound name (lib/audio.ts) instead of the theme's primary button sound.
+ * @prop sound - A sound name for the host's player (`setSoundPlayer`) instead of the theme's primary button sound.
  * @example
  * <pf-button><a class="pf-button pf-button--primary pf-button--wipe" href="/contact">Get in touch</a></pf-button>
  */
