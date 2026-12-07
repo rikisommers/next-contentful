@@ -1,6 +1,6 @@
 # Component library (`elements/components`)
 
-Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar` and `pf-resizable` work this way; the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar` works this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
 
 This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
 
@@ -18,6 +18,8 @@ import './elements/components/index.js';     // or all of them
 @import './elements/components/pf-overlays.css';
 @import './elements/components/pf-ticker.css';
 @import './elements/components/pf-tile.css';
+@import './elements/components/pf-sidebar.css';
+@import './elements/components/pf-resizable.css';
 ```
 
 Load the CSS with the page (the site imports it in `pages/_app.tsx`). Load the elements when convenient: the site imports each one in an effect, so Lit stays out of the first-load bundle. Elements register with a `customElements.get` guard, so loading twice is safe. They are client-only: never import an element module from server code. Pure helpers that the server or the first-load bundle need live in Lit-free files (`env.ts`, `sound.ts`, `keys.ts`, `motion.ts`, `pf-slider-progress.ts`).
@@ -350,6 +352,44 @@ ATUI mapping:
 | slots `sidebar-header`, `sidebar-content`, `sidebar-footer`, `page-content` | the same slots |
 | `at-sidebar-provider`, `at-sidebar-inset` | nesting: a sidebar in another's `page-content` |
 
+### `pf-resizable`
+
+Panels side by side, or stacked, with handles between them that drag their sizes (ATUI's `at-resizable` family): split views, an editor beside a preview, a list above its details. Three elements, as in ATUI; the group owns all the behaviour, the panel and handle own their own attributes and markup (a handle adds its grip, role, label and focusability itself). Only the panels' content is yours. Before JavaScript the panels share the space equally; each takes its `default-size` as soon as the elements load.
+
+```html
+<pf-resizable direction="horizontal" storage-key="editor">
+  <pf-resizable-panel id="files" default-size="25" min-size="15" max-size="40" collapsible>…</pf-resizable-panel>
+  <pf-resizable-handle label="Resize files" grip></pf-resizable-handle>
+  <pf-resizable-panel id="code">…</pf-resizable-panel>
+</pf-resizable>
+```
+
+| | |
+|---|---|
+| Markup | `<pf-resizable-panel>` and `<pf-resizable-handle>` direct children, alternating, a panel first and last (it warns otherwise). A handle resizes the panels on either side of it. Groups nest: put one in a panel. |
+| Group attributes | `direction` (`horizontal`, `vertical`; reflected), `storage-key` (sizes kept in localStorage) |
+| Panel attributes | Sizes in percent of the group: `default-size` (leave it out and the panel takes the space left over), `min-size` (10), `max-size` (100), `collapsible`, `collapsed-size` (0). Changing them later takes effect and keeps the panel's size. Give panels a stable `id` (one is generated otherwise): sizes are remembered by it, and a panel that is removed and comes back with the same `id` keeps its size. The panel sets `role="group"` unless it has a role. |
+| Handle attributes | `label` (its accessible name, e.g. "Resize files"), `grip` (a small grip in the middle) |
+| Behaviour | Dragging a handle moves size between its two panels, within both panels' bounds; meanwhile the handle has `data-dragging` and `<html>` has `data-pf-resizing` (the page-wide cursor). Keys on a focused handle: arrows 5% (1% with Shift), Home (the previous panel to its minimum, or collapsed) and End (to its maximum), Enter collapses or expands the collapsible panel beside it. A double click resets both panels to their default sizes. A collapsible panel dragged within 2% of its minimum snaps shut (`data-collapsed`), and its space goes to its neighbour. The group keeps each handle's `aria-orientation` (vertical between panels side by side), `aria-controls` and `aria-valuenow`/`min`/`max` (the previous panel's size). Panels added or removed later are picked up. |
+| Properties and methods | Group: `sizes` (every panel's `{ id, size, collapsed, collapsible, minSize, maxSize }`, in order), `collapse(id)`, `expand(id)`. Panel: `size`, `collapsed`, `collapse()`, `expand()`. |
+| Events | Group: `pf-resize` (`detail.panels`, as `sizes`) on any change; `pf-collapse` (`detail.id`, `detail.collapsed`). Panel: `pf-resize` (`detail.size`), `pf-collapse` (`detail.collapsed`). None bubbles. |
+| Reads | `--surface2`, `--surface3`, `--accent-pri`, `--duration-fast`, `--ease-out-cubic` |
+
+The size math is `resize-controller.ts` (no DOM, no Lit), exported as `ResizeController` for other layouts.
+
+ATUI mapping:
+
+| ATUI | Here |
+|---|---|
+| `at-resizable-group` `direction`, `storage_key` | `pf-resizable` `direction`, `storage-key` |
+| `at-resizable-panel` `default_size`, `min_size`, `max_size`, `collapsible`, `collapsed_size` | `pf-resizable-panel` `default-size`, `min-size`, `max-size`, `collapsible`, `collapsed-size` |
+| `at-resizable-panel` `collapse()`, `expand()`, `getIsCollapsed()` | `collapse()`, `expand()`, `collapsed` (and `collapse(id)`, `expand(id)`, `sizes` on the group) |
+| `at-resizable-handle` `has_grip` | `pf-resizable-handle` `grip`, plus `label` |
+| `atuiResizableChange` | `pf-resize` on the group |
+| `atuiResize`, `atuiCollapse` | `pf-resize`, `pf-collapse` on the panel |
+
+Differences from ATUI, on purpose: a collapsed panel's space goes to its neighbour (ATUI leaves a gap when the neighbour has a size); panels shrink to make room for the handles (ATUI's `flex: 0 0 <n>%` overflows by the handles' width); and a handle between panels side by side has `aria-orientation="vertical"` (ATUI sets the group's direction, which is the opposite of what ARIA means by it).
+
 ## Helpers
 
 | Export | File | |
@@ -361,6 +401,7 @@ ATUI mapping:
 | `nextIndex(key, index, count, { cols, ctrl })` | `keys.ts` | Arrow, Home and End navigation for one-Tab-stop groups |
 | `rangeProgress(input)` | `pf-slider-progress.ts` | The `--pf-progress` value for a range input (safe on the server) |
 | `clampPosition({ x, y })` | `pf-joystick.ts` | |
+| `ResizeController` | `resize-controller.ts` | The size math of `pf-resizable` (drags, nudges, collapsing, localStorage), with no DOM |
 | `easing`, `duration`, `cssEasing`, `cssDuration`, `motionCssVars` | `motion.ts` | Motion tokens; the site re-exports them from `lib/tokens/motion.ts` |
 
 ## Adding a component

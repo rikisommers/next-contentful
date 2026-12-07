@@ -1,6 +1,6 @@
 /**
  * The component library: elements that enhance server-rendered markup (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-sidebar`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toast`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-sidebar`, `pf-resizable`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -22,3 +22,5 @@ export { PfPopover } from './pf-popover';
 export { PfTile } from './pf-tile';
 export { PfSidebar, PfSidebarTrigger, type SidebarSide, type SidebarMode, type SidebarCollapsible, type SidebarSize } from './pf-sidebar';
 export { PfSidebarMenu, PfSidebarItem, PfSidebarSubmenu } from './pf-sidebar-menu';
+export { PfResizable, PfResizablePanel, PfResizableHandle } from './pf-resizable';
+export { ResizeController, type ResizeDirection, type ResizablePanelConfig, type ResizablePanelEntry, type ResizablePanelState } from './resize-controller';

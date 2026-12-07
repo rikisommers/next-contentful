@@ -1,0 +1,100 @@
+/*
+ * pf-resizable: panels side by side (or stacked) with handles between them (ATUI's at-resizable
+ * family: <pf-resizable>, <pf-resizable-panel>, <pf-resizable-handle>). Before JavaScript the
+ * panels share the space equally; each then takes its default-size, and the group sets its flex
+ * as it is dragged. Contract: README.md.
+ */
+
+pf-resizable {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+pf-resizable[direction="vertical"] {
+  flex-direction: column;
+}
+
+pf-resizable-panel {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  /* Without these a panel won't shrink below its content, whatever share it is given. */
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+pf-resizable-panel[data-collapsed] {
+  overflow: hidden;
+}
+
+/* An 8px target around a 1px line. */
+pf-resizable-handle {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+pf-resizable[direction="vertical"] > pf-resizable-handle {
+  width: auto;
+  height: 8px;
+  cursor: row-resize;
+}
+pf-resizable-handle::before {
+  content: "";
+  position: absolute;
+  inset: 0 3.5px;
+  background: var(--surface2, rgb(0 0 0 / 0.15));
+  transition: background-color var(--duration-fast, 0.15s) var(--ease-out-cubic, ease);
+}
+pf-resizable[direction="vertical"] > pf-resizable-handle::before {
+  inset: 3.5px 0;
+}
+pf-resizable-handle:is(:hover, [data-dragging])::before {
+  background: var(--accent-pri, currentColor);
+}
+pf-resizable-handle:focus-visible {
+  background: color-mix(in srgb, var(--accent-pri, currentColor) 25%, transparent);
+}
+pf-resizable-handle:focus-visible::before {
+  background: var(--accent-pri, currentColor);
+}
+
+/* An optional grip in the middle of the handle. */
+.pf-resizable__grip {
+  position: relative;
+  width: 3px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface3, var(--surface2, rgb(0 0 0 / 0.25)));
+}
+pf-resizable[direction="vertical"] > pf-resizable-handle > .pf-resizable__grip {
+  width: 24px;
+  height: 3px;
+}
+
+/* While a handle is dragged, the whole page shows the resize cursor and selects no text. */
+:root[data-pf-resizing] {
+  user-select: none;
+}
+:root[data-pf-resizing="x"],
+:root[data-pf-resizing="x"] * {
+  cursor: col-resize !important;
+}
+:root[data-pf-resizing="y"],
+:root[data-pf-resizing="y"] * {
+  cursor: row-resize !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  pf-resizable-handle::before {
+    transition: none;
+  }
+}
