@@ -10,7 +10,8 @@ import SliderInput from "../components/base/form/slider-input";
 import ButtonGroup from "../components/base/form/button-group";
 import PositionInput from "../components/base/form/position-input";
 import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
-import Modal, { ModalDirection, ModalPosition } from "../components/base/modal";
+import Dialog from "../components/base/dialog/dialog";
+import SidePanel from "../components/base/dialog/side-panel";
 import { useToast } from "../components/context/toastContext";
 import Ticker from "../components/base/ticker";
 import Popover from "../components/base/popover";
@@ -148,6 +149,7 @@ function EditorControlsSection() {
 function OverlaysSection() {
   const [dialog, setDialog] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [leftPanel, setLeftPanel] = useState(false);
   const toast = useToast();
   return (
     <section aria-labelledby="overlays" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -159,23 +161,55 @@ function OverlaysSection() {
       <div className="flex flex-wrap gap-3">
         <Button label="Open dialog" type={ButtonType.PRIMARY} onClick={() => setDialog(true)} />
         <Button label="Open side panel" type={ButtonType.SECONDARY} onClick={() => setPanel(true)} />
+        <Button label="Left panel with backdrop" type={ButtonType.SECONDARY} onClick={() => setLeftPanel(true)} />
+        <button type="button" className="pf-button pf-button--default" data-dialog="plain-dialog">Plain HTML dialog</button>
         <Button label="Success toast" onClick={() => toast.showSuccess("Code copied to clipboard!")} />
         <Button label="Error toast" onClick={() => toast.showError("Failed to save theme.", { title: "Error" })} />
         <Button label="Info toast, bottom" onClick={() => toast.showInfo("Saved as a draft.", { position: "bottom-center" as never })} />
       </div>
-      <Modal isOpen={dialog} onClose={() => setDialog(false)} position={ModalPosition.CENTER} direction={ModalDirection.BOTTOM} ariaLabel="Example dialog" bodyClass="">
-        <div className="flex flex-col gap-3">
-          <h3 className="font-bold">Example dialog</h3>
-          <TextInput label="Name" value="" onChange={() => {}} />
-          <Button label="Done" type={ButtonType.PRIMARY} onClick={() => setDialog(false)} />
-        </div>
-      </Modal>
-      <Modal isOpen={panel} onClose={() => setPanel(false)} position={ModalPosition.TOP_RIGHT} modal={false} ariaLabel="Example panel" bodyClass="">
-        <div className="p-4 h-dvh bg-[var(--surface1)] flex flex-col gap-3">
-          <h3 className="font-bold">Side panel</h3>
-          <p className="text-sm">The page stays usable beside this panel. Esc closes it.</p>
-        </div>
-      </Modal>
+      <Dialog
+        open={dialog}
+        onClose={() => setDialog(false)}
+        title="Example dialog"
+        subtitle="Modal: the page behind is inert"
+        footer={
+          <>
+            <Button label="Cancel" type={ButtonType.SECONDARY} onClick={() => setDialog(false)} />
+            <Button label="Done" type={ButtonType.PRIMARY} onClick={() => setDialog(false)} />
+          </>
+        }
+      >
+        <TextInput label="Name" value="" onChange={() => {}} />
+      </Dialog>
+      <SidePanel
+        open={panel}
+        onClose={() => setPanel(false)}
+        title="Side panel"
+        subtitle="Modeless: the page stays usable"
+        size="sm"
+        footer={<Button label="Close" type={ButtonType.PRIMARY} onClick={() => setPanel(false)} />}
+      >
+        <p className="text-sm">Esc or the close button closes it. Long content scrolls under the header and footer.</p>
+        {Array.from({ length: 20 }, (_, i) => (
+          <p key={i} className="text-sm text-[var(--subtext-color)]">Line {i + 1}</p>
+        ))}
+      </SidePanel>
+      <SidePanel open={leftPanel} onClose={() => setLeftPanel(false)} side="left" backdrop title="Left, with backdrop" size="xs">
+        <p className="text-sm">A modal panel: the page behind is inert; the backdrop closes it.</p>
+      </SidePanel>
+      <pf-dialog id="plain-dialog">
+        <dialog className="pf-dialog pf-dialog--center pf-dialog--sm" aria-labelledby="plain-dialog-title">
+          <header className="pf-dialog__header">
+            <div className="pf-dialog__titles">
+              <h2 id="plain-dialog-title" className="pf-dialog__title">Plain HTML</h2>
+            </div>
+            <button type="button" className="pf-dialog__close" data-close aria-label="Close">×</button>
+          </header>
+          <div className="pf-dialog__body">
+            <p className="text-sm">No React state: a <code>data-dialog</code> button opens it and it closes itself.</p>
+          </div>
+        </dialog>
+      </pf-dialog>
     </section>
   );
 }

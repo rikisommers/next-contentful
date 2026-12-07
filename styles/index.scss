@@ -279,18 +279,14 @@ display:none;
 }
 
 
-.modal-active{
-  margin-right: 300px;
-  position: relative;
-  display: flex;
-
-  .theme-editor-active{
-    margin-right: 400px;
-  }
-
-  .theme-editor-active-offset{
-   width: calc(100% - 300px);
-  }
+// While a SidePanel with `push` is open (the theme editor), the body makes room beside it
+// (pf-overlays.css); the fixed navigation doesn't follow the body's margin, so narrow it too.
+body.pf-pushed-right .theme-editor-active-offset,
+body.pf-pushed-left .theme-editor-active-offset {
+  width: calc(100% - var(--pf-push-width));
+}
+body.pf-pushed-left .theme-editor-active-offset {
+  left: var(--pf-push-width);
 }
 
 
@@ -394,9 +390,6 @@ border-collapse:initial;
 
 
 
-  .modal-active .o-edit-outline{
-  //outline: 2px dashed magenta;
-  }
 
 
   .crt-text {

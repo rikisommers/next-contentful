@@ -161,23 +161,49 @@ A 2D position pad, x and y from 0 to 100. Drag with a mouse, finger or pen, or u
 
 ### `pf-dialog`
 
-Opens and closes a native `<dialog>`. Modal dialogs use `showModal()` (the page behind is inert, focus stays inside); `modeless` ones use `show()`, for a panel beside the page. The dialog never closes itself: it fires `pf-close` and waits for `open` to change.
+A dialog or side panel on a native `<dialog>` (ATUI's `at-dialog` and `at-side-panel`). Modal dialogs use `showModal()` (the page behind is inert, focus stays inside); `modeless` ones use `show()`, for a panel beside the page. Esc, a backdrop click and `data-close` buttons fire a cancelable `pf-close`: if nothing cancels it the dialog closes itself, so plain HTML works; a framework that owns the state cancels it and sets `open` (React's `Dialog` and `SidePanel` in `components/base/dialog/` do).
 
 ```html
-<pf-dialog open>
-  <dialog class="pf-dialog pf-dialog--center pf-dialog--third" aria-label="Save theme">
-    <div class="pf-dialog__body">…<button data-close>Cancel</button></div>
+<button data-dialog="save-theme">Save theme</button>
+
+<pf-dialog id="save-theme">
+  <dialog class="pf-dialog pf-dialog--center pf-dialog--from-bottom pf-dialog--sm" aria-labelledby="save-title">
+    <header class="pf-dialog__header">
+      <div class="pf-dialog__titles">
+        <h2 class="pf-dialog__title" id="save-title">Save theme</h2>
+        <p class="pf-dialog__subtitle">Saved as a draft in Contentful</p>
+      </div>
+      <div class="pf-dialog__actions">…</div>
+      <button class="pf-dialog__close" data-close aria-label="Close">×</button>
+    </header>
+    <div class="pf-dialog__body">…</div>
+    <footer class="pf-dialog__footer"><button data-close>Cancel</button> …</footer>
   </dialog>
 </pf-dialog>
 ```
 
 | | |
 |---|---|
-| Markup | One `dialog.pf-dialog` with an accessible name. Buttons with `data-close` ask to close. |
-| Classes | Position `pf-dialog--center`, `--top-left`, `--top-right`, `--bottom-left`, `--bottom-right`; width `--quarter`, `--third`, `--half`, `--full`; entry `--from-left`, `--from-top`, `--from-bottom`, `--from-origin` (default: from the right) |
-| Attributes | `open`; `modeless` |
-| Events | `pf-close` (does not bubble): Esc, a backdrop click (modal only) or a `data-close` button. Events from a dialog nested inside are ignored. |
-| Reads | `--surface1`, `--text-color`, `--ease-out-cubic`, `--duration-base`, `--duration-fast` (animations use `@starting-style`) |
+| Markup | One `dialog.pf-dialog` with an accessible name (`aria-labelledby` the title, or `aria-label`); `role="alertdialog"` for confirmations. Parts are optional: `.pf-dialog__header` (`__titles`, `__title`, `__subtitle`, `__actions`, `__close`; sticky), `.pf-dialog__body` (scrolls), `.pf-dialog__footer` (sticky, actions at the end). Buttons with `data-close` ask to close. |
+| Classes | Dialog: `pf-dialog--center`. Side panel: `pf-dialog--panel` with `--panel-right` (default) or `--panel-left`; `--contained` to sit inside a positioned parent. Width `--xs`, `--sm`, `--md`, `--lg`, `--xl` (320 / 400 / 500 / 600 / 700px, or set `--pf-dialog-width`). `--flush` drops the body padding. Older: positions `--top-left` … `--bottom-right`, widths `--quarter` … `--full`, entries `--from-left`, `--from-top`, `--from-bottom`, `--from-origin`. |
+| Attributes | `open` (reflected); `modeless`; `persistent` (Esc and the backdrop don't ask to close; `data-close` and `close()` still do) |
+| Triggers | Any element with `data-dialog="<id>"` toggles the `pf-dialog` with that `id` |
+| Methods | `show()`, `close()`, `toggle()` |
+| Events | `pf-close` (cancelable, `detail.reason`: `escape`, `backdrop` or `button`); `pf-toggle` (`detail.open`, by any path, including a `<form method="dialog">`). Neither bubbles; events from a nested dialog are ignored. |
+| Push | A pushing side panel adds `pf-pushed-right` or `pf-pushed-left` to `body` and sets `--pf-push-width`; the page's margin follows (off below 40rem). |
+| Reads | `--surface1`, `--surface2`, `--text-color`, `--subtext-color`, `--accent-pri` (close button focus), `--ease-out-cubic`, `--duration-base`, `--duration-fast` (animations use `@starting-style`) |
+
+ATUI mapping:
+
+| ATUI | Here |
+|---|---|
+| `at-dialog` `size` | `pf-dialog--xs` … `--xl` |
+| `at-side-panel` `side`, `size`, `backdrop`, `contained`, `push` | `pf-dialog--panel-left/right`, sizes, `modeless` off, `--contained`, body `pf-pushed-*` (React: `SidePanel` props of the same names) |
+| `dialog_title`, `subtitle`, `actions` and `footer` slots, close button | `__title`, `__subtitle`, `__actions`, `__footer`, `__close` parts |
+| `persistent` / `disable_backdrop_close` | `persistent` |
+| `trigger_id` | `data-dialog="<id>"` |
+| `openDialog()`, `closeDialog()`, `toggleDialog()` | `show()`, `close()`, `toggle()` |
+| `atuiClose` (reason), `atuiOpen` / `atuiToggle` | `pf-close` (`detail.reason`), `pf-toggle` |
 
 ### `pf-toast`
 

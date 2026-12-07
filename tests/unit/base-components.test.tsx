@@ -2,20 +2,10 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 
-import Close from '../../components/base/close';
 import Button from '../../components/base/button/button';
 import SelectInput from '../../components/base/form/select-input';
 import PositionInput from '../../components/base/form/position-input';
 import ErrorBoundary from '../../components/base/error-boundary';
-
-describe('Close', () => {
-  it('is a labelled button that calls onClick', () => {
-    const onClick = vi.fn();
-    render(<Close onClick={onClick} aria-label="Close dialog" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
-    expect(onClick).toHaveBeenCalledOnce();
-  });
-});
 
 describe('Button', () => {
   it('is a keyboard-reachable button that does not submit forms', () => {

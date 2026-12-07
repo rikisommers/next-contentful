@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { themes } from "./theme";
 import { useThemeContext } from "../components/context/themeContext";
 import { toCamelCase } from "../components/utils/toCamelCase";
-import Modal, { ModalDirection, ModalPosition, ModalWidth } from "../components/base/modal";
+import Dialog from "../components/base/dialog/dialog";
 import Button, { ButtonType, ButtonSize } from "../components/base/button/button";
 import { useToast } from "../components/context/toastContext";
 import { themeControlConfig } from "./themeControlConfig";
@@ -235,72 +235,44 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
         <span>NAM: {themeName}</span>
       </div> */}
 
-      <Modal
-        isOpen={isSaveModalOpen}
+      <Dialog
+        open={isSaveModalOpen}
         onClose={handleCloseSaveModal}
-        direction={ModalDirection.BOTTOM}
-        width={ModalWidth.PANEL_SM}
-        position={ModalPosition.CENTER}
-        bodyClass="custom-modal-body"
-        ariaLabel="Save theme"
+        title="Save theme"
+        footer={
+          <>
+            <Button type={ButtonType.SECONDARY} size={ButtonSize.SM} onClick={() => setIsSaveModalOpen(false)} label="Cancel" />
+            <Button type={ButtonType.PRIMARY} size={ButtonSize.SM} onClick={handleSave} label="Save theme" />
+          </>
+        }
       >
-        <h3 className="text-md">Save theme</h3>
-
         <form onSubmit={handleSave} className="flex flex-col gap-3">
           <input
             type="text"
             value={themeName}
-            onChange={(e) => setThemeName(e.target.value)} // Update state on input change
+            onChange={(e) => setThemeName(e.target.value)}
             placeholder="Enter theme name"
+            aria-label="Theme name"
           />
-
-          <div className="flex gap-1">
-            <Button
-              type={ButtonType.PRIMARY}
-              size={ButtonSize.SM}
-              onClick={() => setIsSaveModalOpen(false)}
-              label="Cancel"
-            />
-            <Button
-              type={ButtonType.PRIMARY}
-              size={ButtonSize.SM}
-              onClick={handleSave}
-              label="Save Theme"
-            />
-          </div>
         </form>
-      </Modal>
+      </Dialog>
 
-      <Modal
-        isOpen={isDeleteModalOpen}
+      <Dialog
+        open={isDeleteModalOpen}
         onClose={handleCloseDeleteModal}
-        direction={ModalDirection.BOTTOM}
-        width={ModalWidth.PANEL_SM}
-        position={ModalPosition.CENTER}
-        bodyClass="custom-modal-body"
-        ariaLabel="Delete theme"
+        role="alertdialog"
+        title="Delete theme"
+        footer={
+          <>
+            <Button type={ButtonType.SECONDARY} size={ButtonSize.SM} onClick={() => setIsDeleteModalOpen(false)} label="Cancel" />
+            <Button type={ButtonType.PRIMARY} size={ButtonSize.SM} onClick={handleDelete} label="Delete theme" />
+          </>
+        }
       >
-        <h3 className="text-md">Delete theme</h3>
-
-        <form onSubmit={handleDelete} className="flex flex-col gap-3">
-          <h1>{currentTheme.data.key}</h1>
-
-          <div className="flex gap-1">
-            <Button
-              type={ButtonType.PRIMARY}
-              size={ButtonSize.SM}
-              onClick={() => setIsDeleteModalOpen(false)}
-              label="Cancel"
-            />
-            <Button
-              type={ButtonType.PRIMARY}
-              size={ButtonSize.SM}
-              onClick={handleDelete}
-              label="Delete Theme"
-            />
-          </div>
-        </form>
-      </Modal>
+        <p>
+          Delete <strong>{currentTheme.data.key}</strong>? This can&apos;t be undone.
+        </p>
+      </Dialog>
 
       {/* <RotaryInput
         label="Rotate"

@@ -6,11 +6,7 @@ import { useState } from "react";
 import ThemeTrigger from "../base/theme-trigger";
 import SearchLauncher from "../search/search-launcher";
 //import { useScrollPosition } from "../scrollPosContext";
-import Modal, {
-  ModalDirection,
-  ModalWidth,
-  ModalPosition,
-} from "../base/modal";
+import SidePanel from "../base/dialog/side-panel";
 import { useThemeContext } from "../context/themeContext";
 import NavBar from "./navbar";
 import Logo from "./logo";
@@ -138,13 +134,13 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
       </nav>
 
       {IS_DEV && ThemeEditorPanel && (
-        <Modal
-          isOpen={isModalOpen}
+        <SidePanel
+          open={isModalOpen}
           onClose={closeModal}
-          direction={ModalDirection.ORIGIN}
-          width={ModalWidth.PANEL_SM}
-          position={ModalPosition.TOP_RIGHT}
-          modal={false}
+          size="xs"
+          push
+          closeButton={false}
+          padding={false}
           ariaLabel="Theme editor"
         >
           <ThemeEditorPanel
@@ -153,7 +149,7 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
             customThemes={customThemes as ThemeEditorPanelProps["customThemes"]}
             onClose={closeModal}
           />
-        </Modal>
+                </SidePanel>
       )}
     </>
   );
