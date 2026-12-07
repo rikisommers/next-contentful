@@ -5,6 +5,7 @@ import { render, screen } from '@testing-library/react';
 
 import Button, { buttonClasses, ButtonType, ButtonSize } from '../../components/base/button/button';
 import { linkProps } from '../../components/utils/links';
+import ThemeTrigger from '../../components/base/theme-trigger';
 import '../../elements/components/pf-button';
 import { setSoundPlayer } from '../../elements/components/sound';
 
@@ -20,7 +21,22 @@ afterEach(() => {
 describe('Button markup', () => {
   it('server-renders a real, styled control inside pf-button, so it works before any JavaScript', () => {
     const html = renderToString(<Button label="Send" type={ButtonType.PRIMARY} effect="wipe" />);
-    expect(html).toBe('<pf-button><button type="button" class="pf-button pf-button--primary pf-button--wipe">Send</button></pf-button>');
+    expect(html).toBe(
+      '<pf-button><button type="button" class="pf-button pf-button--primary pf-button--wipe"><span class="pf-button__label">Send</span></button></pf-button>'
+    );
+  });
+
+  it('renders the slots in ATUI order: icon, label, children, icon after (icons hidden from assistive technology)', () => {
+    render(<Button label="Download" icon={<svg data-testid="before" />} iconAfter={<svg data-testid="after" />}><span>.zip</span></Button>);
+    const button = screen.getByRole('button', { name: /^Download\s?\.zip$/ });
+    expect([...button.children].map((c) => c.className || c.tagName.toLowerCase())).toEqual([
+      'pf-button__icon',
+      'pf-button__label',
+      'span',
+      'pf-button__icon-after',
+    ]);
+    expect(button.querySelector('.pf-button__icon')).toHaveAttribute('aria-hidden', 'true');
+    expect(button.querySelector('.pf-button__icon-after')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('maps type, size and effect to classes, with safe defaults', () => {
@@ -33,6 +49,18 @@ describe('Button markup', () => {
     const link = screen.getByRole('link', { name: 'Elsewhere' });
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+});
+
+describe('ThemeTrigger', () => {
+  it('is a real button named by the current theme, with a swatch in the icon slot', () => {
+    render(<ThemeTrigger />);
+    const button = screen.getByRole('button', { name: /switch to the next theme/ });
+    expect(button.closest('pf-button')).not.toBeNull();
+    expect(button.querySelector('.pf-button__icon')).not.toBeNull();
+    expect(button.querySelector('.pf-button__label')?.textContent).toBeTruthy();
+    // Its accessible name contains the visible label (WCAG 2.5.3).
+    expect(button.getAttribute('aria-label')).toContain(button.querySelector('.pf-button__label')!.textContent!);
   });
 });
 
