@@ -21,6 +21,7 @@
     "@anthropic-ai/sdk": "^1.17.0",
     "@contentful/rich-text-react-renderer": "^16",
     "@contentful/rich-text-types": "^17.2",
+    "@lit/reactive-element": "^2.1.0",
     "@phosphor-icons/react": "^2.0.8",
     "@react-three/drei": "^10.7",
     "@react-three/fiber": "^9.8",

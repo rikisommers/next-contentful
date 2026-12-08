@@ -5,7 +5,8 @@
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
  */
-export { PfEnhancer, PfComponent, composedContains, deepActiveElement, cssVar, prefersReducedMotion } from './base';
+export { PfComponent } from './component';
+export { PfEnhancer, composedContains, deepActiveElement, cssVar, prefersReducedMotion } from './base';
 export { setSoundPlayer, playThemeSound, type SoundPlayer } from './sound';
 export { nextIndex } from './keys';
 export * from './motion';

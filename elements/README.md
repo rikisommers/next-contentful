@@ -9,12 +9,12 @@ Web components in two parts, kept apart so the first can become its own package:
 
 The app depends on the library, never the other way round. What the library needs from the app it is handed: theme settings as CSS variables, and sounds through `setSoundPlayer()` (registered in `pages/_app.tsx` with `lib/audio`). The JSX types for the tags are the app's (`types/pf-elements.d.ts`). The motion tokens live in the library (`components/motion.ts`); `lib/tokens/motion.ts` re-exports them for the app.
 
-`index.ts` exports both parts and is the entry of the standalone module (`yarn size:elements`).
+`yarn size:elements` builds the standalone modules: one entry per component (`pf-button.js`, `pf-sidebar.js`, … and `pf-page.js`), sharing chunks for Lit and the helpers, so a page loads only the elements it uses. Enhancers need only Lit's reactive base (`@lit/reactive-element`); self-contained components also load its template renderer, once, shared. `index.ts` exports both parts and builds as `pf-elements.js`, everything in one, for pages that want a single file.
 
 ## Use
 
 ```html
-<script type="module" src="/pf-elements.js"></script>
+<script type="module" src="/pf-page.js"></script> <!-- or /pf-elements.js for everything -->
 <pf-page catalog-id="https://example.com/a2ui/catalog.json" base="https://example.com"></pf-page>
 <script type="module">
   const page = document.querySelector('pf-page');
@@ -95,5 +95,5 @@ Use Lit templates (`PfElement`, `PfBlockElement` in `site/base.ts`) only where n
 ## Checks
 
 - `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx tests/unit/pf-controls.test.tsx tests/unit/pf-overlays.test.tsx tests/unit/pf-display.test.tsx tests/unit/pf-tile.test.tsx tests/unit/pf-sidebar.test.tsx tests/unit/pf-resizable.test.tsx tests/unit/resize-controller.test.ts`: rendering, grounding, styles, reveal and component behaviour in happy-dom.
-- `yarn size:elements`: builds `pf-elements.js` and fails above 30 KB gzip.
+- `yarn size:elements`: builds an entry per component and fails when one costs more to load (the entry plus its shared chunks, gzip) than its budget: 8 KB for an enhancer, 20 KB for a self-contained component, 30 KB for `pf-page`. `pf-elements.js` (everything) is reported, not budgeted.
 - `/elements` in development: every Button variant, the form inputs, the editor controls, dialogs and toasts, the ticker and popover, the sidebar, the resizable panels, and the sample answer from `/a2ui` rendered by `<pf-page>`.
