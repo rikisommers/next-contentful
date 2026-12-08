@@ -1,6 +1,6 @@
 # Component library (`elements/components`)
 
-Elements that enhance markup already in the page. The markup inside the tag works and is styled before any JavaScript; the element only adds behaviour once it loads. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar` and `pf-resizable` work this way; the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
 
 This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
 
@@ -304,6 +304,60 @@ Marks a tile once it has scrolled into view, so CSS can play its entrance. Every
 | Attributes | `threshold`: how much of the tile must be visible, 0–1 (default 0.5). The element sets `in-view` once. |
 | Events | None |
 | Reads | `--ease-out-expo`, `--ease-out-cubic`, `--duration-slow` |
+
+### `pf-sidebar`
+
+A collapsible sidebar beside the page (ATUI's `at-sidebar` family), self-contained: the elements render their own panel, header, toggle, backdrop, resize handle, rows and submenus in shadow DOM, and the page only places the tags and its content in ATUI's named slots (React re-rendering those children is safe: nothing is moved). Menus are plain navigation lists (`aria-current="page"` on the current link), not ARIA menus; submenus are `<details>`. Before the elements load, only the page shows if the host has `pf-sidebar:not(:defined) > :not([slot="page-content"]) { display: none }` (the site's `styles/index.scss` does).
+
+```html
+<pf-sidebar id="docs" open label="Docs" heading="Docs" resizable storage-key="docs-width">
+  <pf-sidebar-menu label="Guides">
+    <pf-sidebar-item href="/start" label="Start" badge="3" active><svg slot="icon">…</svg></pf-sidebar-item>
+    <pf-sidebar-submenu label="Tokens" open>
+      <pf-sidebar-item href="/tokens/colour" label="Colour"></pf-sidebar-item>
+    </pf-sidebar-submenu>
+  </pf-sidebar-menu>
+  <pf-sidebar-menu slot="sidebar-footer">…</pf-sidebar-menu>
+  <main slot="page-content">The page</main>
+</pf-sidebar>
+
+<pf-sidebar-trigger target="docs" label="Docs"></pf-sidebar-trigger>
+```
+
+| | |
+|---|---|
+| Slots | `sidebar-header` (beside the heading and toggle), `sidebar-content` (unslotted children go here too), `sidebar-footer`, `page-content` (the page beside it). |
+| Attributes | `open` (reflected); `side` (`left`, `right`); `mode` (`push`: the page moves aside; `over`: it lies over the page); `collapsible` (`icon`: a 3.5rem rail, `offcanvas`: gone and inert, `none`); `backdrop` (with `over`: the page is inert, Esc and a click outside close it); `size` (`menu` 16rem, `xs` … `xl` 320–700px; `--pf-sidebar-width` overrides it); `label` (the nav landmark's name, default "Sidebar"); `heading`; `hide-trigger`; `flush` (no content padding); `resizable` (can be turned on and off), `min-width`, `max-width` (CSS lengths, default 12rem and 32rem; `none` for no limit), `storage-key` (localStorage; give each sidebar its own, a shared one warns) |
+| Behaviour | Its header toggle, `<pf-sidebar-trigger>`s (by `target`, or inside it without one) and any element with `data-sidebar="<id>"` toggle it; it keeps their expanded state in step (`aria-expanded`, and `aria-controls` on `data-sidebar` elements). Opening it over the page, or out from off canvas, moves focus to its first focusable content; closing returns focus to the trigger that opened it. Collapsing closes submenus and expanding reopens the same ones; on the rail top-level rows get `rail` (labels hidden but named, badges as dots, a first letter where there is no icon) and a submenu opens as a flyout (Esc or a click outside closes it). A link chosen while it lies over the page closes it. Esc closes a sidebar over the page, or an off-canvas one the focus is in, unless the focus is in a dialog or popover (which owns Esc). The handle drags, or takes arrow keys (16px, 4px with Shift), Home and End; the width never exceeds the space the sidebar is in. Below 40rem a pushing sidebar starts collapsed and opens over the page with a backdrop. Sidebars nest: put one in another's `page-content`. The host gets `--pf-sidebar-left` or `--pf-sidebar-right`: the room the panel takes in px, for fixed elements in the page (which don't follow its width). |
+| Methods | `show(opener?)`, `close()`, `toggle(opener?)`; `open`, `overlays`, `modal` |
+| Events | `pf-toggle` (`detail.open`); `pf-resize` (`detail.width`, px). Neither bubbles. |
+| Parts | `panel`, `header`, `content`, `footer`, `trigger`, `resize`, `backdrop`, `inset` |
+| Reads | `--surface1`, `--surface2`, `--text-color`, `--text-color-inv`, `--subtext-color`, `--accent-pri`, `--ease-out-cubic`, `--duration-base`, `--duration-fast`; layout: `--pf-sidebar-top` (sticky offset), `--pf-sidebar-height`, `--pf-sidebar-rail`, `--pf-sidebar-width` |
+
+The rows:
+
+| Element | Attributes | |
+|---|---|---|
+| `<pf-sidebar-menu>` | `label` | A list of rows, named by its label (hidden on the rail). |
+| `<pf-sidebar-item>` | `href`, `target`, `label` (or its text), `badge`, `active`; slot `icon` | A link with `href` (`aria-current="page"` when `active`), otherwise a button (listen for `click`). Links are plain links: a full page load, not client-side routing. |
+| `<pf-sidebar-submenu>` | `label`, `badge`, `open` (reflected), `active`; slot `icon`, default slot for items | Fires `pf-toggle` (`detail.open`, doesn't bubble). `active` shows on the row while it is closed. |
+| `<pf-sidebar-trigger>` | `target`, `label` (default "Toggle sidebar"); `expanded` and `side` are set by the sidebar | A button (part `button`; slot for your own content, the sidebar icon by default). |
+
+ATUI mapping:
+
+| ATUI | Here |
+|---|---|
+| `at-sidebar` `side`, `mode`, `collapsible`, `backdrop`, `resizable`, `min_width`, `max_width`, `storage_key` | the same attributes (kebab-case) |
+| `width` (`menu`, `panel-xs` … `panel-xl`) | `size` (`menu`, `xs` … `xl`) |
+| `default_open` | `open` |
+| `trigger_id` | the sidebar's `id`, as `<pf-sidebar-trigger target>` (or `data-sidebar="<id>"`) |
+| `toggleSidebar()`, `getIsOpen()` | `toggle()`, `open` |
+| `atuiSidebarChange`, `atuiSidebarResize` | `pf-toggle`, `pf-resize` |
+| `at-sidebar-trigger` | `<pf-sidebar-trigger>` |
+| `at-sidebar-menu`, `at-sidebar-menuitem` (`icon`, `label`, `badge`, `is_active`) | `<pf-sidebar-menu>`, `<pf-sidebar-item>` (slot `icon`, `label`, `badge`, `active`) |
+| `at-sidebar-submenu` (accordion; hover menu when collapsed) | `<pf-sidebar-submenu>` (flyout on the rail, opened by click) |
+| slots `sidebar-header`, `sidebar-content`, `sidebar-footer`, `page-content` | the same slots |
+| `at-sidebar-provider`, `at-sidebar-inset` | nesting: a sidebar in another's `page-content` |
 
 ## Helpers
 
