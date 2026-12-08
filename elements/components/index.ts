@@ -1,5 +1,5 @@
 /**
- * The component library: elements that enhance server-rendered markup (`pf-button`, `pf-slider`,
+ * The component library: its elements (`pf-button`, `pf-slider`,
  * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-sidebar`, `pf-resizable`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
