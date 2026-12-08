@@ -24,7 +24,19 @@ declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
       'pf-button': ElementProps<{ sound?: string }>;
-      'pf-slider': ElementProps<object>;
+      'pf-slider': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        value?: number;
+        min?: number;
+        max?: number;
+        step?: number;
+        disabled?: boolean;
+        name?: string;
+        suffix?: string;
+        'hide-value'?: boolean;
+        'onpf-change'?: Handler<{ value: number }>;
+      }>;
       'pf-tabs': ElementProps<{
         label?: string;
         value?: string;
