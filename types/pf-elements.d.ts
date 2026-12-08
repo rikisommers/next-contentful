@@ -23,7 +23,20 @@ interface DialogProps {
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'pf-button': ElementProps<{ sound?: string }>;
+      'pf-button': ElementProps<{
+        mode?: 'button' | 'link';
+        href?: string;
+        target?: string;
+        rel?: string;
+        variant?: 'default' | 'primary' | 'secondary' | 'transparent';
+        size?: 'sm' | 'md' | 'lg';
+        effect?: 'wipe';
+        type?: 'button' | 'submit' | 'reset';
+        disabled?: boolean;
+        label?: string;
+        sound?: string;
+        'onpf-navigate'?: Handler<{ href: string; url: URL }>;
+      }>;
       'pf-slider': ElementProps<{
         label?: string;
         'hide-label'?: boolean;

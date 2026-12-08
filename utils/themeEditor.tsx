@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { themes } from "./theme";
 import { useThemeContext } from "../components/context/themeContext";
 import { toCamelCase } from "../components/utils/toCamelCase";
-import Button, { ButtonType, ButtonSize } from "../components/base/button/button";
 import { useToast } from "../components/context/toastContext";
 import { themeControlConfig } from "./themeControlConfig";
 import SelectInput from "../components/base/form/select-input";
@@ -255,8 +254,8 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
           />
         </form>
         <div slot="footer" className="flex gap-3">
-          <Button type={ButtonType.SECONDARY} size={ButtonSize.SM} onClick={() => setIsSaveModalOpen(false)} label="Cancel" />
-          <Button type={ButtonType.PRIMARY} size={ButtonSize.SM} onClick={handleSave} label="Save theme" />
+          <pf-button variant="secondary" size="sm" onClick={() => setIsSaveModalOpen(false)}>Cancel</pf-button>
+          <pf-button variant="primary" size="sm" onClick={handleSave}>Save theme</pf-button>
         </div>
       </pf-dialog>
 
@@ -270,8 +269,8 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
           Delete <strong>{currentTheme.data.key}</strong>? This can&apos;t be undone.
         </p>
         <div slot="footer" className="flex gap-3">
-          <Button type={ButtonType.SECONDARY} size={ButtonSize.SM} onClick={() => setIsDeleteModalOpen(false)} label="Cancel" />
-          <Button type={ButtonType.PRIMARY} size={ButtonSize.SM} onClick={handleDelete} label="Delete theme" />
+          <pf-button variant="secondary" size="sm" onClick={() => setIsDeleteModalOpen(false)}>Cancel</pf-button>
+          <pf-button variant="primary" size="sm" onClick={handleDelete}>Delete theme</pf-button>
         </div>
       </pf-dialog>
 
@@ -314,17 +313,16 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
       {/* Action Buttons */}
       <div className="flex gap-2 mb-0">
         {/* Save theme as */}
-        <Button
-          type={ButtonType.PRIMARY}
-          size={ButtonSize.SM}
+        <pf-button
+          variant="primary"
+          size="sm"
           onClick={() => {
             setIsSaveModalOpen(true);
           }}
-          label="Save theme as"
-        />
-        <Button
-          type={ButtonType.PRIMARY}
-          size={ButtonSize.SM}
+        >Save theme as</pf-button>
+        <pf-button
+          variant="primary"
+          size="sm"
           onClick={async () => {
             const themeKey = currentTheme.data.key;
             const themeData = mergeWithDefaults(currentTheme.data);
@@ -337,8 +335,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
             // Save to Contentful
             await saveThemeToContentful();
           }}
-          label="Save theme"
-        />
+        >Save theme</pf-button>
       </div>
 
       {/* Tabset for theme categories using BlockTags */}

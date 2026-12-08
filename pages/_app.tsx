@@ -43,6 +43,19 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
   const { globalData, customThemes, footerData } = pageProps;
   const [isLoading, setIsLoading] = useState(true);
 
+  // <pf-button> is on every page (navigation, footer). Its same-site links go through Next's router
+  // (no page load): the element asks first with a cancelable pf-navigate.
+  useEffect(() => {
+    import("../elements/components/pf-button");
+    const onNavigate = (event: Event) => {
+      const { href } = (event as CustomEvent<{ href: string }>).detail;
+      event.preventDefault();
+      router.push(href);
+    };
+    document.addEventListener("pf-navigate", onNavigate);
+    return () => document.removeEventListener("pf-navigate", onNavigate);
+  }, [router]);
+
   // The preloader is only a curtain: page content is always in the DOM (and in the
   // server HTML), and the curtain shows at most once per session.
   useEffect(() => {
