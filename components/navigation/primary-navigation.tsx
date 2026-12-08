@@ -3,14 +3,14 @@ import dynamic from "next/dynamic";
 
 import React, { useRef } from "react";
 import { useState } from "react";
-import ThemeTrigger from "../base/theme-trigger";
+import Button, { ButtonType } from "../base/button/button";
 import SearchLauncher from "../search/search-launcher";
 //import { useScrollPosition } from "../scrollPosContext";
 import SidePanel from "../base/dialog/side-panel";
 import { useThemeContext } from "../context/themeContext";
 import NavBar from "./navbar";
 import Logo from "./logo";
-import { navigationOptions } from "../../utils/theme";
+import { navigationOptions, themes } from "../../utils/theme";
 import { useFocusManagement, handleKeyboardNavigation } from "../utils/accessibility-helper";
 import type { MenuItem } from "../context/menuContext";
 import type { ContentfulAsset } from "../../lib/contentful/types";
@@ -40,7 +40,14 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
 
   //const { scrollPosition } = useScrollPosition();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { currentTheme } = useThemeContext();
+  const { currentTheme, updateTheme } = useThemeContext();
+
+  // Cycle through the built-in themes.
+  const selectNextTheme = () => {
+    const keys = Object.keys(themes);
+    const current = Math.max(0, keys.indexOf(currentTheme.data.key ?? ""));
+    updateTheme(themes[keys[(current + 1) % keys.length] as keyof typeof themes]);
+  };
   
   // Accessibility hooks
   const { saveFocus, restoreFocus } = useFocusManagement();
@@ -105,7 +112,17 @@ export default function Navigation({ data, logo, customThemes, title }: Navigati
 <div className="flex col-start-5 row-start-1 max-sm:row-start-5 gap-2 justify-end items-center max-sm:items-end">
 
         {isEnabled("search") && <SearchLauncher />}
-        <ThemeTrigger/>
+        <Button
+          type={ButtonType.PRIMARY}
+          aria-label="Switch theme"
+          onClick={selectNextTheme}
+          className="pointer-events-auto"
+          icon={
+            <svg viewBox="0 0 16 16" fill="currentColor">
+              <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z" />
+            </svg>
+          }
+        />
         {IS_DEV && (
         <button 
           className="cursor-pointer flex pointer-events-auto gap-1 items-center p-1 bg-[var(--accent-pri)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-sec)] focus:ring-offset-2"
