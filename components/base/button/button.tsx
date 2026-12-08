@@ -18,6 +18,9 @@ import { ButtonType, ButtonSound, ButtonSize, type ButtonTypeValue, type ButtonS
  * @example
  * // Icon-only: give it a name
  * <Button aria-label="Close" onClick={close}><CloseIcon /></Button>
+ * @example
+ * // Slots, as ATUI's at-button: icon before the label, children after it, iconAfter last
+ * <Button label="Download" icon={<DownloadIcon />} iconAfter={<ArrowIcon />} />
  */
 export interface ButtonProps {
   label?: string;
@@ -34,6 +37,11 @@ export interface ButtonProps {
   effect?: "wipe";
   /** A sound name instead of the theme's primary button sound. */
   sound?: string;
+  /** Slot before the label (`.pf-button__icon`), e.g. an icon. Decorative: hidden from assistive technology. */
+  icon?: React.ReactNode;
+  /** Slot after the label and children (`.pf-button__icon-after`). Decorative. */
+  iconAfter?: React.ReactNode;
+  /** Default slot: after the label, or instead of it. */
   children?: React.ReactNode;
   /** Accessible name; required when the button has only an icon. */
   "aria-label"?: string;
@@ -70,6 +78,8 @@ const Button = ({
   size = ButtonSize.MD,
   effect,
   sound,
+  icon,
+  iconAfter,
   children,
   "aria-label": ariaLabel,
   className,
@@ -80,18 +90,32 @@ const Button = ({
   }, []);
 
   const classes = buttonClasses({ type, size, effect, className });
+  const content = (
+    <>
+      {icon && (
+        <span className="pf-button__icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      {label && <span className="pf-button__label">{label}</span>}
+      {children}
+      {iconAfter && (
+        <span className="pf-button__icon-after" aria-hidden="true">
+          {iconAfter}
+        </span>
+      )}
+    </>
+  );
 
   return (
     <pf-button sound={sound}>
       {href ? (
         <Link href={href} target={target} rel={rel} onClick={onClick} className={classes} aria-label={ariaLabel}>
-          {label}
-          {children}
+          {content}
         </Link>
       ) : (
         <button type="button" onClick={onClick} className={classes} aria-label={ariaLabel} disabled={disabled}>
-          {label}
-          {children}
+          {content}
         </button>
       )}
     </pf-button>
