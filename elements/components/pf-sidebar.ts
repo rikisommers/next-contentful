@@ -1,5 +1,5 @@
 import { css, html, nothing, svg, type PropertyValues } from 'lit';
-import { RESIZING_CSS, composedContains, deepActiveElement, installGlobalStyles } from './base';
+import { RESIZING_CSS, composedClosest, composedContains, deepActiveElement, installGlobalStyles } from './base';
 import { PfComponent } from './component';
 import { PfSidebarSubmenu } from './pf-sidebar-menu';
 
@@ -540,7 +540,8 @@ export class PfSidebar extends PfComponent {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     const active = deepActiveElement(this.ownerDocument);
     // A dialog or popover the focus is in (one opened from the sidebar, say) owns Esc.
-    if (active?.closest('dialog[open], :popover-open')) return;
+    // (Looked for across shadow roots: <pf-dialog> keeps its <dialog> in one.)
+    if (composedClosest(active, 'dialog[open], :popover-open')) return;
     const flyout = this.#flyouts()[0];
     if (flyout) {
       event.preventDefault();
