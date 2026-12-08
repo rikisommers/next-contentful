@@ -1,10 +1,12 @@
-import React from "react";
+import React, { useEffect } from "react";
 import ContentfulImage from "../image/contentful-image";
-import Popover from "../base/popover";
 import type { HotspotImageBlock, BlockFields } from "../../lib/blocks/types";
-const dot = <span className="block w-4 h-4 rounded-full bg-[var(--accent-pri)] ring-2 ring-[var(--surface1)]" aria-hidden="true" />;
+const dot = (slot?: string) => <span slot={slot} className="block w-4 h-4 rounded-full bg-[var(--accent-pri)] ring-2 ring-[var(--surface1)]" aria-hidden="true" />;
 
 export const BlockHotspotImg = ({ data }: { data?: BlockFields<HotspotImageBlock> | null }) => {
+  useEffect(() => {
+    import("../../elements/components/pf-popover");
+  }, []);
   return (
     <figure className="relative">
       {data && (
@@ -22,11 +24,12 @@ export const BlockHotspotImg = ({ data }: { data?: BlockFields<HotspotImageBlock
                   }}
                 >
                   {item.name ? (
-                    <Popover hover label={item.name} trigger={dot}>
-                      {item.name}
-                    </Popover>
+                    <pf-popover hover label={item.name}>
+                      {dot("trigger")}
+                      <span>{item.name}</span>
+                    </pf-popover>
                   ) : (
-                    dot
+                    dot()
                   )}
                 </div>
               );
