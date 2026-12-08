@@ -96,7 +96,8 @@ function ButtonSection() {
       <div className="flex flex-col gap-2">
         <h3 className="text-sm text-[var(--subtext-color)]">Links, disabled, own sound</h3>
         <div className="flex flex-wrap gap-3 items-center">
-          <pf-button mode="link" href="/elements#buttons" variant="secondary" effect="wipe">Link</pf-button>
+          <pf-button mode="link" href="/elements#buttons" variant="secondary" effect="wipe">Link (browser)</pf-button>
+          <pf-button mode="link" navigation="router" href="/elements#buttons" variant="secondary" effect="wipe">Link (router)</pf-button>
           <pf-button variant="primary" disabled>Disabled</pf-button>
           <pf-button variant="default" sound="marimba">Marimba</pf-button>
         </div>

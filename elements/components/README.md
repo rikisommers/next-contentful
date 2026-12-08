@@ -62,15 +62,16 @@ ATUI's button (`at-button`), self-contained. `mode` swaps the template in its sh
 ```html
 <pf-button variant="secondary" onclick="save()"><svg slot="icon">…</svg>Download<svg slot="icon-after">…</svg></pf-button>
 <pf-button mode="link" href="/contact" variant="primary" effect="wipe">Get in touch</pf-button>
+<pf-button mode="link" navigation="router" href="/work">Work</pf-button> <!-- the page's router follows it -->
 <pf-button label="Close"><svg slot="icon">…</svg></pf-button>
 ```
 
 | | |
 |---|---|
-| Attributes | `mode` (`button`, `link`), `href`, `target`, `rel`, `variant` (`default`, `primary`, `secondary`, `transparent`), `size` (`sm`, `md`, `lg`), `effect` (`wipe`), `type` (`button`, `submit`, `reset`: form-associated, acts on its form), `disabled` (a disabled link loses its `href`), `label` (the accessible name, for an icon-only button), `sound` (instead of `--audio-primary-button`) |
+| Attributes | `mode` (`button`, `link`), `href`, `target`, `rel`, `navigation` (`browser`, the default: the browser follows the link, no framework needed; `router`: the page's router is asked first with `pf-navigate`), `variant` (`default`, `primary`, `secondary`, `transparent`), `size` (`sm`, `md`, `lg`), `effect` (`wipe`), `type` (`button`, `submit`, `reset`: form-associated, acts on its form), `disabled` (a disabled link loses its `href`), `label` (the accessible name, for an icon-only button), `sound` (instead of `--audio-primary-button`) |
 | ARIA state | `aria-expanded`, `aria-pressed`, `aria-haspopup`, `aria-current` set on the tag move to the control (the tag has no role), so `data-sidebar` and `data-dialog` triggers can be `pf-button`s |
 | Slots | default (the label), `icon`, `icon-after` (ATUI's `icon` and `icon_after`; decorative, `aria-hidden`; SVGs and images sized to 1em) |
-| Events | `click` (a disabled one never reaches the page); `pf-navigate` for a plain left click on a same-site link, `detail.href` and `detail.url`, cancelable and composed: cancel it to route without a page load (the site's `_app` does, with Next's router). Other sites, `target`, modifier keys and downloads are left to the browser |
+| Events | `click` (a disabled one never reaches the page); `pf-navigate`, only with `navigation="router"`, for a plain left click on a same-site link, `detail.href` and `detail.url`, cancelable and composed: cancel it to route without a page load (the site's `_app` does, with Next's router); if nothing cancels it, the browser follows the link. Other sites, `target`, modifier keys and downloads are left to the browser |
 | Parts | `control`, `icon`, `icon-after` |
 | Reads | `--audio-enabled`, `--audio-volume`, `--audio-primary-button`; colours `--button-*`, `--accent-*`, `--text-color*`, `--surface1`, `--body-background-color`; `--ease-in-out-cubic`, `--ease-in-back`, `--duration-slow` |
 | Before the script | The server HTML has the tag and its label; `pf-button.css` gives `pf-button:not(:defined)` the button's shape and colours, so nothing shifts on upgrade. The link's `<a>` exists only once the element runs (crawlers that render JavaScript see it in the flattened tree) |

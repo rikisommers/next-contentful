@@ -136,7 +136,7 @@ export default function FooterDefault({ data, pages }: { data: BlockFooterData; 
             )}
 
             {data?.ctalink && data?.cta && (
-              <pf-button mode="link" {...linkProps(data.ctalink)} variant="primary" effect="wipe">{data.cta}</pf-button>
+              <pf-button mode="link" navigation="router" {...linkProps(data.ctalink)} variant="primary" effect="wipe">{data.cta}</pf-button>
             )}
           </div>
         </div>

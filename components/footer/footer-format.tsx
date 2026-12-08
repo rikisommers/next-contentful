@@ -119,7 +119,7 @@ export default function FooterFormat({ data, pages }: { data: BlockFooterData; p
             </div>
             <div className="flex justify-start items-end md:justify-end grow">
               {data?.ctalink && data?.cta && (
-                <pf-button mode="link" {...linkProps(data.ctalink)} variant="primary" effect="wipe">{data.cta}</pf-button>
+                <pf-button mode="link" navigation="router" {...linkProps(data.ctalink)} variant="primary" effect="wipe">{data.cta}</pf-button>
               )}
             </div>
           </div>

@@ -69,7 +69,7 @@ export const BlockQuote = ({ data }: { data: BlockFields<QuoteBlock> }) => {
         )}
         {data.callToAction?.slug && (
           <div className="flex justify-start">
-            <pf-button mode="link" href={data.callToAction.slug}>{data.callToAction.title}</pf-button>
+            <pf-button mode="link" navigation="router" href={data.callToAction.slug}>{data.callToAction.title}</pf-button>
           </div>
         )}
     </blockquote>

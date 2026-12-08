@@ -28,6 +28,7 @@ declare module 'react' {
         href?: string;
         target?: string;
         rel?: string;
+        navigation?: 'browser' | 'router';
         variant?: 'default' | 'primary' | 'secondary' | 'transparent';
         size?: 'sm' | 'md' | 'lg';
         effect?: 'wipe';

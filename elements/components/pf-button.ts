@@ -3,6 +3,7 @@ import { PfComponent } from './component';
 import { playThemeSound } from './sound';
 
 export type ButtonMode = 'button' | 'link';
+export type ButtonNavigation = 'browser' | 'router';
 export type ButtonVariant = 'default' | 'primary' | 'secondary' | 'transparent';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
@@ -16,8 +17,8 @@ export interface ButtonNavigateDetail {
  * @category Buttons
  * @description A button or a link styled as one (ATUI's `at-button`). `mode` swaps the template:
  * `button` (default) renders a native `<button>` (an action), `link` a native `<a href>` (goes
- * somewhere). Plays the theme's click sound. A same-site link fires a cancelable `pf-navigate`
- * first, so an app with a client-side router can take over (the site does in `_app`).
+ * somewhere). Plays the theme's click sound. `navigation` picks who follows a same-site link: the
+ * browser (default, no framework needed) or the page's router, offered a cancelable `pf-navigate`.
  * Form-associated: `type="submit"` or `"reset"` acts on its form.
  * @slot - The label.
  * @slot icon - Before the label. Decorative.
@@ -26,6 +27,8 @@ export interface ButtonNavigateDetail {
  * @prop href - Where the link goes.
  * @prop target - The link's target.
  * @prop rel - The link's rel.
+ * @prop navigation - Who follows a same-site link: `browser` (default; a normal page load) or
+ *   `router` (fires `pf-navigate` first; if nothing cancels it, the browser follows the link).
  * @prop variant - `default`, `primary`, `secondary`, `transparent`.
  * @prop size - `sm`, `md` (default), `lg`.
  * @prop effect - `wipe`: a highlight rises behind the label on hover.
@@ -35,8 +38,8 @@ export interface ButtonNavigateDetail {
  * @prop aria-expanded, aria-pressed, aria-haspopup, aria-current - Moved from the tag to the
  *   control (the tag has no role), so a toggling sidebar or dialog can set them on the tag.
  * @prop sound - A sound name for the host's player instead of the theme's primary button sound.
- * @event pf-navigate - A plain click on a same-site link; `detail.href`, `detail.url`. Cancel it to
- *   route without a page load. Bubbles.
+ * @event pf-navigate - With `navigation="router"`: a plain click on a same-site link; `detail.href`,
+ *   `detail.url`. Cancel it to route without a page load. Bubbles.
  * @csspart control, icon, icon-after
  */
 export class PfButton extends PfComponent {
@@ -48,6 +51,7 @@ export class PfButton extends PfComponent {
     href: { type: String },
     target: { type: String },
     rel: { type: String },
+    navigation: { type: String, reflect: true },
     variant: { type: String, reflect: true },
     size: { type: String, reflect: true },
     effect: { type: String, reflect: true },
@@ -60,6 +64,7 @@ export class PfButton extends PfComponent {
   declare href: string | undefined;
   declare target: string | undefined;
   declare rel: string | undefined;
+  declare navigation: ButtonNavigation;
   declare variant: ButtonVariant;
   declare size: ButtonSize;
   declare effect: 'wipe' | undefined;
@@ -184,6 +189,7 @@ export class PfButton extends PfComponent {
   constructor() {
     super();
     this.mode = 'button';
+    this.navigation = 'browser';
     this.variant = 'default';
     this.size = 'md';
     this.type = 'button';
@@ -212,12 +218,14 @@ export class PfButton extends PfComponent {
       return;
     }
     playThemeSound(this, '--audio-primary-button', this.sound);
-    if (this.#isLink()) this.#navigate(event);
+    if (this.#isLink()) {
+      if (this.navigation === 'router') this.#navigate(event);
+    }
     else if (this.type === 'submit') this.#internals?.form?.requestSubmit();
     else if (this.type === 'reset') this.#internals?.form?.reset();
   };
 
-  /** A plain click on a same-site link: offer it to the app's router first. */
+  /** `navigation="router"`: a plain click on a same-site link is offered to the page's router first. */
   #navigate(event: MouseEvent): void {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (this.target && this.target !== '_self') return;

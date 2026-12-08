@@ -43,8 +43,8 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
   const { globalData, customThemes, footerData } = pageProps;
   const [isLoading, setIsLoading] = useState(true);
 
-  // <pf-button> is on every page (navigation, footer). Its same-site links go through Next's router
-  // (no page load): the element asks first with a cancelable pf-navigate.
+  // <pf-button> is on every page (navigation, footer). Links that opt in with navigation="router"
+  // ask first with a cancelable pf-navigate; Next's router takes them (no page load).
   useEffect(() => {
     import("../elements/components/pf-button");
     const onNavigate = (event: Event) => {

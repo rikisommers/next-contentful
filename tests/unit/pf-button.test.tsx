@@ -63,8 +63,8 @@ describe('pf-button', () => {
     expect(controlOf(host).tagName).toBe('BUTTON');
   });
 
-  it('offers same-site link clicks to the app as a cancelable pf-navigate', async () => {
-    const host = await mount('<pf-button mode="link" href="/work?x=1#top">Work</pf-button>');
+  it('with navigation="router", offers same-site link clicks to the app as a cancelable pf-navigate', async () => {
+    const host = await mount('<pf-button mode="link" navigation="router" href="/work?x=1#top">Work</pf-button>');
     const seen: string[] = [];
     document.addEventListener('pf-navigate', (e) => {
       seen.push((e as CustomEvent<{ href: string }>).detail.href);
@@ -82,13 +82,14 @@ describe('pf-button', () => {
     document.addEventListener('pf-navigate', onNavigate);
     document.addEventListener('click', stay);
     for (const markup of [
-      '<pf-button mode="link" href="https://elsewhere.test/">X</pf-button>',
-      '<pf-button mode="link" href="/work" target="_blank">X</pf-button>',
+      '<pf-button mode="link" navigation="router" href="https://elsewhere.test/">X</pf-button>',
+      '<pf-button mode="link" navigation="router" href="/work" target="_blank">X</pf-button>',
+      '<pf-button mode="link" href="/work">X (browser, the default)</pf-button>',
     ]) {
       const host = await mount(markup);
       controlOf(host).dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, cancelable: true }));
     }
-    const host = await mount('<pf-button mode="link" href="/work">X</pf-button>');
+    const host = await mount('<pf-button mode="link" navigation="router" href="/work">X</pf-button>');
     controlOf(host).dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, metaKey: true }));
     expect(onNavigate).not.toHaveBeenCalled();
     document.removeEventListener('pf-navigate', onNavigate);

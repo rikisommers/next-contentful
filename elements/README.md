@@ -57,7 +57,7 @@ Base components used on the site's pages enhance HTML that React renders on the 
 
 | Element | React component | Adds |
 |---|---|---|
-| `pf-button` | Self-contained: pages use the tag directly (navigation, footers, block quote, theme editor, `/elements`), no React wrapper; loaded once in `_app`, which also routes its `pf-navigate` | Everything, in shadow DOM: the `<button>` or `<a>` (`mode`), slots, variants, sizes, the wipe, the sound, form submit and reset, ARIA state on the control |
+| `pf-button` | Self-contained: pages use the tag directly (navigation, footers, block quote, theme editor, `/elements`), no React wrapper; loaded once in `_app`, which routes the `pf-navigate` of links marked `navigation="router"` | Everything, in shadow DOM: the `<button>` or `<a>` (`mode`), slots, variants, sizes, the wipe, the sound, form submit and reset, ARIA state on the control |
 | `pf-slider` | Self-contained: pages use the tag directly (the theme editor's sliders in `utils/theme-editor/controls.tsx`; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the label, native range input, filled track and value; `pf-change`; form value and reset |
 | `pf-tabs`, `pf-tab-panel` | Self-contained: pages use the tags directly (the theme editor's breakpoint tabs in `utils/theme-editor/sections.tsx`; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the tab list built from the panels, selection (`value`, `pf-change`), arrow keys, Home and End, the panel's entrance, the secondary button sound |
 | `pf-grid-picker` | `components/base/form/grid-picker.tsx` (used by `position-input` and `position-input-with-span`) | Arrow keys in two dimensions across a radio grid; the dot's slide is CSS |
