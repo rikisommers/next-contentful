@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { themes } from "./theme";
 import { useThemeContext } from "../components/context/themeContext";
 import { toCamelCase } from "../components/utils/toCamelCase";
-import { useToast } from "../components/context/toastContext";
+import { useToast } from "../lib/toast";
 import { themeControlConfig } from "./themeControlConfig";
 import SelectInput from "../components/base/form/select-input";
 import { ThemeSection } from "./theme-editor/sections";

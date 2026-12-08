@@ -2,11 +2,9 @@ import React, { useState } from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import '../../elements/components/pf-dialog';
-import '../../elements/components/pf-toast';
 import type { PfDialog, PfSidePanel } from '../../elements/components/pf-dialog';
-import Toast from '../../components/base/toast/toast';
-import { ToastType } from '../../components/base/toast/toast-types';
-import { ToastProvider, useToast } from '../../components/context/toastContext';
+import { ToasterService, toasterAt } from '../../elements/components/toaster';
+import { useToast } from '../../lib/toast';
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -16,7 +14,7 @@ afterEach(() => {
 const settle = () =>
   act(async () => {
     for (let i = 0; i < 2; i++) {
-      await Promise.all([...document.querySelectorAll('pf-dialog, pf-side-panel, pf-toast')].map((el) => (el as PfDialog).updateComplete));
+      await Promise.all([...document.querySelectorAll('pf-dialog, pf-side-panel, pf-toaster')].map((el) => (el as PfDialog).updateComplete));
       await Promise.resolve(); // no timers: the toast tests use fake ones
     }
   });
@@ -209,56 +207,83 @@ describe('pf-dialog without a framework', () => {
   });
 });
 
-describe('Toast (pf-toast)', () => {
-  it('dismisses itself after the timeout, paused while hovered', async () => {
+describe('pf-toaster and the toaster service', () => {
+  const toasts = () => [...document.querySelectorAll('pf-toaster')].flatMap((t) => [...t.shadowRoot!.querySelectorAll<HTMLElement>('[part="toast"]')]);
+
+  it('renders a toast in a polite region in its corner, with only errors and warnings as alerts', async () => {
+    ToasterService.show('success', 'Saved', { position: 'top-right', title: 'Theme' });
+    ToasterService.error('Failed', { position: 'top-right' });
+    await settle();
+    const host = document.querySelector('pf-toaster')!;
+    expect(host.getAttribute('position')).toBe('top-right');
+    const region = part(host, 'region');
+    expect(region.getAttribute('role')).toBe('status');
+    expect(region.textContent).toContain('Theme');
+    expect(region.textContent).toContain('Saved');
+    expect(toasts().map((t) => t.getAttribute('role'))).toEqual([null, 'alert']);
+    ToasterService.info('Elsewhere', { position: 'bottom-center' });
+    await settle();
+    expect(document.querySelectorAll('pf-toaster')).toHaveLength(2);
+  });
+
+  it('times out; focus inside holds it, and hover only with pauseOnHover', async () => {
     vi.useFakeTimers();
-    const onClose = vi.fn();
-    render(<Toast id={7} type={ToastType.SUCCESS} content="Copied" timeout={3000} onClose={onClose} />);
+    const handle = ToasterService.show('info', 'Copied', { timeout: 3000, closeButton: true, pauseOnHover: true });
+    const plain = ToasterService.show('info', 'Plain', { timeout: 3000 });
     await settle();
-    const host = document.querySelector('pf-toast')!;
-    act(() => vi.advanceTimersByTime(1000));
-    host.dispatchEvent(new Event('pointerenter'));
+    const [held, other] = toasts();
+    held.dispatchEvent(new Event('pointerenter'));
+    other.dispatchEvent(new Event('pointerenter')); // no pauseOnHover: still runs
+    act(() => vi.advanceTimersByTime(3000));
+    await settle();
+    expect(toasts().map((t) => t.dataset.id)).toEqual([String(handle.id)]);
+    held.dispatchEvent(new Event('pointerleave'));
+    const close = held.querySelector<HTMLButtonElement>('[part="close"]')!;
+    close.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
     act(() => vi.advanceTimersByTime(10000));
-    expect(onClose).not.toHaveBeenCalled();
-    host.dispatchEvent(new Event('pointerleave'));
-    act(() => vi.advanceTimersByTime(1999));
-    expect(onClose).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(1));
-    await act(async () => {});
-    expect(onClose).toHaveBeenCalledWith(7);
-  });
-
-  it('dismisses with its button, and only errors and warnings are alerts', async () => {
-    const onClose = vi.fn();
-    render(
-      <>
-        <Toast id={1} type={ToastType.ERROR} content="Failed" timeout={0} onClose={onClose} />
-        <Toast id={2} type={ToastType.SUCCESS} content="Saved" timeout={0} />
-      </>
-    );
     await settle();
-    expect(screen.getByRole('alert')).toHaveTextContent('Failed');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss notification' })[0]);
-    await act(async () => {});
-    expect(onClose).toHaveBeenCalledWith(1);
+    expect(toasts()).toHaveLength(1);
+    close.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
+    act(() => vi.advanceTimersByTime(3000));
+    await settle();
+    expect(toasts()).toHaveLength(0);
+    await plain.dismiss(); // already gone: a no-op
   });
-});
 
-describe('ToastProvider', () => {
-  it('keeps a status region ready and adds toasts to it', async () => {
+  it('dismisses with the close button, a tap, the handle or the action, and fires pf-dismiss', async () => {
+    const onTrigger = vi.fn();
+    const dismissed: number[] = [];
+    const toaster = toasterAt('bottom-right');
+    toaster.addEventListener('pf-dismiss', (e) => dismissed.push((e as CustomEvent).detail.id));
+    const a = ToasterService.show('info', 'A', { timeout: 0, closeButton: true, dismissible: false });
+    const b = ToasterService.show('info', 'B', { timeout: 0 });
+    const c = ToasterService.show('info', 'C', { timeout: 0 });
+    const d = ToasterService.show('warning', 'Deleted', { timeout: 0, action: { label: 'Undo', onTrigger } });
+    await settle();
+    const [ta, tb] = toasts();
+    ta.click(); // not dismissible: stays
+    ta.querySelector<HTMLElement>('[part="close"]')!.click();
+    tb.click();
+    await c.dismiss();
+    toasts().at(-1)!.querySelector<HTMLElement>('[part="action"]')!.click();
+    await settle();
+    expect(onTrigger).toHaveBeenCalledOnce();
+    expect(toasts()).toHaveLength(0);
+    expect(dismissed.sort()).toEqual([a.id, b.id, c.id, d.id].sort());
+  });
+
+  it('useToast shows toasts with the site defaults: top right, a close button', async () => {
     function Trigger() {
       const { showSuccess } = useToast();
       return <button onClick={() => showSuccess('Code copied')}>Copy</button>;
     }
-    render(
-      <ToastProvider>
-        <Trigger />
-      </ToastProvider>
-    );
-    const region = screen.getByRole('status');
-    expect(region).toBeEmptyDOMElement();
+    render(<Trigger />);
     fireEvent.click(screen.getByText('Copy'));
-    expect(region).toHaveTextContent('Code copied');
+    await vi.waitFor(() => expect(toasts()).toHaveLength(1));
+    await settle();
+    const host = document.querySelector('pf-toaster[position="top-right"]')!;
+    expect(part(host, 'region').textContent).toContain('Code copied');
+    expect(toasts()[0].querySelector('[part="close"]')!.getAttribute('aria-label')).toBe('Dismiss notification');
   });
 });
 
