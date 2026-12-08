@@ -279,6 +279,11 @@ display:none;
 }
 
 
+// Until <pf-sidebar> loads, only the page shows (its panel content would otherwise sit above it).
+pf-sidebar:not(:defined) > :not([slot="page-content"]) {
+  display: none;
+}
+
 // The theme editor sidebar (development) pushes the page aside; the fixed navigation doesn't
 // follow the page's width, so it makes room using the sidebar's --pf-sidebar-left/right.
 .theme-editor-active-offset {

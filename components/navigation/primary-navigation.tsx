@@ -10,7 +10,6 @@ import { navigationOptions } from "../../utils/theme";
 import type { MenuItem } from "../context/menuContext";
 import type { ContentfulAsset } from "../../lib/contentful/types";
 import { THEME_EDITOR_ID } from "./theme-editor-sidebar";
-import SidebarTrigger from "../base/sidebar/sidebar-trigger";
 import { isEnabled } from "../../lib/flags";
 
 interface NavigationProps {
@@ -71,8 +70,8 @@ export default function Navigation({ data, logo, title }: NavigationProps) {
         {isEnabled("search") && <SearchLauncher />}
         <ThemeTrigger/>
         {IS_DEV && (
-        // The theme editor sidebar keeps the trigger's aria-expanded and aria-controls in step.
-        <SidebarTrigger target={THEME_EDITOR_ID} side="right" label="Theme editor" className="pointer-events-auto bg-[var(--surface2)] text-[var(--text-color)]" />
+        // The theme editor sidebar keeps the trigger's expanded state in step.
+        <pf-sidebar-trigger target={THEME_EDITOR_ID} label="Theme editor" className="pointer-events-auto bg-[var(--surface2)] text-[var(--text-color)]" />
         )}
 </div>
 

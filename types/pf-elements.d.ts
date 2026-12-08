@@ -21,11 +21,20 @@ declare module 'react' {
         mode?: 'push' | 'over';
         collapsible?: 'icon' | 'offcanvas' | 'none';
         backdrop?: boolean;
+        size?: 'menu' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+        label?: string;
+        heading?: string;
+        'hide-trigger'?: boolean;
+        flush?: boolean;
         resizable?: boolean;
         'min-width'?: string;
         'max-width'?: string;
         'storage-key'?: string;
       }>;
+      'pf-sidebar-trigger': ElementProps<{ target?: string; label?: string }>;
+      'pf-sidebar-menu': ElementProps<{ label?: string }>;
+      'pf-sidebar-item': ElementProps<{ href?: string; target?: string; label?: string; badge?: string | number; active?: boolean }>;
+      'pf-sidebar-submenu': ElementProps<{ label?: string; badge?: string | number; open?: boolean; active?: boolean }>;
       'pf-popover': ElementProps<{ hover?: boolean; placement?: 'top' | 'right' | 'bottom' | 'left' }>;
     }
   }
