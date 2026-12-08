@@ -60,12 +60,21 @@ Booleans are HTML booleans: present means on, and they default to off. Events ab
 Adds the theme's click sound to a link or button. The look, including the hover wipe, is CSS.
 
 ```html
-<pf-button><a class="pf-button pf-button--primary pf-button--wipe" href="/contact">Get in touch</a></pf-button>
+<pf-button><a class="pf-button pf-button--primary pf-button--wipe" href="/contact"><span class="pf-button__label">Get in touch</span></a></pf-button>
+
+<pf-button>
+  <button type="button" class="pf-button pf-button--secondary">
+    <span class="pf-button__icon" aria-hidden="true"><svg>…</svg></span>
+    <span class="pf-button__label">Download</span>
+    <span class="pf-button__icon-after" aria-hidden="true"><svg>…</svg></span>
+  </button>
+</pf-button>
 ```
 
 | | |
 |---|---|
 | Markup | One `button.pf-button` or `a.pf-button`. Use `a` when it navigates. `:disabled` or `aria-disabled="true"` stays silent. |
+| Slots | Light DOM, so slots are positions in the markup, in ATUI's `at-button` order: `.pf-button__icon` (ATUI's `icon` slot), `.pf-button__label`, any other content (the default slot), `.pf-button__icon-after` (`icon_after`). Icons are `aria-hidden`; an icon-only button needs `aria-label`. SVGs and images in the icon slots are sized to 1em. |
 | Classes | `pf-button--default`, `--primary`, `--secondary`, `--transparent`; `--sm`, `--lg`; `--wipe` (hover wipe) |
 | Attributes | `sound`: a sound name instead of `--audio-primary-button` |
 | Events | None |

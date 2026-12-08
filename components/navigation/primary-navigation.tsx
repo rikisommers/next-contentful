@@ -1,12 +1,12 @@
 "use client";
 import React, { useRef } from "react";
-import ThemeTrigger from "../base/theme-trigger";
+import Button, { ButtonType } from "../base/button/button";
 import SearchLauncher from "../search/search-launcher";
 //import { useScrollPosition } from "../scrollPosContext";
 import { useThemeContext } from "../context/themeContext";
 import NavBar from "./navbar";
 import Logo from "./logo";
-import { navigationOptions } from "../../utils/theme";
+import { navigationOptions, themes } from "../../utils/theme";
 import type { MenuItem } from "../context/menuContext";
 import type { ContentfulAsset } from "../../lib/contentful/types";
 import { THEME_EDITOR_ID } from "./theme-editor-sidebar";
@@ -25,7 +25,14 @@ const IS_DEV = process.env.NODE_ENV === "development";
 
 export default function Navigation({ data, logo, title }: NavigationProps) {
   const containerRef = useRef<HTMLElement>(null);
-  const { currentTheme } = useThemeContext();
+  const { currentTheme, updateTheme } = useThemeContext();
+
+  // Cycle through the built-in themes.
+  const selectNextTheme = () => {
+    const keys = Object.keys(themes);
+    const current = Math.max(0, keys.indexOf(currentTheme.data.key ?? ""));
+    updateTheme(themes[keys[(current + 1) % keys.length] as keyof typeof themes]);
+  };
 
   return (
     <>
@@ -68,7 +75,17 @@ export default function Navigation({ data, logo, title }: NavigationProps) {
 <div className="flex col-start-5 row-start-1 max-sm:row-start-5 gap-2 justify-end items-center max-sm:items-end">
 
         {isEnabled("search") && <SearchLauncher />}
-        <ThemeTrigger/>
+        <Button
+          type={ButtonType.PRIMARY}
+          aria-label="Switch theme"
+          onClick={selectNextTheme}
+          className="pointer-events-auto"
+          icon={
+            <svg viewBox="0 0 16 16" fill="currentColor">
+              <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z" />
+            </svg>
+          }
+        />
         {IS_DEV && (
         // The theme editor sidebar keeps the trigger's expanded state in step.
         <pf-sidebar-trigger target={THEME_EDITOR_ID} label="Theme editor" className="pointer-events-auto bg-[var(--surface2)] text-[var(--text-color)]" />

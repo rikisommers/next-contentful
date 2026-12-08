@@ -50,6 +50,15 @@ interface ElementsPreviewProps {
 const TYPES = Object.values(ButtonType);
 const SIZES = Object.values(ButtonSize);
 
+/** A small arrow for the slot examples. */
+function ArrowIcon({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" style={flip ? { scale: "-1 1" } : undefined}>
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </svg>
+  );
+}
+
 /** Every Button type, size and effect, as links and buttons. */
 function ButtonSection() {
   return (
@@ -72,6 +81,15 @@ function ButtonSection() {
           </div>
         </div>
       ))}
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm text-[var(--subtext-color)]">Slots: icon, label, children, iconAfter</h3>
+        <div className="flex flex-wrap gap-3 items-center">
+          <Button label="Icon before" type={ButtonType.PRIMARY} icon={<ArrowIcon flip />} />
+          <Button label="Icon after" type={ButtonType.SECONDARY} iconAfter={<ArrowIcon />} />
+          <Button label="Both" effect="wipe" type={ButtonType.PRIMARY} icon={<ArrowIcon flip />} iconAfter={<ArrowIcon />} />
+          <Button aria-label="Next" type={ButtonType.DEFAULT} icon={<ArrowIcon />} />
+        </div>
+      </div>
       <div className="flex flex-col gap-2">
         <h3 className="text-sm text-[var(--subtext-color)]">Sizes</h3>
         <div className="flex flex-wrap gap-3 items-center">
