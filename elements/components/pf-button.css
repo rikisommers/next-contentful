@@ -8,6 +8,7 @@ pf-button {
 
 .pf-button {
   align-items: center;
+  gap: 0.5rem;
   border: 0;
   border-radius: 0.5rem;
   cursor: pointer;
@@ -21,6 +22,20 @@ pf-button {
   text-transform: uppercase;
   width: fit-content;
 }
+/* Slots (as ATUI's at-button): icon, label, default content, icon after. */
+.pf-button__icon,
+.pf-button__icon-after {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.pf-button__icon :is(svg, img),
+.pf-button__icon-after :is(svg, img) {
+  width: 1em;
+  height: 1em;
+}
+
 .pf-button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;

@@ -20,7 +20,22 @@ afterEach(() => {
 describe('Button markup', () => {
   it('server-renders a real, styled control inside pf-button, so it works before any JavaScript', () => {
     const html = renderToString(<Button label="Send" type={ButtonType.PRIMARY} effect="wipe" />);
-    expect(html).toBe('<pf-button><button type="button" class="pf-button pf-button--primary pf-button--wipe">Send</button></pf-button>');
+    expect(html).toBe(
+      '<pf-button><button type="button" class="pf-button pf-button--primary pf-button--wipe"><span class="pf-button__label">Send</span></button></pf-button>'
+    );
+  });
+
+  it('renders the slots in ATUI order: icon, label, children, icon after (icons hidden from assistive technology)', () => {
+    render(<Button label="Download" icon={<svg data-testid="before" />} iconAfter={<svg data-testid="after" />}><span>.zip</span></Button>);
+    const button = screen.getByRole('button', { name: /^Download\s?\.zip$/ });
+    expect([...button.children].map((c) => c.className || c.tagName.toLowerCase())).toEqual([
+      'pf-button__icon',
+      'pf-button__label',
+      'span',
+      'pf-button__icon-after',
+    ]);
+    expect(button.querySelector('.pf-button__icon')).toHaveAttribute('aria-hidden', 'true');
+    expect(button.querySelector('.pf-button__icon-after')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('maps type, size and effect to classes, with safe defaults', () => {
