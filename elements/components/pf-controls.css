@@ -1,8 +1,7 @@
 /*
- * Grid picker and joystick: the theme editor's own controls. Native buttons styled here,
- * enhanced by pf-grid-picker and pf-joystick (pf-tabs styles itself). Imported in pages/_app.tsx.
+ * Joystick: the theme editor's own control. Native markup styled here, enhanced by pf-joystick
+ * (pf-tabs and pf-grid-picker style themselves). Imported in pages/_app.tsx.
  */
-pf-grid-picker,
 pf-joystick {
   display: contents;
 }
@@ -10,58 +9,6 @@ pf-joystick {
 /* Tabs render their own tab list (shadow DOM); before the script loads, show only the active panel. */
 pf-tabs:not(:defined) > pf-tab-panel:not([active]) {
   display: none;
-}
-
-/* Grid picker: radio cells placed by row and column, and a dot that slides to the selection */
-.pf-grid-picker {
-  aspect-ratio: var(--cols) / var(--rows);
-  background: var(--surface3);
-  border: 1px solid var(--surface3);
-  border-radius: 4px;
-  display: grid;
-  gap: 1px;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  grid-template-rows: repeat(var(--rows), 1fr);
-  max-width: 400px;
-  overflow: hidden;
-  position: relative;
-  width: 100%;
-}
-.pf-grid-picker--row {
-  max-width: 600px;
-}
-.pf-grid-picker__cell {
-  background: var(--surface1);
-  border: 0;
-  cursor: pointer;
-  min-height: 0;
-  min-width: 0;
-  padding: 0;
-}
-.pf-grid-picker__cell:hover {
-  background: var(--surface2);
-}
-.pf-grid-picker__cell:focus-visible {
-  outline: 2px solid var(--accent-pri, currentColor);
-  outline-offset: -2px;
-}
-.pf-grid-picker__indicator {
-  aspect-ratio: 1;
-  background: var(--accent-pri);
-  border-radius: 50%;
-  left: calc((var(--col) + 0.5) / var(--cols) * 100%);
-  pointer-events: none;
-  position: absolute;
-  top: calc((var(--row) + 0.5) / var(--rows) * 100%);
-  transform: translate(-50%, -50%);
-  width: calc(60% / var(--cols));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pf-grid-picker__indicator {
-    transition:
-      left var(--duration-slow, 0.6s) var(--ease-out-expo, ease-out),
-      top var(--duration-slow, 0.6s) var(--ease-out-expo, ease-out);
-  }
 }
 
 /* Joystick: a square pad with crosshairs and a knob at --x, --y */
