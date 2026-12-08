@@ -28,6 +28,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
   // <pf-dialog> opens, closes and asks to close by itself; the page only mirrors its state.
   useEffect(() => {
     import("../elements/components/pf-dialog");
+    import("../elements/components/pf-tabs");
   }, []);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 

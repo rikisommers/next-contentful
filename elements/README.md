@@ -59,7 +59,7 @@ Base components used on the site's pages enhance HTML that React renders on the 
 |---|---|---|
 | `pf-button` | `components/base/button/button.tsx` (`effect="wipe"`, `sound`) | The theme's click sound (`--audio-enabled`, `--audio-volume`, `--audio-primary-button`) |
 | `pf-slider` | `components/base/form/slider-input.tsx` | Keeps the filled track (`--pf-progress`) and the value readout in step while dragging |
-| `pf-tabs` | `components/base/form/button-group.tsx` | Arrow keys, Home and End between `role="tab"` buttons; the theme's secondary button sound |
+| `pf-tabs`, `pf-tab-panel` | Self-contained: pages use the tags directly (the theme editor's breakpoint tabs in `utils/theme-editor/sections.tsx`; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the tab list built from the panels, selection (`value`, `pf-change`), arrow keys, Home and End, the panel's entrance, the secondary button sound |
 | `pf-grid-picker` | `components/base/form/grid-picker.tsx` (used by `position-input` and `position-input-with-span`) | Arrow keys in two dimensions across a radio grid; the dot's slide is CSS |
 | `pf-joystick` | `components/base/form/joystick-input.tsx` | Dragging with mouse, touch or pen (pointer capture) and arrow keys; fires `pf-change` with `{ x, y }` |
 | `pf-dialog`, `pf-side-panel` | Self-contained: pages use the tags directly (the theme editor's save and delete dialogs; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the native `<dialog>` (`showModal()` or `show()`), header, close button, footer, close requests (`pf-close`), the open state (`pf-toggle`), `data-dialog` triggers |

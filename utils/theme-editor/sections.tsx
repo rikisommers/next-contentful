@@ -1,6 +1,5 @@
 /** Theme editor sections: folders of controls, with breakpoint tabs for hero/header positions. */
 import React from "react";
-import ButtonGroup from "../../components/base/form/button-group";
 import { renderControl } from "./controls";
 import type { ControlGroup, EditorContext } from "./types";
 
@@ -106,12 +105,13 @@ export const renderSection = (sectionName: string, sectionConfig: ControlGroup |
         <legend className="mb-2 uppercase text-xs text-[var(--text-accent)]">
           {sectionName}
         </legend>
-        <ButtonGroup
-          label="Breakpoint"
-          options={buttonGroupOptions}
-          defaultValue="sm"
-          onChange={() => {}}
-        />
+        <pf-tabs label="Breakpoint" value="sm">
+          {buttonGroupOptions.map((option) => (
+            <pf-tab-panel key={option.value} value={option.value} label={option.label} active={option.value === "sm"}>
+              {option.content}
+            </pf-tab-panel>
+          ))}
+        </pf-tabs>
       </fieldset>
     );
   }
@@ -169,12 +169,13 @@ export const renderSection = (sectionName: string, sectionConfig: ControlGroup |
         <legend className="mb-2 uppercase text-xs text-[var(--text-accent)]">
           {sectionName}
         </legend>
-        <ButtonGroup
-          label="Breakpoint"
-          options={buttonGroupOptions}
-          defaultValue="sm"
-          onChange={() => {}}
-        />
+        <pf-tabs label="Breakpoint" value="sm">
+          {buttonGroupOptions.map((option) => (
+            <pf-tab-panel key={option.value} value={option.value} label={option.label} active={option.value === "sm"}>
+              {option.content}
+            </pf-tab-panel>
+          ))}
+        </pf-tabs>
       </fieldset>
     );
   }
@@ -225,12 +226,13 @@ export const renderSection = (sectionName: string, sectionConfig: ControlGroup |
         <legend className="mb-2 uppercase text-xs text-[var(--text-accent)]">
           Grid Columns
         </legend>
-        <ButtonGroup
-          label="Breakpoint"
-          options={buttonGroupOptions}
-          defaultValue="lg"
-          onChange={() => {}}
-        />
+        <pf-tabs label="Breakpoint" value="lg">
+          {buttonGroupOptions.map((option) => (
+            <pf-tab-panel key={option.value} value={option.value} label={option.label} active={option.value === "lg"}>
+              {option.content}
+            </pf-tab-panel>
+          ))}
+        </pf-tabs>
       </fieldset>
     );
   }

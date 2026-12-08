@@ -25,7 +25,15 @@ declare module 'react' {
     interface IntrinsicElements {
       'pf-button': ElementProps<{ sound?: string }>;
       'pf-slider': ElementProps<object>;
-      'pf-tabs': ElementProps<object>;
+      'pf-tabs': ElementProps<{
+        label?: string;
+        value?: string;
+        layout?: 'horizontal' | 'vertical';
+        size?: 'sm' | 'md' | 'lg';
+        fill?: boolean;
+        'onpf-change'?: Handler<{ value: string }>;
+      }>;
+      'pf-tab-panel': ElementProps<{ value?: string; label?: string; disabled?: boolean; active?: boolean }>;
       'pf-grid-picker': ElementProps<{ cols?: number }>;
       'pf-joystick': ElementProps<{ x?: number; y?: number }>;
       'pf-dialog': ElementProps<DialogProps & { alert?: boolean; modeless?: boolean }>;
