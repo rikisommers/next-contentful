@@ -29,6 +29,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
     import("../elements/components/pf-dialog");
     import("../elements/components/pf-tabs");
     import("../elements/components/pf-slider");
+    import("../elements/components/pf-grid-picker");
   }, []);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 

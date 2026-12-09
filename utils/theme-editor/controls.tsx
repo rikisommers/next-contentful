@@ -8,8 +8,7 @@ import TextInput from "../../components/base/form/TextInput";
 import SelectInput from "../../components/base/form/select-input";
 import CheckboxInput from "../../components/base/form/checkbox-input";
 import ColorInputContrast from "../../components/base/form/color-input-contrast";
-import PositionInput from "../../components/base/form/position-input";
-import PositionInputWithSpan from "../../components/base/form/position-input-with-span";
+import { PositionPicker, PositionWithSpans } from "./position";
 import JoystickInput from "../../components/base/form/joystick-input";
 import { shouldDisplayField } from "./field-visibility";
 import { getContrastPair, getContrastLabel } from "./contrast";
@@ -166,7 +165,7 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
     }
 
     return (
-      <PositionInputWithSpan
+      <PositionWithSpans
         key={key}
         label={config.label}
         value={value ?? ((positionOptions && positionOptions[0]) || "")}
@@ -328,7 +327,7 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
         positionOptions = Object.values(positionOptions);
       }
       return (
-        <PositionInput
+        <PositionPicker
           key={key}
           label={config.label}
           value={value ?? ((positionOptions && positionOptions[0]) || "")}
