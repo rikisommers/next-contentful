@@ -7,7 +7,6 @@ import SelectInput from "../components/base/form/select-input";
 import ColorInput from "../components/base/form/color-input";
 import ColorInputContrast from "../components/base/form/color-input-contrast";
 import SliderInput from "../components/base/form/slider-input";
-import ButtonGroup from "../components/base/form/button-group";
 import PositionInput from "../components/base/form/position-input";
 import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
 import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
@@ -139,21 +138,41 @@ function FormSection() {
 function EditorControlsSection() {
   const [position, setPosition] = useState("3-4");
   const [stick, setStick] = useState<JoystickPosition>({ x: 50, y: 50 });
+  const [breakpoint, setBreakpoint] = useState("sm");
+  useEffect(() => {
+    import("../elements/components/pf-tabs");
+  }, []);
   return (
     <section aria-labelledby="editor-controls" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="editor-controls" className="text-2xl font-bold">Editor controls</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        <code>&lt;pf-tabs&gt;</code> and <code>&lt;pf-grid-picker&gt;</code> add arrow keys to native buttons;{" "}
+        <code>&lt;pf-tabs&gt;</code> renders its tab list from its <code>&lt;pf-tab-panel&gt;</code>s;{" "}
+        <code>&lt;pf-grid-picker&gt;</code> adds arrow keys to native buttons;{" "}
         <code>&lt;pf-joystick&gt;</code> adds dragging (mouse, touch, pen) and arrow keys to the pad.
       </p>
-      <ButtonGroup
-        label="Breakpoint"
-        options={[
-          { value: "sm", label: "Small", content: <p className="text-xs">Controls for small screens</p> },
-          { value: "md", label: "Medium", content: <p className="text-xs">Controls for medium screens</p> },
-          { value: "lg", label: "Large", content: <p className="text-xs">Controls for large screens</p> },
-        ]}
-      />
+      <pf-tabs label="Breakpoint" onpf-change={(e: CustomEvent<{ value: string }>) => setBreakpoint(e.detail.value)}>
+        <pf-tab-panel value="sm" label="Small" active>
+          <p className="text-xs">Controls for small screens</p>
+        </pf-tab-panel>
+        <pf-tab-panel value="md" label="Medium">
+          <p className="text-xs">Controls for medium screens</p>
+        </pf-tab-panel>
+        <pf-tab-panel value="lg" label="Large">
+          <p className="text-xs">Controls for large screens</p>
+        </pf-tab-panel>
+        <pf-tab-panel value="xl" label="XL" disabled>
+          <p className="text-xs">Not yet</p>
+        </pf-tab-panel>
+      </pf-tabs>
+      <p className="text-xs text-[var(--subtext-color)]">Selected: {breakpoint}</p>
+      <pf-tabs label="Settings" layout="vertical" size="md">
+        <pf-tab-panel label="General">
+          <p className="text-sm">Vertical tabs sit beside the panel; Up and Down move between them.</p>
+        </pf-tab-panel>
+        <pf-tab-panel label="Advanced">
+          <p className="text-sm">A panel without a <code>value</code> is named by its position.</p>
+        </pf-tab-panel>
+      </pf-tabs>
       <div className="max-w-xs">
         <PositionInput label="Text position" value={position} onChange={setPosition} gridCols={6} gridRows={6} />
       </div>

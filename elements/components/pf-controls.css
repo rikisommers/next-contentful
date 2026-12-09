@@ -1,86 +1,15 @@
 /*
- * Tabs, grid picker and joystick: the theme editor's own controls. Native buttons styled here,
- * enhanced by pf-tabs, pf-grid-picker and pf-joystick. Imported in pages/_app.tsx.
+ * Grid picker and joystick: the theme editor's own controls. Native buttons styled here,
+ * enhanced by pf-grid-picker and pf-joystick (pf-tabs styles itself). Imported in pages/_app.tsx.
  */
-pf-tabs,
 pf-grid-picker,
 pf-joystick {
   display: contents;
 }
 
-/* Tabs: a segmented row of buttons, and the selected tab's panel */
-.pf-tabs {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.pf-tabs__list {
-  display: flex;
-}
-.pf-tabs__tab {
-  align-items: center;
-  background: var(--surface2);
-  border: 1px solid var(--surface3);
-  color: var(--text-color);
-  cursor: pointer;
-  display: flex;
-  font: inherit;
-  font-size: 0.75rem;
-  justify-content: center;
-  line-height: 1rem;
-  padding: 0.25rem 0.5rem;
-}
-.pf-tabs__tab + .pf-tabs__tab {
-  border-left: 0;
-}
-.pf-tabs__tab:first-child {
-  border-radius: 0.5rem 0 0 0.5rem;
-}
-.pf-tabs__tab:last-child {
-  border-radius: 0 0.5rem 0.5rem 0;
-}
-.pf-tabs__tab:only-child {
-  border-radius: 0.5rem;
-}
-.pf-tabs__tab:hover {
-  background: var(--surface3);
-}
-.pf-tabs__tab[aria-selected='true'] {
-  background: var(--accent-pri);
-  border-color: var(--accent-pri);
-  color: var(--text-color-inv, var(--text-color));
-}
-.pf-tabs__tab:focus-visible {
-  outline: 2px solid var(--accent-pri, currentColor);
-  outline-offset: 2px;
-  position: relative;
-}
-.pf-tabs__tab--md {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  padding: 0.5rem 0.75rem;
-}
-.pf-tabs__tab--lg {
-  font-size: 1rem;
-  line-height: 1.5rem;
-  padding: 0.75rem 1rem;
-}
-.pf-tabs__panel {
-  background: var(--surface2);
-  border: 1px solid var(--surface3);
-  border-radius: 0.5rem;
-  padding: 0.75rem;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pf-tabs__panel {
-    animation: pf-tabs-in var(--duration-base, 0.3s) var(--ease-out-cubic, ease-out);
-  }
-}
-@keyframes pf-tabs-in {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
+/* Tabs render their own tab list (shadow DOM); before the script loads, show only the active panel. */
+pf-tabs:not(:defined) > pf-tab-panel:not([active]) {
+  display: none;
 }
 
 /* Grid picker: radio cells placed by row and column, and a dot that slides to the selection */
