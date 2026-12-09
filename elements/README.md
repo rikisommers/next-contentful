@@ -46,18 +46,18 @@ Each block element (`site/blocks/`) also works on its own: set `block` to plain 
 Base components used on the site's pages enhance HTML that React renders on the server, instead of rendering their own. The markup inside the tag works and is styled before any JavaScript; the element only adds behaviour once its script loads. Nothing pops in late, crawlers see the links, and the page still works if the script fails.
 
 ```html
-<pf-button><a class="pf-button pf-button--primary pf-button--wipe" href="/contact">Get in touch</a></pf-button>
+<pf-ticker><div class="pf-ticker">…</div></pf-ticker>
 ```
 
 - Extend `PfEnhancer` (`components/base.ts`): reactive properties, light DOM, no template.
-- The look and any CSS-only effects go in a stylesheet beside the element (`components/pf-button.css`), imported in `pages/_app.tsx` so it applies on first paint.
+- The look and any CSS-only effects go in a stylesheet beside the element (`components/pf-ticker.css`), imported in `pages/_app.tsx` so it applies on first paint.
 - The React component renders the markup inside the tag and loads the element in an effect (`import(...)`), so Lit is not in the first-load bundle.
 - Read theme settings from CSS variables (`cssVar()`), not React props, so the element also works outside the site.
 - Write its contract in `components/README.md` and add the tag to `types/pf-elements.d.ts`.
 
 | Element | React component | Adds |
 |---|---|---|
-| `pf-button` | `components/base/button/button.tsx` (`effect="wipe"`, `sound`) | The theme's click sound (`--audio-enabled`, `--audio-volume`, `--audio-primary-button`) |
+| `pf-button` | Self-contained: pages use the tag directly (navigation, footers, block quote, theme editor, `/elements`), no React wrapper; loaded once in `_app`, which routes the `pf-navigate` of links marked `navigation="router"` | Everything, in shadow DOM: the `<button>` or `<a>` (`mode`), slots, variants, sizes, the wipe, the sound, form submit and reset, ARIA state on the control |
 | `pf-slider` | Self-contained: pages use the tag directly (the theme editor's sliders in `utils/theme-editor/controls.tsx`; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the label, native range input, filled track and value; `pf-change`; form value and reset |
 | `pf-tabs`, `pf-tab-panel` | Self-contained: pages use the tags directly (the theme editor's breakpoint tabs in `utils/theme-editor/sections.tsx`; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the tab list built from the panels, selection (`value`, `pf-change`), arrow keys, Home and End, the panel's entrance, the secondary button sound |
 | `pf-grid-picker` | `components/base/form/grid-picker.tsx` (used by `position-input` and `position-input-with-span`) | Arrow keys in two dimensions across a radio grid; the dot's slide is CSS |

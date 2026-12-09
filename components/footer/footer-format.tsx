@@ -2,8 +2,6 @@ import React from 'react';
 import Link from 'next/link';
 import { useSite } from '../context/siteContext';
 import { linkProps } from '../utils/links';
-import Button from '../base/button/button';
-import { ButtonType } from '../base/button/button.util';
 import Ticker from '../base/ticker';
 import type { BlockFooterData } from '../../lib/contentful/types';
 import type { FooterPage } from './footer-default';
@@ -121,7 +119,7 @@ export default function FooterFormat({ data, pages }: { data: BlockFooterData; p
             </div>
             <div className="flex justify-start items-end md:justify-end grow">
               {data?.ctalink && data?.cta && (
-                <Button {...linkProps(data.ctalink)} label={data.cta} type={ButtonType.PRIMARY} effect="wipe" />
+                <pf-button mode="link" navigation="router" {...linkProps(data.ctalink)} variant="primary" effect="wipe">{data.cta}</pf-button>
               )}
             </div>
           </div>

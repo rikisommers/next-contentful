@@ -1,6 +1,6 @@
 # Component library (`elements/components`)
 
-Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar`, `pf-dialog`, `pf-side-panel`, `pf-tabs` and `pf-slider` work this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar`, `pf-dialog`, `pf-side-panel`, `pf-tabs`, `pf-slider` and `pf-button` work this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
 
 This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
 
@@ -57,28 +57,24 @@ Booleans are HTML booleans: present means on, and they default to off. Events ab
 
 ### `pf-button`
 
-Adds the theme's click sound to a link or button. The look, including the hover wipe, is CSS.
+ATUI's button (`at-button`), self-contained. `mode` swaps the template in its shadow DOM: `button` (the default) is a native `<button>` for an action, `link` a native `<a href>` that goes somewhere. It plays the theme's click sound and fills its own look, including the hover wipe.
 
 ```html
-<pf-button><a class="pf-button pf-button--primary pf-button--wipe" href="/contact"><span class="pf-button__label">Get in touch</span></a></pf-button>
-
-<pf-button>
-  <button type="button" class="pf-button pf-button--secondary">
-    <span class="pf-button__icon" aria-hidden="true"><svg>…</svg></span>
-    <span class="pf-button__label">Download</span>
-    <span class="pf-button__icon-after" aria-hidden="true"><svg>…</svg></span>
-  </button>
-</pf-button>
+<pf-button variant="secondary" onclick="save()"><svg slot="icon">…</svg>Download<svg slot="icon-after">…</svg></pf-button>
+<pf-button mode="link" href="/contact" variant="primary" effect="wipe">Get in touch</pf-button>
+<pf-button mode="link" navigation="router" href="/work">Work</pf-button> <!-- the page's router follows it -->
+<pf-button label="Close"><svg slot="icon">…</svg></pf-button>
 ```
 
 | | |
 |---|---|
-| Markup | One `button.pf-button` or `a.pf-button`. Use `a` when it navigates. `:disabled` or `aria-disabled="true"` stays silent. |
-| Slots | Light DOM, so slots are positions in the markup, in ATUI's `at-button` order: `.pf-button__icon` (ATUI's `icon` slot), `.pf-button__label`, any other content (the default slot), `.pf-button__icon-after` (`icon_after`). Icons are `aria-hidden`; an icon-only button needs `aria-label`. SVGs and images in the icon slots are sized to 1em. |
-| Classes | `pf-button--default`, `--primary`, `--secondary`, `--transparent`; `--sm`, `--lg`; `--wipe` (hover wipe) |
-| Attributes | `sound`: a sound name instead of `--audio-primary-button` |
-| Events | None |
+| Attributes | `mode` (`button`, `link`), `href`, `target`, `rel`, `navigation` (`browser`, the default: the browser follows the link, no framework needed; `router`: the page's router is asked first with `pf-navigate`), `variant` (`default`, `primary`, `secondary`, `transparent`), `size` (`sm`, `md`, `lg`), `effect` (`wipe`), `type` (`button`, `submit`, `reset`: form-associated, acts on its form), `disabled` (a disabled link loses its `href`), `label` (the accessible name, for an icon-only button), `sound` (instead of `--audio-primary-button`) |
+| ARIA state | `aria-expanded`, `aria-pressed`, `aria-haspopup`, `aria-current` set on the tag move to the control (the tag has no role), so `data-sidebar` and `data-dialog` triggers can be `pf-button`s |
+| Slots | default (the label), `icon`, `icon-after` (ATUI's `icon` and `icon_after`; decorative, `aria-hidden`; SVGs and images sized to 1em) |
+| Events | `click` (a disabled one never reaches the page); `pf-navigate`, only with `navigation="router"`, for a plain left click on a same-site link, `detail.href` and `detail.url`, cancelable and composed: cancel it to route without a page load (the site's `_app` does, with Next's router); if nothing cancels it, the browser follows the link. Other sites, `target`, modifier keys and downloads are left to the browser |
+| Parts | `control`, `icon`, `icon-after` |
 | Reads | `--audio-enabled`, `--audio-volume`, `--audio-primary-button`; colours `--button-*`, `--accent-*`, `--text-color*`, `--surface1`, `--body-background-color`; `--ease-in-out-cubic`, `--ease-in-back`, `--duration-slow` |
+| Before the script | The server HTML has the tag and its label; `pf-button.css` gives `pf-button:not(:defined)` the button's shape and colours, so nothing shifts on upgrade. The link's `<a>` exists only once the element runs (crawlers that render JavaScript see it in the flattened tree) |
 
 ### `pf-field` (CSS only)
 

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Button, { ButtonType, ButtonSize } from "../components/base/button/button";
 import TextInput from "../components/base/form/TextInput";
 import CheckboxInput from "../components/base/form/checkbox-input";
 import SelectInput from "../components/base/form/select-input";
@@ -43,13 +42,13 @@ interface ElementsPreviewProps {
   id: string;
 }
 
-const TYPES = Object.values(ButtonType);
-const SIZES = Object.values(ButtonSize);
+const TYPES = ["default", "primary", "secondary", "transparent"] as const;
+const SIZES = ["sm", "md", "lg"] as const;
 
 /** A small arrow for the slot examples. */
-function ArrowIcon({ flip = false }: { flip?: boolean }) {
+function ArrowIcon({ flip = false, slot }: { flip?: boolean; slot?: string }) {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" style={flip ? { scale: "-1 1" } : undefined}>
+    <svg slot={slot} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" style={flip ? { scale: "-1 1" } : undefined}>
       <path d="M3 8h10M9 4l4 4-4 4" />
     </svg>
   );
@@ -61,8 +60,8 @@ function ButtonSection() {
     <section aria-labelledby="buttons" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="buttons" className="text-2xl font-bold">Button</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        <code>&lt;pf-button&gt;</code> around a server-rendered <code>&lt;button&gt;</code> (an action) or <code>&lt;a&gt;</code> (goes somewhere).
-        The look and the wipe are CSS; the element adds the theme&apos;s click sound (turn on Audio in the theme editor).
+        <code>&lt;pf-button&gt;</code> renders a native <code>&lt;button&gt;</code> (an action) or, with <code>mode=&quot;link&quot;</code>, an{" "}
+        <code>&lt;a&gt;</code> (goes somewhere; same-site links go through the router). It plays the theme&apos;s click sound (turn on Audio in the theme editor).
       </p>
       {[
         { title: "Types", effect: undefined },
@@ -72,7 +71,7 @@ function ButtonSection() {
           <h3 className="text-sm text-[var(--subtext-color)]">{title}</h3>
           <div className="flex flex-wrap gap-3 items-center">
             {TYPES.map((type) => (
-              <Button key={type} label={type} type={type} effect={effect} />
+              <pf-button key={type} variant={type} effect={effect}>{type}</pf-button>
             ))}
           </div>
         </div>
@@ -80,26 +79,27 @@ function ButtonSection() {
       <div className="flex flex-col gap-2">
         <h3 className="text-sm text-[var(--subtext-color)]">Slots: icon, label, children, iconAfter</h3>
         <div className="flex flex-wrap gap-3 items-center">
-          <Button label="Icon before" type={ButtonType.PRIMARY} icon={<ArrowIcon flip />} />
-          <Button label="Icon after" type={ButtonType.SECONDARY} iconAfter={<ArrowIcon />} />
-          <Button label="Both" effect="wipe" type={ButtonType.PRIMARY} icon={<ArrowIcon flip />} iconAfter={<ArrowIcon />} />
-          <Button aria-label="Next" type={ButtonType.DEFAULT} icon={<ArrowIcon />} />
+          <pf-button variant="primary"><ArrowIcon slot="icon" flip />Icon before</pf-button>
+          <pf-button variant="secondary">Icon after<ArrowIcon slot="icon-after" /></pf-button>
+          <pf-button effect="wipe" variant="primary"><ArrowIcon slot="icon" flip />Both<ArrowIcon slot="icon-after" /></pf-button>
+          <pf-button label="Next" variant="default"><ArrowIcon slot="icon" /></pf-button>
         </div>
       </div>
       <div className="flex flex-col gap-2">
         <h3 className="text-sm text-[var(--subtext-color)]">Sizes</h3>
         <div className="flex flex-wrap gap-3 items-center">
           {SIZES.map((size) => (
-            <Button key={size} label={`Size ${size}`} size={size} type={ButtonType.PRIMARY} />
+            <pf-button key={size} size={size} variant="primary">{`Size ${size}`}</pf-button>
           ))}
         </div>
       </div>
       <div className="flex flex-col gap-2">
         <h3 className="text-sm text-[var(--subtext-color)]">Links, disabled, own sound</h3>
         <div className="flex flex-wrap gap-3 items-center">
-          <Button href="/elements#buttons" label="Link" type={ButtonType.SECONDARY} effect="wipe" />
-          <Button label="Disabled" type={ButtonType.PRIMARY} disabled />
-          <Button label="Marimba" type={ButtonType.DEFAULT} sound="marimba" />
+          <pf-button mode="link" href="/elements#buttons" variant="secondary" effect="wipe">Link (browser)</pf-button>
+          <pf-button mode="link" navigation="router" href="/elements#buttons" variant="secondary" effect="wipe">Link (router)</pf-button>
+          <pf-button variant="primary" disabled>Disabled</pf-button>
+          <pf-button variant="default" sound="marimba">Marimba</pf-button>
         </div>
       </div>
     </section>
@@ -202,13 +202,13 @@ function OverlaysSection() {
         inside) or a panel beside the page. <code>&lt;pf-toast&gt;</code> pauses its timer while hovered or focused.
       </p>
       <div className="flex flex-wrap gap-3">
-        <Button label="Open dialog" type={ButtonType.PRIMARY} onClick={() => setDialog(true)} />
-        <Button label="Open side panel" type={ButtonType.SECONDARY} onClick={() => setPanel(true)} />
-        <Button label="Left panel with backdrop" type={ButtonType.SECONDARY} onClick={() => setLeftPanel(true)} />
-        <button type="button" className="pf-button pf-button--default" data-dialog="plain-dialog">Plain HTML dialog</button>
-        <Button label="Success toast" onClick={() => toast.showSuccess("Code copied to clipboard!")} />
-        <Button label="Error toast" onClick={() => toast.showError("Failed to save theme.", { title: "Error" })} />
-        <Button label="Info toast, bottom" onClick={() => toast.showInfo("Saved as a draft.", { position: "bottom-center" as never })} />
+        <pf-button variant="primary" onClick={() => setDialog(true)}>Open dialog</pf-button>
+        <pf-button variant="secondary" onClick={() => setPanel(true)}>Open side panel</pf-button>
+        <pf-button variant="secondary" onClick={() => setLeftPanel(true)}>Left panel with backdrop</pf-button>
+        <pf-button data-dialog="plain-dialog">Plain HTML dialog</pf-button>
+        <pf-button onClick={() => toast.showSuccess("Code copied to clipboard!")}>Success toast</pf-button>
+        <pf-button onClick={() => toast.showError("Failed to save theme.", { title: "Error" })}>Error toast</pf-button>
+        <pf-button onClick={() => toast.showInfo("Saved as a draft.", { position: "bottom-center" as never })}>Info toast, bottom</pf-button>
       </div>
       <pf-dialog
         open={dialog}
@@ -218,8 +218,8 @@ function OverlaysSection() {
       >
         <TextInput label="Name" value="" onChange={() => {}} />
         <div slot="footer" className="flex gap-3">
-          <Button label="Cancel" type={ButtonType.SECONDARY} onClick={() => setDialog(false)} />
-          <Button label="Done" type={ButtonType.PRIMARY} onClick={() => setDialog(false)} />
+          <pf-button variant="secondary" onClick={() => setDialog(false)}>Cancel</pf-button>
+          <pf-button variant="primary" onClick={() => setDialog(false)}>Done</pf-button>
         </div>
       </pf-dialog>
       <pf-side-panel
@@ -234,7 +234,7 @@ function OverlaysSection() {
           <p key={i} className="text-sm text-[var(--subtext-color)]">Line {i + 1}</p>
         ))}
         <div slot="footer">
-          <Button label="Close" type={ButtonType.PRIMARY} onClick={() => setPanel(false)} />
+          <pf-button variant="primary" onClick={() => setPanel(false)}>Close</pf-button>
         </div>
       </pf-side-panel>
       <pf-side-panel
@@ -364,7 +364,7 @@ function SidebarSection() {
                 <span className="text-sm">Toggles the details from outside (<code>&lt;pf-sidebar-trigger target&gt;</code>)</span>
               </div>
               <div className="flex gap-2 items-center">
-                <button type="button" className="pf-button pf-button--default" data-sidebar="demo-sidebar">Toggle menu</button>
+                <pf-button data-sidebar="demo-sidebar">Toggle menu</pf-button>
                 <span className="text-sm">Any element with <code>data-sidebar</code></span>
               </div>
             </div>

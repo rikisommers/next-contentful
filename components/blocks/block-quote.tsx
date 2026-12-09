@@ -3,8 +3,6 @@
 import React from "react";
 import AnimatedText from "../motion/animated-text";
 import { useThemeContext } from "../context/themeContext";
-import Button from "../base/button/button";
-import { ButtonType } from "../base/button/button.util";
 import type { QuoteBlock, BlockFields } from "../../lib/blocks/types";
 
 /**
@@ -71,7 +69,7 @@ export const BlockQuote = ({ data }: { data: BlockFields<QuoteBlock> }) => {
         )}
         {data.callToAction?.slug && (
           <div className="flex justify-start">
-            <Button href={data.callToAction.slug} label={data.callToAction.title} type={ButtonType.DEFAULT} />
+            <pf-button mode="link" navigation="router" href={data.callToAction.slug}>{data.callToAction.title}</pf-button>
           </div>
         )}
     </blockquote>
