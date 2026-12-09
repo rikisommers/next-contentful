@@ -12,6 +12,7 @@ import PositionInput from "../components/base/form/position-input";
 import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
 import Dialog from "../components/base/dialog/dialog";
 import SidePanel from "../components/base/dialog/side-panel";
+import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
 import { useToast } from "../components/context/toastContext";
 import Ticker from "../components/base/ticker";
 import Popover from "../components/base/popover";
@@ -354,6 +355,55 @@ function SidebarSection() {
   );
 }
 
+/** Resizable panels (`<pf-resizable>`): a collapsible file list beside an editor, with a stacked preview and console. */
+function ResizableSection() {
+  const [sizes, setSizes] = useState("");
+  const group = useRef<HTMLElement>(null);
+  const pane = "flex flex-col gap-2 p-4 text-sm";
+
+  useEffect(() => {
+    import("../elements/components/pf-resizable");
+    const el = group.current;
+    if (!el) return;
+    const resized = (e: Event) => {
+      if (e.target !== el) return;
+      const panels = (e as CustomEvent<{ panels: ResizablePanelEntry[] }>).detail.panels;
+      setSizes(panels.map((p) => `${p.id} ${p.size === null ? "auto" : `${Math.round(p.size)}%`}${p.collapsed ? " (collapsed)" : ""}`).join(", "));
+    };
+    el.addEventListener("pf-resize", resized);
+    return () => el.removeEventListener("pf-resize", resized);
+  }, []);
+
+  return (
+    <section aria-labelledby="resizable" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="resizable" className="text-2xl font-bold">Resizable panels</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Drag a handle, or focus it and use the arrow keys (Shift for small steps), Home and End. Enter collapses the file
+        list; a double click resets the sizes. Sizes are remembered.
+      </p>
+      <div className="h-[22rem] rounded-lg border border-[var(--surface2)] overflow-hidden">
+        <pf-resizable ref={group} storage-key="pf-demo-resizable">
+          <pf-resizable-panel id="demo-files" default-size={25} min-size={15} max-size={40} collapsible className="bg-[var(--surface1)]">
+            <div className={pane}><strong>Files</strong><span>Collapsible: drag it narrow and it snaps shut.</span></div>
+          </pf-resizable-panel>
+          <pf-resizable-handle label="Resize files" grip />
+          <pf-resizable-panel id="demo-main" default-size={75} min-size={30}>
+            <pf-resizable direction="vertical" storage-key="pf-demo-resizable-main">
+              <pf-resizable-panel id="demo-editor" default-size={65} min-size={20}>
+                <div className={pane}><strong>Editor</strong><span>{sizes || "Resize something to see the sizes."}</span></div>
+              </pf-resizable-panel>
+              <pf-resizable-handle label="Resize console" />
+              <pf-resizable-panel id="demo-console" min-size={15} className="bg-[var(--surface1)]">
+                <div className={pane}><strong>Console</strong><span>No default size: it takes the space left over.</span></div>
+              </pf-resizable-panel>
+            </pf-resizable>
+          </pf-resizable-panel>
+        </pf-resizable>
+      </div>
+    </section>
+  );
+}
+
 /** Grid tiles by theme card layout (`cardLayout`), then the list tiles. */
 const GRID_TILES: [string, React.ComponentType<PostTileProps>][] = [
   ["reone", PostTileReone], ["monks", PostTileMonks], ["formal", PostTileCs], ["funky", PostTileFunky],
@@ -439,6 +489,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <OverlaysSection />
           <DisplaySection />
           <SidebarSection />
+          <ResizableSection />
           <TilesSection articles={articles} />
           <h2 className="mx-auto w-[min(65ch,calc(100%-4rem))] text-2xl font-bold">A2UI blocks</h2>
           <div ref={host} />

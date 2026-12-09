@@ -2,13 +2,14 @@
  * The bases for the component library's elements (`pf-*` controls).
  *
  * The library depends only on `lit`: no app code, no framework. Components follow ATUI's
- * principles: an element owns its markup and all its behaviour (`PfComponent`, shadow DOM with
- * named slots for the page's content), and the page only places the tags. Older elements still
+ * principles: an element owns its markup and all its behaviour (`PfComponent` in `component.ts`,
+ * shadow DOM with named slots for the page's content), and the page only places the tags. Older elements still
  * enhance markup already in the page (`PfEnhancer`) and are being converted. Settings come from
  * attributes and from the theme's CSS variables. Contract per element: elements/components/README.md.
  * @module elements/components/base
  */
-import { LitElement, ReactiveElement } from 'lit';
+// From Lit's own reactive base, not the `lit` index: enhancers then don't load the template renderer.
+import { ReactiveElement } from '@lit/reactive-element';
 
 export { cssVar, prefersReducedMotion } from './env';
 
@@ -24,12 +25,6 @@ export class PfEnhancer extends ReactiveElement {
   }
 }
 
-/**
- * The base for self-contained components (ATUI's model): the element renders its own markup and
- * styles in its shadow root, and the page's content goes in through named slots, so a framework
- * that renders the children (React) never has its nodes moved.
- */
-export class PfComponent extends LitElement {}
 
 /** Whether `node` is inside `container`, following slots and shadow roots (the flat tree). */
 export function composedContains(container: Node | null | undefined, node: Node | null | undefined): boolean {

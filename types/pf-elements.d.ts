@@ -35,6 +35,15 @@ declare module 'react' {
       'pf-sidebar-menu': ElementProps<{ label?: string }>;
       'pf-sidebar-item': ElementProps<{ href?: string; target?: string; label?: string; badge?: string | number; active?: boolean }>;
       'pf-sidebar-submenu': ElementProps<{ label?: string; badge?: string | number; open?: boolean; active?: boolean }>;
+      'pf-resizable': ElementProps<{ direction?: 'horizontal' | 'vertical'; 'storage-key'?: string }>;
+      'pf-resizable-panel': ElementProps<{
+        'default-size'?: number;
+        'min-size'?: number;
+        'max-size'?: number;
+        collapsible?: boolean;
+        'collapsed-size'?: number;
+      }>;
+      'pf-resizable-handle': ElementProps<{ label?: string; grip?: boolean }>;
       'pf-popover': ElementProps<{ hover?: boolean; placement?: 'top' | 'right' | 'bottom' | 'left' }>;
     }
   }
