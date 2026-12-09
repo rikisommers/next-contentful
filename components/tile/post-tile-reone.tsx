@@ -1,9 +1,8 @@
 "use client"
 
-import React from "react";
+import React, { useEffect } from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import TileReveal from "./tile-reveal";
 import { useRouteAudio } from "../audio/audio-trigger";
 import type { PostTileProps } from "./types";
 
@@ -45,11 +44,14 @@ import type { PostTileProps } from "./types";
  */
 export default function PostTileReone({ post, layout, aspect, 'data-audio-click': clickSound, 'data-audio-hover': hoverSound, ...props }: PostTileProps) {
   const audioProps = useRouteAudio({ clickSound, hoverSound });
+  useEffect(() => {
+    import("../../elements/components/pf-tile");
+  }, []);
 
   if (!post) return null;
 
   return (
-    <TileReveal>
+    <pf-tile>
       <Link
         href={`/articles/${post.slug}`}
         style={{ backgroundColor: "var(--surface3)" }}
@@ -88,7 +90,7 @@ export default function PostTileReone({ post, layout, aspect, 'data-audio-click'
                 aria-hidden="true"
                 width={20}
                 height={20}
-                className="pf-tile__arrow z-10 w-6 h-6"
+                className="tile-arrow z-10 w-6 h-6"
                 style={{ color: "var(--accent-pri)" }}
               />
             </div>
@@ -104,6 +106,6 @@ export default function PostTileReone({ post, layout, aspect, 'data-audio-click'
           </div>
         )}
       </Link>
-    </TileReveal>
+    </pf-tile>
   );
 }

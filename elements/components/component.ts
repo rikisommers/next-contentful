@@ -1,6 +1,6 @@
 /**
- * The base for self-contained components, apart from `base.ts` so the elements that only enhance
- * markup don't load Lit's template renderer.
+ * The base for self-contained components, apart from `base.ts` so light-DOM elements (`PfEnhancer`)
+ * don't load Lit's template renderer.
  * @module elements/components/component
  */
 import { LitElement } from 'lit';

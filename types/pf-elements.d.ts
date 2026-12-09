@@ -88,7 +88,7 @@ declare module 'react' {
       'pf-side-panel': ElementProps<DialogProps & { side?: 'left' | 'right'; backdrop?: boolean; contained?: boolean }>;
       'pf-toaster': ElementProps<{ position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' }>;
       'pf-ticker': ElementProps<{ speed?: number; repetitions?: number; paused?: boolean; 'onpf-toggle'?: Handler<{ paused: boolean }> }>;
-      'pf-tile': ElementProps<{ threshold?: number }>;
+      'pf-tile': ElementProps<{ threshold?: number; 'in-view'?: boolean; 'onpf-in-view'?: Handler<null> }>;
       'pf-sidebar': ElementProps<{
         open?: boolean;
         side?: 'left' | 'right';

@@ -54,22 +54,53 @@ describe('pf-tile', () => {
     document.body.innerHTML = '<pf-tile><a class="group" href="/x">Tile</a></pf-tile>';
     const el = document.querySelector('pf-tile') as PfTile;
     await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('slot')).not.toBeNull();
     const observer = FakeObserver.last!;
     expect(observer.targets).toEqual([el.querySelector('a')]);
     expect(observer.options.threshold).toBe(0.5);
 
+    const onInView = vi.fn();
+    el.addEventListener('pf-in-view', onInView);
     observer.fire(false);
+    await el.updateComplete;
     expect(el.hasAttribute('in-view')).toBe(false);
     observer.fire(true);
+    await el.updateComplete;
+    expect(el.inView).toBe(true);
     expect(el.hasAttribute('in-view')).toBe(true);
+    expect(onInView).toHaveBeenCalledTimes(1);
     expect(observer.targets).toEqual([]); // stops watching
+  });
+
+  it('watches a tile that arrives after it connects', async () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    const el = document.createElement('pf-tile');
+    document.body.append(el);
+    await el.updateComplete;
+    expect(FakeObserver.last).toBeNull();
+    const link = document.createElement('a');
+    el.append(link);
+    await new Promise((r) => setTimeout(r)); // slotchange
+    expect(FakeObserver.last?.targets).toEqual([link]);
+  });
+
+  it('installs its entrance rules in the document once', async () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    document.body.innerHTML = '<pf-tile><a></a></pf-tile><pf-tile><a></a></pf-tile>';
+    const rules = [
+      ...document.adoptedStyleSheets.flatMap((sheet) => [...sheet.cssRules].map((r) => r.cssText)),
+      ...[...document.querySelectorAll('style[data-pf-tile]')].map((s) => s.textContent ?? ''),
+    ].join('\n');
+    expect(rules).toContain('.pf-tile__zoom');
+    expect(rules.match(/pf-tile:not\(\[in-view\]\) \.pf-tile__zoom/g)).toHaveLength(1);
   });
 
   it('shows the tile at once without IntersectionObserver', async () => {
     vi.stubGlobal('IntersectionObserver', undefined);
     document.body.innerHTML = '<pf-tile><a href="/x">Tile</a></pf-tile>';
     const el = document.querySelector('pf-tile') as PfTile;
-    await el.updateComplete; // its children are parsed after it connects
+    await el.updateComplete;
+    await el.updateComplete;
     expect(el.hasAttribute('in-view')).toBe(true);
   });
 });
@@ -96,7 +127,7 @@ describe('Post tiles', () => {
       expect(html).toContain('pf-tile__zoom');
     }
     expect(renderToString(<PostTileReone post={post} />)).toContain('pf-tile__enter');
-    expect(renderToString(<PostTileMonks post={post} />)).toContain('pf-tile__nudge');
+    expect(renderToString(<PostTileMonks post={post} />)).toContain('tile-nudge');
   });
 
   it('plays hover effects on keyboard focus too', () => {

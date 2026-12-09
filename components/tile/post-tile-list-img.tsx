@@ -1,7 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import TileReveal from "./tile-reveal";
 import { useRouteAudio } from "../audio/audio-trigger";
 import { useThemeContext } from "../context/themeContext";
 import type { PostTileProps, StyleWithVars } from "./types";
@@ -50,11 +49,14 @@ export default function PostTileListImg({
 }: PostTileProps) {
   const audioProps = useRouteAudio({ clickSound, hoverSound });
   const { currentTheme } = useThemeContext();
+  useEffect(() => {
+    import("../../elements/components/pf-tile");
+  }, []);
 
   if (!post) return null;
 
   return (
-    <TileReveal>
+    <pf-tile>
       <Link
         href={`/articles/${post.slug}`}
         className="grid relative grid-cols-12 gap-1 w-full no-underline rounded-xl transition-all duration-300 group min-h-[30vh]"
@@ -108,6 +110,6 @@ export default function PostTileListImg({
           </div>
         )}
       </Link>
-    </TileReveal>
+    </pf-tile>
   );
 }

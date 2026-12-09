@@ -1,7 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import BlendImage from "../image/blend-image";
 import Link from "next/link";
-import TileReveal from "./tile-reveal";
 import type { PostTileProps } from "./types";
 
 /**
@@ -41,10 +40,13 @@ import type { PostTileProps } from "./types";
  * @exports PostTileMonks
  */
 export default function PostTileMonks({ post, aspect, layout }: PostTileProps) {
+  useEffect(() => {
+    import("../../elements/components/pf-tile");
+  }, []);
   if (!post) return null;
 
   return (
-    <TileReveal>
+    <pf-tile>
       <Link
         href={`/articles/${post.slug}`}
         style={{ backgroundColor: "var(--surface3)" }}
@@ -69,7 +71,7 @@ export default function PostTileMonks({ post, aspect, layout }: PostTileProps) {
                 <span className="font-light">{post.subtitle}</span> •<span className="font-light">{post.client}</span>
                 <span className="inline-block">
                   <span
-                    className="pf-tile__nudge flex overflow-hidden relative justify-center items-center ml-2 w-6 h-6 rounded-full opacity-50"
+                    className="tile-nudge flex overflow-hidden relative justify-center items-center ml-2 w-6 h-6 rounded-full opacity-50"
                     style={{ backgroundColor: "var(--surface2)", transform: "translateY(8px)" }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- small icon; next/image has nothing to optimise */}
@@ -79,7 +81,7 @@ export default function PostTileMonks({ post, aspect, layout }: PostTileProps) {
                       aria-hidden="true"
                       width={20}
                       height={20}
-                      className="pf-tile__arrow z-10 w-6 h-6"
+                      className="tile-arrow z-10 w-6 h-6"
                       style={{ color: "var(--accent-pri)" }}
                     />
                   </span>
@@ -103,6 +105,6 @@ export default function PostTileMonks({ post, aspect, layout }: PostTileProps) {
           </div>
         </div>
       </Link>
-    </TileReveal>
+    </pf-tile>
   );
 }
