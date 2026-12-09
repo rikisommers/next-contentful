@@ -1,6 +1,6 @@
 # Component library (`elements/components`)
 
-Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar`, `pf-dialog`, `pf-side-panel` and `pf-tabs` work this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar`, `pf-dialog`, `pf-side-panel`, `pf-tabs` and `pf-slider` work this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
 
 This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
 
@@ -80,28 +80,38 @@ Adds the theme's click sound to a link or button. The look, including the hover 
 | Events | None |
 | Reads | `--audio-enabled`, `--audio-volume`, `--audio-primary-button`; colours `--button-*`, `--accent-*`, `--text-color*`, `--surface1`, `--body-background-color`; `--ease-in-out-cubic`, `--ease-in-back`, `--duration-slow` |
 
-### `pf-field` (CSS only) and `pf-slider`
+### `pf-field` (CSS only)
 
-Text, checkbox, select and colour inputs are native controls styled by `pf-field.css`; there is no element. `pf-slider` adds the live fill and readout to a range input.
+Text, checkbox, select and colour inputs are native controls styled by `pf-field.css`; there is no element.
 
 ```html
 <label class="pf-field"><span>Name</span><input class="pf-field__control" type="text"></label>
-
-<pf-slider>
-  <label class="pf-field pf-field--range">
-    <span>Volume</span><span class="pf-field__value" aria-hidden="true">50</span>
-    <input class="pf-field__control" type="range" min="0" max="100" value="50" style="--pf-progress: 50%">
-  </label>
-</pf-slider>
 ```
 
 | | |
 |---|---|
 | Markup | `label.pf-field` holding a text `span` and a `.pf-field__control`. Readouts are a `span`, never `output` (a label names the first labellable element inside it, and `output` is one). |
-| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--range`, `--color`; `pf-field__value` (readout) |
+| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--color`; `pf-field__value` (readout) |
 | Attributes | None |
 | Events | None: the input's own `input` and `change` |
-| Reads | `--pf-progress` (the fill; set it in the markup so it's right before JavaScript, `rangeProgress()` computes it); `--accent-*`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
+| Reads | `--accent-*`, `--surface3`, `--text-color` |
+
+### `pf-slider`
+
+ATUI's range input (`at-input-range`), self-contained: a native `input[type=range]` in shadow DOM with its label, the filled track and the value beside it, on one row like a `pf-field`. A form-associated element: with `name` it submits its value and resets with its form.
+
+```html
+<pf-slider label="Volume" min="0" max="100" value="50" suffix="%"></pf-slider>
+```
+
+| | |
+|---|---|
+| Attributes | `label` (always names it), `hide-label` (screen readers only), `value` (clamped to min and max), `min` (0), `max` (100), `step` (1), `disabled`, `name`, `suffix` (after the value, and in `aria-valuetext`), `hide-value` |
+| Slots | `label` (a label with markup) |
+| Events | `pf-change` while the user moves it, `detail.value` (a number); bubbles. The native `input` stays inside. Setting `value` doesn't fire it |
+| Parts | `field`, `label`, `value`, `input` |
+| Reads | `--pf-slider-width` (100px), `--pf-slider-value-width` (30px); `--accent-pri`, `--accent-sec`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
+| Before the script | Nothing shows (the editor and demos are client-rendered) |
 
 ### `pf-tabs` and `pf-tab-panel`
 

@@ -6,7 +6,6 @@ import CheckboxInput from "../components/base/form/checkbox-input";
 import SelectInput from "../components/base/form/select-input";
 import ColorInput from "../components/base/form/color-input";
 import ColorInputContrast from "../components/base/form/color-input-contrast";
-import SliderInput from "../components/base/form/slider-input";
 import PositionInput from "../components/base/form/position-input";
 import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
 import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
@@ -107,19 +106,22 @@ function ButtonSection() {
   );
 }
 
-/** The form inputs: native controls in `pf-field` markup; the slider is enhanced by `<pf-slider>`. */
+/** The form inputs: native controls in `pf-field` markup, and `<pf-slider>` (self-contained). */
 function FormSection() {
   const [text, setText] = useState("Hello");
   const [on, setOn] = useState(true);
   const [choice, setChoice] = useState("medium");
   const [color, setColor] = useState("#5762ff");
   const [amount, setAmount] = useState(40);
+  useEffect(() => {
+    import("../elements/components/pf-slider");
+  }, []);
   return (
     <section aria-labelledby="form-inputs" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="form-inputs" className="text-2xl font-bold">Form inputs</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        Native controls styled by <code>pf-field</code> CSS. <code>&lt;pf-slider&gt;</code> keeps the slider&apos;s fill and value in step,
-        also in plain HTML.
+        Native controls styled by <code>pf-field</code> CSS. <code>&lt;pf-slider&gt;</code> renders its own label, filled track and value
+        (a native range input in shadow DOM) and fires <code>pf-change</code>.
       </p>
       <div className="flex flex-col gap-3 max-w-sm">
         <TextInput label="Text" value={text} onChange={setText} />
@@ -127,8 +129,10 @@ function FormSection() {
         <SelectInput label="Select" value={choice} options={["small", "medium", "large"]} onChange={setChoice} />
         <ColorInput label="Colour" value={color} onChange={setColor} />
         <ColorInputContrast label="Colour with contrast" value={color} onChange={setColor} contrastAgainst="#000000" contrastLabel="body text" />
-        <SliderInput label="Slider" value={amount} onChange={setAmount} />
-        <SliderInput label="Disabled" value={70} onChange={() => {}} disabled />
+        <pf-slider label="Slider" value={amount} onpf-change={(e: CustomEvent<{ value: number }>) => setAmount(e.detail.value)} />
+        <pf-slider label="With a suffix and step" value={amount} step={5} suffix="%" onpf-change={(e: CustomEvent<{ value: number }>) => setAmount(e.detail.value)} />
+        <pf-slider label="Hidden label" hide-label value={amount} onpf-change={(e: CustomEvent<{ value: number }>) => setAmount(e.detail.value)} />
+        <pf-slider label="Disabled" value={70} disabled />
       </div>
     </section>
   );

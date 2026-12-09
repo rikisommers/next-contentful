@@ -8,7 +8,6 @@ import TextInput from "../../components/base/form/TextInput";
 import SelectInput from "../../components/base/form/select-input";
 import CheckboxInput from "../../components/base/form/checkbox-input";
 import ColorInputContrast from "../../components/base/form/color-input-contrast";
-import SliderInput from "../../components/base/form/slider-input";
 import PositionInput from "../../components/base/form/position-input";
 import PositionInputWithSpan from "../../components/base/form/position-input-with-span";
 import JoystickInput from "../../components/base/form/joystick-input";
@@ -359,18 +358,15 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
       );
     case "slider":
       return (
-        <>
-          <SliderInput
-            key={key}
-            label={config.label}
-            value={typeof value === "number" ? value : 0}
-            min={config.min}
-            max={config.max}
-            step={config.step}
-            onChange={(val: unknown) => updateThemeProp(key, val)}
-            className="my-slider"
-          />
-        </>
+        <pf-slider
+          key={key}
+          label={config.label}
+          value={typeof value === "number" ? value : 0}
+          min={config.min ?? 0}
+          max={config.max ?? 100}
+          step={config.step ?? 1}
+          onpf-change={(e: CustomEvent<{ value: number }>) => updateThemeProp(key, e.detail.value)}
+        />
       );
     case "joystick":
       return (
