@@ -1,58 +1,193 @@
-import { PfEnhancer } from './base';
+import { css, html, nothing, type PropertyValues } from 'lit';
+import { PfComponent } from './component';
 
 /** Why a dialog is closing (ATUI's `AtDialogCloseReason`). */
 export type DialogCloseReason = 'escape' | 'backdrop' | 'button' | 'method' | 'form';
+/** ATUI's dialog and panel widths: 320, 400, 500, 600, 700px. */
+export type DialogSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+const DIALOG_TAGS = new Set(['pf-dialog', 'pf-side-panel']);
+
+const closeIcon = html`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>`;
+
+/** The look both share: a native dialog with a header, a scrolling body and a footer. */
+const shared = css`
+  :host { display: contents; }
+  :host([size='xs']) { --_width: 320px; }
+  :host([size='sm']) { --_width: 400px; }
+  :host([size='md']) { --_width: 500px; }
+  :host([size='lg']) { --_width: 600px; }
+  :host([size='xl']) { --_width: 700px; }
+
+  dialog {
+    --_from: translateX(100%);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: auto;
+    z-index: 50;
+    max-width: 100vw;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--surface1, Canvas);
+    color: var(--text-color, CanvasText);
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  }
+  dialog:not([open]) { display: none; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+
+  .header, .footer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--surface1, Canvas);
+  }
+  .header { border-bottom: 1px solid var(--surface3, #ddd); }
+  .footer {
+    justify-content: flex-end;
+    border-top: 1px solid var(--surface3, #ddd);
+  }
+  [hidden] { display: none !important; }
+  .titles {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+  .title { margin: 0; font-size: 1rem; font-weight: 600; }
+  .subtitle { margin: 0; color: var(--subtext-color, inherit); font-size: 0.875rem; }
+  .actions { display: flex; align-items: center; gap: 0.5rem; }
+  .close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .close:hover { background: var(--surface2, rgb(0 0 0 / 0.06)); }
+  .close:focus-visible {
+    outline: 2px solid var(--accent-pri, currentColor);
+    outline-offset: 2px;
+  }
+  .close svg { width: 1rem; height: 1rem; }
+
+  /* The body scrolls between the header and footer. */
+  .body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    padding: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :host([flush]) .body { padding: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog {
+      opacity: var(--_fade, 1);
+      transform: var(--_from);
+      transition:
+        transform var(--duration-base, 0.3s) var(--ease-out-cubic, ease-out),
+        opacity var(--duration-base, 0.3s) var(--ease-out-cubic, ease-out),
+        display var(--duration-base, 0.3s) allow-discrete,
+        overlay var(--duration-base, 0.3s) allow-discrete;
+    }
+    dialog[open] { opacity: 1; transform: none; }
+    @starting-style {
+      dialog[open] { opacity: var(--_fade, 1); transform: var(--_from); }
+    }
+    dialog::backdrop {
+      opacity: 0;
+      transition:
+        opacity var(--duration-base, 0.3s) ease-out,
+        display var(--duration-base, 0.3s) allow-discrete,
+        overlay var(--duration-base, 0.3s) allow-discrete;
+    }
+    dialog[open]::backdrop { opacity: 1; }
+    @starting-style {
+      dialog[open]::backdrop { opacity: 0; }
+    }
+  }
+`;
 
 /**
- * @category Overlays
- * @description A dialog or side panel on a server-rendered native `<dialog>` (ATUI's `at-dialog`
- * and `at-side-panel`). Modal dialogs use `showModal()`: the page behind is inert and focus stays
- * inside. `modeless` ones use `show()`, for a panel the page stays usable beside. Esc, a click on
- * the backdrop (modal only) and `data-close` buttons ask to close with a cancelable `pf-close`: if
- * nothing cancels it, the dialog closes itself, so it works in plain HTML; a framework that owns
- * the state cancels it and sets `open` instead. Elements with `data-dialog="<id>"` anywhere in the
- * page toggle the dialog with that `id`. Enter and exit animations are CSS (pf-overlays.css).
- * @slot - One `dialog.pf-dialog`, optionally with `.pf-dialog__header` (`__title`, `__subtitle`,
- * `__actions`, `__close`), `.pf-dialog__body` and `.pf-dialog__footer`. Buttons with `data-close`
- * inside it ask to close.
- * @prop open - Whether the dialog is open. Reflected.
- * @prop modeless - Open with `show()` instead of `showModal()`: no backdrop, the page stays usable.
- * Booleans default to off, as in HTML, so a framework that leaves out false values gets a modal.
- * @prop persistent - Esc and the backdrop don't ask to close (an unsaved-changes guard); `data-close`
- * buttons and `close()` still close it.
- * @event pf-close - Cancelable; `detail.reason` is `escape`, `backdrop` or `button`. Doesn't bubble,
- * so a dialog nested in another can't close the outer one.
- * @event pf-toggle - The dialog opened or closed, by any path; `detail.open`. Doesn't bubble.
+ * What `<pf-dialog>` and `<pf-side-panel>` share: a native `<dialog>` they render themselves,
+ * opened with `showModal()` (page inert, focus kept inside) or `show()` (modeless), a header with
+ * the heading, subheading, actions and a close button, the body, and a footer. Esc, the close
+ * button, a click on the backdrop and `data-close` elements inside ask to close with a cancelable
+ * `pf-close`: if nothing cancels it, it closes itself and fires `pf-toggle`, so it works in plain
+ * HTML and a framework only mirrors `pf-toggle`. Elements with `data-dialog="<id>"` anywhere toggle
+ * the one with that `id`. A `<form method="dialog">` inside closes it (reason `form`).
  */
-export class PfDialog extends PfEnhancer {
+abstract class PfDialogBase extends PfComponent {
   static override properties = {
     open: { type: Boolean, reflect: true },
-    modeless: { type: Boolean },
+    heading: { type: String },
+    subheading: { type: String },
+    label: { type: String },
+    size: { type: String, reflect: true },
     persistent: { type: Boolean },
+    hideClose: { type: Boolean, attribute: 'hide-close' },
+    flush: { type: Boolean, reflect: true },
   };
   declare open: boolean;
-  declare modeless: boolean;
+  declare heading: string | undefined;
+  declare subheading: string | undefined;
+  declare label: string | undefined;
+  declare size: DialogSize;
   declare persistent: boolean;
+  declare hideClose: boolean;
+  declare flush: boolean;
+
   /** The open state last reported (or found on connect), so pf-toggle fires only for changes. */
   #reported: boolean | undefined;
 
   constructor() {
     super();
     this.open = false;
-    this.modeless = false;
     this.persistent = false;
+    this.hideClose = false;
+    this.flush = false;
   }
 
+  /** Opens without trapping focus or blocking the page (`show()`), instead of `showModal()`. */
+  protected abstract get opensModeless(): boolean;
+  /** The role of the inner dialog. */
+  protected get dialogRole(): 'dialog' | 'alertdialog' {
+    return 'dialog';
+  }
+  /** Whether a click on the backdrop asks to close. */
+  protected get closesOnBackdrop(): boolean {
+    return !this.persistent;
+  }
+
+  /** The native dialog in the shadow root. */
   get dialog(): HTMLDialogElement | null {
-    return this.querySelector('dialog');
+    return this.renderRoot?.querySelector('dialog') ?? null;
   }
 
-  /** Opens the dialog (ATUI `openDialog()`). */
+  /** Opens it (ATUI `openDialog()`). */
   show(): void {
     this.open = true;
   }
 
-  /** Closes the dialog without asking (ATUI `closeDialog()`). */
+  /** Closes it without asking (ATUI `closeDialog()`). */
   close(): void {
     this.open = false;
   }
@@ -65,27 +200,54 @@ export class PfDialog extends PfEnhancer {
   override connectedCallback(): void {
     super.connectedCallback();
     this.#reported ??= this.open;
-    this.addEventListener('cancel', this.#onCancel, true);
-    this.addEventListener('close', this.#onNativeClose, true);
-    this.addEventListener('keydown', this.#onKey);
     this.addEventListener('click', this.#onClick);
+    this.addEventListener('keydown', this.#onKey);
+    this.addEventListener('submit', this.#onSubmit);
     this.ownerDocument.addEventListener('click', this.#onTrigger);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.removeEventListener('cancel', this.#onCancel, true);
-    this.removeEventListener('close', this.#onNativeClose, true);
-    this.removeEventListener('keydown', this.#onKey);
     this.removeEventListener('click', this.#onClick);
+    this.removeEventListener('keydown', this.#onKey);
+    this.removeEventListener('submit', this.#onSubmit);
     this.ownerDocument.removeEventListener('click', this.#onTrigger);
   }
 
-  protected override updated(): void {
+  #has(slot: string): boolean {
+    return !!this.querySelector(`:scope > [slot="${slot}"]`);
+  }
+
+  protected override render() {
+    const titled = Boolean(this.heading) || this.#has('title');
+    const header = titled || Boolean(this.subheading) || this.#has('actions') || !this.hideClose;
+    const refresh = () => this.requestUpdate();
+    return html`
+      <dialog part="dialog" role=${this.dialogRole === 'alertdialog' ? 'alertdialog' : nothing}
+        aria-labelledby=${titled ? 'title' : nothing} aria-label=${titled ? nothing : (this.label ?? nothing)}
+        @cancel=${this.#onCancel} @close=${this.#onNativeClose}>
+        <header class="header" part="header" ?hidden=${!header}>
+          <div class="titles">
+            <h2 class="title" id="title" part="title" ?hidden=${!titled}>${this.heading}<slot name="title" @slotchange=${refresh}></slot></h2>
+            ${this.subheading ? html`<p class="subtitle" part="subtitle">${this.subheading}</p>` : nothing}
+          </div>
+          <div class="actions" part="actions" ?hidden=${!this.#has('actions')}><slot name="actions" @slotchange=${refresh}></slot></div>
+          ${this.hideClose
+            ? nothing
+            : html`<button class="close" part="close" type="button" aria-label="Close" @click=${() => this.#requestClose('button')}>${closeIcon}</button>`}
+        </header>
+        <div class="body" part="body"><slot></slot></div>
+        <footer class="footer" part="footer" ?hidden=${!this.#has('footer')}><slot name="footer" @slotchange=${refresh}></slot></footer>
+      </dialog>
+    `;
+  }
+
+  protected override updated(changed: PropertyValues<this>): void {
+    super.updated(changed);
     const dialog = this.dialog;
     if (dialog) {
       if (this.open && !dialog.open) {
-        if (!this.modeless && typeof dialog.showModal === 'function') dialog.showModal();
+        if (!this.opensModeless && typeof dialog.showModal === 'function') dialog.showModal();
         else if (typeof dialog.show === 'function') dialog.show();
         else dialog.setAttribute('open', '');
       } else if (!this.open && dialog.open) {
@@ -100,9 +262,10 @@ export class PfDialog extends PfEnhancer {
     }
   }
 
-  /** Events from a dialog nested inside this one belong to that dialog. */
+  /** The innermost dialog element an event passed through is this one (not a dialog nested in it). */
   #ours(event: Event): boolean {
-    return (event.target as Element).closest?.('pf-dialog') === this;
+    const host = event.composedPath().find((el) => el instanceof Element && DIALOG_TAGS.has(el.localName));
+    return host === this;
   }
 
   #requestClose(reason: DialogCloseReason): void {
@@ -112,41 +275,49 @@ export class PfDialog extends PfEnhancer {
 
   /** Esc on a modal dialog: the browser would close it; ask first. */
   #onCancel = (event: Event): void => {
-    if (event.target !== this.dialog) return;
     event.preventDefault();
     if (!this.persistent) this.#requestClose('escape');
   };
 
-  /** Closed by the browser (a `<form method="dialog">`): keep `open` in step. */
-  #onNativeClose = (event: Event): void => {
-    if (event.target === this.dialog && this.open) this.open = false;
+  /** Closed by the browser: keep `open` in step. */
+  #onNativeClose = (): void => {
+    if (this.open) this.open = false;
   };
 
-  /** Esc in a non-modal dialog (the browser does nothing there). */
+  /** Esc in a modeless dialog (the browser does nothing there). */
   #onKey = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape' && this.modeless && this.open && !this.persistent && this.#ours(event)) {
+    if (event.key === 'Escape' && this.opensModeless && this.open && !this.persistent && !event.defaultPrevented && this.#ours(event)) {
       event.preventDefault();
       this.#requestClose('escape');
     }
   };
 
+  /** A `<form method="dialog">` in the page's content: its dialog is this one (forms don't see into shadow roots). */
+  #onSubmit = (event: SubmitEvent): void => {
+    const form = event.target as HTMLFormElement;
+    const method = (event.submitter?.getAttribute('formmethod') ?? form.getAttribute('method') ?? '').toLowerCase();
+    if (method !== 'dialog' || !this.#ours(event)) return;
+    event.preventDefault();
+    this.#requestClose('form');
+  };
+
   #onClick = (event: MouseEvent): void => {
     if (!this.#ours(event)) return;
-    const target = event.target as Element;
-    if (target.closest?.('[data-close]')) {
+    const path = event.composedPath();
+    if (path.some((el) => el instanceof Element && el.hasAttribute('data-close'))) {
       this.#requestClose('button');
       return;
     }
     // A click on the modal's backdrop lands on the dialog itself, outside its box.
     const dialog = this.dialog;
-    if (!this.modeless && !this.persistent && dialog && target === dialog) {
+    if (!this.opensModeless && this.closesOnBackdrop && dialog && path[0] === dialog) {
       const r = dialog.getBoundingClientRect();
       const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
       if (!inside) this.#requestClose('backdrop');
     }
   };
 
-  /** A `data-dialog="<id>"` element anywhere toggles this dialog (ATUI `trigger_id`). */
+  /** A `data-dialog="<id>"` element anywhere toggles this one (ATUI `trigger_id`). */
   #onTrigger = (event: MouseEvent): void => {
     if (!this.id) return;
     const trigger = (event.target as Element).closest?.('[data-dialog]');
@@ -154,10 +325,141 @@ export class PfDialog extends PfEnhancer {
   };
 }
 
+/**
+ * @category Overlays
+ * @description A centred modal dialog (ATUI's `at-dialog`): the page behind is inert and focus
+ * stays inside. It renders its own native `<dialog>`, header and close button.
+ * @slot - The content.
+ * @slot title - The heading, if not given as `heading`.
+ * @slot actions - Header controls before the close button.
+ * @slot footer - A row of actions under the content.
+ * @prop open - Reflected.
+ * @prop heading - The heading; names the dialog.
+ * @prop subheading - A line under the heading.
+ * @prop label - Its accessible name when there is no heading (ATUI `aria_label`).
+ * @prop size - `xs` … `xl` (320–700px). Default `sm`.
+ * @prop alert - An `alertdialog`: a confirmation that interrupts (ATUI `role`).
+ * @prop modeless - Opens with `show()`: no backdrop, the page stays usable.
+ * @prop persistent - Esc and the backdrop don't ask to close (ATUI `close_esc` false); the close
+ * button, `data-close` and `close()` still close it.
+ * @prop hide-close - No close button (ATUI `has_close_button` false).
+ * @prop flush - No padding around the content (ATUI `padding` false).
+ * @event pf-close - Cancelable; `detail.reason` is `escape`, `backdrop`, `button` or `form`. Doesn't bubble.
+ * @event pf-toggle - Opened or closed, by any path; `detail.open`. Doesn't bubble.
+ * @csspart dialog, header, title, subtitle, actions, close, body, footer
+ */
+export class PfDialog extends PfDialogBase {
+  static override properties = {
+    ...PfDialogBase.properties,
+    alert: { type: Boolean },
+    modeless: { type: Boolean },
+  };
+  declare alert: boolean;
+  declare modeless: boolean;
+
+  static override styles = [
+    shared,
+    css`
+      :host { --_width: 400px; }
+      dialog {
+        --_from: translateY(100%);
+        inset: 0;
+        width: min(var(--_width), calc(100vw - 2rem));
+        height: fit-content;
+        max-height: min(90dvh, 48rem);
+        margin: auto;
+        border-radius: 0.5rem;
+      }
+    `,
+  ];
+
+  constructor() {
+    super();
+    this.size = 'sm';
+    this.alert = false;
+    this.modeless = false;
+  }
+
+  protected override get dialogRole(): 'dialog' | 'alertdialog' {
+    return this.alert ? 'alertdialog' : 'dialog';
+  }
+
+  protected override get opensModeless(): boolean {
+    return this.modeless;
+  }
+}
+
+/**
+ * @category Overlays
+ * @description A panel at one edge of the page (ATUI's `at-side-panel`), for secondary content or
+ * forms beside it: full height, slides in from its edge. Modeless (the page stays usable) unless it
+ * has a `backdrop`. To push the page aside instead of covering it, use `<pf-sidebar>`.
+ * @slot - The content.
+ * @slot title - The heading, if not given as `heading`.
+ * @slot actions - Header controls before the close button.
+ * @slot footer - A row of actions under the content.
+ * @prop open - Reflected.
+ * @prop side - `right` (default) or `left` (ATUI `origin`).
+ * @prop size - `xs` (default) … `xl` (320–700px).
+ * @prop heading, subheading, label, persistent, hide-close, flush - As for `<pf-dialog>`.
+ * @prop backdrop - Dims and blocks the page: a modal panel. A click on the backdrop closes it.
+ * @prop contained - Inside its nearest positioned ancestor instead of the viewport (ATUI
+ * `position="absolute"`); always modeless.
+ * @event pf-close, pf-toggle - As for `<pf-dialog>`.
+ * @csspart dialog, header, title, subtitle, actions, close, body, footer
+ */
+export class PfSidePanel extends PfDialogBase {
+  static override properties = {
+    ...PfDialogBase.properties,
+    side: { type: String, reflect: true },
+    backdrop: { type: Boolean, reflect: true },
+    contained: { type: Boolean, reflect: true },
+  };
+  declare side: 'left' | 'right';
+  declare backdrop: boolean;
+  declare contained: boolean;
+
+  static override styles = [
+    shared,
+    css`
+      dialog {
+        top: 0;
+        right: 0;
+        width: min(var(--_width, 320px), 100vw);
+        height: 100dvh;
+      }
+      :host([side='left']) dialog {
+        --_from: translateX(-100%);
+        right: auto;
+        left: 0;
+      }
+      :host([contained]) dialog {
+        position: absolute;
+        height: 100%;
+        max-height: 100%;
+      }
+    `,
+  ];
+
+  constructor() {
+    super();
+    this.size = 'xs';
+    this.side = 'right';
+    this.backdrop = false;
+    this.contained = false;
+  }
+
+  protected override get opensModeless(): boolean {
+    return this.contained || !this.backdrop;
+  }
+}
+
 if (!customElements.get('pf-dialog')) customElements.define('pf-dialog', PfDialog);
+if (!customElements.get('pf-side-panel')) customElements.define('pf-side-panel', PfSidePanel);
 
 declare global {
   interface HTMLElementTagNameMap {
     'pf-dialog': PfDialog;
+    'pf-side-panel': PfSidePanel;
   }
 }

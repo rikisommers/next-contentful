@@ -6,7 +6,7 @@
  * @module elements/components
  */
 export { PfComponent } from './component';
-export { PfEnhancer, composedContains, deepActiveElement, cssVar, prefersReducedMotion } from './base';
+export { PfEnhancer, composedClosest, composedContains, deepActiveElement, cssVar, prefersReducedMotion } from './base';
 export { setSoundPlayer, playThemeSound, type SoundPlayer } from './sound';
 export { nextIndex } from './keys';
 export * from './motion';
@@ -16,7 +16,7 @@ export { rangeProgress } from './pf-slider-progress';
 export { PfTabs } from './pf-tabs';
 export { PfGridPicker } from './pf-grid-picker';
 export { PfJoystick, clampPosition } from './pf-joystick';
-export { PfDialog } from './pf-dialog';
+export { PfDialog, PfSidePanel, type DialogCloseReason, type DialogSize } from './pf-dialog';
 export { PfToast } from './pf-toast';
 export { PfTicker } from './pf-ticker';
 export { PfPopover } from './pf-popover';

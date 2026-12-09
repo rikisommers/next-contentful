@@ -1,6 +1,6 @@
 # Component library (`elements/components`)
 
-Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar` works this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar`, `pf-dialog` and `pf-side-panel` work this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
 
 This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
 
@@ -170,51 +170,47 @@ A 2D position pad, x and y from 0 to 100. Drag with a mouse, finger or pen, or u
 | Events | `pf-change` (bubbles): `detail` is `{ x, y }`. The element updates `--x`, `--y` and `aria-valuenow`/`aria-valuetext` itself. |
 | Reads | `--x`, `--y` (percentages; the knob's place); `--surface*`, `--accent-pri`, `--text-*`, `--ease-out-cubic`, `--duration-base` |
 
-### `pf-dialog`
+### `pf-dialog` and `pf-side-panel`
 
-A dialog or side panel on a native `<dialog>` (ATUI's `at-dialog` and `at-side-panel`). Modal dialogs use `showModal()` (the page behind is inert, focus stays inside); `modeless` ones use `show()`, for a panel beside the page. Esc, a backdrop click and `data-close` buttons fire a cancelable `pf-close`: if nothing cancels it the dialog closes itself, so plain HTML works; a framework that owns the state cancels it and sets `open` (React's `Dialog` and `SidePanel` in `components/base/dialog/` do).
+A centred dialog and a panel at the page's edge (ATUI's `at-dialog` and `at-side-panel`), self-contained: each renders its own native `<dialog>`, header (heading, subheading, actions, close button), scrolling body and footer in shadow DOM, styles included. The page supplies content in slots. Modal ones use `showModal()` (the page behind is inert, focus stays inside); modeless ones use `show()`. Esc, the close button, a backdrop click, `data-close` elements and a `<form method="dialog">` inside fire a cancelable `pf-close`; if nothing cancels it the element closes itself and fires `pf-toggle`. A framework that keeps the open state only mirrors `pf-toggle` (in React 19: `onpf-toggle={(e) => setOpen(e.detail.open)}`).
 
 ```html
 <button data-dialog="save-theme">Save theme</button>
 
-<pf-dialog id="save-theme">
-  <dialog class="pf-dialog pf-dialog--center pf-dialog--from-bottom pf-dialog--sm" aria-labelledby="save-title">
-    <header class="pf-dialog__header">
-      <div class="pf-dialog__titles">
-        <h2 class="pf-dialog__title" id="save-title">Save theme</h2>
-        <p class="pf-dialog__subtitle">Saved as a draft in Contentful</p>
-      </div>
-      <div class="pf-dialog__actions">…</div>
-      <button class="pf-dialog__close" data-close aria-label="Close">×</button>
-    </header>
-    <div class="pf-dialog__body">…</div>
-    <footer class="pf-dialog__footer"><button data-close>Cancel</button> …</footer>
-  </dialog>
+<pf-dialog id="save-theme" heading="Save theme" subheading="Saved as a draft in Contentful">
+  <input aria-label="Theme name">
+  <div slot="footer"><button data-close>Cancel</button> <button>Save</button></div>
 </pf-dialog>
+
+<pf-side-panel id="filters" heading="Filters" side="right" size="sm">…</pf-side-panel>
 ```
 
 | | |
 |---|---|
-| Markup | One `dialog.pf-dialog` with an accessible name (`aria-labelledby` the title, or `aria-label`); `role="alertdialog"` for confirmations. Parts are optional: `.pf-dialog__header` (`__titles`, `__title`, `__subtitle`, `__actions`, `__close`; sticky), `.pf-dialog__body` (scrolls), `.pf-dialog__footer` (sticky, actions at the end). Buttons with `data-close` ask to close. |
-| Classes | Dialog: `pf-dialog--center`. Side panel: `pf-dialog--panel` with `--panel-right` (default) or `--panel-left`; `--contained` to sit inside a positioned parent. Width `--xs`, `--sm`, `--md`, `--lg`, `--xl` (320 / 400 / 500 / 600 / 700px, or set `--pf-dialog-width`). `--flush` drops the body padding. Older: positions `--top-left` … `--bottom-right`, widths `--quarter` … `--full`, entries `--from-left`, `--from-top`, `--from-bottom`, `--from-origin`. |
-| Attributes | `open` (reflected); `modeless`; `persistent` (Esc and the backdrop don't ask to close; `data-close` and `close()` still do) |
-| Triggers | Any element with `data-dialog="<id>"` toggles the `pf-dialog` with that `id` |
-| Methods | `show()`, `close()`, `toggle()` |
-| Events | `pf-close` (cancelable, `detail.reason`: `escape`, `backdrop` or `button`); `pf-toggle` (`detail.open`, by any path, including a `<form method="dialog">`). Neither bubbles; events from a nested dialog are ignored. |
-| Push | A pushing side panel adds `pf-pushed-right` or `pf-pushed-left` to `body` and sets `--pf-push-width`; the page's margin follows (off below 40rem). |
-| Reads | `--surface1`, `--surface2`, `--text-color`, `--subtext-color`, `--accent-pri` (close button focus), `--ease-out-cubic`, `--duration-base`, `--duration-fast` (animations use `@starting-style`) |
+| Slots | default (the body), `title` (the heading, instead of `heading`), `actions` (header controls before the close button), `footer` (actions under the body). Parts are shown only when they have something in them. |
+| Shared attributes | `open` (reflected); `heading`, `subheading`; `label` (accessible name without a heading); `size` (`xs` … `xl`: 320 / 400 / 500 / 600 / 700px); `persistent` (Esc and the backdrop don't ask to close; the close button, `data-close` and `close()` still do); `hide-close`; `flush` (no body padding) |
+| `pf-dialog` | Centred, modal; `size` default `sm`. `alert`: an `alertdialog`, for confirmations. `modeless`: opens with `show()`. |
+| `pf-side-panel` | Full height at one edge, sliding in from it; `size` default `xs`. `side` (`right`, `left`); `backdrop` (modal: dims and blocks the page, a backdrop click closes it; without it the panel is modeless and the page stays usable); `contained` (inside its nearest positioned ancestor, always modeless). To push the page aside instead of covering it, use `pf-sidebar`. |
+| Triggers | Any element with `data-dialog="<id>"` toggles the one with that `id` |
+| Methods | `show()`, `close()`, `toggle()`; `dialog` (the native element) |
+| Events | `pf-close` (cancelable, `detail.reason`: `escape`, `backdrop`, `button` or `form`); `pf-toggle` (`detail.open`, by any path). Neither bubbles; events from a dialog nested inside are left to it. |
+| Parts | `dialog`, `header`, `title`, `subtitle`, `actions`, `close`, `body`, `footer` |
+| Reads | `--surface1`, `--surface2`, `--surface3`, `--text-color`, `--subtext-color`, `--accent-pri` (close button focus), `--ease-out-cubic`, `--duration-base` (animations use `@starting-style`) |
 
 ATUI mapping:
 
 | ATUI | Here |
 |---|---|
-| `at-dialog` `size` | `pf-dialog--xs` … `--xl` |
-| `at-side-panel` `side`, `size`, `backdrop`, `contained`, `push` | `pf-dialog--panel-left/right`, sizes, `modeless` off, `--contained`, body `pf-pushed-*` (React: `SidePanel` props of the same names) |
-| `dialog_title`, `subtitle`, `actions` and `footer` slots, close button | `__title`, `__subtitle`, `__actions`, `__footer`, `__close` parts |
-| `persistent` / `disable_backdrop_close` | `persistent` |
+| `at-dialog` | `<pf-dialog>` |
+| `at-dialog` `role="alertdialog"` | `alert` |
+| `at-side-panel` `origin`, `size`, `backdrop`, `position="absolute"` | `<pf-side-panel>` `side`, `size`, `backdrop`, `contained` |
+| `panel_title`, `panel_subtitle`; slots `title`, `actions`, default, `footer` | `heading`, `subheading`; the same slots |
+| `has_close_button`, `padding` | `hide-close`, `flush` (booleans default off) |
+| `close_esc` false | `persistent` (also stops backdrop clicks) |
+| `aria_label` | `label` |
 | `trigger_id` | `data-dialog="<id>"` |
 | `openDialog()`, `closeDialog()`, `toggleDialog()` | `show()`, `close()`, `toggle()` |
-| `atuiClose` (reason), `atuiOpen` / `atuiToggle` | `pf-close` (`detail.reason`), `pf-toggle` |
+| `atuiDialogClose` (reason), `atuiDialogChange` | `pf-close` (`detail.reason`), `pf-toggle` |
 
 ### `pf-toast`
 
