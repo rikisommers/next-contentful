@@ -46,11 +46,11 @@ Each block element (`site/blocks/`) also works on its own: set `block` to plain 
 Base components used on the site's pages enhance HTML that React renders on the server, instead of rendering their own. The markup inside the tag works and is styled before any JavaScript; the element only adds behaviour once its script loads. Nothing pops in late, crawlers see the links, and the page still works if the script fails.
 
 ```html
-<pf-ticker><div class="pf-ticker">…</div></pf-ticker>
+<pf-tile><article class="tile">…</article></pf-tile>
 ```
 
 - Extend `PfEnhancer` (`components/base.ts`): reactive properties, light DOM, no template.
-- The look and any CSS-only effects go in a stylesheet beside the element (`components/pf-ticker.css`), imported in `pages/_app.tsx` so it applies on first paint.
+- The look and any CSS-only effects go in a stylesheet beside the element (`components/pf-tile.css`), imported in `pages/_app.tsx` so it applies on first paint.
 - The React component renders the markup inside the tag and loads the element in an effect (`import(...)`), so Lit is not in the first-load bundle.
 - Read theme settings from CSS variables (`cssVar()`), not React props, so the element also works outside the site.
 - Write its contract in `components/README.md` and add the tag to `types/pf-elements.d.ts`.
@@ -64,7 +64,7 @@ Base components used on the site's pages enhance HTML that React renders on the 
 | `pf-joystick` | Self-contained: pages use the tag directly (the theme editor's joystick control in `utils/theme-editor/controls.tsx`; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the label, pad, crosshairs, knob and value; dragging with mouse, touch or pen (pointer capture) and arrow keys; `pf-change` with `{ x, y }`; form value and reset |
 | `pf-dialog`, `pf-side-panel` | Self-contained: pages use the tags directly (the theme editor's save and delete dialogs; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the native `<dialog>` (`showModal()` or `show()`), header, close button, footer, close requests (`pf-close`), the open state (`pf-toggle`), `data-dialog` triggers |
 | `pf-toaster` | Self-contained: the toaster service (`components/toaster.ts`) creates one per corner; the site calls it through `useToast()` in `lib/toast.ts` (loaded on first use; `_app` loads it early so the live region is ready), no React provider or component | Everything, in shadow DOM: the live region, each toast (icon, title, message, action, close button, countdown bar), timeouts held by focus (and hover, opt-in), entrance and exit, the top layer above modal dialogs |
-| `pf-ticker` | `components/base/ticker.tsx` (the footer) | The pause button (WCAG 2.2.2); pauses while off screen. The scrolling, hover pause and reduced motion are CSS |
+| `pf-ticker` | Self-contained: pages use the tag directly with the text as its content (the footer in `components/footer/footer-format.tsx`; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the scrolling copies, the pause button (WCAG 2.2.2), pausing on hover, focus and off screen, reduced motion. The text stays in the server HTML |
 | `pf-tile` | `components/tile/tile-reveal.tsx` (the reone, monks and list-img tiles) | Marks a tile `in-view` once, for its CSS entrance (the image settles from a zoom). Every tile's hover effects are CSS (`components/tile/tile-motion.ts`) |
 | `pf-popover` | `components/base/popover.tsx` (hotspot images) | Opening on hover for mouse and pen; placement where CSS anchor positioning is missing. Opening, closing and placement are native |
 | `pf-sidebar` | Self-contained: pages use `<pf-sidebar>`, `<pf-sidebar-menu>`, `<pf-sidebar-item>`, `<pf-sidebar-submenu>`, `<pf-sidebar-trigger>` directly (the `/elements` demo; the dev theme editor in `components/navigation/theme-editor-sidebar.tsx`), no React wrapper | Everything, in shadow DOM: the panel, header toggle, rail, flyouts, backdrop, focus, Esc, resizing (remembered). The page's content goes in ATUI's slots |

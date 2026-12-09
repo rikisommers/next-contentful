@@ -7,7 +7,6 @@ import ColorInput from "../components/base/form/color-input";
 import ColorInputContrast from "../components/base/form/color-input-contrast";
 import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
 import { useToast } from "../lib/toast";
-import Ticker from "../components/base/ticker";
 import Popover from "../components/base/popover";
 import PostTileReone from "../components/tile/post-tile-reone";
 import PostTileMonks from "../components/tile/post-tile-monks";
@@ -279,15 +278,20 @@ function OverlaysSection() {
 
 /** The ticker (`<pf-ticker>`) and popovers (`<pf-popover>`) on every side. */
 function DisplaySection() {
+  useEffect(() => {
+    import("../elements/components/pf-ticker");
+  }, []);
   const dot = <span className="block w-4 h-4 rounded-full bg-[var(--accent-pri)]" aria-hidden="true" />;
   return (
     <section aria-labelledby="display" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="display" className="text-2xl font-bold">Ticker and popover</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        The ticker scrolls in CSS and pauses on hover and focus; <code>&lt;pf-ticker&gt;</code> adds the pause button. Popovers are
+        <code>&lt;pf-ticker&gt;</code> scrolls its text (the tag&apos;s content, in the server HTML) and draws the pause button; it pauses on hover, focus and off screen. Popovers are
         native (<code>popover</code>, anchor positioning); <code>&lt;pf-popover hover&gt;</code> also opens them on hover.
       </p>
-      <Ticker text="Let's make something great" className="text-4xl font-medium uppercase py-2 bg-[var(--surface1)]" speed={15} />
+      <pf-ticker className="text-4xl font-medium uppercase py-2 bg-[var(--surface1)]" speed={15}>
+        Let&apos;s make something great
+      </pf-ticker>
       <div className="flex flex-wrap gap-10 items-center py-8">
         <Popover label="Click me (right)" trigger={dot}>Opens on click, Enter or Space. Esc or a click outside closes it.</Popover>
         <Popover label="Hover me (top)" trigger={dot} hover placement="top">Opens on hover too.</Popover>
