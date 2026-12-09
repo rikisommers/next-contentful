@@ -118,7 +118,13 @@ declare module 'react' {
         'collapsed-size'?: number;
       }>;
       'pf-resizable-handle': ElementProps<{ label?: string; grip?: boolean }>;
-      'pf-popover': ElementProps<{ hover?: boolean; placement?: 'top' | 'right' | 'bottom' | 'left' }>;
+      'pf-popover': ElementProps<{
+        label?: string;
+        hover?: boolean;
+        placement?: 'top' | 'right' | 'bottom' | 'left';
+        open?: boolean;
+        'onpf-toggle'?: Handler<{ open: boolean }>;
+      }>;
     }
   }
 }
