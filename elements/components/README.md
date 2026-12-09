@@ -209,29 +209,31 @@ ATUI mapping:
 | `openDialog()`, `closeDialog()`, `toggleDialog()` | `show()`, `close()`, `toggle()` |
 | `atuiDialogClose` (reason), `atuiDialogChange` | `pf-close` (`detail.reason`), `pf-toggle` |
 
-### `pf-toast`
+### `pf-toaster` and the toaster service
 
-A notification that dismisses itself after `timeout` ms. The timer pauses while the pointer is over it or focus is inside it. Dismissing plays the exit animation (skipped for reduced motion), then fires `pf-dismiss` for the host to remove it.
+ATUI's toaster (`at-toaster`) and `ToasterService`, self-contained. `ToasterService.show()` (`toaster.ts`, framework-free) creates one `<pf-toaster>` per corner on first use and hands it the toast; the element renders the toasts in a polite live region in its shadow DOM, runs their timeouts and plays their entrance and exit. It sits in the top layer (a manual popover, raised again on each toast), so toasts show above modal dialogs.
 
-```html
-<div class="pf-toasts pf-toasts--top-right" role="status">
-  <pf-toast timeout="5000">
-    <div class="pf-toast pf-toast--success">
-      <span class="pf-toast__icon" aria-hidden="true">✓</span>
-      <div class="pf-toast__body"><p class="pf-toast__title">Saved</p><p class="pf-toast__message">Theme saved.</p></div>
-      <button class="pf-toast__close" data-dismiss aria-label="Dismiss">×</button>
-    </div>
-  </pf-toast>
-</div>
+```js
+import { ToasterService } from './toaster.js';
+ToasterService.configure({ position: 'top-right', timeout: 3000, closeButton: true }); // optional page defaults
+ToasterService.success('Theme saved', { title: 'Saved' });
+const handle = ToasterService.warning('Theme deleted', {
+  timeout: 8000, showProgress: true, pauseOnHover: true,
+  action: { label: 'Undo', onTrigger: restore },
+});
+handle.dismiss(); // a toast for a condition the caller ends itself
 ```
 
 | | |
 |---|---|
-| Markup | One `.pf-toast` (give it `role="alert"` for errors and warnings); a button with `data-dismiss` dismisses. Put toasts in a `.pf-toasts` region that is always in the page (`role="status"`). |
-| Classes | `pf-toast--success`, `--error`, `--warning`; region `pf-toasts--{top,bottom}-{left,center,right}` |
-| Attributes | `timeout`: ms before it dismisses itself; `0` keeps it. The element sets `leaving` while the exit animation runs. |
-| Events | `pf-dismiss` (bubbles), after the exit animation |
-| Reads | `--surface1`, `--text-color`, `--ease-out-cubic`, `--duration-base` |
+| Service | `show(type, message, options)` returns a handle (`id`, `dismiss()`, safe to call twice); `success`, `error`, `warning`, `info`; `clear()`; `configure(defaults)` sets page defaults and puts the default corner's region in the page early, so the first toast is announced. `toasterAt(position)` gives a corner's element |
+| Types | `default`, `success`, `error`, `warning`, `info`. Errors and warnings are `role="alert"`; the rest are read politely by the region |
+| Options | `title`, `position` (`{top,bottom}-{left,center,right}`, default `bottom-right`), `timeout` (ms, default 5000; 0 keeps it), `dismissible` (a click on the toast dismisses it; default on), `closeButton`, `showProgress` (a countdown bar, for a toast with a deadline such as Undo), `pauseOnHover` (focus inside always holds it), `action` (`{label, onTrigger}`; taking it dismisses the toast). Types in `toast-types.ts`, which loads no Lit |
+| Element | `<pf-toaster position="…">`; `addToast(toast)`, `removeToast(id)`, `clear()`. Can also be placed in a page by hand |
+| Events | `pf-dismiss` on the toaster when a toast goes, `detail.id`; bubbles |
+| Parts | `region`, `toast`, `icon`, `title`, `message`, `action`, `close`, `progress` |
+| Above a modal | The toasts show above an open modal dialog, but the browser makes everything outside the modal inert, popovers included: until it closes they can't be clicked or focused (their timeouts still run). Show a toast that needs a click (an Undo) after the dialog closes |
+| Motion | Entrance and exit with the motion tokens (`duration.fast`), skipped for reduced motion; the countdown bar follows the clock (it is information, so it runs under reduced motion too) |
 
 ### `pf-ticker`
 
