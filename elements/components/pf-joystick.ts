@@ -1,4 +1,5 @@
-import { PfEnhancer } from './base';
+import { css, html, nothing, type PropertyValues } from 'lit';
+import { PfComponent } from './component';
 
 export interface JoystickPosition {
   x: number;
@@ -13,59 +14,138 @@ export const clampPosition = ({ x, y }: JoystickPosition): JoystickPosition => (
 
 /**
  * @category Form
- * @description A 2D position pad (x and y from 0 to 100). Drag with a mouse, finger or pen, or
+ * @description A 2D position pad (x and y from 0 to 100), self-contained: renders its label, the pad
+ * with crosshairs and a knob, and the value in shadow DOM. Drag with a mouse, finger or pen, or
  * focus the pad and use the arrow keys (Shift for steps of 10, Home to centre). Fires `pf-change`
- * with `{ x, y }`. The server renders the pad and knob at the current position; this element adds
- * the interaction.
- * @slot - A `.pf-joystick__pad` (focusable, with `--x` and `--y`) holding a `.pf-joystick__knob`.
- * @prop x - Horizontal position, 0–100.
- * @prop y - Vertical position, 0–100.
- * @event pf-change - `detail` is the new `{ x, y }`.
+ * with `{ x, y }`. Form-associated (`name`; the value is "x,y").
+ * @slot label - A label with markup, instead of `label`.
+ * @prop label - Names the pad (always: with `hide-label` it is read but not shown).
+ * @prop hide-label - The label is for screen readers only.
+ * @prop x - Horizontal position, 0–100 (default 50).
+ * @prop y - Vertical position, 0–100 (default 50).
+ * @prop disabled - Can't be moved.
+ * @prop name - Its form field name.
+ * @prop hide-value - No "X: 50% Y: 50%" readout.
+ * @event pf-change - The user moved it; `detail` is the new `{ x, y }`. Bubbles. Setting `x` or `y` doesn't fire it.
+ * @csspart label, pad, knob, value
  */
-export class PfJoystick extends PfEnhancer {
-  static override properties = { x: { type: Number }, y: { type: Number } };
+export class PfJoystick extends PfComponent {
+  static formAssociated = true;
+  static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
+
+  static override properties = {
+    label: { type: String },
+    hideLabel: { type: Boolean, attribute: 'hide-label', reflect: true },
+    x: { type: Number },
+    y: { type: Number },
+    disabled: { type: Boolean, reflect: true },
+    name: { type: String, reflect: true },
+    hideValue: { type: Boolean, attribute: 'hide-value', reflect: true },
+  };
+  declare label: string | undefined;
+  declare hideLabel: boolean;
   declare x: number;
   declare y: number;
+  declare disabled: boolean;
+  declare name: string | undefined;
+  declare hideValue: boolean;
+
+  static override styles = css`
+    :host {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      color: var(--text-color, inherit);
+      font-size: 0.75rem;
+      line-height: 1rem;
+    }
+    :host([disabled]) { opacity: 0.5; }
+    :host([hide-label]) .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .pad {
+      position: relative;
+      width: var(--pf-joystick-size, 8rem);
+      height: var(--pf-joystick-size, 8rem);
+      overflow: hidden;
+      border: 1px solid var(--surface3, #ccc);
+      border-radius: 0.5rem;
+      background:
+        linear-gradient(var(--surface3, #ccc), var(--surface3, #ccc)) center / 1px 100% no-repeat,
+        linear-gradient(var(--surface3, #ccc), var(--surface3, #ccc)) center / 100% 1px no-repeat,
+        var(--surface1, Canvas);
+      cursor: crosshair;
+      touch-action: none;
+    }
+    :host([disabled]) .pad { cursor: not-allowed; }
+    .pad:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .knob {
+      position: absolute;
+      top: var(--y);
+      left: var(--x);
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background: var(--accent-pri, currentColor);
+      box-shadow: inset 0 0 0 3px var(--accent-pri, currentColor), inset 0 0 0 6px #fff;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .value { color: var(--text-accent, inherit); font-family: ui-monospace, monospace; }
+    .help { display: none; }
+  `;
+
+  #internals: ElementInternals | undefined;
 
   constructor() {
     super();
+    this.hideLabel = false;
     this.x = 50;
     this.y = 50;
+    this.disabled = false;
+    this.hideValue = false;
+    this.#internals = typeof this.attachInternals === 'function' ? this.attachInternals() : undefined;
   }
 
-  get #pad(): HTMLElement | null {
-    return this.querySelector('.pf-joystick__pad');
+  protected override willUpdate(changed: PropertyValues<this>): void {
+    if (changed.has('x') || changed.has('y')) {
+      const { x, y } = clampPosition({ x: Number(this.x) || 0, y: Number(this.y) || 0 });
+      if (x !== this.x) this.x = x;
+      if (y !== this.y) this.y = y;
+    }
   }
 
-  override connectedCallback(): void {
-    super.connectedCallback();
-    this.addEventListener('pointerdown', this.#onDown);
-    this.addEventListener('pointermove', this.#onMove);
-    this.addEventListener('pointerup', this.#onUp);
-    this.addEventListener('pointercancel', this.#onUp);
-    this.addEventListener('keydown', this.#onKey);
+  protected override updated(changed: PropertyValues<this>): void {
+    if (changed.has('x') || changed.has('y') || changed.has('name')) this.#internals?.setFormValue?.(`${this.x},${this.y}`);
   }
 
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.removeEventListener('pointerdown', this.#onDown);
-    this.removeEventListener('pointermove', this.#onMove);
-    this.removeEventListener('pointerup', this.#onUp);
-    this.removeEventListener('pointercancel', this.#onUp);
-    this.removeEventListener('keydown', this.#onKey);
+  formResetCallback(): void {
+    this.x = Number(this.getAttribute('x') ?? 50);
+    this.y = Number(this.getAttribute('y') ?? 50);
+  }
+
+  formDisabledCallback(disabled: boolean): void {
+    this.disabled = disabled;
+  }
+
+  get #pad(): HTMLElement | null | undefined {
+    return this.renderRoot?.querySelector<HTMLElement>('.pad');
   }
 
   #fromPointer(event: PointerEvent): JoystickPosition | null {
-    const pad = this.#pad;
-    if (!pad) return null;
-    const r = pad.getBoundingClientRect();
-    if (!r.width || !r.height) return null;
+    const r = this.#pad?.getBoundingClientRect();
+    if (!r?.width || !r.height) return null;
     return { x: ((event.clientX - r.left) / r.width) * 100, y: ((event.clientY - r.top) / r.height) * 100 };
   }
 
   #onDown = (event: PointerEvent): void => {
-    const pad = this.#pad;
-    if (!pad || !pad.contains(event.target as Node) || event.button !== 0) return;
+    if (this.disabled || event.button !== 0) return;
+    const pad = this.#pad!;
     event.preventDefault();
     pad.setPointerCapture?.(event.pointerId);
     pad.focus();
@@ -84,7 +164,7 @@ export class PfJoystick extends PfEnhancer {
   };
 
   #onKey = (event: KeyboardEvent): void => {
-    if (event.target !== this.#pad) return;
+    if (this.disabled) return;
     const step = event.shiftKey ? 10 : 1;
     const moves: Record<string, JoystickPosition> = {
       ArrowLeft: { x: this.x - step, y: this.y },
@@ -99,20 +179,37 @@ export class PfJoystick extends PfEnhancer {
     this.#set(next);
   };
 
-  /** Moves the knob now (for smooth dragging) and reports the new position. */
+  /** Moves the knob and reports the new position. */
   #set(position: JoystickPosition): void {
     const { x, y } = clampPosition(position);
     if (x === this.x && y === this.y) return;
     this.x = x;
     this.y = y;
-    const pad = this.#pad;
-    if (pad) {
-      pad.style.setProperty('--x', `${x}%`);
-      pad.style.setProperty('--y', `${y}%`);
-      pad.setAttribute('aria-valuenow', String(x));
-      pad.setAttribute('aria-valuetext', `X ${x}%, Y ${y}%`);
-    }
     this.dispatchEvent(new CustomEvent<JoystickPosition>('pf-change', { detail: { x, y }, bubbles: true }));
   }
+
+  protected override render() {
+    const { x, y } = this;
+    return html`
+      <span class="label" part="label" id="label"><slot name="label">${this.label}</slot></span>
+      <div class="pad" part="pad" role="slider" tabindex=${this.disabled ? -1 : 0}
+        aria-labelledby="label" aria-describedby="help" aria-disabled=${this.disabled ? 'true' : nothing}
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow=${x} aria-valuetext="X ${x}%, Y ${y}%"
+        style="--x: ${x}%; --y: ${y}%"
+        @pointerdown=${this.#onDown} @pointermove=${this.#onMove} @pointerup=${this.#onUp}
+        @pointercancel=${this.#onUp} @keydown=${this.#onKey}>
+        <span class="knob" part="knob"></span>
+      </div>
+      <span class="help" id="help">Arrow keys move the position; Shift moves faster; Home centres it.</span>
+      ${this.hideValue ? nothing : html`<span class="value" part="value" aria-hidden="true">X: ${x}% Y: ${y}%</span>`}
+    `;
+  }
 }
+
 if (!customElements.get('pf-joystick')) customElements.define('pf-joystick', PfJoystick);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'pf-joystick': PfJoystick;
+  }
+}

@@ -74,7 +74,16 @@ declare module 'react' {
         name?: string;
         'onpf-change'?: Handler<{ value: string }>;
       }>;
-      'pf-joystick': ElementProps<{ x?: number; y?: number }>;
+      'pf-joystick': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        x?: number;
+        y?: number;
+        disabled?: boolean;
+        name?: string;
+        'hide-value'?: boolean;
+        'onpf-change'?: Handler<{ x: number; y: number }>;
+      }>;
       'pf-dialog': ElementProps<DialogProps & { alert?: boolean; modeless?: boolean }>;
       'pf-side-panel': ElementProps<DialogProps & { side?: 'left' | 'right'; backdrop?: boolean; contained?: boolean }>;
       'pf-toast': ElementProps<{ timeout?: number }>;

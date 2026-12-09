@@ -152,26 +152,20 @@ A position picker, self-contained: a grid of radio cells with a dot that slides 
 
 ### `pf-joystick`
 
-A 2D position pad, x and y from 0 to 100. Drag with a mouse, finger or pen, or use the arrow keys (Shift for steps of 10, Home to centre).
+A 2D position pad, self-contained: x and y from 0 to 100. It renders its label, the pad with crosshairs and a knob, and the value in shadow DOM. Drag with a mouse, finger or pen (pointer capture), or focus the pad and use the arrow keys (Shift for steps of 10, Home to centre). Form-associated.
 
 ```html
-<pf-joystick x="50" y="50">
-  <div class="pf-joystick">
-    <div class="pf-joystick__pad" role="slider" tabindex="0" aria-label="Position"
-         aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="X 50%, Y 50%"
-         style="--x: 50%; --y: 50%">
-      <span class="pf-joystick__knob"></span>
-    </div>
-  </div>
-</pf-joystick>
+<pf-joystick label="Gradient position" x="50" y="50"></pf-joystick>
 ```
 
 | | |
 |---|---|
-| Markup | A focusable `.pf-joystick__pad` with `role="slider"`, holding a `.pf-joystick__knob`. Optional `.pf-joystick__value` readout. |
-| Attributes | `x`, `y`: the position, 0–100 |
-| Events | `pf-change` (bubbles): `detail` is `{ x, y }`. The element updates `--x`, `--y` and `aria-valuenow`/`aria-valuetext` itself. |
-| Reads | `--x`, `--y` (percentages; the knob's place); `--surface*`, `--accent-pri`, `--text-*`, `--ease-out-cubic`, `--duration-base` |
+| Attributes | `label` (always names the pad), `hide-label` (read, not shown), `x`, `y` (0–100, default 50, clamped and rounded), `disabled`, `name` (the form value is `x,y`), `hide-value` (no readout) |
+| Slots | `label` (a label with markup) |
+| Events | `pf-change` when the user moves it, `detail` is `{ x, y }`; bubbles. Setting `x` or `y` doesn't fire it |
+| Parts | `label`, `pad`, `knob`, `value` |
+| Reads | `--pf-joystick-size` (default 8rem); `--surface1`, `--surface3`, `--accent-pri`, `--text-color`, `--text-accent` |
+| Accessibility | The pad is a `role="slider"` with `aria-valuetext` "X 50%, Y 50%" and a description of its keys |
 
 ### `pf-dialog` and `pf-side-panel`
 
