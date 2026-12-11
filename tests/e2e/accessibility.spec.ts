@@ -122,11 +122,13 @@ test.describe('Search', () => {
     expect(scan.violations).toEqual([]);
 
     // Search for the first listed result's own title, so the test doesn't depend on CMS content.
-    const first = page.getByRole('option').first();
+    // Options of the palette's listbox only: the dev theme editor's native selects have options too.
+    const options = page.getByRole('listbox').getByRole('option');
+    const first = options.first();
     await expect(first).toBeVisible();
     const title = (await first.locator('span').first().textContent())?.trim() ?? '';
     await page.keyboard.type(title.split(/\s+/)[0]);
-    await expect(page.getByRole('option').first()).toBeVisible();
+    await expect(options.first()).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
