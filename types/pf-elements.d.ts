@@ -105,6 +105,7 @@ declare module 'react' {
         open?: boolean;
         'onpf-toggle'?: Handler<{ open: boolean }>;
       }>;
+      'pf-relative-time': ElementProps<{ datetime?: string; format?: 'auto' | 'relative' | 'date'; threshold?: number }>;
       'pf-sidebar': ElementProps<{
         open?: boolean;
         side?: 'left' | 'right';
