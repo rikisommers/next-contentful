@@ -1,0 +1,55 @@
+/*
+ * pf-breadcrumb: where the page sits: a <nav> holding an ordered list of links, the current page
+ * last. CSS only. Imported in pages/_app.tsx.
+ *
+ *   <nav class="pf-breadcrumb" aria-label="Breadcrumb">
+ *     <ol>
+ *       <li><a href="/">Home</a></li>
+ *       <li><a href="/work">Work</a></li>
+ *       <li><a href="/work/x" aria-current="page">This project</a></li>
+ *     </ol>
+ *   </nav>
+ *
+ * The separators are drawn by CSS and hidden from screen readers. A long trail wraps.
+ */
+.pf-breadcrumb {
+  color: var(--subtext-color, inherit);
+  font-size: 0.875rem;
+}
+.pf-breadcrumb ol {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pf-breadcrumb li {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.pf-breadcrumb li + li::before {
+  color: color-mix(in srgb, var(--text-color, currentColor) 40%, transparent);
+  content: '/' / '';
+}
+.pf-breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+.pf-breadcrumb a:hover {
+  color: var(--text-color, inherit);
+  text-decoration: underline;
+}
+.pf-breadcrumb a:focus-visible {
+  border-radius: 0.125rem;
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: 2px;
+}
+.pf-breadcrumb [aria-current='page'] {
+  color: var(--text-color, inherit);
+  font-weight: 500;
+}

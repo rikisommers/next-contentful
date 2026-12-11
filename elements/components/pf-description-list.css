@@ -1,0 +1,56 @@
+/*
+ * pf-description-list: terms and their details on the native <dl> (project facts, settings,
+ * metadata). CSS only. Imported in pages/_app.tsx.
+ *
+ *   <dl class="pf-dl">
+ *     <div class="pf-dl__item"><dt>Client</dt><dd>Studio</dd></div>
+ *     <div class="pf-dl__item"><dt>Role</dt><dd>Design, build</dd></div>
+ *   </dl>
+ *
+ * Each pair sits in a <div> (valid in a <dl>). Layouts: rows (default: term beside details,
+ * stacking on narrow screens), --stacked (term above), --grid (pairs in columns).
+ */
+.pf-dl {
+  color: var(--text-color, inherit);
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875rem;
+  margin: 0;
+}
+.pf-dl__item {
+  border-bottom: 1px solid color-mix(in srgb, var(--text-color, currentColor) 10%, transparent);
+  display: grid;
+  gap: 0.25rem 1rem;
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+  padding: 0.625rem 0;
+}
+.pf-dl__item:last-child {
+  border-bottom: 0;
+}
+.pf-dl dt {
+  color: var(--subtext-color, inherit);
+  font-weight: 500;
+}
+.pf-dl dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pf-dl--stacked .pf-dl__item {
+  grid-template-columns: 1fr;
+}
+.pf-dl--grid {
+  display: grid;
+  gap: 1rem 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+.pf-dl--grid .pf-dl__item {
+  border-bottom: 0;
+  grid-template-columns: 1fr;
+  padding: 0;
+}
+@media (max-width: 30rem) {
+  .pf-dl__item {
+    grid-template-columns: 1fr;
+  }
+}
