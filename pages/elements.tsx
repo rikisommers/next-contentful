@@ -302,6 +302,51 @@ function DisplaySection() {
   );
 }
 
+/** Messages (`<pf-message>`) of every type, and `pf-badge` classes. */
+function FeedbackSection() {
+  const [closed, setClosed] = useState(0);
+  useEffect(() => {
+    import("../elements/components/pf-message");
+  }, []);
+  const types = ["default", "info", "success", "warning", "error"] as const;
+  return (
+    <section aria-labelledby="feedback" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="feedback" className="text-2xl font-bold">Messages and badges</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        <code>&lt;pf-message&gt;</code> draws the box, the type&apos;s icon and the close button around its text (the tag&apos;s content, in the server HTML).
+        Badges are <code>pf-badge</code> classes, no element. Dismissed: {closed}.
+      </p>
+      {types.map((type) => (
+        <pf-message key={type} type={type} dismissible onpf-close={() => setClosed((n) => n + 1)}>
+          <span slot="heading">{type[0].toUpperCase() + type.slice(1)}</span>
+          A {type} message with a heading and a close button.
+        </pf-message>
+      ))}
+      <pf-message type="info" impact="low">Low impact: no box.</pf-message>
+      <pf-message heading="With an action">
+        The heading from the attribute, and a button in the <code>actions</code> slot.
+        <pf-button slot="actions" size="sm" variant="secondary">Undo</pf-button>
+      </pf-message>
+      <div className="flex flex-wrap gap-2 items-center">
+        {types.map((type) => (
+          <span key={type} className={`pf-badge pf-badge--${type}`}>{type}</span>
+        ))}
+        <span className="pf-badge pf-badge--disabled">disabled</span>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        {types.map((type) => (
+          <span key={type} className={`pf-badge pf-badge--low pf-badge--${type}`}>{type}</span>
+        ))}
+        <span className="pf-badge pf-badge--low pf-badge--disabled">disabled</span>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <span className="pf-badge pf-badge--rounded font-medium uppercase">Case study</span>
+        <span className="pf-badge pf-badge--lg pf-badge--low pf-badge--success">Large</span>
+      </div>
+    </section>
+  );
+}
+
 /** Small line icons for the sidebar demo, in the items' `icon` slot. */
 const icon = (d: string) => (
   <svg slot="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -536,6 +581,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <EditorControlsSection />
           <OverlaysSection />
           <DisplaySection />
+          <FeedbackSection />
           <SidebarSection />
           <ResizableSection />
           <TilesSection articles={articles} />

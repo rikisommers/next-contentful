@@ -19,6 +19,8 @@ import './elements/components/index.js';     // or all of them
 @import './elements/components/pf-ticker.css';
 @import './elements/components/pf-tile.css';
 @import './elements/components/pf-resizable.css';
+@import './elements/components/pf-message.css';
+@import './elements/components/pf-badge.css';
 ```
 
 Load the CSS with the page (the site imports it in `pages/_app.tsx`). Load the elements when convenient: the site imports each one in an effect, so Lit stays out of the first-load bundle. Elements register with a `customElements.get` guard, so loading twice is safe. They are client-only: never import an element module from server code. Pure helpers that the server or the first-load bundle need live in Lit-free files (`env.ts`, `sound.ts`, `keys.ts`, `motion.ts`, `pf-slider-progress.ts`).
@@ -90,6 +92,21 @@ Text, checkbox, select and colour inputs are native controls styled by `pf-field
 | Attributes | None |
 | Events | None: the input's own `input` and `change` |
 | Reads | `--accent-*`, `--surface3`, `--text-color` |
+
+### `pf-badge` (CSS only)
+
+ATUI's badge (`at-badge`): a short label or status. Classes on any inline element; there is no element, and the text is in the server HTML.
+
+```html
+<span class="pf-badge pf-badge--rounded">Case study</span>
+<span class="pf-badge pf-badge--low pf-badge--success"><svg class="pf-badge__icon">…</svg>Live</span>
+```
+
+| | |
+|---|---|
+| Classes | Type: `pf-badge--info`, `--success`, `--warning`, `--error`, `--disabled` (none: the accent). Impact: high (default, a solid fill) or `pf-badge--low` (a tint and a border). Size: sm (default) or `pf-badge--lg`. Shape: `pf-badge--rounded`. `pf-badge__icon` sizes an icon to 1em |
+| Reads | `--pf-badge-bg`, `--pf-badge-fg` (override the type's colours); `--accent-pri`, `--text-color-inv`, `--text-color`, `--surface2` |
+| ATUI | `label` → the element's text; `type`, `impact`, `size`, `rounded` → the classes above; slot `icon` → a `pf-badge__icon` child |
 
 ### `pf-slider`
 
@@ -251,6 +268,25 @@ Text scrolling sideways in a loop, self-contained. The text is the tag's content
 | Parts | `track`, `item`, `toggle` |
 | Reads | `--pf-ticker-separator` (between copies, default `"*"`); `--surface1`, `--surface3`, `--text-color`, `--accent-pri` |
 | Before the script | `pf-ticker.css` shows the text on one still line, as wide as the band |
+
+### `pf-message`
+
+ATUI's message (`at-message`), self-contained: an inline note in the page (for a passing notice, use a toast). The text is the tag's content, so it is in the server HTML; the element draws the box, the type's icon and, when `dismissible`, a close button. It is not announced: add `role="status"` (or `role="alert"`) only when it appears after the page has loaded.
+
+```html
+<pf-message type="warning"><strong slot="heading">Draft</strong>This case study is not published yet.</pf-message>
+<pf-message heading="New release" dismissible>This project was recently updated.<pf-button slot="actions" size="sm">Read more</pf-button></pf-message>
+```
+
+| | |
+|---|---|
+| Attributes | `type` (`default`, `info`, `success`, `warning`, `error`; reflected), `impact` (`high`, the default: a tinted box; `low`: no box; reflected), `heading` (the title; or use the `heading` slot to keep it in the server HTML), `dismissible`, `close-label` (default "Dismiss message") |
+| Slots | default: the text; `heading`; `icon` (instead of the type's icon); `actions` (after the text) |
+| Events | `pf-close` when the close button is pressed, cancelable: cancel it to keep the message (or to animate it out yourself); otherwise the tag gets `hidden` |
+| Parts | `box`, `icon`, `body`, `heading`, `close` |
+| Reads | `--pf-message-bg`, `--pf-message-fg`, `--pf-message-icon` (override the type's colours); `--body-background-color` and `--text-color` (the default type), `--accent-pri` (focus ring) |
+| Before the script | `pf-message.css` gives the text the box's padding and background; the heading slot shows in bold; icon and actions wait |
+| ATUI | `message_title` → `heading`; `content` → the tag's text; `type`, `impact`, slots `actions` and default as ATUI; `icon` (a Carbon name) → the `icon` slot; plus `dismissible` and `pf-close` |
 
 ### `pf-popover`
 

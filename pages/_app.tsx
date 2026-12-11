@@ -22,6 +22,8 @@ import { loadToaster } from "../lib/toast";
 import "../elements/components/pf-ticker.css";
 import "../elements/components/pf-tile.css";
 import "../elements/components/pf-resizable.css";
+import "../elements/components/pf-message.css";
+import "../elements/components/pf-badge.css";
 
 // The component library plays no sound by itself: the site supplies its audio files (and the
 // audio flag). The library checks the theme's --audio-enabled and --audio-volume first.
