@@ -1,0 +1,76 @@
+/*
+ * Page transitions on view transitions (components/transition/page-transition.tsx): the
+ * theme's `pageTransition` picks the class. ::view-transition-old is the page being left,
+ * ::view-transition-new the page arriving. The rest of the screen (the navigation) is the root
+ * snapshot, which swaps without its default crossfade.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Fade: the old page fades out quickly, then the new one fades in. */
+::view-transition-old(.page-fade) {
+  animation: page-fade-out 150ms var(--ease-out-cubic, ease-out) both;
+}
+::view-transition-new(.page-fade) {
+  animation: page-fade-in var(--duration-base, 300ms) var(--ease-out-cubic, ease-out) 150ms both;
+}
+
+/* Tilt: the old page tips back, blurs and lifts away; the new one fades in. */
+::view-transition-group(.page-tilt),
+::view-transition-group(.page-tiltandwipe) {
+  perspective: 900px;
+  perspective-origin: top;
+}
+::view-transition-old(.page-tilt) {
+  animation: page-tilt-out var(--duration-base, 300ms) var(--ease-out-cubic, ease-out) both;
+  transform-origin: bottom right;
+}
+::view-transition-new(.page-tilt) {
+  animation: page-fade-in var(--duration-slow, 600ms) var(--ease-out-cubic, ease-out) both;
+}
+
+/* Wipe: the new page rises over the old one, which dims. */
+::view-transition-old(.page-wipe) {
+  animation: page-dim 400ms var(--ease-out-cubic, ease-out) both;
+}
+::view-transition-new(.page-wipe) {
+  animation: page-rise 400ms var(--ease-out-cubic, ease-out) both;
+}
+
+/* Tilt and wipe: the old page tips back softly while the new one rises over it. */
+::view-transition-old(.page-tiltandwipe) {
+  animation: page-tilt-soft 500ms var(--ease-out-cubic, ease-out) both;
+  transform-origin: bottom right;
+}
+::view-transition-new(.page-tiltandwipe) {
+  animation: page-rise 550ms var(--ease-in-out-cubic, ease-in-out) both;
+}
+
+@keyframes page-fade-out {
+  to { opacity: 0; }
+}
+@keyframes page-fade-in {
+  from { opacity: 0; }
+}
+@keyframes page-dim {
+  to { opacity: 0.5; }
+}
+@keyframes page-rise {
+  from { transform: translateY(100%); border-radius: 1rem; }
+}
+@keyframes page-tilt-out {
+  to { opacity: 0; filter: blur(20px); transform: translateY(-100px) rotateX(8deg) scale(0.9); }
+}
+@keyframes page-tilt-soft {
+  to { opacity: 0.7; filter: blur(4px); transform: translateY(-100px) rotateX(8deg) scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

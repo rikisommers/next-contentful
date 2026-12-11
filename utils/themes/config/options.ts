@@ -115,10 +115,7 @@ export const pageTransitionThemes = {
   tilt:'tilt',
   fade:'fade',
   wipe:'wipe',
-  pixel:'pixel',
   none:'none',
-  onto: 'onto',
-  carousel: 'carousel',
 };
 
 export const pageWidthThemes = {
