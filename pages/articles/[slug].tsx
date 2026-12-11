@@ -6,7 +6,6 @@ import PostBody from "../../components/post/post-body";
 import BlockFooter from "../../components/blocks/block-footer";
 import PasswordGate from "../../components/security/password-gate";
 import ScrollContainer from "../../components/utils/scroll-container";
-import TransitionPage from "../../components/transition/pageTransition";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ClipContainer } from "../../components/motion/clippath-container";
 import SEOMeta from "../../components/seo/seo-meta";
@@ -118,19 +117,17 @@ export default function Post({ post, slug, footerData, listed = true, related = 
       </SEOMeta>
 
       {isEnabled("speedInsights") && <SpeedInsights />}
-      <TransitionPage>
-        <main id="main-content">
-          {post?.protected ? (
-            <PasswordGate slug={slug} title={post.title}>
-              {(content: { csblocksCollection: Blocks }) => <ArticleContent title={post.title} blocks={content.csblocksCollection} />}
-            </PasswordGate>
-          ) : (
-            <ArticleContent title={post?.title} blocks={post?.csblocksCollection} after={after} />
-          )}
-        </main>
+      <main id="main-content">
+        {post?.protected ? (
+          <PasswordGate slug={slug} title={post.title}>
+            {(content: { csblocksCollection: Blocks }) => <ArticleContent title={post.title} blocks={content.csblocksCollection} />}
+          </PasswordGate>
+        ) : (
+          <ArticleContent title={post?.title} blocks={post?.csblocksCollection} after={after} />
+        )}
+      </main>
 
-        {footerData && <BlockFooter data={footerData} />}
-      </TransitionPage>
+      {footerData && <BlockFooter data={footerData} />}
     </ScrollContainer>
   );
 }

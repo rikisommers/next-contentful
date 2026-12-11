@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import type { AppProps } from "next/app";
 import Head from "next/head";
-import { AnimatePresence } from "../utils/motion";
 import AppProviders from "../components/providers";
 import Navigation from "../components/navigation/primary-navigation";
 import ThemeEditorSidebar from "../components/navigation/theme-editor-sidebar";
 import type { ThemeEditorPanelProps } from "../components/navigation/theme-editor-panel";
+import PageTransition from "../components/transition/page-transition";
 import Preloader from "../components/utils/preloader";
 import SvgFilters from "../components/base/svg-filters";
 import { SkipLinks } from "../components/utils/accessibility-helper";
@@ -14,6 +14,7 @@ import { setSoundPlayer } from "../elements/components/sound";
 import { playSound } from "../lib/audio";
 import { isEnabled } from "../lib/flags";
 import "../styles/index.scss";
+import "../styles/page-transitions.css";
 import "../elements/components/pf-button.css";
 import "../elements/components/pf-field.css";
 import "../elements/components/pf-controls.css";
@@ -116,9 +117,9 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
             {menuItems && menuItems.length > 0 && (
               <Navigation title={globalData?.sitetitle} data={menuItems} logo={globalData?.logo} />
             )}
-            <AnimatePresence mode="wait" initial={false}>
-              <Component {...pageProps} key={router.asPath} />
-            </AnimatePresence>
+            <PageTransition route={router.asPath}>
+              <Component {...pageProps} />
+            </PageTransition>
           </ThemeEditorSidebar>
         </AppProviders>
       </div>
