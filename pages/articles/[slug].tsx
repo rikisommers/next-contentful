@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { GetStaticPaths, GetStaticProps } from "next";
 import { getCaseStudySlugs, getPost, getFooter, getTaggedArticles, type ContentfulEntry } from "../../lib/contentful/api";
 
@@ -19,6 +19,7 @@ import { tagSlug } from "../../lib/tags";
 import { pickRelated } from "../../lib/related";
 import type { ArticleSummary, BlockData } from "../../lib/blocks/types";
 import { isEnabled } from "../../lib/flags";
+import { formatDate } from "../../elements/components/relative-time";
 
 /** Contentful's `csblocksCollection`, as fetched (from the page props or /api/protected-post). */
 type Blocks = unknown;
@@ -69,6 +70,21 @@ export default function Post({ post, slug, footerData, listed = true, related = 
       </div>
     ) : null;
 
+  useEffect(() => {
+    import("../../elements/components/pf-relative-time");
+  }, []);
+  // The visible date matches the JSON-LD's dateModified. The server's text is fixed to UTC so it
+  // hydrates the same everywhere; the element then says it relative to now.
+  const modified = post?.sys?.publishedAt;
+  const updated = modified ? (
+    <p className="pb-8 mx-auto w-[min(65ch,calc(100%-4rem))] text-sm text-[var(--subtext-color)]">
+      Updated{" "}
+      <pf-relative-time>
+        <time dateTime={modified}>{formatDate(new Date(modified), "en", "UTC")}</time>
+      </pf-relative-time>
+    </p>
+  ) : null;
+
   const relatedBlocks: BlockData[] = related.length
     ? [
         { type: "header", title: "Related", content: "More work like this" },
@@ -77,6 +93,7 @@ export default function Post({ post, slug, footerData, listed = true, related = 
     : [];
   const after = (
     <>
+      {updated}
       {topics}
       {relatedBlocks.length > 0 && <PostBody blocks={relatedBlocks} />}
     </>

@@ -1,0 +1,99 @@
+import { css, html } from 'lit';
+import { PfComponent } from './component';
+import { formatDateTime, formatTime, refreshAfter, type RelativeFormat } from './relative-time';
+
+/**
+ * @category Display
+ * @description A date said relative to now ("3 days ago"), self-contained, kept current while the
+ * page is open. The tag's content is the fallback the server renders (an absolute date, ideally in
+ * a `<time>`), so crawlers and pages without JavaScript read a real date; the element shows its
+ * own `<time>` in shadow DOM instead, with the full date and time as its title. The language is
+ * the nearest `lang` attribute.
+ * @slot - The fallback text, shown until the element runs or when `datetime` can't be read.
+ * @prop datetime - An ISO 8601 date or date and time.
+ * @prop format - `auto` (relative within `threshold` days, then the date; the default), `relative` or `date`.
+ * @prop threshold - Days `auto` stays relative (default 30).
+ * @csspart time
+ */
+export class PfRelativeTime extends PfComponent {
+  static override properties = {
+    datetime: {},
+    format: {},
+    threshold: { type: Number },
+  };
+  declare datetime: string;
+  declare format: RelativeFormat;
+  declare threshold: number;
+
+  static override styles = css`
+    :host { display: inline; }
+  `;
+
+  #timer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    super();
+    this.datetime = '';
+    this.format = 'auto';
+    this.threshold = 30;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    document.addEventListener('visibilitychange', this.#onVisible);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    document.removeEventListener('visibilitychange', this.#onVisible);
+    this.#stop();
+  }
+
+  get #date(): Date | null {
+    const value = this.datetime || this.querySelector('time')?.getAttribute('datetime') || '';
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? date : null;
+  }
+
+  get #locale(): string | undefined {
+    return this.closest('[lang]')?.getAttribute('lang') || undefined;
+  }
+
+  #stop(): void {
+    if (this.#timer) clearTimeout(this.#timer);
+    this.#timer = null;
+  }
+
+  /** Back in view: the text may be stale. */
+  #onVisible = (): void => {
+    if (document.visibilityState === 'visible') this.requestUpdate();
+  };
+
+  protected override updated(): void {
+    this.#stop();
+    const date = this.#date;
+    if (!date || this.format === 'date' || document.visibilityState === 'hidden') return;
+    this.#timer = setTimeout(() => this.requestUpdate(), refreshAfter(date, new Date()) * 1000);
+  }
+
+  protected override render() {
+    const date = this.#date;
+    if (!date) return html`<slot></slot>`;
+    const locale = this.#locale;
+    return html`<time part="time" datetime=${date.toISOString()} title=${formatDateTime(date, locale)}>${formatTime(
+      date,
+      new Date(),
+      this.format,
+      Number.isFinite(this.threshold) ? this.threshold : 30,
+      locale,
+    )}</time>`;
+  }
+}
+
+if (!customElements.get('pf-relative-time')) customElements.define('pf-relative-time', PfRelativeTime);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'pf-relative-time': PfRelativeTime;
+  }
+}
