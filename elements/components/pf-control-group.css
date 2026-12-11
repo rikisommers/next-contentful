@@ -1,0 +1,74 @@
+/*
+ * pf-control-group: controls joined into one bar: an input with its button, a set of buttons, a
+ * select and an input. CSS only. Imported in pages/_app.tsx.
+ *
+ *   <div class="pf-control-group" role="group" aria-label="Search">
+ *     <input class="pf-control-group__grow" type="search" aria-label="Search">
+ *     <button type="submit">Go</button>
+ *   </div>
+ *
+ * The group draws one border and rounds only its ends; the controls inside lose their own.
+ * `role="group"` and a name make the controls read as one set.
+ */
+.pf-control-group {
+  align-items: stretch;
+  border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+  border-radius: 0.375rem;
+  color: var(--text-color, inherit);
+  display: inline-flex;
+  max-width: 100%;
+}
+.pf-control-group > :is(input, select, button, a, .pf-control-group__addon) {
+  background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  min-width: 0;
+  padding: 0.375rem 0.75rem;
+}
+.pf-control-group > :first-child {
+  border-end-start-radius: inherit;
+  border-start-start-radius: inherit;
+}
+.pf-control-group > :last-child {
+  border-end-end-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.pf-control-group > * + * {
+  border-inline-start: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+}
+.pf-control-group > :is(button, a) {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  text-decoration: none;
+}
+.pf-control-group > :is(button, a):hover {
+  background: color-mix(in srgb, var(--text-color, currentColor) 14%, var(--body-background-color, transparent));
+}
+.pf-control-group > :is(button, a)[aria-pressed='true'] {
+  background: var(--accent-pri, #111);
+  color: var(--text-color-inv, #fff);
+}
+.pf-control-group > :focus-visible {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: -2px;
+}
+.pf-control-group:has(> input:focus-visible) {
+  border-color: var(--accent-pri, currentColor);
+}
+/* Text that labels a side of the group (a unit, a prefix). */
+.pf-control-group__addon {
+  align-items: center;
+  color: var(--subtext-color, inherit);
+  display: inline-flex;
+}
+.pf-control-group__grow {
+  flex: 1;
+}
+/* Without a growing control the group is as wide as its controls, even where flex would stretch it. */
+.pf-control-group:not(:has(> .pf-control-group__grow)) {
+  width: fit-content;
+}

@@ -1,0 +1,43 @@
+/*
+ * pf-avatar: a person's picture, or their initials when there's none. CSS only. Imported in
+ * pages/_app.tsx.
+ *
+ *   <img class="pf-avatar" src="…" alt="Ana Lima">
+ *   <span class="pf-avatar" role="img" aria-label="Ana Lima">AL</span>
+ *   <div class="pf-avatar-group"><img class="pf-avatar" …><img class="pf-avatar" …></div>
+ *
+ * Sizes: sm, md (default), lg. Square corners: --square.
+ */
+.pf-avatar {
+  --_size: 2.5rem;
+  align-items: center;
+  aspect-ratio: 1;
+  background: var(--pf-avatar-bg, var(--accent-pri, #111));
+  border-radius: 50%;
+  color: var(--pf-avatar-fg, var(--text-color-inv, #fff));
+  display: inline-flex;
+  flex: none;
+  font-size: calc(var(--_size) * 0.4);
+  font-weight: 600;
+  height: var(--_size);
+  justify-content: center;
+  object-fit: cover;
+  overflow: hidden;
+  text-transform: uppercase;
+  user-select: none;
+  width: var(--_size);
+}
+.pf-avatar--sm { --_size: 1.75rem; }
+.pf-avatar--lg { --_size: 4rem; }
+.pf-avatar--square { border-radius: 0.5rem; }
+
+/* Overlapping avatars, each ringed in the page colour. */
+.pf-avatar-group {
+  display: inline-flex;
+}
+.pf-avatar-group > .pf-avatar {
+  box-shadow: 0 0 0 2px var(--body-background-color, #fff);
+}
+.pf-avatar-group > .pf-avatar + .pf-avatar {
+  margin-left: calc(var(--_size) * -0.3);
+}

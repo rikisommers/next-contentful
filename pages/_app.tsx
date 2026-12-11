@@ -25,6 +25,16 @@ import "../elements/components/pf-resizable.css";
 import "../elements/components/pf-message.css";
 import "../elements/components/pf-badge.css";
 import "../elements/components/pf-accordion.css";
+import "../elements/components/pf-chip.css";
+import "../elements/components/pf-avatar.css";
+import "../elements/components/pf-card.css";
+import "../elements/components/pf-header.css";
+import "../elements/components/pf-control-group.css";
+import "../elements/components/pf-loading.css";
+import "../elements/components/pf-progress.css";
+import "../elements/components/pf-description-list.css";
+import "../elements/components/pf-breadcrumb.css";
+import "../elements/components/pf-stepper.css";
 
 // The component library plays no sound by itself: the site supplies its audio files (and the
 // audio flag). The library checks the theme's --audio-enabled and --audio-volume first.

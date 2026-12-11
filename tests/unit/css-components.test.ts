@@ -1,0 +1,24 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+// The CSS-only components: each file is loaded by the app and has a section in the library's README.
+const dir = join(__dirname, '../../elements/components');
+const app = readFileSync(join(__dirname, '../../pages/_app.tsx'), 'utf8');
+const readme = readFileSync(join(dir, 'README.md'), 'utf8');
+const cssFiles = readdirSync(dir).filter((f) => f.startsWith('pf-') && f.endsWith('.css'));
+
+describe('CSS components', () => {
+  it.each(cssFiles)('%s is imported in _app', (file) => {
+    expect(app).toContain(`elements/components/${file}`);
+  });
+
+  it.each(cssFiles)('%s opens with a comment saying what it is', (file) => {
+    expect(readFileSync(join(dir, file), 'utf8').trimStart().startsWith('/*')).toBe(true);
+  });
+
+  const documented = ['pf-field', 'pf-badge', 'pf-accordion', 'pf-chip', 'pf-avatar', 'pf-card', 'pf-header', 'pf-control-group', 'pf-description-list', 'pf-breadcrumb', 'pf-stepper', 'pf-progress', 'pf-loading', 'pf-switch', 'pf-fieldset', 'pf-label'];
+  it.each(documented)('%s has a README section', (name) => {
+    expect(readme).toContain(name);
+  });
+});
