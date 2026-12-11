@@ -280,11 +280,12 @@ function DisplaySection() {
   useEffect(() => {
     import("../elements/components/pf-ticker");
     import("../elements/components/pf-popover");
+    import("../elements/components/pf-tooltip");
   }, []);
   const dot = <span slot="trigger" className="block w-4 h-4 rounded-full bg-[var(--accent-pri)]" aria-hidden="true" />;
   return (
     <section aria-labelledby="display" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
-      <h2 id="display" className="text-2xl font-bold">Ticker and popover</h2>
+      <h2 id="display" className="text-2xl font-bold">Ticker, popover and tooltip</h2>
       <p className="text-sm text-[var(--subtext-color)]">
         <code>&lt;pf-ticker&gt;</code> scrolls its text (the tag&apos;s content, in the server HTML) and draws the pause button; it pauses on hover, focus and off screen. <code>&lt;pf-popover&gt;</code>
         draws a native popover button and panel (anchor positioning) around its <code>trigger</code> slot and content; with <code>hover</code> it also opens on hover.
@@ -297,6 +298,21 @@ function DisplaySection() {
         <pf-popover label="Hover me (top)" hover placement="top">{dot}<p>Opens on hover too.</p></pf-popover>
         <pf-popover label="Bottom" placement="bottom">{dot}<p>Below the button.</p></pf-popover>
         <pf-popover label="Left" hover placement="left">{dot}<p>Left of the button; flips when there is no room.</p></pf-popover>
+      </div>
+      <p className="text-sm text-[var(--subtext-color)]">
+        <code>&lt;pf-tooltip&gt;</code> describes its <code>trigger</code> on hover and keyboard focus (Tab to them); Esc closes it.
+      </p>
+      <div className="flex flex-wrap gap-4 items-center py-8">
+        {(["top", "right", "bottom", "left"] as const).map((position) => (
+          <pf-tooltip key={position} position={position}>
+            <button slot="trigger" type="button" className="px-3 py-1 text-sm rounded-md bg-[var(--surface1)]">{position}</button>
+            <span>A tooltip on the {position}</span>
+          </pf-tooltip>
+        ))}
+        <pf-tooltip align="start" delay={400}>
+          <button slot="trigger" type="button" className="px-3 py-1 text-sm rounded-md bg-[var(--surface1)]">Start, 400 ms</button>
+          <span>Aligned to the start, after a delay. Longer text wraps at the maximum width.</span>
+        </pf-tooltip>
       </div>
     </section>
   );

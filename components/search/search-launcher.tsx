@@ -20,6 +20,10 @@ export default function SearchLauncher() {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    import("../../elements/components/pf-tooltip");
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -40,7 +44,9 @@ export default function SearchLauncher() {
 
   return (
     <>
+      <pf-tooltip position="bottom" className="shrink-0 pointer-events-auto">
       <button
+        slot="trigger"
         ref={buttonRef}
         type="button"
         onClick={() => setOpen(true)}
@@ -49,6 +55,7 @@ export default function SearchLauncher() {
         aria-label="Search the site"
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-keyshortcuts="Meta+K Control+K /"
         className="flex shrink-0 justify-center items-center w-10 h-10 rounded-lg cursor-pointer pointer-events-auto text-[var(--text-color)] bg-[var(--surface1)] hover:text-[var(--accent-pri)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-pri)]"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -56,6 +63,8 @@ export default function SearchLauncher() {
           <path d="m20 20-3.5-3.5" />
         </svg>
       </button>
+      <span>Search <kbd>/</kbd></span>
+      </pf-tooltip>
       {open && <SearchPalette onClose={close} />}
     </>
   );

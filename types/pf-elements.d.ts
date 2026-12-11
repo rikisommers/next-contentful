@@ -97,6 +97,14 @@ declare module 'react' {
         'close-label'?: string;
         'onpf-close'?: Handler<null>;
       }>;
+      'pf-tooltip': ElementProps<{
+        position?: 'top' | 'right' | 'bottom' | 'left';
+        align?: 'start' | 'center' | 'end';
+        delay?: number;
+        disabled?: boolean;
+        open?: boolean;
+        'onpf-toggle'?: Handler<{ open: boolean }>;
+      }>;
       'pf-sidebar': ElementProps<{
         open?: boolean;
         side?: 'left' | 'right';
