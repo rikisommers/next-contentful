@@ -106,6 +106,41 @@ declare module 'react' {
         'onpf-toggle'?: Handler<{ open: boolean }>;
       }>;
       'pf-relative-time': ElementProps<{ datetime?: string; format?: 'auto' | 'relative' | 'date'; threshold?: number }>;
+      'pf-menu': ElementProps<{
+        label?: string;
+        placement?: 'top' | 'right' | 'bottom' | 'left';
+        open?: boolean;
+        'onpf-select'?: Handler<{ value: string; item: HTMLElement }>;
+        'onpf-toggle'?: Handler<{ open: boolean }>;
+      }>;
+      'pf-menu-item': ElementProps<{ value?: string; disabled?: boolean }>;
+      'pf-removable-chip': ElementProps<{
+        value?: string;
+        'remove-label'?: string;
+        disabled?: boolean;
+        'onpf-remove'?: Handler<{ value: string }>;
+      }>;
+      'pf-reload-button': ElementProps<{
+        label?: string;
+        action?: () => Promise<unknown>;
+        'busy-label'?: string;
+        'done-label'?: string;
+        'error-label'?: string;
+        disabled?: boolean;
+        'onpf-reload'?: Handler<{ waitUntil(work: Promise<unknown>): void }>;
+        'onpf-reloaded'?: Handler<{ error?: unknown }>;
+      }>;
+      'pf-search': ElementProps<{
+        value?: string;
+        label?: string;
+        'hide-label'?: boolean;
+        placeholder?: string;
+        delay?: number;
+        'clear-label'?: string;
+        name?: string;
+        disabled?: boolean;
+        'onpf-search'?: Handler<{ value: string }>;
+      }>;
       'pf-sidebar': ElementProps<{
         open?: boolean;
         side?: 'left' | 'right';

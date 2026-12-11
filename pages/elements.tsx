@@ -328,6 +328,78 @@ function DisplaySection() {
 }
 
 /** Messages (`<pf-message>`) of every type, and `pf-badge` classes. */
+/** Small elements: a menu button, removable chips, a reload button and a search field. */
+function SmallElementsSection() {
+  const [chosen, setChosen] = useState("none yet");
+  const [chips, setChips] = useState(["TypeScript", "Lit", "CSS", "Accessibility"]);
+  const [query, setQuery] = useState("");
+  const [loads, setLoads] = useState(0);
+  useEffect(() => {
+    import("../elements/components/pf-menu");
+    import("../elements/components/pf-removable-chip");
+    import("../elements/components/pf-reload-button");
+    import("../elements/components/pf-search");
+  }, []);
+  return (
+    <section aria-labelledby="small-elements" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="small-elements" className="text-2xl font-bold">Menu, chips, reload and search</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Self-contained elements; the page keeps the chip list and reads each element&apos;s event.
+      </p>
+      <div className="flex flex-wrap gap-4 items-center">
+        <pf-menu label="Actions" onpf-select={(e: CustomEvent<{ value: string }>) => setChosen(e.detail.value)}>
+          <span slot="trigger">Actions</span>
+          <pf-menu-item value="edit">Edit</pf-menu-item>
+          <pf-menu-item value="duplicate">Duplicate</pf-menu-item>
+          <pf-menu-item value="delete" disabled>Delete</pf-menu-item>
+          <hr />
+          <pf-menu-item value="download">Download</pf-menu-item>
+          <pf-menu-item value="share">Share</pf-menu-item>
+        </pf-menu>
+        <pf-menu label="More actions" onpf-select={(e: CustomEvent<{ value: string }>) => setChosen(e.detail.value)}>
+          <svg slot="trigger" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><circle cx="3" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="13" cy="8" r="1.5" /></svg>
+          <pf-menu-item>Rename</pf-menu-item>
+          <pf-menu-item>Archive</pf-menu-item>
+        </pf-menu>
+        <span className="text-sm" aria-live="polite">Chosen: {chosen}</span>
+      </div>
+      <ul className="pf-chips" aria-label="Filters (demo)">
+        {chips.map((chip) => (
+          <li key={chip}>
+            <pf-removable-chip
+              onpf-remove={(e: CustomEvent<{ value: string }>) => {
+                e.preventDefault();
+                setChips((list) => list.filter((c) => c !== e.detail.value));
+              }}
+            >
+              {chip}
+            </pf-removable-chip>
+          </li>
+        ))}
+        <li className="pf-chip">Static</li>
+      </ul>
+      <div className="flex flex-wrap gap-3 items-center">
+        <pf-reload-button
+          onpf-reload={(e: CustomEvent<{ waitUntil(work: Promise<unknown>): void }>) =>
+            e.detail.waitUntil(new Promise<void>((resolve) => setTimeout(() => { setLoads((n) => n + 1); resolve(); }, 1200)))}
+        >
+          Refresh
+        </pf-reload-button>
+        <pf-reload-button
+          label="Refresh (fails)"
+          onpf-reload={(e: CustomEvent<{ waitUntil(work: Promise<unknown>): void }>) =>
+            e.detail.waitUntil(new Promise((_, reject) => setTimeout(() => reject(new Error("offline")), 800)))}
+        />
+        <span className="text-sm">Loaded {loads} times</span>
+      </div>
+      <search className="flex flex-col gap-2 max-w-sm">
+        <pf-search label="Search the demo" placeholder="Type to search" onpf-search={(e: CustomEvent<{ value: string }>) => setQuery(e.detail.value)} />
+        <span className="text-sm" aria-live="polite">Searching for: {query || "nothing"}</span>
+      </search>
+    </section>
+  );
+}
+
 /** Form controls styled by CSS alone: inputs, textarea, switch, option groups, labels, a joined bar. */
 function CssFormSection() {
   return (
@@ -778,6 +850,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <OverlaysSection />
           <DisplaySection />
           <FeedbackSection />
+          <SmallElementsSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />
