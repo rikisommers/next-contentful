@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useThemeContext } from "../context/themeContext";
 import HeroBackground from "../background/hero-background";
 import AnimatedText, { AnimTextOrder } from "../motion/animated-text";
@@ -6,7 +6,6 @@ import {
   getResponsiveGridCSSVars,
   generateResponsiveGridCSS,
 } from "../../utils/styleUtils";
-import Message, { MessageType } from "../base/message/message";
 import type { Media as ContentfulAsset, InfoMessage } from "../../lib/blocks/types";
 
 interface BlockHeroProps {
@@ -57,6 +56,9 @@ interface BlockHeroProps {
 export default function BlockHero({ title, content, tag, image, infoMessage, headingLevel = "h1" }: BlockHeroProps) {
   const Heading = headingLevel;
   const { currentTheme } = useThemeContext();
+  useEffect(() => {
+    if (infoMessage) import("../../elements/components/pf-message");
+  }, [infoMessage]);
 
   return (
     <div className="relative max-lg:h-[100vh] overflow-hidden">
@@ -102,15 +104,7 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
         >
           {tag && (
             <div
-              className={`${currentTheme.data.heroLabelTheme === 'badge' ?  'px-2 py-1  ml-2' : '' } block  mb-8 text-xs font-medium uppercase rounded-full pointer-events-auto w-fit`}
-              style={currentTheme.data.heroLabelTheme === 'badge' ? {
-                color: "var(--text-color-inv)",
-                backgroundColor: "var(--accent-pri)",
-              } : {
-                color: "var(--subtext-color)",
-              }}
-              role="banner"
-              aria-label={`Page category: ${tag}`}
+              className={`${currentTheme.data.heroLabelTheme === 'badge' ? 'pf-badge pf-badge--rounded ml-2' : 'block text-xs text-[var(--subtext-color)]'} mb-8 font-medium uppercase pointer-events-auto w-fit`}
             >
               {tag}
             </div>
@@ -155,12 +149,13 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
 
           {infoMessage && (
             <div className="absolute right-6 bottom-6">
-              <Message
-                type={MessageType.DEFAULT}
-                title={infoMessage.title}
-                content={infoMessage.content}
-                dismissible={infoMessage.dismiss}
-              />
+              <pf-message
+                className="block max-w-[300px] text-xs [--pf-message-fg:var(--subtext-color)] pointer-events-auto"
+                dismissible={infoMessage.dismiss || undefined}
+              >
+                {infoMessage.title && <span slot="heading">{infoMessage.title}</span>}
+                {infoMessage.content}
+              </pf-message>
             </div>
           )}
 

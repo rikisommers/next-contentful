@@ -89,6 +89,14 @@ declare module 'react' {
       'pf-toaster': ElementProps<{ position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' }>;
       'pf-ticker': ElementProps<{ speed?: number; repetitions?: number; paused?: boolean; 'onpf-toggle'?: Handler<{ paused: boolean }> }>;
       'pf-tile': ElementProps<{ threshold?: number; 'in-view'?: boolean; 'onpf-in-view'?: Handler<null> }>;
+      'pf-message': ElementProps<{
+        type?: 'default' | 'info' | 'success' | 'warning' | 'error';
+        impact?: 'low' | 'high';
+        heading?: string;
+        dismissible?: boolean;
+        'close-label'?: string;
+        'onpf-close'?: Handler<null>;
+      }>;
       'pf-sidebar': ElementProps<{
         open?: boolean;
         side?: 'left' | 'right';

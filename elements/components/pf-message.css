@@ -1,0 +1,23 @@
+/*
+ * Message before its script loads: the text (the tag's content, in the server HTML) in the box's
+ * shape, so nothing shifts on upgrade. <pf-message> draws the box, icon and close button itself.
+ */
+pf-message:not(:defined) {
+  background: color-mix(in srgb, var(--body-background-color, #fff) 50%, transparent);
+  border-radius: 0.5rem;
+  color: var(--pf-message-fg, var(--text-color, inherit));
+  display: block;
+  padding: 0.5rem;
+}
+pf-message[impact='low']:not(:defined) {
+  background: none;
+  padding-inline: 0;
+}
+pf-message:not(:defined) > [slot='heading'] {
+  display: block;
+  font-weight: 500;
+}
+pf-message:not(:defined) > [slot='icon'],
+pf-message:not(:defined) > [slot='actions'] {
+  display: none;
+}
