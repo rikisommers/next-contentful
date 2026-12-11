@@ -205,13 +205,15 @@ export default function PitchGenerator({ articles, id }: PitchGeneratorProps) {
           {blocks.length > 0 && <PostBody blocks={blocks} firstHeading="h2" />}
 
           {pitch && (
-            <details className="mx-auto w-[min(75ch,calc(100%-4rem))]">
-              <summary className="cursor-pointer">Messages (for saving, once saving exists)</summary>
-              <button type="button" onClick={copy} className="px-3 py-1 mt-2 text-sm rounded-lg border border-[var(--subtext-color)]/30">
-                Copy
-              </button>
-              <span role="status" className="ml-2 text-sm">{copied}</span>
-              <pre className="overflow-x-auto p-4 mt-2 text-xs rounded-lg bg-[var(--surface1)]">{JSON.stringify(messages, null, 2)}</pre>
+            <details className="pf-accordion__item mx-auto w-[min(75ch,calc(100%-4rem))]">
+              <summary className="pf-accordion__trigger">Messages (for saving, once saving exists)</summary>
+              <div className="pf-accordion__content">
+                <button type="button" onClick={copy} className="px-3 py-1 text-sm rounded-lg border border-[var(--subtext-color)]/30">
+                  Copy
+                </button>
+                <span role="status" className="ml-2 text-sm">{copied}</span>
+                <pre className="overflow-x-auto p-4 mt-2 text-xs rounded-lg bg-[var(--surface1)]">{JSON.stringify(messages, null, 2)}</pre>
+              </div>
             </details>
           )}
         </main>
