@@ -74,7 +74,7 @@ describe('full-text feeds', () => {
   const profile = buildProfile({ sitetitle: 'Riki Sommers', jobTitle: 'Engineer' }, null);
   const doc = articleDoc(entry);
   const articles = [
-    { slug: 'review', title: 'ATUI Review', subtitle: 'A plugin.', client: 'Acme', skills: ['Figma'], publishedAt: null, firstPublishedAt: '2026-12-06T00:00:00Z', siteTags: [], blockCount: 9 },
+    { slug: 'review', title: 'Plugin Review', subtitle: 'A plugin.', client: 'Acme', skills: ['Figma'], publishedAt: null, firstPublishedAt: '2026-12-06T00:00:00Z', siteTags: [], blockCount: 9 },
     { slug: 'secret', title: 'Secret', subtitle: null, publishedAt: null, firstPublishedAt: null, siteTags: [], blockCount: 4, protected: true },
   ];
   const docs = { review: doc, secret: doc };
@@ -97,14 +97,14 @@ describe('full-text feeds', () => {
 
   it('builds one article as Markdown with its source and the body', () => {
     const md = buildArticleMarkdown(articles[0], doc);
-    expect(md.startsWith('# ATUI Review\n\n> A plugin\n\nSource: http://localhost:3000/articles/review\nClient: Acme\nSkills: Figma\nPublished: 2026-12-06')).toBe(true);
+    expect(md.startsWith('# Plugin Review\n\n> A plugin\n\nSource: http://localhost:3000/articles/review\nClient: Acme\nSkills: Figma\nPublished: 2026-12-06')).toBe(true);
     expect(md).toContain('## Rules lived in code');
   });
 
   it('appends every listed article to llms-full.txt', () => {
     const full = buildLlmsFullTxt(profile, [], articles, docs);
     expect(full.startsWith('# Riki Sommers')).toBe(true);
-    expect(full).toContain('\n## ATUI Review\n');
+    expect(full).toContain('\n## Plugin Review\n');
     expect(full).toContain('\n### Rules lived in code\n');
     expect(full).toContain('```javascript\nconst a = 1 < 2;\n```');
     expect(full).not.toContain('Secret');

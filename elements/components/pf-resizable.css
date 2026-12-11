@@ -1,6 +1,6 @@
 /*
- * pf-resizable: panels side by side (or stacked) with handles between them (ATUI's at-resizable
- * family: <pf-resizable>, <pf-resizable-panel>, <pf-resizable-handle>). Before JavaScript the
+ * pf-resizable: panels side by side (or stacked) with handles between them
+ * (<pf-resizable>, <pf-resizable-panel>, <pf-resizable-handle>). Before JavaScript the
  * panels share the space equally; each then takes its default-size, and the group sets its flex
  * as it is dragged. Contract: README.md.
  */

@@ -3,8 +3,8 @@
  * the A2UI catalog blocks with Lit templates where nothing is server-rendered.
  *
  * Unlike the component library (elements/components), this part is tied to the site: it renders
- * the site's plain block data (lib/blocks/types.ts) and may import the app's modules. Light DOM,
- * like ATUI: plain, semantic HTML styled by the theme's CSS variables (`/tokens.css`) and
+ * the site's plain block data (lib/blocks/types.ts) and may import the app's modules. Light DOM:
+ * plain, semantic HTML styled by the theme's CSS variables (`/tokens.css`) and
  * `styles.ts` (installed once). Client-only.
  * @module elements/site/base
  */

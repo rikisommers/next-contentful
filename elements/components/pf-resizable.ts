@@ -3,7 +3,7 @@ import { ResizeController, type ResizeDirection, type ResizablePanelEntry } from
 
 export type { ResizeDirection, ResizablePanelEntry };
 
-/** Arrow-key steps, in percentage points of the group (Shift for the fine step), as in ATUI. */
+/** Arrow-key steps, in percentage points of the group (Shift for the fine step). */
 const STEP = 5;
 const FINE_STEP = 1;
 const PANEL = 'pf-resizable-panel';
@@ -13,7 +13,7 @@ let generated = 0;
 
 /**
  * @category Layout
- * @description One section of a `<pf-resizable>` group (ATUI's `at-resizable-panel`). Sizes are
+ * @description One section of a `<pf-resizable>` group. Sizes are
  * percent of the group. Until the group has loaded it shows its `default-size`; after that the
  * group sets its size as it is dragged, keyed, collapsed or restored.
  * @slot - The panel's content.
@@ -86,12 +86,12 @@ export class PfResizablePanel extends PfEnhancer {
 
 /**
  * @category Layout
- * @description The separator between two `<pf-resizable-panel>`s (ATUI's `at-resizable-handle`):
+ * @description The separator between two `<pf-resizable-panel>`s:
  * drag it, or focus it and use the arrow keys (5%, 1% with Shift), Home and End; Enter collapses or
  * expands the collapsible panel beside it, and a double click resets both to their default sizes.
  * The group sets its role, orientation and value.
  * @prop label - Names the separator, e.g. "Resize files".
- * @prop grip - A small grip in the middle (ATUI `has_grip`).
+ * @prop grip - A small grip in the middle.
  */
 export class PfResizableHandle extends PfEnhancer {
   static override properties = {
@@ -131,8 +131,8 @@ export class PfResizableHandle extends PfEnhancer {
 
 /**
  * @category Layout
- * @description Panels side by side (or stacked) with handles between them that drag their sizes
- * (ATUI's `at-resizable-group`). Its children alternate `<pf-resizable-panel>` and
+ * @description Panels side by side (or stacked) with handles between them that drag their sizes.
+ * Its children alternate `<pf-resizable-panel>` and
  * `<pf-resizable-handle>`, panel first and last; a handle drags the two panels beside it. Panels
  * added or removed later are picked up; one that returns with the same `id` keeps its size.
  * @slot - Alternating `<pf-resizable-panel>` and `<pf-resizable-handle>` elements.

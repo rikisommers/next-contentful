@@ -15,7 +15,7 @@ export interface ButtonNavigateDetail {
 
 /**
  * @category Buttons
- * @description A button or a link styled as one (ATUI's `at-button`). `mode` swaps the template:
+ * @description A button or a link styled as one. `mode` swaps the template:
  * `button` (default) renders a native `<button>` (an action), `link` a native `<a href>` (goes
  * somewhere). Plays the theme's click sound. `navigation` picks who follows a same-site link: the
  * browser (default, no framework needed) or the page's router, offered a cancelable `pf-navigate`.

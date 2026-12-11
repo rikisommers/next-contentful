@@ -1,9 +1,9 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { PfComponent } from './component';
 
-/** Why a dialog is closing (ATUI's `AtDialogCloseReason`). */
+/** Why a dialog is closing. */
 export type DialogCloseReason = 'escape' | 'backdrop' | 'button' | 'method' | 'form';
-/** ATUI's dialog and panel widths: 320, 400, 500, 600, 700px. */
+/** Dialog and panel widths: 320, 400, 500, 600, 700px. */
 export type DialogSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 const DIALOG_TAGS = new Set(['pf-dialog', 'pf-side-panel']);
@@ -182,17 +182,17 @@ abstract class PfDialogBase extends PfComponent {
     return this.renderRoot?.querySelector('dialog') ?? null;
   }
 
-  /** Opens it (ATUI `openDialog()`). */
+  /** Opens it. */
   show(): void {
     this.open = true;
   }
 
-  /** Closes it without asking (ATUI `closeDialog()`). */
+  /** Closes it without asking. */
   close(): void {
     this.open = false;
   }
 
-  /** ATUI `toggleDialog()`. */
+  /** Opens it if closed, closes it if open. */
   toggle(): void {
     this.open = !this.open;
   }
@@ -317,7 +317,7 @@ abstract class PfDialogBase extends PfComponent {
     }
   };
 
-  /** A `data-dialog="<id>"` element anywhere toggles this one (ATUI `trigger_id`). */
+  /** A `data-dialog="<id>"` element anywhere toggles this one. */
   #onTrigger = (event: MouseEvent): void => {
     if (!this.id) return;
     const trigger = (event.target as Element).closest?.('[data-dialog]');
@@ -327,7 +327,7 @@ abstract class PfDialogBase extends PfComponent {
 
 /**
  * @category Overlays
- * @description A centred modal dialog (ATUI's `at-dialog`): the page behind is inert and focus
+ * @description A centred modal dialog: the page behind is inert and focus
  * stays inside. It renders its own native `<dialog>`, header and close button.
  * @slot - The content.
  * @slot title - The heading, if not given as `heading`.
@@ -336,14 +336,14 @@ abstract class PfDialogBase extends PfComponent {
  * @prop open - Reflected.
  * @prop heading - The heading; names the dialog.
  * @prop subheading - A line under the heading.
- * @prop label - Its accessible name when there is no heading (ATUI `aria_label`).
+ * @prop label - Its accessible name when there is no heading.
  * @prop size - `xs` … `xl` (320–700px). Default `sm`.
- * @prop alert - An `alertdialog`: a confirmation that interrupts (ATUI `role`).
+ * @prop alert - An `alertdialog`: a confirmation that interrupts.
  * @prop modeless - Opens with `show()`: no backdrop, the page stays usable.
- * @prop persistent - Esc and the backdrop don't ask to close (ATUI `close_esc` false); the close
+ * @prop persistent - Esc and the backdrop don't ask to close; the close
  * button, `data-close` and `close()` still close it.
- * @prop hide-close - No close button (ATUI `has_close_button` false).
- * @prop flush - No padding around the content (ATUI `padding` false).
+ * @prop hide-close - No close button.
+ * @prop flush - No padding around the content.
  * @event pf-close - Cancelable; `detail.reason` is `escape`, `backdrop`, `button` or `form`. Doesn't bubble.
  * @event pf-toggle - Opened or closed, by any path; `detail.open`. Doesn't bubble.
  * @csspart dialog, header, title, subtitle, actions, close, body, footer
@@ -391,7 +391,7 @@ export class PfDialog extends PfDialogBase {
 
 /**
  * @category Overlays
- * @description A panel at one edge of the page (ATUI's `at-side-panel`), for secondary content or
+ * @description A panel at one edge of the page, for secondary content or
  * forms beside it: full height, slides in from its edge. Modeless (the page stays usable) unless it
  * has a `backdrop`. To push the page aside instead of covering it, use `<pf-sidebar>`.
  * @slot - The content.
@@ -399,12 +399,12 @@ export class PfDialog extends PfDialogBase {
  * @slot actions - Header controls before the close button.
  * @slot footer - A row of actions under the content.
  * @prop open - Reflected.
- * @prop side - `right` (default) or `left` (ATUI `origin`).
+ * @prop side - `right` (default) or `left`.
  * @prop size - `xs` (default) … `xl` (320–700px).
  * @prop heading, subheading, label, persistent, hide-close, flush - As for `<pf-dialog>`.
  * @prop backdrop - Dims and blocks the page: a modal panel. A click on the backdrop closes it.
- * @prop contained - Inside its nearest positioned ancestor instead of the viewport (ATUI
- * `position="absolute"`); always modeless.
+ * @prop contained - Inside its nearest positioned ancestor instead of the viewport;
+ * always modeless.
  * @event pf-close, pf-toggle - As for `<pf-dialog>`.
  * @csspart dialog, header, title, subtitle, actions, close, body, footer
  */

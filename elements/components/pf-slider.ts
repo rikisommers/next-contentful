@@ -7,7 +7,7 @@ export { rangeProgress };
 
 /**
  * @category Form
- * @description A labelled range slider (ATUI's `at-input-range`): a native `input[type=range]` in
+ * @description A labelled range slider: a native `input[type=range]` in
  * shadow DOM with its label, a filled track and the value beside it. Fires `pf-change` while it
  * moves; set `value` to move it from the page. Takes part in forms (`name`), like a native input.
  * @slot label - A label with markup, instead of `label`.
