@@ -52,7 +52,9 @@ To run a second server beside an existing one: `NEXT_DIST_DIR=.next-build yarn b
 
 ## Plan and progress
 
-The modernisation plan, phase status and the live task planner are in a claude.ai artifact: https://claude.ai/artifact/CPSnUfKNg93PBGeZer8f6R. Read it with the Artifact tool; read and update tasks with `ArtifactData` (collection `tasks`, fields `title`, `note`, `group`, `status` = todo | doing | done, `order`). Start a session by checking the open tasks there.
+Code work is tracked as GitHub issues labelled `roadmap` (with `elements`, `platform`, `experiment`, `bug` or `enhancement`): start a session with `gh issue list --label roadmap`, pick up new ones as they're added, reference the issue in the PR (`Closes #n`), and tick its checklist as parts land. The repo is public: write issues without personal or employer details, and don't name the reference design system the components follow. New items use the "Roadmap item" template (`.github/ISSUE_TEMPLATE/roadmap.yml`).
+
+Content and private tasks (case studies, profile copy, Contentful settings), the modernisation plan and phase status stay in a private claude.ai artifact: https://claude.ai/artifact/CPSnUfKNg93PBGeZer8f6R. Read it with the Artifact tool; read and update tasks with `ArtifactData` (collection `tasks`, fields `title`, `note`, `group`, `status` = todo | doing | done, `order`). Check its open tasks at the start of a session too.
 
 ## Known follow-ups
 
