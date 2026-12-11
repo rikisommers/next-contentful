@@ -46,7 +46,7 @@ To run a second server beside an existing one: `NEXT_DIST_DIR=.next-build yarn b
 
 - Names, identity and primary content come from Contentful, never hard-coded. Code may only hold neutral fallbacks.
 
-- Theme editor and its API routes are development only (`NODE_ENV === 'development'`). New routes that use `CONTENTFUL_MANAGEMENT_TOKEN` must be wrapped in `devOnly()` (`lib/dev-only.ts`).
+- Theme editor and its API routes are development only (`NODE_ENV === 'development'`). The editor keeps a fixed look of its own (`utils/theme-editor/editor-chrome.ts`, scoped to `#theme-editor::part(panel)`), so the theme being edited changes only the site; a new derived variable in `styles/variables.scss` must be added there too (a unit test checks). New routes that use `CONTENTFUL_MANAGEMENT_TOKEN` must be wrapped in `devOnly()` (`lib/dev-only.ts`).
 - Leva is dev-only: import `useControls` from `utils/dev-controls`, never from `leva`.
 - No `console.log`. Hooks must not be called after an early return.
 - New modules are TypeScript; JavaScript files are migrated when touched. Types for React 19.
