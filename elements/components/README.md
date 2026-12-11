@@ -21,6 +21,7 @@ import './elements/components/index.js';     // or all of them
 @import './elements/components/pf-resizable.css';
 @import './elements/components/pf-message.css';
 @import './elements/components/pf-badge.css';
+@import './elements/components/pf-accordion.css';
 ```
 
 Load the CSS with the page (the site imports it in `pages/_app.tsx`). Load the elements when convenient: the site imports each one in an effect, so Lit stays out of the first-load bundle. Elements register with a `customElements.get` guard, so loading twice is safe. They are client-only: never import an element module from server code. Pure helpers that the server or the first-load bundle need live in Lit-free files (`env.ts`, `sound.ts`, `keys.ts`, `motion.ts`, `pf-slider-progress.ts`).
@@ -107,6 +108,27 @@ ATUI's badge (`at-badge`): a short label or status. Classes on any inline elemen
 | Classes | Type: `pf-badge--info`, `--success`, `--warning`, `--error`, `--disabled` (none: the accent). Impact: high (default, a solid fill) or `pf-badge--low` (a tint and a border). Size: sm (default) or `pf-badge--lg`. Shape: `pf-badge--rounded`. `pf-badge__icon` sizes an icon to 1em |
 | Reads | `--pf-badge-bg`, `--pf-badge-fg` (override the type's colours); `--accent-pri`, `--text-color-inv`, `--text-color`, `--surface2` |
 | ATUI | `label` → the element's text; `type`, `impact`, `size`, `rounded` → the classes above; slot `icon` → a `pf-badge__icon` child |
+
+### `pf-accordion` (CSS only)
+
+ATUI's accordion (`at-accordion`, `at-accordion-item`) on native `<details>` and `<summary>`: the browser opens and closes them (click, Enter, Space), finds text in closed ones, and a shared `name` keeps one open at a time. There is no element. Opening animates the height where `::details-content` and `interpolate-size` exist; elsewhere it opens at once.
+
+```html
+<div class="pf-accordion">
+  <details class="pf-accordion__item" name="faq" open>
+    <summary class="pf-accordion__trigger">Question</summary>
+    <div class="pf-accordion__content">Answer</div>
+  </details>
+</div>
+```
+
+| | |
+|---|---|
+| Classes | `pf-accordion` (the group: a column with gaps), `pf-accordion__item` (on `details`; works alone too), `pf-accordion__trigger` (on `summary`, with the chevron), `pf-accordion__content` |
+| Attributes | The native ones: `open`, `name` (exclusive group) |
+| Events | The native `toggle` on each `details` |
+| Reads | `--text-color`, `--accent-pri`; `--duration-fast`, `--duration-base`, `--ease-out-cubic` |
+| ATUI | `at-accordion` → `.pf-accordion`; `at-accordion-item` `item_id`, `label`, `content`, `open` → a `details` with an `id`, its `summary` and content, `open`; the `accordion-trigger` slot → the `summary`'s content; `items` (rendering from data) → the page renders the items; `default_open` → `open` on each; `toggleItem()`, `openAll()`, `closeAll()` → set `open` on the `details`; `atuiAccordionChange` → `toggle` |
 
 ### `pf-slider`
 
