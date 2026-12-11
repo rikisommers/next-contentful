@@ -1,6 +1,6 @@
 # Component library (`elements/components`)
 
-Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. Every element works this way; `pf-resizable` owns all its markup in light DOM (panel and handle elements, on `PfEnhancer`, the light-DOM base). The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+Components follow one principle: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. Every element works this way; `pf-resizable` owns all its markup in light DOM (panel and handle elements, on `PfEnhancer`, the light-DOM base). The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
 
 This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
 
@@ -59,7 +59,7 @@ Booleans are HTML booleans: present means on, and they default to off. Events ab
 
 ### `pf-button`
 
-ATUI's button (`at-button`), self-contained. `mode` swaps the template in its shadow DOM: `button` (the default) is a native `<button>` for an action, `link` a native `<a href>` that goes somewhere. It plays the theme's click sound and fills its own look, including the hover wipe.
+A button, self-contained. `mode` swaps the template in its shadow DOM: `button` (the default) is a native `<button>` for an action, `link` a native `<a href>` that goes somewhere. It plays the theme's click sound and fills its own look, including the hover wipe.
 
 ```html
 <pf-button variant="secondary" onclick="save()"><svg slot="icon">…</svg>Download<svg slot="icon-after">…</svg></pf-button>
@@ -72,7 +72,7 @@ ATUI's button (`at-button`), self-contained. `mode` swaps the template in its sh
 |---|---|
 | Attributes | `mode` (`button`, `link`), `href`, `target`, `rel`, `navigation` (`browser`, the default: the browser follows the link, no framework needed; `router`: the page's router is asked first with `pf-navigate`), `variant` (`default`, `primary`, `secondary`, `transparent`), `size` (`sm`, `md`, `lg`), `effect` (`wipe`), `type` (`button`, `submit`, `reset`: form-associated, acts on its form), `disabled` (a disabled link loses its `href`), `label` (the accessible name, for an icon-only button), `sound` (instead of `--audio-primary-button`) |
 | ARIA state | `aria-expanded`, `aria-pressed`, `aria-haspopup`, `aria-current` set on the tag move to the control (the tag has no role), so `data-sidebar` and `data-dialog` triggers can be `pf-button`s |
-| Slots | default (the label), `icon`, `icon-after` (ATUI's `icon` and `icon_after`; decorative, `aria-hidden`; SVGs and images sized to 1em) |
+| Slots | default (the label), `icon`, `icon-after` (decorative, `aria-hidden`; SVGs and images sized to 1em) |
 | Events | `click` (a disabled one never reaches the page); `pf-navigate`, only with `navigation="router"`, for a plain left click on a same-site link, `detail.href` and `detail.url`, cancelable and composed: cancel it to route without a page load (the site's `_app` does, with Next's router); if nothing cancels it, the browser follows the link. Other sites, `target`, modifier keys and downloads are left to the browser |
 | Parts | `control`, `icon`, `icon-after` |
 | Reads | `--audio-enabled`, `--audio-volume`, `--audio-primary-button`; colours `--button-*`, `--accent-*`, `--text-color*`, `--surface1`, `--body-background-color`; `--ease-in-out-cubic`, `--ease-in-back`, `--duration-slow` |
@@ -96,7 +96,7 @@ Text, checkbox, select and colour inputs are native controls styled by `pf-field
 
 ### `pf-badge` (CSS only)
 
-ATUI's badge (`at-badge`): a short label or status. Classes on any inline element; there is no element, and the text is in the server HTML.
+A badge: a short label or status. Classes on any inline element; there is no element, and the text is in the server HTML.
 
 ```html
 <span class="pf-badge pf-badge--rounded">Case study</span>
@@ -107,11 +107,10 @@ ATUI's badge (`at-badge`): a short label or status. Classes on any inline elemen
 |---|---|
 | Classes | Type: `pf-badge--info`, `--success`, `--warning`, `--error`, `--disabled` (none: the accent). Impact: high (default, a solid fill) or `pf-badge--low` (a tint and a border). Size: sm (default) or `pf-badge--lg`. Shape: `pf-badge--rounded`. `pf-badge__icon` sizes an icon to 1em |
 | Reads | `--pf-badge-bg`, `--pf-badge-fg` (override the type's colours); `--accent-pri`, `--text-color-inv`, `--text-color`, `--surface2` |
-| ATUI | `label` → the element's text; `type`, `impact`, `size`, `rounded` → the classes above; slot `icon` → a `pf-badge__icon` child |
 
 ### `pf-accordion` (CSS only)
 
-ATUI's accordion (`at-accordion`, `at-accordion-item`) on native `<details>` and `<summary>`: the browser opens and closes them (click, Enter, Space), finds text in closed ones, and a shared `name` keeps one open at a time. There is no element. Opening animates the height where `::details-content` and `interpolate-size` exist; elsewhere it opens at once.
+An accordion on native `<details>` and `<summary>`: the browser opens and closes them (click, Enter, Space), finds text in closed ones, and a shared `name` keeps one open at a time. There is no element. Opening animates the height where `::details-content` and `interpolate-size` exist; elsewhere it opens at once.
 
 ```html
 <div class="pf-accordion">
@@ -128,11 +127,10 @@ ATUI's accordion (`at-accordion`, `at-accordion-item`) on native `<details>` and
 | Attributes | The native ones: `open`, `name` (exclusive group) |
 | Events | The native `toggle` on each `details` |
 | Reads | `--text-color`, `--accent-pri`; `--duration-fast`, `--duration-base`, `--ease-out-cubic` |
-| ATUI | `at-accordion` → `.pf-accordion`; `at-accordion-item` `item_id`, `label`, `content`, `open` → a `details` with an `id`, its `summary` and content, `open`; the `accordion-trigger` slot → the `summary`'s content; `items` (rendering from data) → the page renders the items; `default_open` → `open` on each; `toggleItem()`, `openAll()`, `closeAll()` → set `open` on the `details`; `atuiAccordionChange` → `toggle` |
 
 ### `pf-slider`
 
-ATUI's range input (`at-input-range`), self-contained: a native `input[type=range]` in shadow DOM with its label, the filled track and the value beside it, on one row like a `pf-field`. A form-associated element: with `name` it submits its value and resets with its form.
+A range input, self-contained: a native `input[type=range]` in shadow DOM with its label, the filled track and the value beside it, on one row like a `pf-field`. A form-associated element: with `name` it submits its value and resets with its form.
 
 ```html
 <pf-slider label="Volume" min="0" max="100" value="50" suffix="%"></pf-slider>
@@ -149,7 +147,7 @@ ATUI's range input (`at-input-range`), self-contained: a native `input[type=rang
 
 ### `pf-tabs` and `pf-tab-panel`
 
-ATUI's tabs (`at-tabs`, `at-tab-trigger`, `at-tab-content`), self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<pf-tab-panel>` children and shows the selected one. Arrow keys, Home and End move between tabs and select them (automatic activation, one Tab stop, disabled tabs skipped); selecting plays the secondary button sound and the new panel slides in (the motion tokens, not under reduced motion).
+Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<pf-tab-panel>` children and shows the selected one. Arrow keys, Home and End move between tabs and select them (automatic activation, one Tab stop, disabled tabs skipped); selecting plays the secondary button sound and the new panel slides in (the motion tokens, not under reduced motion).
 
 ```html
 <pf-tabs label="Breakpoint" value="sm">
@@ -207,7 +205,7 @@ A 2D position pad, self-contained: x and y from 0 to 100. It renders its label, 
 
 ### `pf-dialog` and `pf-side-panel`
 
-A centred dialog and a panel at the page's edge (ATUI's `at-dialog` and `at-side-panel`), self-contained: each renders its own native `<dialog>`, header (heading, subheading, actions, close button), scrolling body and footer in shadow DOM, styles included. The page supplies content in slots. Modal ones use `showModal()` (the page behind is inert, focus stays inside); modeless ones use `show()`. Esc, the close button, a backdrop click, `data-close` elements and a `<form method="dialog">` inside fire a cancelable `pf-close`; if nothing cancels it the element closes itself and fires `pf-toggle`. A framework that keeps the open state only mirrors `pf-toggle` (in React 19: `onpf-toggle={(e) => setOpen(e.detail.open)}`).
+A centred dialog and a panel at the page's edge, self-contained: each renders its own native `<dialog>`, header (heading, subheading, actions, close button), scrolling body and footer in shadow DOM, styles included. The page supplies content in slots. Modal ones use `showModal()` (the page behind is inert, focus stays inside); modeless ones use `show()`. Esc, the close button, a backdrop click, `data-close` elements and a `<form method="dialog">` inside fire a cancelable `pf-close`; if nothing cancels it the element closes itself and fires `pf-toggle`. A framework that keeps the open state only mirrors `pf-toggle` (in React 19: `onpf-toggle={(e) => setOpen(e.detail.open)}`).
 
 ```html
 <button data-dialog="save-theme">Save theme</button>
@@ -232,24 +230,9 @@ A centred dialog and a panel at the page's edge (ATUI's `at-dialog` and `at-side
 | Parts | `dialog`, `header`, `title`, `subtitle`, `actions`, `close`, `body`, `footer` |
 | Reads | `--surface1`, `--surface2`, `--surface3`, `--text-color`, `--subtext-color`, `--accent-pri` (close button focus), `--ease-out-cubic`, `--duration-base` (animations use `@starting-style`) |
 
-ATUI mapping:
-
-| ATUI | Here |
-|---|---|
-| `at-dialog` | `<pf-dialog>` |
-| `at-dialog` `role="alertdialog"` | `alert` |
-| `at-side-panel` `origin`, `size`, `backdrop`, `position="absolute"` | `<pf-side-panel>` `side`, `size`, `backdrop`, `contained` |
-| `panel_title`, `panel_subtitle`; slots `title`, `actions`, default, `footer` | `heading`, `subheading`; the same slots |
-| `has_close_button`, `padding` | `hide-close`, `flush` (booleans default off) |
-| `close_esc` false | `persistent` (also stops backdrop clicks) |
-| `aria_label` | `label` |
-| `trigger_id` | `data-dialog="<id>"` |
-| `openDialog()`, `closeDialog()`, `toggleDialog()` | `show()`, `close()`, `toggle()` |
-| `atuiDialogClose` (reason), `atuiDialogChange` | `pf-close` (`detail.reason`), `pf-toggle` |
-
 ### `pf-toaster` and the toaster service
 
-ATUI's toaster (`at-toaster`) and `ToasterService`, self-contained. `ToasterService.show()` (`toaster.ts`, framework-free) creates one `<pf-toaster>` per corner on first use and hands it the toast; the element renders the toasts in a polite live region in its shadow DOM, runs their timeouts and plays their entrance and exit. It sits in the top layer (a manual popover, raised again on each toast), so toasts show above modal dialogs.
+A toaster and `ToasterService`, self-contained. `ToasterService.show()` (`toaster.ts`, framework-free) creates one `<pf-toaster>` per corner on first use and hands it the toast; the element renders the toasts in a polite live region in its shadow DOM, runs their timeouts and plays their entrance and exit. It sits in the top layer (a manual popover, raised again on each toast), so toasts show above modal dialogs.
 
 ```js
 import { ToasterService } from './toaster.js';
@@ -293,7 +276,7 @@ Text scrolling sideways in a loop, self-contained. The text is the tag's content
 
 ### `pf-message`
 
-ATUI's message (`at-message`), self-contained: an inline note in the page (for a passing notice, use a toast). The text is the tag's content, so it is in the server HTML; the element draws the box, the type's icon and, when `dismissible`, a close button. It is not announced: add `role="status"` (or `role="alert"`) only when it appears after the page has loaded.
+A message, self-contained: an inline note in the page (for a passing notice, use a toast). The text is the tag's content, so it is in the server HTML; the element draws the box, the type's icon and, when `dismissible`, a close button. It is not announced: add `role="status"` (or `role="alert"`) only when it appears after the page has loaded.
 
 ```html
 <pf-message type="warning"><strong slot="heading">Draft</strong>This case study is not published yet.</pf-message>
@@ -308,11 +291,10 @@ ATUI's message (`at-message`), self-contained: an inline note in the page (for a
 | Parts | `box`, `icon`, `body`, `heading`, `close` |
 | Reads | `--pf-message-bg`, `--pf-message-fg`, `--pf-message-icon` (override the type's colours); `--body-background-color` and `--text-color` (the default type), `--accent-pri` (focus ring) |
 | Before the script | `pf-message.css` gives the text the box's padding and background; the heading slot shows in bold; icon and actions wait |
-| ATUI | `message_title` → `heading`; `content` → the tag's text; `type`, `impact`, slots `actions` and default as ATUI; `icon` (a Carbon name) → the `icon` slot; plus `dismissible` and `pf-close` |
 
 ### `pf-popover`
 
-A button that shows a small panel beside it, self-contained (ATUI's tooltip and menu pattern): a native `button[popovertarget]` and `[popover]` in shadow DOM, the page's trigger and content in slots. The browser opens and closes it (click, Enter, Esc, a click outside) and puts it in the top layer; CSS anchor positioning places it beside the button (anchor names are scoped to the shadow root, so instances don't clash), and the element places it where that is missing.
+A button that shows a small panel beside it, self-contained: a native `button[popovertarget]` and `[popover]` in shadow DOM, the page's trigger and content in slots. The browser opens and closes it (click, Enter, Esc, a click outside) and puts it in the top layer; CSS anchor positioning places it beside the button (anchor names are scoped to the shadow root, so instances don't clash), and the element places it where that is missing.
 
 ```html
 <pf-popover label="Kitchen" hover placement="top">
@@ -332,7 +314,7 @@ A button that shows a small panel beside it, self-contained (ATUI's tooltip and 
 
 ### `pf-tooltip`
 
-ATUI's tooltip (`at-tooltip`), self-contained: a short description of the element in its `trigger` slot, shown while a mouse or pen rests on it or keyboard focus is on it (not focus a dialog puts back, which isn't focus-visible). A native `popover="hint"` in shadow DOM: the top layer, and it never closes the page's other popovers. CSS anchor positioning places it; the element places it where that is missing (`place.ts`). It can be hovered (a 100 ms grace to cross onto it), Esc closes it before an enclosing dialog hears the key, and pressing the trigger hides it (WCAG 1.4.13).
+A tooltip, self-contained: a short description of the element in its `trigger` slot, shown while a mouse or pen rests on it or keyboard focus is on it (not focus a dialog puts back, which isn't focus-visible). A native `popover="hint"` in shadow DOM: the top layer, and it never closes the page's other popovers. CSS anchor positioning places it; the element places it where that is missing (`place.ts`). It can be hovered (a 100 ms grace to cross onto it), Esc closes it before an enclosing dialog hears the key, and pressing the trigger hides it (WCAG 1.4.13).
 
 ```html
 <pf-tooltip position="bottom">
@@ -351,11 +333,10 @@ ATUI's tooltip (`at-tooltip`), self-contained: a short description of the elemen
 | Parts | `trigger`, `tooltip` |
 | Reads | `--pf-tooltip-max-width` (default 200px), `--pf-tooltip-bg`, `--pf-tooltip-fg` (default: `--text-color` and `--text-color-inv`); `--duration-fast`, `--ease-out-cubic` |
 | Before the script | `pf-overlays.css` shows the trigger and hides the content |
-| ATUI | `position`, `align`, `delay`, `disabled` as ATUI; slot `tooltip-trigger` → `trigger`; `width` → `--pf-tooltip-max-width`; `offset` → fixed 8px; `openTooltip()` / `closeTooltip()` → `show()` / `hide()`; `popover_mode` → always `hint` (a tooltip that must survive a click on its trigger is a `pf-popover`); `trigger_id` (one tooltip for many triggers) is not ported. Unlike ATUI, the tooltip can be hovered |
 
 ### `pf-relative-time`
 
-A date said relative to now ("3 days ago", "yesterday"), kept current while the page is open (every 15 seconds while it counts minutes, then less often; again when the tab comes back). Not an ATUI component. The tag's content is the server's fallback, an absolute date in a `<time>`, so crawlers and pages without JavaScript read a real date; the element shows its own `<time>` in shadow DOM, titled with the full date and time. The language is the nearest `lang` attribute.
+A date said relative to now ("3 days ago", "yesterday"), kept current while the page is open (every 15 seconds while it counts minutes, then less often; again when the tab comes back). The tag's content is the server's fallback, an absolute date in a `<time>`, so crawlers and pages without JavaScript read a real date; the element shows its own `<time>` in shadow DOM, titled with the full date and time. The language is the nearest `lang` attribute.
 
 ```html
 <pf-relative-time><time datetime="2026-12-10T09:00:00Z">Dec 10, 2026</time></pf-relative-time>
@@ -394,7 +375,7 @@ Plays a tile's entrance once it has scrolled into view, self-contained. The tile
 
 ### `pf-sidebar`
 
-A collapsible sidebar beside the page (ATUI's `at-sidebar` family), self-contained: the elements render their own panel, header, toggle, backdrop, resize handle, rows and submenus in shadow DOM, and the page only places the tags and its content in ATUI's named slots (React re-rendering those children is safe: nothing is moved). Menus are plain navigation lists (`aria-current="page"` on the current link), not ARIA menus; submenus are `<details>`. Before the elements load, only the page shows if the host has `pf-sidebar:not(:defined) > :not([slot="page-content"]) { display: none }` (the site's `styles/index.scss` does).
+A collapsible sidebar beside the page, self-contained: the elements render their own panel, header, toggle, backdrop, resize handle, rows and submenus in shadow DOM, and the page only places the tags and its content in named slots (React re-rendering those children is safe: nothing is moved). Menus are plain navigation lists (`aria-current="page"` on the current link), not ARIA menus; submenus are `<details>`. Before the elements load, only the page shows if the host has `pf-sidebar:not(:defined) > :not([slot="page-content"]) { display: none }` (the site's `styles/index.scss` does).
 
 ```html
 <pf-sidebar id="docs" open label="Docs" heading="Docs" resizable storage-key="docs-width">
@@ -430,25 +411,9 @@ The rows:
 | `<pf-sidebar-submenu>` | `label`, `badge`, `open` (reflected), `active`; slot `icon`, default slot for items | Fires `pf-toggle` (`detail.open`, doesn't bubble). `active` shows on the row while it is closed. |
 | `<pf-sidebar-trigger>` | `target`, `label` (default "Toggle sidebar"); `expanded` and `side` are set by the sidebar | A button (part `button`; slot for your own content, the sidebar icon by default). |
 
-ATUI mapping:
-
-| ATUI | Here |
-|---|---|
-| `at-sidebar` `side`, `mode`, `collapsible`, `backdrop`, `resizable`, `min_width`, `max_width`, `storage_key` | the same attributes (kebab-case) |
-| `width` (`menu`, `panel-xs` … `panel-xl`) | `size` (`menu`, `xs` … `xl`) |
-| `default_open` | `open` |
-| `trigger_id` | the sidebar's `id`, as `<pf-sidebar-trigger target>` (or `data-sidebar="<id>"`) |
-| `toggleSidebar()`, `getIsOpen()` | `toggle()`, `open` |
-| `atuiSidebarChange`, `atuiSidebarResize` | `pf-toggle`, `pf-resize` |
-| `at-sidebar-trigger` | `<pf-sidebar-trigger>` |
-| `at-sidebar-menu`, `at-sidebar-menuitem` (`icon`, `label`, `badge`, `is_active`) | `<pf-sidebar-menu>`, `<pf-sidebar-item>` (slot `icon`, `label`, `badge`, `active`) |
-| `at-sidebar-submenu` (accordion; hover menu when collapsed) | `<pf-sidebar-submenu>` (flyout on the rail, opened by click) |
-| slots `sidebar-header`, `sidebar-content`, `sidebar-footer`, `page-content` | the same slots |
-| `at-sidebar-provider`, `at-sidebar-inset` | nesting: a sidebar in another's `page-content` |
-
 ### `pf-resizable`
 
-Panels side by side, or stacked, with handles between them that drag their sizes (ATUI's `at-resizable` family): split views, an editor beside a preview, a list above its details. Three elements, as in ATUI; the group owns all the behaviour, the panel and handle own their own attributes and markup (a handle adds its grip, role, label and focusability itself). Only the panels' content is yours. Before JavaScript the panels share the space equally; each takes its `default-size` as soon as the elements load.
+Panels side by side, or stacked, with handles between them that drag their sizes: split views, an editor beside a preview, a list above its details. Three elements; the group owns all the behaviour, the panel and handle own their own attributes and markup (a handle adds its grip, role, label and focusability itself). Only the panels' content is yours. Before JavaScript the panels share the space equally; each takes its `default-size` as soon as the elements load.
 
 ```html
 <pf-resizable direction="horizontal" storage-key="editor">
@@ -471,18 +436,7 @@ Panels side by side, or stacked, with handles between them that drag their sizes
 
 The size math is `resize-controller.ts` (no DOM, no Lit), exported as `ResizeController` for other layouts.
 
-ATUI mapping:
-
-| ATUI | Here |
-|---|---|
-| `at-resizable-group` `direction`, `storage_key` | `pf-resizable` `direction`, `storage-key` |
-| `at-resizable-panel` `default_size`, `min_size`, `max_size`, `collapsible`, `collapsed_size` | `pf-resizable-panel` `default-size`, `min-size`, `max-size`, `collapsible`, `collapsed-size` |
-| `at-resizable-panel` `collapse()`, `expand()`, `getIsCollapsed()` | `collapse()`, `expand()`, `collapsed` (and `collapse(id)`, `expand(id)`, `sizes` on the group) |
-| `at-resizable-handle` `has_grip` | `pf-resizable-handle` `grip`, plus `label` |
-| `atuiResizableChange` | `pf-resize` on the group |
-| `atuiResize`, `atuiCollapse` | `pf-resize`, `pf-collapse` on the panel |
-
-Differences from ATUI, on purpose: a collapsed panel's space goes to its neighbour (ATUI leaves a gap when the neighbour has a size); panels shrink to make room for the handles (ATUI's `flex: 0 0 <n>%` overflows by the handles' width); and a handle between panels side by side has `aria-orientation="vertical"` (ATUI sets the group's direction, which is the opposite of what ARIA means by it).
+On purpose: a collapsed panel's space goes to its neighbour, rather than leaving a gap; panels shrink to make room for the handles, so a `flex: 0 0 <n>%` layout doesn't overflow by the handles' width; and a handle between panels side by side has `aria-orientation="vertical"`, which is what ARIA means by it (not the group's direction).
 
 ## Helpers
 

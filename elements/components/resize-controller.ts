@@ -1,5 +1,5 @@
 /**
- * The size math for panels that share one axis (ATUI's `ResizeController`): drags, key nudges,
+ * The size math for panels that share one axis: drags, key nudges,
  * collapsing, and sizes remembered in localStorage. Sizes are percentages of the group. No DOM
  * and no Lit, so it is unit-tested on its own and safe to import anywhere; `pf-resizable` drives it.
  * @module elements/components/resize-controller
@@ -133,7 +133,7 @@ export class ResizeController {
 
   /**
    * Collapses a collapsible panel. The space it frees goes to `neighbourId` (the panel beside it),
-   * so the sizes still fill the group; ATUI leaves it empty when the neighbour has a size.
+   * so the sizes still fill the group (rather than leaving a gap).
    */
   collapse(id: string, neighbourId?: string): void {
     const p = this.#panels.get(id);

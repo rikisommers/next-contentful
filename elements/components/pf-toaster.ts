@@ -35,7 +35,7 @@ const isUrgent = (toast: Toast) => toast.type === 'error' || toast.type === 'war
 
 /**
  * @category Overlays
- * @description The toasts in one corner of the screen (ATUI's `at-toaster`). Renders a polite live
+ * @description The toasts in one corner of the screen. Renders a polite live
  * region and each toast in it: icon, title, message, an optional action and close button, and an
  * optional countdown bar. Runs each toast's timeout, held while focus is inside the toast (and
  * while hovered, with `pauseOnHover`), and its entrance and exit. Sits in the top layer

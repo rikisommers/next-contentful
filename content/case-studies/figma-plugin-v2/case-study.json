@@ -1,8 +1,8 @@
 {
   "caseStudy": {
-    "title": "ATUI Review",
+    "title": "Design System Review",
     "slug": "figma-plugin-v2",
-    "subtitle": "A Figma plugin that checks designs against the same rules as the ATUI code lint, so designers see problems before a developer builds them.",
+    "subtitle": "A Figma plugin that checks designs against the same rules as the design system's code lint, so designers see problems before a developer builds them.",
     "client": "Allied Telesis",
     "color": "#ffffff",
     "tags": [
@@ -13,7 +13,7 @@
       "Linting"
     ],
     "img": {
-      "placeholder": "Cover 2400×1500, no text: a Figma canvas with a reviewed frame, its FAIL/WARN summary on the canvas and the ATUI Review panel open beside it"
+      "placeholder": "Cover 2400×1500, no text: a Figma canvas with a reviewed frame, its FAIL/WARN summary on the canvas and the Design System Review panel open beside it"
     },
     "blog": true,
     "protected": true
@@ -21,26 +21,26 @@
   "blocks": [
     {
       "type": "BlockHero",
-      "title": "ATUI Review — Hero",
+      "title": "Design System Review — Hero",
       "intro": "Design review in Figma, using the __same rules__ as the code",
-      "content": "I built a Figma plugin that runs the ATUI design system's code lint on design frames, so rule breaks show up while a screen is still a design.",
+      "content": "I built a Figma plugin that runs the design system's code lint on design frames, so rule breaks show up while a screen is still a design.",
       "tag": "Design systems tooling · 2026"
     },
     {
       "type": "BlockIntro",
-      "title": "ATUI Review — Intro",
+      "title": "Design System Review — Intro",
       "client": "Allied Telesis",
       "role": "Concept, design and build (solo, with Claude Code)",
       "duration": "2026, in testing with the design-system team",
-      "overview": "ATUI's rules for layout, labels, widths and component use were enforced by a lint that only ran on code. Designers found out about a broken rule after a screen had been built. ATUI Review brings that lint into Figma without copying a single rule: the plugin turns design layers into the HTML the code would be, runs the unchanged lint on it, and lists suggestions with links to the docs. It is published privately to the organisation and is being tested with the design-system team."
+      "overview": "The design system's rules for layout, labels, widths and component use were enforced by a lint that only ran on code. Designers found out about a broken rule after a screen had been built. Design System Review brings that lint into Figma without copying a single rule: the plugin turns design layers into the HTML the code would be, runs the unchanged lint on it, and lists suggestions with links to the docs. It is published privately to the organisation and is being tested with the design-system team."
     },
     {
       "type": "BlockImage",
       "title": "A review of one frame: two FAILs and two WARNs, each with the rule, a link to its doc section and the layer it applies to.",
       "image": {
         "file": "media/panel-en.png",
-        "title": "ATUI Review panel",
-        "description": "The ATUI Review panel listing 2 FAIL and 2 WARN findings for an Edit Wall frame, with 40 rules passed"
+        "title": "Design System Review panel",
+        "description": "The Design System Review panel listing 2 FAIL and 2 WARN findings for an Edit Wall frame, with 40 rules passed"
       }
     },
     {
@@ -51,7 +51,7 @@
     {
       "type": "BlockArticle",
       "title": "Rules nobody could see in Figma",
-      "body": "ATUI keeps its UX rules in one registry: which component owns a surface, how wide a panel is, when a label is capitalised, which control holds an on/off value. A lint checks code written by developers and by AI agents against those rules.\n\nDesigners work in Figma, where none of that ran. A card with a hand-picked width or a label in the wrong case looked fine on the canvas and failed later, in a pull request, where fixing it meant going back to the design.\n\n**The goal:** run the same rules in Figma, from the same source, as suggestions a designer can act on or ignore.",
+      "body": "The design system keeps its UX rules in one registry: which component owns a surface, how wide a panel is, when a label is capitalised, which control holds an on/off value. A lint checks code written by developers and by AI agents against those rules.\n\nDesigners work in Figma, where none of that ran. A card with a hand-picked width or a label in the wrong case looked fine on the canvas and failed later, in a pull request, where fixing it meant going back to the design.\n\n**The goal:** run the same rules in Figma, from the same source, as suggestions a designer can act on or ignore.",
       "images": [
         {
           "placeholder": "Screenshot 1600×1000: a Figma frame that looks finished (a card with a hand-picked 352px width, label 'Edit Wall') next to the same frame's lint output from a pull request"
@@ -66,7 +66,7 @@
     {
       "type": "BlockArticle",
       "title": "One copy of every rule",
-      "body": "The obvious build was to reimplement the rules inside the plugin. I rejected it: two copies of a rule drift apart, and designers and developers end up arguing over which one is right.\n\nInstead, the plugin reads each frame's layers and writes the HTML that code would write: `at-card`, `at-button` and the rest of the ATUI components, with their props. The build script copies the lint's core straight out of the repository, along with the registry rows, the entity names from the taxonomy, the component prop defaults and the width tokens.\n\nA rule changed in the repository reaches designers on the next plugin build. The build also fails loudly if the lint's layout changes or it starts using Node APIs, so a refactor can't break the plugin quietly."
+      "body": "The obvious build was to reimplement the rules inside the plugin. I rejected it: two copies of a rule drift apart, and designers and developers end up arguing over which one is right.\n\nInstead, the plugin reads each frame's layers and writes the HTML that code would write: the card, the button and the rest of the design system's components, with their props. The build script copies the lint's core straight out of the repository, along with the registry rows, the entity names from the taxonomy, the component prop defaults and the width tokens.\n\nA rule changed in the repository reaches designers on the next plugin build. The build also fails loudly if the lint's layout changes or it starts using Node APIs, so a refactor can't break the plugin quietly."
     },
     {
       "type": "BlockCode",
@@ -82,7 +82,7 @@
         {
           "number": "1",
           "title": "Extract",
-          "content": "Up to 30 frames are read layer by layer and written as ATUI component HTML."
+          "content": "Up to 30 frames are read layer by layer and written as the design system's component HTML."
         },
         {
           "number": "2",
@@ -92,7 +92,7 @@
         {
           "number": "3",
           "title": "Lint",
-          "content": "The unchanged code lint runs, plus checks only Figma can make: colours bound to ATUI variables, library instances instead of hand-drawn copies, and label case checked against the taxonomy's entity names."
+          "content": "The unchanged code lint runs, plus checks only Figma can make: colours bound to the design system's variables, library instances instead of hand-drawn copies, and label case checked against the taxonomy's entity names."
         },
         {
           "number": "4",
@@ -184,7 +184,7 @@
       "body": "The test runs the built plugin's review over 16 saved frames, from a playground file where every **Try** frame has a **Fixed** twin that passes, and compares the findings with a baseline. It also fails when a finding has no Japanese message.\n\nWhen a rule change is intended, `--update` rewrites the baseline and the diff shows exactly which designs now pass or fail. A helper captures new fixtures from Figma, so a false positive a designer reports becomes a test case.",
       "images": [
         {
-          "placeholder": "Screenshot 1600×1000: the ATUI Review Playground in Figma, a Try frame and its Fixed twin side by side with their summaries"
+          "placeholder": "Screenshot 1600×1000: the Design System Review Playground in Figma, a Try frame and its Fixed twin side by side with their summaries"
         }
       ]
     },

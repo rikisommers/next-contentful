@@ -1,8 +1,8 @@
 /**
  * The bases for the component library's elements (`pf-*` controls).
  *
- * The library depends only on `lit`: no app code, no framework. Components follow ATUI's
- * principles: an element owns its markup and all its behaviour (`PfComponent` in `component.ts`,
+ * The library depends only on `lit`: no app code, no framework. Components follow one
+ * principle: an element owns its markup and all its behaviour (`PfComponent` in `component.ts`,
  * shadow DOM with named slots for the page's content), and the page only places the tags. `PfEnhancer`
  * is the base for the one light-DOM element (`pf-resizable`, which owns its panel and handle tags). Settings come from
  * attributes and from the theme's CSS variables. Contract per element: elements/components/README.md.

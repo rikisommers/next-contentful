@@ -377,7 +377,7 @@ function FeedbackSection() {
           <details key={question} className="pf-accordion__item" name="demo-accordion" open={i === 0}>
             <summary className="pf-accordion__trigger">{question}</summary>
             <div className="pf-accordion__content text-sm">
-              {["ATUI's accordion as CSS on native details and summary.", "No: the browser opens and closes it, and find-in-page searches closed items.", "Not in this group: they share a name. Leave name off to let them open independently."][i]}
+              {["An accordion as CSS on native details and summary.", "No: the browser opens and closes it, and find-in-page searches closed items.", "Not in this group: they share a name. Leave name off to let them open independently."][i]}
             </div>
           </details>
         ))}

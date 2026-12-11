@@ -18,7 +18,7 @@ const CLOSE =
 
 /**
  * @category Feedback
- * @description ATUI's message (`at-message`), self-contained: an inline note in the page (not a
+ * @description A message, self-contained: an inline note in the page (not a
  * toast, and not announced: give it `role="status"` or `role="alert"` only when it appears after
  * load). The text is the tag's content, so it is in the server HTML; the element draws the box,
  * the type's icon and, when `dismissible`, a close button that hides it.
