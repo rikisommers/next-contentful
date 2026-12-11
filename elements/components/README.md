@@ -308,6 +308,29 @@ A button that shows a small panel beside it, self-contained (ATUI's tooltip and 
 | Reads | `--surface1`, `--surface3`, `--text-color`, `--accent-pri`, `--ease-out-cubic`, `--duration-fast` |
 | Before the script | The trigger shows; the content is in the HTML but hidden (`pf-overlays.css`), and the button does nothing until the element loads |
 
+### `pf-tooltip`
+
+ATUI's tooltip (`at-tooltip`), self-contained: a short description of the element in its `trigger` slot, shown while a mouse or pen rests on it or keyboard focus is on it (not focus a dialog puts back, which isn't focus-visible). A native `popover="hint"` in shadow DOM: the top layer, and it never closes the page's other popovers. CSS anchor positioning places it; the element places it where that is missing (`place.ts`). It can be hovered (a 100 ms grace to cross onto it), Esc closes it before an enclosing dialog hears the key, and pressing the trigger hides it (WCAG 1.4.13).
+
+```html
+<pf-tooltip position="bottom">
+  <button slot="trigger" aria-label="Search the site">…</button>
+  <span>Search <kbd>/</kbd></span>
+</pf-tooltip>
+```
+
+| | |
+|---|---|
+| Attributes | `position` (`top`, the default, `right`, `bottom`, `left`; flips when there is no room; reflected), `align` (`center`, the default, `start`, `end`; reflected), `delay` (ms before opening, default 0), `disabled`, `open` (reflected; hover and focus set it) |
+| Methods | `show()`, `hide()` |
+| Slots | `trigger`: the element it describes, a native focusable element (not a `pf-button`: the description set on the tag wouldn't reach its shadow control); default: the content, wrapped in an element |
+| Accessibility | The content stays in the page, so the element points the trigger's `aria-describedby` at it (giving it an id if it has none), or sets `aria-description` for bare text, and takes both off again. A tooltip describes; it never names: an icon-only trigger keeps its own `aria-label` |
+| Events | `pf-toggle` when it opens or closes, `detail.open` |
+| Parts | `trigger`, `tooltip` |
+| Reads | `--pf-tooltip-max-width` (default 200px), `--pf-tooltip-bg`, `--pf-tooltip-fg` (default: `--text-color` and `--text-color-inv`); `--duration-fast`, `--ease-out-cubic` |
+| Before the script | `pf-overlays.css` shows the trigger and hides the content |
+| ATUI | `position`, `align`, `delay`, `disabled` as ATUI; slot `tooltip-trigger` → `trigger`; `width` → `--pf-tooltip-max-width`; `offset` → fixed 8px; `openTooltip()` / `closeTooltip()` → `show()` / `hide()`; `popover_mode` → always `hint` (a tooltip that must survive a click on its trigger is a `pf-popover`); `trigger_id` (one tooltip for many triggers) is not ported. Unlike ATUI, the tooltip can be hovered |
+
 ### `pf-tile`
 
 Plays a tile's entrance once it has scrolled into view, self-contained. The tile is the page's: any markup and look (the site's tile variants stay in the app). The element watches it, marks itself `in-view` once, and brings the entrance rules for the hook classes. It is `display: contents`, so it doesn't change a grid's layout; it watches its first child.
@@ -432,6 +455,7 @@ Differences from ATUI, on purpose: a collapsed panel's space goes to its neighbo
 | `prefersReducedMotion()` | `env.ts` (also from `base.ts`) | |
 | `setSoundPlayer(fn)`, `playThemeSound(el, variable, sound?)` | `sound.ts` | The host's sound player, and a themed call to it |
 | `nextIndex(key, index, count, { cols, ctrl })` | `keys.ts` | Arrow, Home and End navigation for one-Tab-stop groups |
+| `placeBeside(...)`, `placePanel(trigger, panel, side, align, gap)`, `hasAnchorPositioning()` | `place.ts` | Placing a popover or tooltip beside its trigger where CSS anchor positioning is missing |
 | `rangeProgress(input)` | `pf-slider-progress.ts` | The `--pf-progress` value for a range input (safe on the server) |
 | `clampPosition({ x, y })` | `pf-joystick.ts` | |
 | `ResizeController` | `resize-controller.ts` | The size math of `pf-resizable` (drags, nudges, collapsing, localStorage), with no DOM |
