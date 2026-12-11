@@ -112,6 +112,13 @@ export const FLAGS = {
     scope: 'server',
     read: () => process.env.FEATURE_MCP,
   },
+  /** App Router spike (issue #64): /lab/work and its case studies. Off: those routes 404. */
+  appRouterLab: {
+    env: 'FEATURE_APP_ROUTER_LAB',
+    default: false,
+    scope: 'server',
+    read: () => process.env.FEATURE_APP_ROUTER_LAB,
+  },
   // Look and feel
   /** WebGL hero backgrounds; off uses the static CSS gradient. */
   threeD: {

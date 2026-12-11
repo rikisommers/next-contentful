@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { useRouter } from "next/router";
+// The compat router is null under the App Router (the /lab spike), where a full navigation stands in.
+import { useRouter } from "next/compat/router";
 import { createPortal } from "react-dom";
 import { searchEntries, type SearchEntry, type SearchIndex, type SearchKind } from "../../lib/search-match";
 
@@ -75,7 +76,8 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
   const go = (entry: SearchEntry | undefined) => {
     if (!entry) return;
     onClose();
-    void router.push(entry.url);
+    if (router) void router.push(entry.url);
+    else window.location.assign(entry.url);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
