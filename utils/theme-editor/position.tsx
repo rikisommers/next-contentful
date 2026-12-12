@@ -6,6 +6,7 @@ import React from "react";
 import SelectInput from "../../components/base/form/select-input";
 import type { GridHighlight } from "../../elements/components/pf-grid-picker";
 import type { SelectOption } from "./types";
+import { heroSubtextRow, spanCount } from "../themes/config/hero-layouts";
 
 type PositionOptions = string[] | Record<string, unknown>;
 
@@ -126,12 +127,25 @@ export function PositionWithSpans({
   const data = currentTheme?.data ?? {};
   const at = (key: string | null | undefined) => (key ? data[`${key}${currentBreakpoint}`] || data[key] : undefined);
 
-  const resolved = spans.map((span) => {
+  const placed = spans.map((span) => {
     const start = parseCell(at(span.positionKey) || "0-0") ?? { row: 0, col: 0 };
     const colSpan = Number(at(span.colSpanKey) || span.colSpan || 1) || 1;
     const rowSpan = at(span.rowSpanKey) || span.rowSpan || 1;
-    const rowSpanShown = typeof rowSpan === "number" ? rowSpan : 1; // "auto" is drawn as one row
-    return { ...span, colSpan, rowSpan, cells: spanCells(start, colSpan, rowSpanShown, cols, gridRows) };
+    return { ...span, start, colSpan, rowSpan };
+  });
+  // The site draws a subtitle placed on the title's cells on the row after the title; show it there.
+  const title = placed.find((s) => s.key === "text");
+  const subtitle = placed.find((s) => s.key === "subtext");
+  let moved = false;
+  if (title && subtitle) {
+    const area = (s: typeof title) => ({ ...s.start, colSpan: s.colSpan, rowSpan: spanCount(s.rowSpan) });
+    const row = heroSubtextRow(area(title), area(subtitle));
+    moved = row !== subtitle.start.row;
+    subtitle.start = { ...subtitle.start, row };
+  }
+  const resolved = placed.map((span) => {
+    const rowSpanShown = typeof span.rowSpan === "number" ? span.rowSpan : 1; // "auto" is drawn as one row
+    return { ...span, cells: spanCells(span.start, span.colSpan, rowSpanShown, cols, gridRows) };
   });
   const highlights: GridHighlight[] = resolved.map((span) => ({
     name: span.label,
@@ -154,6 +168,11 @@ export function PositionWithSpans({
         highlights={JSON.stringify(highlights)}
         onpf-change={(e) => onChange(e.detail.value)}
       />
+      {moved && (
+        <p className="text-xs opacity-70" role="status">
+          The subtitle overlaps the title here, so it is placed on the row below the title.
+        </p>
+      )}
       {editableSpanKey && (
         <div className="w-full mt-2 flex flex-col gap-2">
           {onColSpanChange && colSpanOptions && (
