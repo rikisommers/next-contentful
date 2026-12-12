@@ -27,6 +27,13 @@ export const setStyleProperties = (rawTheme?: ThemeInput, root: StyleTarget = do
   if (theme && theme.data) {
     // Color properties
     set("--text-highlight", theme.data.textHighlight || "text");
+    // The gradient highlight (emphasised words in titles): colours default to the theme's accents.
+    const highlightColor = (value: unknown, fallback: string) =>
+      typeof value === "string" && /^#[0-9a-f]{3,8}$/i.test(value.trim()) ? value.trim() : fallback;
+    set("--text-highlight-grad-start", highlightColor(theme.data.textHighlightGradientStart, "var(--accent-pri)"));
+    set("--text-highlight-grad-end", highlightColor(theme.data.textHighlightGradientEnd, "var(--text-accent)"));
+    const highlightAngle = Number(theme.data.textHighlightGradientAngle);
+    set("--text-highlight-grad-angle", `${Number.isFinite(highlightAngle) ? highlightAngle : 90}deg`);
     set("--text-animation", theme.data.textAnimation || "linesup");
     set("--text-animation-sec", theme.data.textAnimationSec || "linesup");
     set("--page-transition", theme.data.pageTransition || "fade");

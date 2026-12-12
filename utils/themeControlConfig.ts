@@ -93,6 +93,9 @@ export const themeControlConfig: Record<string, ControlGroup> = {
     textAnimation: { type: "select", label: "Text Animation", options: textAnimationThemes },
     textAnimationSec: { type: "select", label: "Text Anim Sec", options: textAnimationThemes },
     textHighlight: { type: "select", label: "Text Highlight", options: textHighlightThemes },
+    textHighlightGradientStart: { type: "color", label: "Gradient From" },
+    textHighlightGradientEnd: { type: "color", label: "Gradient To" },
+    textHighlightGradientAngle: { type: "slider", label: "Gradient Angle", min: 0, max: 360, step: 1 },
   },
   Header: {
     headerHeight: { type: "slider", label: "Height (vh)", min: 10, max: 100, step: 5 },
