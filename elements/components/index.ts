@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -29,6 +29,7 @@ export { PfMenu, PfMenuItem } from './pf-menu';
 export { PfRemovableChip } from './pf-removable-chip';
 export { PfReloadButton, type ReloadState, type ReloadDetail } from './pf-reload-button';
 export { PfSearch } from './pf-search';
+export { PfSelect, readOptions, type SelectOption } from './pf-select';
 export { formatRelative, formatDate, formatDateTime, formatTime, relativeParts, type RelativeFormat } from './relative-time';
 export { placeBeside, placePanel, hasAnchorPositioning, type Side, type Align } from './place';
 export { PfSidebar, PfSidebarTrigger, type SidebarSide, type SidebarMode, type SidebarCollapsible, type SidebarSize } from './pf-sidebar';

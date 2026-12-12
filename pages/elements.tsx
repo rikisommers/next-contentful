@@ -328,6 +328,51 @@ function DisplaySection() {
 }
 
 /** Messages (`<pf-message>`) of every type, and `pf-badge` classes. */
+/** pf-select: one value or several, filtered by typing. */
+function SelectSection() {
+  const [one, setOne] = useState("banana");
+  const [many, setMany] = useState<string[]>(["ts", "css"]);
+  useEffect(() => {
+    import("../elements/components/pf-select");
+  }, []);
+  return (
+    <section aria-labelledby="select-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="select-element" className="text-2xl font-bold">Select</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Type to narrow the choices. The options are plain <code>option</code>s in the server HTML.
+      </p>
+      <div className="grid gap-6 sm:grid-cols-2 items-start">
+        <div className="flex flex-col gap-2">
+          <pf-select label="Fruit" placeholder="Choose a fruit" value={one} onpf-change={(e: CustomEvent<{ value: string }>) => setOne(e.detail.value)}>
+            <option value="apple">Apple</option>
+            <option value="banana">Banana</option>
+            <option value="cherry" disabled>Cherry (out of season)</option>
+            <option value="durian">Durian</option>
+            <optgroup label="Citrus">
+              <option value="lemon">Lemon</option>
+              <option value="lime">Lime</option>
+              <option value="yuzu">Yuzu</option>
+            </optgroup>
+          </pf-select>
+          <span className="text-sm">Value: {one || "none"}</span>
+        </div>
+        <div className="flex flex-col gap-2">
+          <pf-select label="Skills" placeholder="Add skills" multiple onpf-change={(e: CustomEvent<{ values: string[] }>) => setMany(e.detail.values)}>
+            <option value="ts" selected>TypeScript</option>
+            <option value="react">React</option>
+            <option value="lit">Lit</option>
+            <option value="css" selected>CSS</option>
+            <option value="a11y">Accessibility</option>
+            <option value="motion">Motion design</option>
+            <option value="three">Three.js</option>
+          </pf-select>
+          <span className="text-sm">Values: {many.join(", ") || "none"}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Small elements: a menu button, removable chips, a reload button and a search field. */
 function SmallElementsSection() {
   const [chosen, setChosen] = useState("none yet");
@@ -851,6 +896,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <DisplaySection />
           <FeedbackSection />
           <SmallElementsSection />
+          <SelectSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />
