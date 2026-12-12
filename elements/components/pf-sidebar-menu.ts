@@ -60,7 +60,7 @@ const row = css`
     box-sizing: border-box;
     border-radius: 999px;
     background: var(--accent-pri, currentColor);
-    color: var(--text-color-inv, #fff);
+    color: var(--text-on-accent, var(--text-color-inv, #fff));
     font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.25rem;

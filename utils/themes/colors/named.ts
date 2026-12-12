@@ -204,13 +204,13 @@ export const namedPalettes: ColorPalettes = {
   },
   neonNoir: {
     bodyBackgroundColor: '#1A1A1A', // Noir Void
-    backgroundColor: '#C4FF4D',     // Cyber Lime
+    backgroundColor: '#2A2A2A',     // Cyber Lime
     surface1: '#BA8CFF',            // Vapor Violet
     surface2: '#4D4D4D',            // Grid Gray
     surface3: '#C4FF4D',            // Cyber Lime
     backgroundColorInv: '#BA8CFF',  // Vapor Violet
     headingColor: '#C4FF4D',        // Cyber Lime
-    textColor: '#4D4D4D',           // Grid Gray
+    textColor: '#B3B3B3',           // Grid Gray
     subtextColor: '#BA8CFF',        // Vapor Violet
     textColorInv: '#1A1A1A',        // Noir Void
     navBg: '#1A1A1A',               // Noir Void
@@ -244,14 +244,14 @@ export const namedPalettes: ColorPalettes = {
   },
   zenGardenPalette: {
     bodyBackgroundColor: '#E3E8D8', // Washed Bamboo
-    backgroundColor: '#2B4A3C',     // Moss Ink
+    backgroundColor: '#D0DAC3',     // Moss Ink
     surface1: '#8A9B8F',            // Stone Path
     surface2: '#FFA7A7',            // Blossom Ash
     surface3: '#2B4A3C',            // Moss Ink
     backgroundColorInv: '#8A9B8F',  // Stone Path
     headingColor: '#2B4A3C',        // Moss Ink
-    textColor: '#8A9B8F',           // Stone Path
-    subtextColor: '#FFA7A7',        // Blossom Ash
+    textColor: '#3E5045',           // Stone Path
+    subtextColor: '#8F3F3F',        // Blossom Ash
     textColorInv: '#E3E8D8',        // Washed Bamboo
     navBg: '#E3E8D8',               // Washed Bamboo
     accentPri: '#FFA7A7',           // Blossom Ash

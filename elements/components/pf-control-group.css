@@ -50,7 +50,7 @@
 }
 .pf-control-group > :is(button, a)[aria-pressed='true'] {
   background: var(--accent-pri, #111);
-  color: var(--text-color-inv, #fff);
+  color: var(--text-on-accent, var(--text-color-inv, #fff));
 }
 .pf-control-group > :focus-visible {
   outline: 2px solid var(--accent-pri, currentColor);

@@ -119,7 +119,7 @@ export class PfButton extends PfComponent {
     }
     :host([effect='wipe'][variant='primary']) .control {
       background-color: var(--accent-pri);
-      color: var(--text-color-inv, var(--text-color));
+      color: var(--text-on-accent, var(--text-color-inv, var(--text-color)));
     }
     :host([effect='wipe'][variant='secondary']) .control {
       border: 1px solid var(--accent-sec);
