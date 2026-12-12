@@ -13,6 +13,7 @@ import { animePalettes } from './anime';
 import { pixelArtPalettes } from './pixel-art';
 import { moodPalettes } from './moods';
 import { namedPalettes } from './named';
+import { printPalettes } from './print';
 
 export type { ColorPalette, ColorPalettes } from './types';
 
@@ -31,4 +32,5 @@ export const colorThemes: ColorPalettes = {
   ...pixelArtPalettes,
   ...moodPalettes,
   ...namedPalettes,
+  ...printPalettes,
 };
