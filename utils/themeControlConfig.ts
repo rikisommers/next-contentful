@@ -1,5 +1,6 @@
 import type { ControlGroup } from './theme-editor/types';
 import { HERO_LAYOUTS } from './themes/config/hero-layouts';
+import { fontOptions } from './themes/fonts';
 import {
   pageWidthThemes,
   cursorThemes,
@@ -9,7 +10,6 @@ import {
   gridColumns,
   gridGap,
   textAnimationThemes,
-  typographyThemes,
   fontScaleThemes,
   textHighlightThemes,
   bodyTextAlign,
@@ -45,7 +45,6 @@ import {
 
 
 // audioInit: soundThemes.default,
-// audioInternalLinkHover: typographyThemes.sans,
 // audioPrimaryButton: soundThemes.default,
 // audioSecondaryButton: soundThemes.default,
 // audioInternalLink: soundThemes.default,
@@ -78,8 +77,8 @@ export const themeControlConfig: Record<string, ControlGroup> = {
     footerTheme: { type: "select", label: "Footer Theme", options: footerThemes },
   },
   Typography: {
-    fontFamilyPrimary: { type: "select", label: "Font Family Primary", options: typographyThemes },
-    fontFamilySecondary: { type: "select", label: "Font Family Secondary", options: typographyThemes },
+    fontFamilyPrimary: { type: "select", label: "Font Family Primary", options: fontOptions() },
+    fontFamilySecondary: { type: "select", label: "Font Family Secondary", options: fontOptions() },
     fontScale: { type: "select", label: "Scale", options: fontScaleThemes },
     fluidFontRatioMax: { type: "slider", label: "Fluid Max", min: 0, max: 1.3, step: 0.01 },
     fluidFontRatioMin: { type: "slider", label: "Fluid Min", min: 0, max: 1.3, step: 0.01 },
