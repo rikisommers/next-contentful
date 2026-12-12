@@ -98,7 +98,8 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
 
 
         <div
-          className={`o-edit-outline flex flex-col z-10 items-${
+          // --hero-text-gutter (theme heroGutter) keeps the text off the hero's edges.
+          className={`o-edit-outline flex flex-col z-10 px-[var(--hero-text-gutter)] items-${
             currentTheme.data.heroTextAlign
           } ${getResponsiveGridCSSVars("text")}`}
         >
@@ -126,7 +127,7 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
         </div>
 
         <div
-          className={`z-10 o-edit-outline h-fit ${getResponsiveGridCSSVars("subtext",
+          className={`z-10 o-edit-outline h-fit px-[var(--hero-text-gutter)] ${getResponsiveGridCSSVars("subtext",
           )}`}
         >
           {/* <figcaption className="flex absolute right-4 bottom-4 flex-col gap-4 max-w-[200px] bg-[var(--background-color)]/40  rounded-lg shadow-2xl p-4">

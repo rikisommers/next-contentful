@@ -380,6 +380,27 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
         />
       );
     }
+    case "preset": {
+      // Applies a bundle of values (e.g. hero layout: positions, spans and alignment per breakpoint).
+      const presets = (config.presets ?? {}) as Record<string, { label: string; values: Record<string, unknown> }>;
+      return (
+        <SelectInput
+          key={key}
+          label={config.label}
+          value={typeof value === "string" && value in presets ? value : ""}
+          options={[
+            ...(typeof value === "string" && value in presets ? [] : [{ value: "", label: "Custom" }]),
+            ...Object.entries(presets).map(([name, preset]) => ({ value: name, label: preset.label })),
+          ]}
+          onChange={(name: unknown) => {
+            const preset = presets[String(name)];
+            if (!preset) return;
+            for (const [k, v] of Object.entries(preset.values)) updateThemeProp(k, v);
+            updateThemeProp(key, name);
+          }}
+        />
+      );
+    }
     case "gradientStops":
       return (
         <GradientStopsInput
