@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { HERO_LAYOUTS, heroLayoutValues } from '../../utils/themes/config/hero-layouts';
+import { HERO_LAYOUTS, heroLayoutValues, heroSubtextRow, spanCount } from '../../utils/themes/config/hero-layouts';
 import { getThemeCssVars, heroGutter } from '../../utils/styleUtils';
 import { DEFAULT_THEME } from '../../utils/themes/config/default-theme';
 
@@ -69,5 +69,34 @@ describe('fluid type defaults', () => {
     expect(ratioMax).toBeGreaterThan(1);
     // styles/type.scss: font-size-min 16, h1 is level 6.
     expect(16 * ratioMin ** 6).toBeGreaterThanOrEqual(28);
+  });
+});
+
+describe('subtitle placement', () => {
+  const title = { row: 5, col: 0, colSpan: 6, rowSpan: 1 };
+
+  it('keeps a subtitle that is clear of the title', () => {
+    expect(heroSubtextRow(title, { row: 8, col: 0, colSpan: 4, rowSpan: 1 })).toBe(8);
+    expect(heroSubtextRow(title, { row: 5, col: 8, colSpan: 4, rowSpan: 1 })).toBe(5);
+  });
+
+  it('moves a subtitle on the title cells to the row after the title', () => {
+    expect(heroSubtextRow(title, { row: 5, col: 2, colSpan: 4, rowSpan: 1 })).toBe(6);
+    expect(heroSubtextRow({ ...title, rowSpan: 3 }, { row: 6, col: 0, colSpan: 12, rowSpan: 1 })).toBe(8);
+  });
+
+  it('writes the moved row into the CSS variables', () => {
+    const vars = getThemeCssVars({
+      name: 'x',
+      data: { heroTextPositionLg: '5-0', heroTextColSpanLg: 7, heroTextRowSpanLg: 2, heroSubTextPositionLg: '6-0', heroSubTextColSpanLg: 5 },
+    });
+    expect(vars['--hero-subtext-row-start-lg']).toBe('8'); // row 7 (0-based), 1-based for CSS
+  });
+
+  it('counts spans', () => {
+    expect(spanCount(3)).toBe(3);
+    expect(spanCount('2')).toBe(2);
+    expect(spanCount('auto')).toBe(1);
+    expect(spanCount(undefined, 4)).toBe(4);
   });
 });
