@@ -4,7 +4,7 @@ import type { ColorPalettes } from './types';
 export const consolePalettes: ColorPalettes = {
   nes: {
     bodyBackgroundColor: '#000000',
-    backgroundColor: '#7C7C7C',
+    backgroundColor: '#6B6B6B',
     surface1: '#BCBCBC',
     surface2: '#FC9838',
     surface3:'#F8D800',
@@ -31,13 +31,13 @@ export const consolePalettes: ColorPalettes = {
     surface3:'#AAC0AA',
     backgroundColorInv: '#AAC0AA',
     headingColor: '#9BBC0F',
-    textColor: '#0F380F',
-    subtextColor: '#306230',
+    textColor: '#C4D88A',
+    subtextColor: '#9BBC0F',
     textColorInv: '#AAC0AA',
     navBg:"#306230",
     accentPri: '#9BBC0F',
     accentSec: '#8BAC0F',
-    textAccent:'#0F380F',
+    textAccent:'#E0F0A0',
     stateSuccessBackground:'#8BAC0F',
     gradStart: '#9BBC0F', // Using accentPri as gradStart
     gradStop: '#306230',  // Using bodyBackgroundColor as gradStop

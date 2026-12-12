@@ -112,7 +112,7 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
           )}
 
           <Heading
-            className={`text-4xl !text-[var(--text-color-inv)] leading-normal pointer-events-auto text-balance`}
+            className={`text-4xl !text-[var(--hero-text-color,var(--text-color-inv))] leading-normal pointer-events-auto text-balance`}
             aria-describedby={content ? "hero-content" : undefined}
           >
             {title && (

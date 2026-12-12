@@ -56,7 +56,7 @@
 }
 .pf-stepper__step[aria-current='step'] {
   --_dot: var(--accent-pri, #111);
-  --_dot-fg: var(--text-color-inv, #fff);
+  --_dot-fg: var(--text-on-accent, var(--text-color-inv, #fff));
   color: var(--text-color, inherit);
   font-weight: 600;
 }
