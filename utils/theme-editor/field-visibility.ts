@@ -18,6 +18,11 @@ export const shouldDisplayField = (key: string, data: Record<string, unknown> = 
 
   // Conditional display logic
   switch (key) {
+    case 'textHighlightGradientStart':
+    case 'textHighlightGradientEnd':
+    case 'textHighlightGradientAngle':
+      return data.textHighlight === 'gradient';
+
     case 'heroCssGradientAngle':
       // Only show if gradient type is linear or conic
       return bgType === 'cssgradient' && (gradientType === 'linear' || gradientType === 'conic');
