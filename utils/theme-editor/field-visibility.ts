@@ -1,5 +1,8 @@
 /** Which theme-editor fields to show for the current theme (e.g. gradient angle only for linear/conic gradients). */
 
+/** Hero backgrounds drawn by the shader canvas, whose camera has orbit controls. */
+export const ORBIT_CANVASES = ['canvasPlaneShader', 'canvasSphereShader', 'canvasPerlinBlob', 'canvasExp'];
+
 // Helper function to check if a field should be displayed based on conditions
 export const shouldDisplayField = (key: string, data: Record<string, unknown> = {}): boolean => {
   const bgType = data.heroBackground;
@@ -78,12 +81,20 @@ export const shouldDisplayField = (key: string, data: Record<string, unknown> = 
       return bgType === 'cssgradient' && gradientType === 'radial';
 
     // Canvas Camera controls - only show if background type is any canvas type
+    // The camera and orbit controls belong to the 3D shader canvases (the gradient and image canvases
+    // use a fixed camera).
     case 'canvasCameraPositionX':
     case 'canvasCameraPositionY':
     case 'canvasCameraPositionZ':
     case 'canvasCameraFov':
     case 'canvasOrbitControlsEnabled':
-      return bgType === 'canvasImage' || bgType === 'canvasPlaneShader' || bgType === 'canvasSphereShader' || bgType === 'canvasPerlinBlob' || bgType === 'canvasExp' || bgType === 'canvasGradient';
+      return ORBIT_CANVASES.includes(String(bgType));
+
+    // Locks for single gestures, while orbit controls are on.
+    case 'canvasOrbitLockRotate':
+    case 'canvasOrbitLockZoom':
+    case 'canvasOrbitLockPan':
+      return ORBIT_CANVASES.includes(String(bgType)) && data.canvasOrbitControlsEnabled !== false;
 
     // Canvas Plane Geometry controls - only show if background type is plane shader
     case 'canvasPlaneWidth':
