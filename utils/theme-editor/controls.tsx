@@ -10,6 +10,7 @@ import CheckboxInput from "../../components/base/form/checkbox-input";
 import ColorInputContrast from "../../components/base/form/color-input-contrast";
 import { PositionPicker, PositionWithSpans } from "./position";
 import GradientStopsInput from "./gradient-stops";
+import FontCatalogue from "./font-catalogue";
 import { shouldDisplayField } from "./field-visibility";
 import { getContrastPair, getContrastLabel } from "./contrast";
 import type { ControlConfig, EditorContext, SelectOption } from "./types";
@@ -315,6 +316,19 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
           options={options || []}
           onChange={(val: unknown) => updateThemeProp(key, val)}
         />
+      );
+    case "font":
+      // A registry font, or one added from the catalogue (which joins the registry).
+      return (
+        <div key={key} className="flex min-w-0 flex-col gap-1">
+          <SelectInput
+            label={config.label}
+            value={value ?? ""}
+            options={toOptions(config.options) ?? []}
+            onChange={(val: unknown) => updateThemeProp(key, val)}
+          />
+          <FontCatalogue label={config.label} onAdd={(fontKey) => updateThemeProp(key, fontKey)} />
+        </div>
       );
     case "position":
       // Always convert object to array of values (strings)

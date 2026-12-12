@@ -24,10 +24,11 @@ export const SYSTEM_MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Libe
 export type FontCategory = 'sans' | 'serif' | 'mono';
 
 /**
- * How the files may be used. `ofl`: SIL Open Font License (free, the licence file sits beside the
- * files). `trial`: a trial version, usually not licensed for a public site. `unknown`: not recorded.
+ * How the files may be used. `ofl`: SIL Open Font License (free, OFL.txt sits beside the files).
+ * `open`: another open licence, such as Apache or MIT (LICENSE.txt beside the files). `trial`: a trial
+ * version, usually not licensed for a public site. `unknown`: not recorded.
  */
-export type FontLicense = 'ofl' | 'trial' | 'unknown';
+export type FontLicense = 'ofl' | 'open' | 'trial' | 'unknown';
 
 export interface FontFaceDef {
   /** Files under public/fonts, best format first (woff2, then woff). */
