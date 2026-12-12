@@ -16,9 +16,11 @@ describe('font registry', () => {
   });
 
   it('open-licence fonts ship their licence file', () => {
-    for (const font of Object.values(FONTS).filter((f) => f.license === 'ofl')) {
+    const registry: Record<string, { license: string; faces: { files: string[] }[] }> = FONTS;
+    for (const font of Object.values(registry).filter((f) => f.license === 'ofl' || f.license === 'open')) {
       const dir = font.faces[0].files[0].split('/')[0];
-      expect(existsSync(join(PUBLIC, 'fonts', dir, 'OFL.txt')), dir).toBe(true);
+      const file = font.license === 'ofl' ? 'OFL.txt' : 'LICENSE.txt';
+      expect(existsSync(join(PUBLIC, 'fonts', dir, file)), `${dir}/${file}`).toBe(true);
     }
   });
 
