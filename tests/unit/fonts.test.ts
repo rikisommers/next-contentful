@@ -39,8 +39,8 @@ describe('font registry', () => {
 
 describe('font values', () => {
   it('gives a registry font a fallback stack for its category', () => {
-    expect(fontStack('oswald')).toBe(`'oswald', ${SYSTEM_SANS}`);
-    expect(fontStack('crimsonPro')).toBe(`'crimsonPro', ${SYSTEM_SERIF}`);
+    expect(fontStack('oswald')).toBe(`'oswald', 'oswald fallback', ${SYSTEM_SANS}`);
+    expect(fontStack('crimsonPro')).toBe(`'crimsonPro', 'crimsonPro fallback', ${SYSTEM_SERIF}`);
   });
 
   it('passes a CSS stack through, and falls back when empty', () => {
@@ -51,19 +51,27 @@ describe('font values', () => {
 
   it('writes the CSS variables with fallbacks', () => {
     const vars = getThemeCssVars({ name: 'x', data: { fontFamilyPrimary: 'oswald', fontFamilySecondary: 'crimsonPro' } });
-    expect(vars['--font-family-primary']).toBe(`'oswald', ${SYSTEM_SANS}`);
-    expect(vars['--font-family-secondary']).toBe(`'crimsonPro', ${SYSTEM_SERIF}`);
+    expect(vars['--font-family-primary']).toBe(`'oswald', 'oswald fallback', ${SYSTEM_SANS}`);
+    expect(vars['--font-family-secondary']).toBe(`'crimsonPro', 'crimsonPro fallback', ${SYSTEM_SERIF}`);
   });
 });
 
 describe('font faces', () => {
   it('declares only the fonts asked for, once each', () => {
     const css = fontFaceCss(['crimsonPro', 'oswald', 'oswald', SYSTEM_SANS]);
-    expect(css.match(/@font-face/g)).toHaveLength(3);
+    // Three faces, plus one fallback face per font.
+    expect(css.match(/@font-face/g)).toHaveLength(5);
     expect(css).toContain("font-family:'oswald';src:url('/fonts/oswald/oswald-latin-wght-normal.woff2') format('woff2')");
     expect(css).toContain('font-style:italic');
     expect(css).not.toContain('aeonik');
     expect(fontFaceCss([SYSTEM_SANS, undefined])).toBe('');
+  });
+
+  it('declares a fallback face sized to the font', () => {
+    const css = fontFaceCss(['oswald']);
+    expect(css).toContain("@font-face{font-family:'oswald fallback';src:local('Arial'),local('ArialMT');size-adjust:");
+    expect(css).toMatch(/ascent-override:[\d.]+%;descent-override:[\d.]+%;line-gap-override:[\d.]+%/);
+    expect(fontFaceCss(['crimsonPro'])).toContain("src:local('Times New Roman')");
   });
 
   it('preloads the upright file of each font', () => {

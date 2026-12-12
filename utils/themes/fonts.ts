@@ -5,8 +5,15 @@
  * A theme stores a font as its key here (`fontFamilyPrimary: 'oswald'`) or as a plain CSS font stack
  * (the defaults use system stacks). Only the active theme's faces are written into the page, with
  * their main file preloaded (components/context/themeContext.tsx); the files are in public/fonts.
+ *
+ * Each font also gets a metric-matched fallback face (`'oswald fallback'`): a local system font
+ * scaled with `size-adjust` and the ascent, descent and line-gap overrides so it takes the same space
+ * as the web font, and the text doesn't shift when the font arrives. The overrides are generated from
+ * the font files into font-metrics.ts by `yarn fonts:metrics`.
  * @module utils/themes/fonts
  */
+
+import { FONT_METRICS } from './font-metrics';
 
 /** Always-available font stacks, so text is readable before (or without) any custom font. */
 export const SYSTEM_SANS =
@@ -38,6 +45,16 @@ export interface FontDef {
 }
 
 const FALLBACKS: Record<FontCategory, string> = { sans: SYSTEM_SANS, serif: SYSTEM_SERIF, mono: SYSTEM_MONO };
+
+/**
+ * The local font a fallback face scales, per category (their metrics are in
+ * scripts/lib/font-metrics.mjs). Where it isn't installed the face is skipped and the stack follows.
+ */
+const FALLBACK_LOCAL: Record<FontCategory, string> = {
+  sans: "local('Arial'),local('ArialMT')",
+  serif: "local('Times New Roman'),local('TimesNewRomanPSMT')",
+  mono: "local('Courier New'),local('CourierNewPSMT')",
+};
 
 /** Keyed by the name a theme stores; the key is also the CSS family name. */
 export const FONTS = {
@@ -89,23 +106,40 @@ export const fontOptions = (): { value: string; label: string }[] =>
  * for its category; anything else is used as given (a CSS font stack); empty gives `fallback`.
  */
 export const fontStack = (value: unknown, fallback: string = SYSTEM_SANS): string => {
-  if (isFontKey(value)) return `'${value}', ${FALLBACKS[registry[value].category]}`;
+  if (isFontKey(value)) {
+    const matched = FONT_METRICS[value] ? `'${fallbackFamily(value)}', ` : '';
+    return `'${value}', ${matched}${FALLBACKS[registry[value].category]}`;
+  }
   return typeof value === 'string' && value.trim() !== '' ? value : fallback;
 };
 
 const FORMATS: Record<string, string> = { woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' };
 
-/** `@font-face` rules for the given fonts (unknown values, such as plain stacks, are skipped). */
+/** The family name of a font's metric-matched fallback face. */
+export const fallbackFamily = (key: FontKey) => `${key} fallback`;
+
+/** A font's fallback face: a local system font sized to take the space the font will. */
+export const fallbackFaceCss = (key: FontKey): string => {
+  const m = FONT_METRICS[key];
+  if (!m) return '';
+  return `@font-face{font-family:'${fallbackFamily(key)}';src:${FALLBACK_LOCAL[registry[key].category]};size-adjust:${m.sizeAdjust}%;ascent-override:${m.ascent}%;descent-override:${m.descent}%;line-gap-override:${m.lineGap}%}`;
+};
+
+/**
+ * `@font-face` rules for the given fonts, each with its fallback face (unknown values, such as plain
+ * stacks, are skipped).
+ */
 export const fontFaceCss = (values: unknown[]): string =>
   [...new Set(values.filter(isFontKey))]
-    .flatMap((key) =>
-      registry[key].faces.map((face) => {
+    .flatMap((key) => [
+      ...registry[key].faces.map((face) => {
         const src = face.files
           .map((file) => `url('${fontUrl(file)}') format('${FORMATS[file.split('.').pop() ?? ''] ?? 'woff2'}')`)
           .join(',');
         return `@font-face{font-family:'${key}';src:${src};font-weight:${face.weight};font-style:${face.style ?? 'normal'};font-display:swap}`;
-      })
-    )
+      }),
+      fallbackFaceCss(key),
+    ])
     .join('');
 
 /** The file to preload per font: the first file of its upright face. */
