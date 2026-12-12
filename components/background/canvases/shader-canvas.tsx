@@ -15,15 +15,23 @@ type CameraThemeData = {
   canvasCameraPositionZ: number;
 };
 
+/** Gestures turned off while orbit controls are on. */
+export interface OrbitLocks {
+  rotate: boolean;
+  zoom: boolean;
+  pan: boolean;
+}
+
 interface CameraControllerProps {
   orbitControlsEnabled: boolean;
+  locks: OrbitLocks;
   updateTheme?: (cameraData: CameraThemeData) => void;
 }
 
 /**
  * Camera Controller Component - Handles camera position and orbit controls
  */
-const CameraController = ({ orbitControlsEnabled, updateTheme }: CameraControllerProps) => {
+const CameraController = ({ orbitControlsEnabled, locks, updateTheme }: CameraControllerProps) => {
   const { camera } = useThree();
   const saveTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedPosition = React.useRef({ x: 0, y: 1.5, z: 3 });
@@ -138,6 +146,9 @@ const CameraController = ({ orbitControlsEnabled, updateTheme }: CameraControlle
     <OrbitControls
       enableDamping={true}
       dampingFactor={0.1}
+      enableRotate={!locks.rotate}
+      enableZoom={!locks.zoom}
+      enablePan={!locks.pan}
       onChange={handleControlsChange}
       makeDefault
     />
@@ -172,6 +183,13 @@ const ShaderCanvas = ({
   ];
   const cameraFov = (data?.canvasCameraFov as number | undefined) ?? 75;
   const orbitControlsEnabled = (data?.canvasOrbitControlsEnabled as boolean | undefined) ?? true;
+  const lockRotate = data?.canvasOrbitLockRotate === true;
+  const lockZoom = data?.canvasOrbitLockZoom === true;
+  const lockPan = data?.canvasOrbitLockPan === true;
+  const locks = React.useMemo<OrbitLocks>(
+    () => ({ rotate: lockRotate, zoom: lockZoom, pan: lockPan }),
+    [lockRotate, lockZoom, lockPan]
+  );
 
   // Create a function to update only camera-related theme values
   // updateTheme takes a theme, not an updater function, so merge into the current theme here.
@@ -218,6 +236,7 @@ const ShaderCanvas = ({
       >
         <CameraController
           orbitControlsEnabled={orbitControlsEnabled}
+          locks={locks}
           // Saving the camera into the theme is a theme-editor feature: never write a visitor's theme in production.
           updateTheme={process.env.NODE_ENV === 'development' ? updateCameraTheme : undefined}
         />
