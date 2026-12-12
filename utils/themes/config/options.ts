@@ -103,7 +103,9 @@ export const fontScaleThemes = {
 export const fluidFontSizeThemes = {
 fontSizeMin: '8',
 fontSizeMax: '16',
-fontRatioMin: 0.2,
+// Each heading level is this much bigger than the one below it on narrow screens (h1 = size-min x ratio^6,
+// 16 x 1.12^6 = 32px); below 1 the headings shrink instead, to a few pixels on phones.
+fontRatioMin: 1.12,
 fontRatioMax: 1.1,
 fontWidthMin: '320',
 fontWidthMax: '1200',

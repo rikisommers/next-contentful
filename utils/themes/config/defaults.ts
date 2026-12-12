@@ -127,6 +127,8 @@ export const themeContent = {
   headerSubtextAlign:'left',
   
   heroHeight: 100,
+  heroGutter: 5, // inline space around the hero title and subtitle, in vw (clamped 1rem-6rem; 0 for none)
+  heroLayout: 'middleLeft', // the last layout preset applied in the theme editor (utils/themes/config/hero-layouts.ts)
   heroLabelTheme:heroLabelTheme.text,
   heroSubtextAlign:'left',
   heroShowSubtext:true,
