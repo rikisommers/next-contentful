@@ -538,6 +538,89 @@ A date said relative to now ("3 days ago", "yesterday"), kept current while the 
 | Parts | `time` |
 | Helpers | `relative-time.ts` (Lit-free): `formatDate(date, locale, timeZone)` for the server's fallback (pass `'UTC'` so it hydrates the same everywhere), `formatRelative`, `formatTime`, `relativeParts` |
 
+### `pf-menu` and `pf-menu-item`
+
+A menu button: a button that opens a list of actions. The button and the `role="menu"` popover are in shadow DOM; the trigger's content and the items are the page's (in the server HTML). The popover sits in the top layer beside the button and closes on a click outside.
+
+```html
+<pf-menu label="Actions">
+  <span slot="trigger">Actions</span>
+  <pf-menu-item value="edit">Edit</pf-menu-item>
+  <pf-menu-item disabled>Delete</pf-menu-item>
+  <hr>
+  <pf-menu-item>Duplicate</pf-menu-item>
+</pf-menu>
+```
+
+| | |
+|---|---|
+| Slots | `trigger` (the button's content; an icon alone takes its name from `label`), default (`pf-menu-item`s, `hr` between groups) |
+| Attributes | `label` (names the menu; and the button when it has no text), `placement` (`bottom` default, `top`, `right`, `left`; flips when there's no room), `open`. On items: `value` (default: the text), `disabled` (skipped) |
+| Keyboard | On the button: Enter, Space or Down open on the first item, Up on the last. In the menu: Up and Down (wrap), Home, End, letters (typeahead; a repeated letter cycles), Enter or Space choose, Esc closes back to the button, Tab closes and moves on |
+| Events | `pf-select` (`{ value, item }`; bubbles; cancel it to keep the menu open), `pf-toggle` (`{ open }`) |
+| Methods | `show('first' \| 'last')`, `hide()` |
+| Parts | `trigger`, `menu` |
+| Reads | `--pf-menu-trigger-bg`, `--surface1`, `--text-color`, `--accent-pri`; `--duration-fast`, `--ease-out-cubic` |
+
+### `pf-removable-chip`
+
+A chip with a remove button: an applied filter, a picked tag. It looks like the CSS-only `.pf-chip`, so the two share a `ul.pf-chips`. The button is named after the chip ("Remove TypeScript").
+
+```html
+<ul class="pf-chips" aria-label="Filters">
+  <li><pf-removable-chip value="ts">TypeScript</pf-removable-chip></li>
+</ul>
+```
+
+| | |
+|---|---|
+| Attributes | `value` (default: the text), `remove-label` (the verb, default "Remove"), `disabled` (no button) |
+| Keyboard | Enter, Space, Delete or Backspace on the button remove it |
+| Events | `pf-remove` (`{ value }`; bubbles, cancelable). Not cancelled: the chip hides itself, and its `li` when that only holds the chip. A page that renders the list (React) cancels it and drops the chip from its state. Either way focus moves to the next chip's button, or the previous one's |
+| Methods | `dismiss()` (as the button; returns false when cancelled), `focus()` (the button) |
+| Parts | `chip`, `remove` |
+| Reads | `--pf-chip-bg`, `--pf-chip-fg`, `--surface2`, `--text-color`, `--accent-pri` |
+
+### `pf-reload-button`
+
+A button that runs an action and shows it working: the icon turns while the work's promise runs, then it says done or failed (to screen readers too, through a status line). It stays focusable while busy (`aria-disabled`); a second press waits for the first.
+
+```html
+<pf-reload-button>Refresh</pf-reload-button>
+<pf-reload-button label="Refresh feed"></pf-reload-button>
+```
+
+```js
+button.action = () => fetch('/feed.json');                             // or:
+button.addEventListener('pf-reload', (e) => e.detail.waitUntil(load())); // React: onpf-reload
+```
+
+| | |
+|---|---|
+| Slots | default (the label; empty for an icon button named by `label`), `icon` (replaces the circular arrow) |
+| Attributes | `label`, `busy-label` ("Loading"), `done-label` ("Updated"), `error-label` ("Couldn't update"), `disabled`; `state` (reflected: `idle`, `busy`, `done`, `error`) |
+| Properties | `action`: a function returning a promise |
+| Events | `pf-reload` (`{ waitUntil(promise) }`; bubbles), `pf-reloaded` (`{ error }`; bubbles) |
+| Methods | `reload()` (as a press; resolves when done) |
+| Parts | `button`, `icon` |
+| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri` |
+
+### `pf-search`
+
+A search field that reports what to search for once typing pauses: label, native `input type="search"`, icon and clear button in shadow DOM. `pf-search` fires `delay` ms after the last keystroke, at once on Enter or when cleared, and never twice in a row for the same text. The first Esc clears; the next goes on to whatever is around it. Form-associated (submits as `name`). Wrap it in `<search>` to make it a landmark.
+
+```html
+<search><pf-search label="Search articles" hide-label placeholder="Search"></pf-search></search>
+```
+
+| | |
+|---|---|
+| Attributes | `value`, `label` ("Search"), `hide-label` (screen readers only), `placeholder`, `delay` (ms, default 250), `clear-label` ("Clear search"), `name`, `disabled` |
+| Events | `pf-search` (`{ value }`; bubbles). The native `input` and `change` stay inside |
+| Methods | `clear()`, `focus()` (the input) |
+| Parts | `label`, `field`, `input`, `clear` |
+| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri` |
+
 ### `pf-tile`
 
 Plays a tile's entrance once it has scrolled into view, self-contained. The tile is the page's: any markup and look (the site's tile variants stay in the app). The element watches it, marks itself `in-view` once, and brings the entrance rules for the hook classes. It is `display: contents`, so it doesn't change a grid's layout; it watches its first child.
