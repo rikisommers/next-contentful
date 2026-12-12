@@ -19,7 +19,7 @@ registerHooks({
     }
   },
 });
-const { FONTS } = await import('../utils/themes/fonts.ts');
+const { FONTS, fontFilePath } = await import('../utils/themes/fonts.ts');
 
 const root = new URL('..', import.meta.url);
 
@@ -30,7 +30,7 @@ function mainFile(font) {
 }
 
 const entries = Object.entries(FONTS).map(([key, font]) => {
-  const metrics = fontMetrics(readFileSync(new URL(`public/fonts/${mainFile(font)}`, root)));
+  const metrics = fontMetrics(readFileSync(new URL(fontFilePath(key, mainFile(font)), root)));
   return [key, fallbackOverrides(metrics, SYSTEM_FALLBACK_METRICS[font.category])];
 });
 
