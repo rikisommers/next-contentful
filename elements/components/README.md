@@ -621,6 +621,30 @@ A search field that reports what to search for once typing pauses: label, native
 | Parts | `label`, `field`, `input`, `clear` |
 | Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri` |
 
+### `pf-select`
+
+A select you can type into to narrow the choices, one value or several: an editable combobox (ARIA's list-autocomplete pattern). The page writes plain `<option>`s and `<optgroup>`s, as for a native select, so the choices are in the server HTML; the element reads them (and watches for changes) and renders its own label, input, listbox and, for `multiple`, chips in shadow DOM. The listbox is a popover beside the field.
+
+```html
+<pf-select label="Fruit" name="fruit" placeholder="Choose a fruit">
+  <option value="apple">Apple</option>
+  <option value="banana" selected>Banana</option>
+  <optgroup label="Citrus"><option value="lemon">Lemon</option></optgroup>
+</pf-select>
+<pf-select label="Skills" multiple>…</pf-select>
+```
+
+| | |
+|---|---|
+| Content | `<option>` (`value`, `label`, `disabled`, `selected`) and `<optgroup>` (`label`, `disabled`); not rendered |
+| Attributes | `label`, `hide-label`, `placeholder`, `multiple`, `value` (the initial choice), `name`, `disabled`, `required`, `empty-label` ("No matches"), `remove-label` ("Remove"); `open` (reflected while the list shows) |
+| Properties | `value` (the first chosen), `values` (all, in the order chosen), `options` (`{ value, label, disabled?, group? }[]`; setting it replaces the markup's) |
+| Keyboard | Typing filters (case and accents ignored) and opens; Down/Up (Alt+Down) open and move, skipping disabled; Home/End while open; Enter chooses; Esc closes, then clears what was typed; Backspace in an empty field removes the last value (`multiple`); Tab closes |
+| Events | `pf-change` (`{ value, values }`; bubbles). The native `input` and `change` stay inside |
+| Form | Form-associated: `name` once per value; `required` sets `valueMissing`; reset restores the markup's choice |
+| Parts | `label`, `field`, `input`, `listbox`, `option`, `chip` |
+| Reads | `--pf-field-bg`, `--pf-chip-bg`, `--surface1`, `--surface2`, `--text-color`, `--subtext-color`, `--accent-pri`, `--body-background-color` |
+
 ### `pf-tile`
 
 Plays a tile's entrance once it has scrolled into view, self-contained. The tile is the page's: any markup and look (the site's tile variants stay in the app). The element watches it, marks itself `in-view` once, and brings the entrance rules for the hook classes. It is `display: contents`, so it doesn't change a grid's layout; it watches its first child.

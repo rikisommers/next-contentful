@@ -130,6 +130,20 @@ declare module 'react' {
         'onpf-reload'?: Handler<{ waitUntil(work: Promise<unknown>): void }>;
         'onpf-reloaded'?: Handler<{ error?: unknown }>;
       }>;
+      'pf-select': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        placeholder?: string;
+        multiple?: boolean;
+        value?: string;
+        values?: string[];
+        name?: string;
+        disabled?: boolean;
+        required?: boolean;
+        'empty-label'?: string;
+        'remove-label'?: string;
+        'onpf-change'?: Handler<{ value: string; values: string[] }>;
+      }>;
       'pf-search': ElementProps<{
         value?: string;
         label?: string;
