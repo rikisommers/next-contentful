@@ -74,24 +74,7 @@ export const textHighlightThemes = {
 
 // Type Themes
 // using google fonts kndoif sucks really just need a way to select local dfonts and not include in prod
-export const typographyThemes = {
-  roobertRegular: 'Roobert-Regular',
-  interphase: 'Interphase',
-  tron: 'Tronica Mono',
-  mono: 'Aeonik Mono Light',
-  aeonikMono: 'Aeonik Mono Regular',
-  aonMono: 'Aeonik Mono Medium',
-  aonThin: 'Aeonik Mono Thin',
-  aonPro: 'Aeonik Pro Light',
-  aonBold: 'Aeonik Bold',
-  aonRegular: 'Aeonik Regular',
-  milling: 'MillingTrial-Duplex1mm',
-  jetBrains: 'JetBrains Mono',
-  itcGaramonLightNarrow: 'ITCGaramondStd-LtNarrow',
-  brett: 'BrettTrial-Regular',
-  oswald: 'Oswald',
-  crimsonPro: 'Crimson Pro',
-};
+// Fonts are in the font registry (utils/themes/fonts.ts).
 
 
 

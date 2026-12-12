@@ -3,6 +3,7 @@
 import { resolveTheme } from './themes/config/default-theme';
 import { motionCssVars } from '../lib/tokens/motion';
 import { mixHex, readableOn } from './color-contrast';
+import { fontStack, SYSTEM_SANS, SYSTEM_SERIF } from './themes/fonts';
 import { heroBackgroundThemes, heroCssGradientThemes, heroTextImageThemes, heroTextPositionThemes, textAlignThemes, textAnimationThemes } from './theme';
 
 /** Anything with `style.setProperty`: an element, or a collector for server rendering. */
@@ -33,8 +34,9 @@ export const setStyleProperties = (rawTheme?: ThemeInput, root: StyleTarget = do
     // Non-color theme properties
     set("--cursor", theme.data.cursor || "dot");
 
-    set("--font-family-primary", theme.data.fontFamilyPrimary || "sans-serif");
-    set("--font-family-secondary", theme.data.fontFamilySecondary || "sans-serif");
+    // A registry key becomes the family plus a fallback stack; a plain stack is used as given.
+    set("--font-family-primary", fontStack(theme.data.fontFamilyPrimary, SYSTEM_SANS));
+    set("--font-family-secondary", fontStack(theme.data.fontFamilySecondary, SYSTEM_SERIF));
 
     set("--font-scale", theme.data.fontScale || 'fluid');
     set("--font-ratio-min", theme.data.fluidFontRatioMin || 1.2);
