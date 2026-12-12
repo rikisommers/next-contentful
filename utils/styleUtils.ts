@@ -91,11 +91,11 @@ export const setStyleProperties = (rawTheme?: ThemeInput, root: StyleTarget = do
     set("--hero-height", theme.data.heroHeight || 80);
     set("--hero-background", theme.data.heroBackground || heroBackgroundThemes.cssgradient);
     set("--hero-css-gradient", theme.data.heroCssGradient || heroCssGradientThemes.linear);
-    set("--hero-css-gradient-angle", theme.data.heroCssGradientAngle || '90');
+    set("--hero-css-gradient-angle", theme.data.heroCssGradientAngle ?? 180);
     // Convert joystick x,y values to CSS percentage format
     const radialPosition = theme.data.heroCssGradientRadialPosition;
     let cssRadialPosition;
-    if (radialPosition && typeof radialPosition === 'object' && radialPosition.x !== undefined && radialPosition.y !== undefined) {
+    if (radialPosition && typeof radialPosition === 'object' && !Array.isArray(radialPosition) && radialPosition.x !== undefined && radialPosition.y !== undefined) {
       cssRadialPosition = `${radialPosition.x}% ${radialPosition.y}%`;
     } else {
       // Fallback to center for legacy values or missing data

@@ -9,6 +9,7 @@ import SelectInput from "../../components/base/form/select-input";
 import CheckboxInput from "../../components/base/form/checkbox-input";
 import ColorInputContrast from "../../components/base/form/color-input-contrast";
 import { PositionPicker, PositionWithSpans } from "./position";
+import GradientStopsInput from "./gradient-stops";
 import { shouldDisplayField } from "./field-visibility";
 import { getContrastPair, getContrastLabel } from "./contrast";
 import type { ControlConfig, EditorContext, SelectOption } from "./types";
@@ -359,7 +360,7 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
         <pf-slider
           key={key}
           label={config.label}
-          value={typeof value === "number" ? value : 0}
+          value={Number.isFinite(Number(value)) && value !== "" && value != null ? Number(value) : 0}
           min={config.min ?? 0}
           max={config.max ?? 100}
           step={config.step ?? 1}
@@ -379,6 +380,16 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
         />
       );
     }
+    case "gradientStops":
+      return (
+        <GradientStopsInput
+          key={key}
+          label={config.label}
+          value={value}
+          spread={Number(currentTheme.data.heroCssGradientSpread ?? 62)}
+          onChange={(stops) => updateThemeProp(key, stops)}
+        />
+      );
     case "display":
       return (
         <div key={key} className="flex flex-col gap-1">
