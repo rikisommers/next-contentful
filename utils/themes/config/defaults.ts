@@ -190,7 +190,9 @@ heroBgBorderRadius:borderRadiusThemes.none,
 
   heroGradMidPoint:heroGradThemes.gradMidPoint,
   heroCssGradient:heroCssGradientThemes.linear,
-  heroCssGradientAngle:'90',
+  heroCssGradientAngle: 180, // top to bottom
+  heroCssGradientStops: [], // extra colour stops between gradStart and gradStop: { color, at }
+  heroCssGradientSpread: 62, // % of the way where gradStop is reached
   heroCssGradientRadialPosition: { x: 50, y: 50 }, // Center position as x,y percentages
   heroBackground:heroBackgroundThemes.cssgradient,
   heroShaderEffect: shaderEffect.blueNoise, // Default shader type (legacy, use effectVariant)

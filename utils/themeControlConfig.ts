@@ -120,9 +120,10 @@ export const themeControlConfig: Record<string, ControlGroup> = {
     heroSubTextAlign: { type: "select", label: "Subtext Align", options: textAlignThemes },
     // CSS Gradient Controls
     heroCssGradient: { type: "select", label: "CSS Gradient Type", options: heroCssGradientThemes },
-    heroCssGradientAngle: { type: "slider", label: "CSS Gradient Angle", min: 0, max: 180, step: 1 },
+    heroCssGradientAngle: { type: "slider", label: "CSS Gradient Angle", min: 0, max: 360, step: 1 },
+    heroCssGradientSpread: { type: "slider", label: "CSS Gradient Spread (%)", min: 1, max: 100, step: 1 },
+    heroCssGradientStops: { type: "gradientStops", label: "CSS Gradient Colour Stops" },
     heroCssGradientRadialPosition: { type: "joystick", label: "CSS Gradient Radial Position" },
-    heroGradMidPoint: { type: "slider", label: "Gradient Mid Point", min: 0, max: 1, step: 0.1 },
     // Text Position - Responsive
     heroBgShadow: { type: "select", label: "Bg Shadow", options: shadowThemes },
     heroBgBorderRadius: { type: "select", label: "Bg Border Radius", options: borderRadiusThemes },
