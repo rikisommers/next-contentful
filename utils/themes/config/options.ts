@@ -89,6 +89,8 @@ export const typographyThemes = {
   jetBrains: 'JetBrains Mono',
   itcGaramonLightNarrow: 'ITCGaramondStd-LtNarrow',
   brett: 'BrettTrial-Regular',
+  oswald: 'Oswald',
+  crimsonPro: 'Crimson Pro',
 };
 
 

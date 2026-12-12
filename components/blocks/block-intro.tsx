@@ -53,7 +53,8 @@ export default function BlockIntro({ data }: { data: BlockFields<IntroBlock> }) 
               </span>
             </div>
 
-            <div style={{ color: "var(--text-color)" }}>{data.overview}</div>
+            {/* Body copy: a paragraph, so it takes the theme's body font like the article's text. */}
+            <p style={{ color: "var(--text-color)" }}>{data.overview}</p>
           </div>
         )}
 
