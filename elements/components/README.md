@@ -709,6 +709,35 @@ A chart drawn in SVG with no dependency: line, area, bar (grouped, stacked or ho
 | Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-8` (default: `--accent-pri`, then fixed distinct hues), `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`, the motion tokens |
 | Helpers | `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
 
+### `pf-list-selector`
+
+A list selector (dual list box): two lists side by side, and buttons that move the marked items from one to the other. The page writes plain `<option>`s (in `<optgroup>`s if it likes), as for a native select, so the choices are in the server HTML; `selected` ones start in the chosen list. Before the script loads the options are hidden and the height kept (`pf-controls.css`).
+
+```html
+<pf-list-selector label="Project team" available-label="People" chosen-label="On the team" name="team" searchable reorder max="6">
+  <optgroup label="Design">
+    <option value="ana" selected>Ana Silva</option>
+    <option value="ben">Ben Okafor</option>
+  </optgroup>
+  <option value="fin" disabled>Finn Moore (away)</option>
+</pf-list-selector>
+```
+
+| | |
+|---|---|
+| Content | `<option>`s and `<optgroup>`s (`value`, `label`, `selected`, `disabled`). Not rendered; changes are read again |
+| Attributes | `label` (names the control), `available-label`, `chosen-label` (the lists' headings; default "Available", "Chosen"), `searchable` (a filter field above each list), `reorder` (move up and down buttons, Alt+arrows), `max`, `name`, `disabled`, `required` |
+| Properties | `values` (the chosen values, in the order chosen), `options` (`{ value, label, disabled?, group? }[]`; setting it replaces the markup's) |
+| Keyboard | Each list is one Tab stop. As in a native multiple select: Down, Up, Home and End move and mark the item reached; with Shift they extend the marking; with Ctrl (⌘) they move without marking, and Space marks or unmarks. Ctrl+A (⌘A) marks all; Enter moves the marked items (or the one at the cursor) across; Delete removes from the chosen list; with `reorder`, Alt+Up and Alt+Down move chosen items |
+| Pointer | Click marks; Ctrl or ⌘ click adds to the marking; Shift click marks a range; a double click moves an item across |
+| Buttons | Add marked, Add all, Remove marked, Remove all (disabled when there's nothing to move, or at `max`); Move up, Move down with `reorder`. Moved items stay marked in their new list |
+| Form | Form-associated: submits `name` once per chosen value; `required` is invalid with nothing chosen; resets to the `selected` options |
+| Events | `pf-change` (`{ values }`), bubbles |
+| Accessibility | Two `role="listbox"`es with `aria-multiselectable`, named by the control's label and their heading; `aria-activedescendant` follows the cursor; group headings in the available list. A status region announces each move ("Ana Silva added to On the team", "2 items removed from On the team") |
+| Parts | `label`, `pane`, `heading`, `search`, `listbox`, `option`, `actions`, `button` |
+| Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--pf-field-bg`, `--pf-list-selector-height` (default `14rem`) |
+| Helpers | `options.ts`: `readOptions()`, shared with `pf-select` |
+
 ### `pf-tree`
 
 A tree: nodes that open and close, with one chosen node, cascading checkboxes or links. The page writes nested `<ul>`s, so the tree is in the server HTML (and shows as nested lists, closed nodes hidden, before the script loads: `pf-tree.css`); the element reads them (and watches for changes) and renders its own `role="tree"` in shadow DOM. Or set `items` from script.

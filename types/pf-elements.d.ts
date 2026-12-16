@@ -193,6 +193,19 @@ declare module 'react' {
         'onpf-change'?: Handler<{ value: string; values: string[] }>;
         'onpf-expand'?: Handler<{ value: string; expanded: boolean }>;
       }>;
+      'pf-list-selector': ElementProps<{
+        label?: string;
+        'available-label'?: string;
+        'chosen-label'?: string;
+        values?: string[];
+        searchable?: boolean;
+        reorder?: boolean;
+        max?: number;
+        name?: string;
+        disabled?: boolean;
+        required?: boolean;
+        'onpf-change'?: Handler<{ values: string[] }>;
+      }>;
       'pf-search': ElementProps<{
         value?: string;
         label?: string;

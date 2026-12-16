@@ -1,6 +1,6 @@
 /*
  * The editor controls (pf-tabs, pf-grid-picker, pf-joystick) and the small controls (pf-menu,
- * pf-removable-chip, pf-reload-button, pf-search, pf-select) style themselves in shadow DOM; this is only what
+ * pf-removable-chip, pf-reload-button, pf-search, pf-select, pf-list-selector) style themselves in shadow DOM; this is only what
  * they need before their scripts load. Imported in pages/_app.tsx.
  */
 
@@ -51,5 +51,15 @@ pf-select:not([hide-label]):not(:defined) {
 }
 pf-select > option,
 pf-select > optgroup {
+  display: none;
+}
+
+/* pf-list-selector: its <option>s are data too; keep the two lists' height. */
+pf-list-selector:not(:defined) {
+  display: block;
+  min-height: calc(var(--pf-list-selector-height, 14rem) + 3rem);
+}
+pf-list-selector > option,
+pf-list-selector > optgroup {
   display: none;
 }
