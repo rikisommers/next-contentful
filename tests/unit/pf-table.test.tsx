@@ -1,0 +1,250 @@
+import React from 'react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import '../../elements/components/pf-table';
+import type { PfTable } from '../../elements/components/pf-table';
+import { compareValues, filterRows, parseNumber, readTable, sortRows, type TableRow } from '../../elements/components/table-data';
+
+afterEach(() => document.body.replaceChildren());
+
+const TABLE = `
+  <table>
+    <caption>Releases</caption>
+    <thead><tr><th>Name</th><th>Owner</th><th data-type="number">Users</th><th data-type="date">Released</th><th data-sortable="false">Notes</th></tr></thead>
+    <tbody>
+      <tr data-id="a"><td><a href="#a">Atlas</a></td><td>Design</td><td>12,840</td><td data-value="2026-03-14">Mar 14</td><td>x</td></tr>
+      <tr data-id="b"><td>Beacon</td><td>Platform</td><td>3,120</td><td data-value="2026-07-02">Jul 2</td><td>y</td></tr>
+      <tr data-id="c"><td>Cobalt</td><td>Growth</td><td>48,210</td><td data-value="2025-11-20">Nov 20</td><td>z</td></tr>
+      <tr data-id="d"><td>Émile</td><td>Platform</td><td></td><td data-value="2027-01-10">Jan 10</td><td>w</td></tr>
+    </tbody>
+  </table>`;
+
+/** What a shadow cell shows: its text, or the text of what's slotted into it. */
+const shown = (cell: Element | null | undefined): string => {
+  if (!cell) return '';
+  const slot = cell.querySelector('slot');
+  const text = slot ? slot.assignedNodes({ flatten: true }).map((n) => n.textContent).join('') : cell.textContent ?? '';
+  return text.trim();
+};
+
+const mount = async (attrs = '', markup = TABLE) => {
+  document.body.innerHTML = `<pf-table ${attrs}>${markup}</pf-table>`;
+  const el = document.querySelector('pf-table') as PfTable;
+  await el.updateComplete;
+  const root = el.shadowRoot!;
+  const names = () => [...root.querySelectorAll('tbody tr')].map((tr) => shown(tr.querySelector('td:not(.select)')));
+  const header = (label: string) => [...root.querySelectorAll('thead th')].find((th) => th.textContent?.includes(label))!;
+  const sortBy = async (label: string) => {
+    header(label).querySelector('button')!.click();
+    await el.updateComplete;
+  };
+  return { el, root, names, header, sortBy };
+};
+
+describe('table data', () => {
+  it('reads numbers written with separators, signs and units', () => {
+    expect(parseNumber('12,840')).toBe(12840);
+    expect(parseNumber('$1,200.50')).toBe(1200.5);
+    expect(parseNumber('−3')).toBe(-3);
+    expect(parseNumber('45%')).toBe(45);
+    expect(parseNumber('Atlas')).toBeNull();
+    expect(parseNumber('')).toBeNull();
+  });
+
+  it('reads columns, types, ids and values from a native table', () => {
+    document.body.innerHTML = TABLE;
+    const data = readTable(document.querySelector('table')!);
+    expect(data.caption).toBe('Releases');
+    expect(data.columns.map((c) => [c.key, c.type])).toEqual([
+      ['name', 'text'], ['owner', 'text'], ['users', 'number'], ['released', 'date'], ['notes', 'text'],
+    ]);
+    expect(data.columns[4].sortable).toBe(false);
+    expect(data.rows.map((r) => r.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(data.rows[0].users).toBe(12840);
+    expect(data.rows[0].released).toBe(Date.parse('2026-03-14'));
+    expect(data.rows[3].users).toBeNull();
+  });
+
+  it('infers number columns and keeps keys unique', () => {
+    document.body.innerHTML = '<table><tr><th>A</th><th>A</th></tr><tr><td>1</td><td>x</td></tr></table>';
+    const data = readTable(document.querySelector('table')!);
+    expect(data.columns.map((c) => c.key)).toEqual(['a', 'a-2']);
+    expect(data.columns[0].type).toBe('number');
+    expect(data.rows).toHaveLength(1);
+  });
+
+  it('sorts stably by value, empty values last in either direction', () => {
+    const rows: TableRow[] = [
+      { id: '1', n: 3 }, { id: '2', n: null }, { id: '3', n: 1 }, { id: '4', n: 3 },
+    ];
+    expect(sortRows(rows, 'n', 'ascending').map((r) => r.id)).toEqual(['3', '1', '4', '2']);
+    expect(sortRows(rows, 'n', 'descending').map((r) => r.id)).toEqual(['1', '4', '3', '2']);
+    expect(compareValues('item 2', 'item 10')).toBeLessThan(0);
+  });
+
+  it('filters by what each cell shows, ignoring case and accents', () => {
+    const rows: TableRow[] = [{ id: '1', name: 'Émile' }, { id: '2', name: 'Atlas' }];
+    expect(filterRows(rows, [{ key: 'name', label: 'Name' }], 'emi').map((r) => r.id)).toEqual(['1']);
+    expect(filterRows(rows, [{ key: 'name', label: 'Name' }], '  ')).toHaveLength(2);
+  });
+});
+
+describe('pf-table', () => {
+  it('keeps its table in the server HTML', () => {
+    expect(renderToString(<pf-table><table><tbody><tr><td>A</td></tr></tbody></table></pf-table>)).toBe(
+      '<pf-table><table><tbody><tr><td>A</td></tr></tbody></table></pf-table>',
+    );
+  });
+
+  it('draws the table with the caption and the cells as written', async () => {
+    const { el, root, names } = await mount();
+    expect(root.querySelector('caption')!.textContent).toBe('Releases');
+    expect(names()).toEqual(['Atlas', 'Beacon', 'Cobalt', 'Émile']);
+    // Each cell shows a copy of the page's content, slotted from the element's light DOM so the page's styles apply.
+    const slot = root.querySelector('tbody td slot') as HTMLSlotElement;
+    const copy = slot.assignedElements()[0] as HTMLElement;
+    expect(copy.parentElement).toBe(el);
+    expect(copy.querySelector('a')!.getAttribute('href')).toBe('#a');
+    expect(root.querySelector('.scroll')!.getAttribute('aria-label')).toBe('Releases');
+    // Numbers line up at the end.
+    expect(root.querySelector('tbody td:nth-child(3)')!.getAttribute('data-align')).toBe('end');
+    // The page's own table stays put.
+    expect(document.querySelector('pf-table > table tbody a')).not.toBeNull();
+  });
+
+  it('sorts by a heading: ascending, descending, then as written', async () => {
+    const { el, names, header, sortBy } = await mount();
+    const onSort = vi.fn();
+    el.addEventListener('pf-sort', (e) => onSort((e as CustomEvent).detail));
+    await sortBy('Users');
+    expect(names()).toEqual(['Beacon', 'Atlas', 'Cobalt', 'Émile']);
+    expect(header('Users').getAttribute('aria-sort')).toBe('ascending');
+    expect(onSort).toHaveBeenLastCalledWith({ key: 'users', direction: 'ascending' });
+    await sortBy('Users');
+    expect(names()).toEqual(['Cobalt', 'Atlas', 'Beacon', 'Émile']);
+    expect(header('Users').getAttribute('aria-sort')).toBe('descending');
+    await sortBy('Users');
+    expect(names()).toEqual(['Atlas', 'Beacon', 'Cobalt', 'Émile']);
+    expect(header('Users').hasAttribute('aria-sort')).toBe(false);
+    expect(onSort).toHaveBeenLastCalledWith({ key: 'users', direction: null });
+    await sortBy('Released');
+    expect(names()).toEqual(['Cobalt', 'Atlas', 'Beacon', 'Émile']);
+    expect(el.getAttribute('sort-key')).toBe('released');
+    expect(header('Notes').querySelector('button')).toBeNull();
+  });
+
+  it('starts sorted from its attributes', async () => {
+    const { names } = await mount('sort-key="name" sort-direction="descending"');
+    expect(names()).toEqual(['Émile', 'Cobalt', 'Beacon', 'Atlas']);
+  });
+
+  it('filters from its field and says how many rows are left', async () => {
+    const { el, root, names } = await mount('searchable');
+    const input = root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    expect(input.closest('label')!.textContent).toContain('Filter rows');
+    const onFilter = vi.fn();
+    el.addEventListener('pf-filter', (e) => onFilter((e as CustomEvent).detail));
+    input.value = 'platform';
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(names()).toEqual(['Beacon', 'Émile']);
+    expect(root.querySelector('[role="status"]')!.textContent).toBe('2 rows');
+    expect(onFilter).toHaveBeenCalledWith({ filter: 'platform' });
+    el.filter = 'nothing like it';
+    await el.updateComplete;
+    expect(root.querySelector('tbody .empty')!.textContent).toContain('No rows to show');
+  });
+
+  it('selects rows with checkboxes, and all the filtered rows at once', async () => {
+    const { el, root } = await mount('selection="multiple"');
+    const onChange = vi.fn();
+    el.addEventListener('pf-selection-change', (e) => onChange((e as CustomEvent).detail));
+    const boxes = () => [...root.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]')];
+    expect(boxes()[0].getAttribute('aria-label')).toBe('Select Atlas');
+    boxes()[1].click();
+    await el.updateComplete;
+    expect(onChange).toHaveBeenLastCalledWith({ selected: ['b'] });
+    expect(root.querySelector('tr[data-id="b"]')!.getAttribute('aria-selected')).toBe('true');
+    const all = root.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!;
+    expect(all.indeterminate).toBe(true);
+    all.click();
+    await el.updateComplete;
+    expect(el.selected.sort()).toEqual(['a', 'b', 'c', 'd']);
+    all.click();
+    await el.updateComplete;
+    expect(el.selected).toEqual([]);
+  });
+
+  it('selects one row with radios', async () => {
+    const { el, root } = await mount('selection="single"');
+    const radios = [...root.querySelectorAll<HTMLInputElement>('tbody input[type="radio"]')];
+    radios[2].click();
+    await el.updateComplete;
+    radios[0].click();
+    await el.updateComplete;
+    expect(el.selected).toEqual(['a']);
+    expect(root.querySelector('thead input')).toBeNull();
+  });
+
+  it('pages the rows', async () => {
+    const { el, root, names, sortBy } = await mount('page-size="3"');
+    const onPage = vi.fn();
+    el.addEventListener('pf-page', (e) => onPage((e as CustomEvent).detail));
+    expect(names()).toEqual(['Atlas', 'Beacon', 'Cobalt']);
+    expect(root.querySelector('.range')!.textContent).toBe('1–3 of 4');
+    const [prev, next] = root.querySelectorAll<HTMLButtonElement>('.pager button');
+    expect(prev.disabled).toBe(true);
+    next.click();
+    await el.updateComplete;
+    expect(names()).toEqual(['Émile']);
+    expect(onPage).toHaveBeenCalledWith({ page: 2 });
+    expect(root.querySelector('.range')!.textContent).toBe('4–4 of 4');
+    expect(root.querySelector('tbody tr')!.getAttribute('aria-rowindex')).toBe('5');
+    // Sorting goes back to the first page.
+    await sortBy('Name');
+    expect(el.page).toBe(1);
+  });
+
+  it('shows rows set from script, formatted', async () => {
+    const { el, names, root } = await mount();
+    el.columns = [{ key: 'name', label: 'Name' }, { key: 'n', label: 'N' }];
+    el.rows = [{ id: 'x', name: 'Zed', n: 1200 }, { id: 'y', name: 'Amy', n: 5 }];
+    await el.updateComplete;
+    expect(names()).toEqual(['Zed', 'Amy']);
+    expect(shown(root.querySelector('tbody td:nth-child(2)'))).toBe((1200).toLocaleString());
+    expect(el.querySelector('[data-pf-table-cell]')).toBeNull();
+  });
+
+  it('leaves sorting, filtering and paging to the page with manual', async () => {
+    const { el, root, names, sortBy } = await mount('manual page-size="2" total="10"');
+    await sortBy('Name');
+    expect(names()).toEqual(['Atlas', 'Beacon', 'Cobalt', 'Émile']);
+    expect(root.querySelector('.pager span')!.textContent).toBe('Page 1 of 5');
+    expect(el.sortDirection).toBe('ascending');
+  });
+
+  it('reads the table again when the page changes it', async () => {
+    const { el, names } = await mount();
+    const row = document.createElement('tr');
+    row.dataset.id = 'e';
+    row.innerHTML = '<td>Ember</td><td>Design</td><td>9</td><td>2026-05-28</td><td>v</td>';
+    el.querySelector('tbody')!.append(row);
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    expect(names()).toEqual(['Atlas', 'Beacon', 'Cobalt', 'Émile', 'Ember']);
+  });
+});
+
+describe('pf-table cell copies', () => {
+  it('replaces its copies when the page changes a cell, and leaves the page\'s table alone', async () => {
+    const { el } = await mount();
+    const before = el.querySelectorAll('[data-pf-table-cell]').length;
+    expect(before).toBe(20);
+    el.querySelector('tbody td')!.textContent = 'Aurora';
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    expect(el.querySelectorAll('[data-pf-table-cell]').length).toBe(before);
+    expect(el.querySelector('[data-pf-table-cell]')!.textContent).toBe('Aurora');
+    expect(el.querySelector(':scope > table tbody td')!.textContent).toBe('Aurora');
+  });
+});

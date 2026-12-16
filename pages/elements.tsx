@@ -373,6 +373,71 @@ function SelectSection() {
   );
 }
 
+/** pf-table: a native table in the server HTML, sorted, filtered, selected and paged by the element. */
+const RELEASES = [
+  { id: "r1", name: "Atlas", owner: "Design", status: "Live", users: 12840, date: "2026-03-14" },
+  { id: "r2", name: "Beacon", owner: "Platform", status: "Beta", users: 3120, date: "2026-07-02" },
+  { id: "r3", name: "Cobalt", owner: "Growth", status: "Live", users: 48210, date: "2025-11-20" },
+  { id: "r4", name: "Delta", owner: "Platform", status: "Planned", users: 0, date: "2027-01-10" },
+  { id: "r5", name: "Ember", owner: "Design", status: "Live", users: 9055, date: "2026-05-28" },
+  { id: "r6", name: "Fjord", owner: "Data", status: "Beta", users: 1544, date: "2026-09-09" },
+  { id: "r7", name: "Garnet", owner: "Growth", status: "Live", users: 22630, date: "2026-02-01" },
+  { id: "r8", name: "Harbor", owner: "Data", status: "Retired", users: 410, date: "2024-08-15" },
+];
+
+function TableSection() {
+  const [selected, setSelected] = useState<string[]>([]);
+  useEffect(() => {
+    import("../elements/components/pf-table");
+  }, []);
+  return (
+    <section aria-labelledby="table-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
+      <h2 id="table-element" className="text-2xl font-bold">Table</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        A plain <code>table</code> in the server HTML. Sort by any heading, filter, select rows and page through them.
+      </p>
+      <pf-table searchable selection="multiple" page-size={5} striped onpf-selection-change={(e: CustomEvent<{ selected: string[] }>) => setSelected(e.detail.selected)}>
+        <table>
+          <caption>Releases</caption>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Owner</th>
+              <th data-sortable="false">Status</th>
+              <th data-type="number">Users</th>
+              <th data-type="date">Released</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RELEASES.map((r) => (
+              <tr key={r.id} data-id={r.id}>
+                <td><a className="underline" href={`#${r.id}`}>{r.name}</a></td>
+                <td>{r.owner}</td>
+                <td><span className="pf-badge">{r.status}</span></td>
+                <td>{r.users.toLocaleString("en")}</td>
+                <td data-value={r.date}>{new Date(r.date).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </pf-table>
+      <span className="text-sm">Selected: {selected.join(", ") || "none"}</span>
+      <pf-table density="compact" caption="Compact, sorted by users" hide-caption sort-key="users" sort-direction="descending">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Users</th></tr>
+          </thead>
+          <tbody>
+            {RELEASES.slice(0, 4).map((r) => (
+              <tr key={r.id} data-id={r.id}><td>{r.name}</td><td>{r.users}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </pf-table>
+    </section>
+  );
+}
+
 /** Small elements: a menu button, removable chips, a reload button and a search field. */
 function SmallElementsSection() {
   const [chosen, setChosen] = useState("none yet");
@@ -897,6 +962,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <FeedbackSection />
           <SmallElementsSection />
           <SelectSection />
+          <TableSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />

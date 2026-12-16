@@ -1,0 +1,159 @@
+/**
+ * Tabular data for `pf-table` and `pf-chart`: columns and rows read from a native `<table>` the page
+ * writes (so the data is in the server HTML), or set from script; and sorting, filtering and
+ * formatting them. No DOM beyond reading the table.
+ * @module elements/components/table-data
+ */
+
+/** How a column's values compare and display. */
+export type ColumnType = 'text' | 'number' | 'date';
+export type SortDirection = 'ascending' | 'descending';
+
+export interface TableColumn {
+  /** The key of its values in each row. */
+  key: string;
+  /** Its heading. */
+  label: string;
+  /** Inferred from the values when left out: `number` when every value is a number. */
+  type?: ColumnType;
+  /** `false` stops it sorting (default: sortable). */
+  sortable?: boolean;
+  /** Default: `end` for numbers, `start` otherwise. */
+  align?: 'start' | 'center' | 'end';
+}
+
+/** A row: its `id` and a value per column key. */
+export type TableRow = { id: string } & Record<string, unknown>;
+
+export interface TableData {
+  caption: string;
+  columns: TableColumn[];
+  rows: TableRow[];
+  /** The page's cells, per row id and column key, for showing their content as written. */
+  cells: Map<string, Map<string, HTMLTableCellElement>>;
+}
+
+const slug = (text: string): string => text.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+
+/** A number written in a cell, ignoring currency signs, units, thousands separators and spaces. */
+export function parseNumber(text: string): number | null {
+  const cleaned = text.replace(/[\s,  ]/g, '').replace(/[−–]/g, '-');
+  const match = /^[^\d.-]*(-?\d*\.?\d+(?:e[+-]?\d+)?)[^\d]*$/i.exec(cleaned);
+  if (!match) return null;
+  const value = Number(match[1]);
+  return Number.isFinite(value) ? value : null;
+}
+
+const parseDate = (text: string): number | null => {
+  const time = Date.parse(text);
+  return Number.isNaN(time) ? null : time;
+};
+
+/** The value a cell holds: its `data-value` if set, else its text; numbers and dates parsed by type. */
+export function cellValue(text: string, type: ColumnType | undefined): unknown {
+  if (type === 'number') return parseNumber(text);
+  if (type === 'date') return parseDate(text);
+  return text;
+}
+
+/** A row's cells (`th` and `td`), in order. */
+const cellsOf = (row: Element): HTMLTableCellElement[] => [...row.querySelectorAll<HTMLTableCellElement>(':scope > th, :scope > td')];
+
+/** Columns and rows from a native table: `<th>`s in the `<thead>` (or the first row), rows from the `<tbody>`s. */
+export function readTable(table: HTMLTableElement): TableData {
+  const caption = table.querySelector(':scope > caption')?.textContent?.trim() ?? '';
+  const allRows = [...table.querySelectorAll(':scope > thead > tr, :scope > tbody > tr, :scope > tr, :scope > tfoot > tr')];
+  const headRow = table.querySelector(':scope > thead > tr') ?? allRows[0];
+  const bodyRows = [...table.querySelectorAll(':scope > tbody > tr, :scope > tr')].filter((row) => row !== headRow);
+  const used = new Set<string>();
+  const columns: TableColumn[] = (headRow ? cellsOf(headRow) : []).map((th, index) => {
+    const label = th.textContent?.trim() ?? '';
+    let key = th.dataset.key || slug(label) || `column-${index + 1}`;
+    while (used.has(key)) key = `${key}-${index + 1}`;
+    used.add(key);
+    const column: TableColumn = { key, label };
+    const type = th.dataset.type;
+    if (type === 'text' || type === 'number' || type === 'date') column.type = type;
+    if (th.dataset.sortable === 'false') column.sortable = false;
+    const align = th.dataset.align;
+    if (align === 'start' || align === 'center' || align === 'end') column.align = align;
+    return column;
+  });
+  const bodyCells = bodyRows.map(cellsOf);
+  // Infer number columns: every non-empty cell reads as a number.
+  for (const [index, column] of columns.entries()) {
+    if (column.type) continue;
+    const texts = bodyCells.map((cells) => rawText(cells[index])).filter((t) => t !== '');
+    column.type = texts.length && texts.every((t) => parseNumber(t) !== null) ? 'number' : 'text';
+  }
+  const cells = new Map<string, Map<string, HTMLTableCellElement>>();
+  const rows = bodyRows.map((tr, index) => {
+    const id = (tr as HTMLElement).dataset.id || String(index);
+    const row: TableRow = { id };
+    const byKey = new Map<string, HTMLTableCellElement>();
+    columns.forEach((column, i) => {
+      const cell = bodyCells[index][i];
+      if (!cell) return;
+      byKey.set(column.key, cell);
+      row[column.key] = cellValue(rawText(cell), column.type);
+    });
+    cells.set(id, byKey);
+    return row;
+  });
+  return { caption, columns, rows, cells };
+}
+
+const rawText = (cell: HTMLTableCellElement | undefined): string =>
+  cell ? (cell.dataset.value ?? cell.textContent ?? '').trim() : '';
+
+const collator = typeof Intl !== 'undefined' ? new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }) : null;
+
+/** Compares two values: numbers and dates by size, text by the reader's language; empty values last. */
+export function compareValues(a: unknown, b: unknown): number {
+  const emptyA = a === null || a === undefined || a === '';
+  const emptyB = b === null || b === undefined || b === '';
+  if (emptyA || emptyB) return emptyA === emptyB ? 0 : emptyA ? 1 : -1;
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
+  return collator ? collator.compare(String(a), String(b)) : String(a).localeCompare(String(b));
+}
+
+/** The rows sorted by one column (a stable sort; empty values stay last either way). */
+export function sortRows(rows: readonly TableRow[], key: string, direction: SortDirection): TableRow[] {
+  const sign = direction === 'descending' ? -1 : 1;
+  return rows
+    .map((row, index) => ({ row, index }))
+    .sort((x, y) => {
+      const a = x.row[key];
+      const b = y.row[key];
+      const empty = (v: unknown) => v === null || v === undefined || v === '';
+      if (empty(a) || empty(b)) return compareValues(a, b) || x.index - y.index;
+      return sign * compareValues(a, b) || x.index - y.index;
+    })
+    .map(({ row }) => row);
+}
+
+const fold = (text: string): string => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+/** The rows with any cell containing `query` as shown (case- and accent-insensitive). */
+export function filterRows(rows: readonly TableRow[], columns: readonly TableColumn[], query: string): TableRow[] {
+  const q = fold(query.trim());
+  if (!q) return [...rows];
+  return rows.filter((row) => columns.some((column) => fold(formatValue(row[column.key], column.type)).includes(q)));
+}
+
+/** A value as text, numbers and dates in the reader's locale. */
+export function formatValue(value: unknown, type?: ColumnType): string {
+  if (value === null || value === undefined) return '';
+  if (type === 'date' && (typeof value === 'number' || value instanceof Date)) return new Date(value).toLocaleDateString();
+  if (typeof value === 'number') return value.toLocaleString();
+  if (value instanceof Date) return value.toLocaleDateString();
+  return String(value);
+}
+
+/** The column's type, inferring `number` when every value is a number. */
+export function columnType(column: TableColumn, rows: readonly TableRow[]): ColumnType {
+  if (column.type) return column.type;
+  const values = rows.map((row) => row[column.key]).filter((v) => v !== null && v !== undefined && v !== '');
+  return values.length && values.every((v) => typeof v === 'number') ? 'number' : 'text';
+}

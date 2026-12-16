@@ -144,6 +144,30 @@ declare module 'react' {
         'remove-label'?: string;
         'onpf-change'?: Handler<{ value: string; values: string[] }>;
       }>;
+      'pf-table': ElementProps<{
+        caption?: string;
+        'hide-caption'?: boolean;
+        selection?: 'none' | 'single' | 'multiple';
+        selected?: string[];
+        columns?: import('../elements/components/table-data').TableColumn[];
+        rows?: import('../elements/components/table-data').TableRow[];
+        'sort-key'?: string;
+        'sort-direction'?: 'ascending' | 'descending';
+        filter?: string;
+        searchable?: boolean;
+        'search-label'?: string;
+        'page-size'?: number;
+        page?: number;
+        total?: number;
+        manual?: boolean;
+        density?: 'comfortable' | 'compact';
+        striped?: boolean;
+        'empty-label'?: string;
+        'onpf-sort'?: Handler<{ key: string; direction: 'ascending' | 'descending' | null }>;
+        'onpf-filter'?: Handler<{ filter: string }>;
+        'onpf-page'?: Handler<{ page: number }>;
+        'onpf-selection-change'?: Handler<{ selected: string[] }>;
+      }>;
       'pf-search': ElementProps<{
         value?: string;
         label?: string;
