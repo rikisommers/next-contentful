@@ -361,7 +361,7 @@ A range input, self-contained: a native `input[type=range]` in shadow DOM with i
 
 ### `pf-tabs` and `pf-tab-panel`
 
-Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<pf-tab-panel>` children and shows the selected one. Arrow keys, Home and End move between tabs and select them (automatic activation, one Tab stop, disabled tabs skipped); selecting plays the secondary button sound and the new panel slides in (the motion tokens, not under reduced motion).
+Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<pf-tab-panel>` children and shows the selected one. Or the tabs come as data (`tabs`), and a tab needs no panel. Arrow keys, Home and End move between tabs and select them (automatic activation, one Tab stop, wrapping, disabled tabs skipped); Enter and Space select too; selecting plays the secondary button sound and the new panel slides in (the motion tokens, not under reduced motion).
 
 ```html
 <pf-tabs label="Breakpoint" value="sm">
@@ -372,12 +372,13 @@ Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<
 
 | | |
 |---|---|
-| `pf-tabs` attributes | `label` (the tab list's name), `value` (the selected panel's `value`; reflected), `layout` (`horizontal`, `vertical`), `size` (`sm`, `md`, `lg`), `fill` (tabs share the width) |
-| `pf-tab-panel` attributes | `value` (defaults to its position), `label` (the tab's text), `disabled`, `active` (set by the tabs; put it on the initial panel so the right one shows before the script loads), `activated` (shown at least once: defer heavy content until then) |
-| Slots | `pf-tabs`: default (`<pf-tab-panel>`s), `nav-content` (after the tabs, in the tab row). `pf-tab-panel`: default |
-| Events | `pf-change` on `pf-tabs` when the user selects a tab, `detail.value`; bubbles. Setting `value` doesn't fire it |
-| Parts | `nav`, `tablist`, `tab`, `panel` |
-| Reads | `--audio-enabled`, `--audio-volume`, `--audio-secondary-button`; `--surface2`, `--surface3`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--pf-tabs-gap`, `--pf-tabs-panel-padding` |
+| `pf-tabs` attributes | `label` (the tab list's name), `value` (the selected tab's `value`; reflected; set it to select a tab, read it for the selected one), `layout` (`horizontal`, `vertical`), `size` (`sm`, `md`, `lg`), `variant` (`segmented`, the default, joined buttons; `line`, plain tabs over a rule with an indicator that slides to the selected one and follows resizes), `fill` (tabs share the width), `hide-nav` (no tab list: the page drives `value` with its own controls) |
+| `pf-tabs` properties | `tabs`: `{ value, label, disabled? }[]`, the tab list as data instead of from the panels. Panels with those values show with their tabs; a tab with no panel shows none and controls nothing (tabs that filter one list). A `tabs` set after the panels connect starts on its own first tab |
+| `pf-tab-panel` attributes | `value` (defaults to its position), `label` (the tab's text), `disabled`, `active` (set by the tabs; put it on the initial panel so the right one shows before the script loads), `activated` (shown at least once: defer heavy content until then; set before `pf-change` fires; the panel that starts selected has it from the start) |
+| Slots | `pf-tabs`: default (`<pf-tab-panel>`s), `nav-content` (after the tabs, in the tab row), `tab-<value>` (inside that tab, after its label: a count, a badge, an icon; not controls). `pf-tab-panel`: default |
+| Events | `pf-change` on `pf-tabs` when the user selects a tab, `detail.value`; bubbles. Setting `value` doesn't fire it. `pf-activate` on a `pf-tab-panel` the first time a selection (by the user or by `value`) shows it, `detail.value`; bubbles; before `pf-change`; not for the panel that starts selected |
+| Parts | `nav`, `tablist`, `tab`, `indicator` (`line`), `panel` |
+| Reads | `--audio-enabled`, `--audio-volume`, `--audio-secondary-button`; `--surface2`, `--surface3`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--pf-tabs-gap`, `--pf-tabs-panel-padding`, `--pf-tabs-indicator-duration` (the indicator's slide, default 150ms; none under reduced motion) |
 | Before the script | `pf-controls.css` hides every panel but the one marked `active` |
 
 ### `pf-grid-picker`
