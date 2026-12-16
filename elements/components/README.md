@@ -763,6 +763,36 @@ A list selector (dual list box): two lists side by side, and buttons that move t
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--pf-field-bg`, `--pf-list-selector-height` (default `14rem`) |
 | Helpers | `options.ts`: `readOptions()`, shared with `pf-select` |
 
+### `pf-time-range-picker`
+
+A time range picker: a button showing the range, and a panel (a native popover beside it) with relative presets and a custom range. The page writes the presets as `<option>`s, so they are in the server HTML; without any, the common ones are offered (`15m`, `1h`, `24h`, `7d`, `30d`, `today`, `yesterday`). The custom range uses the browser's own date and time fields. Before the script loads the options are hidden and the button's height kept (`pf-controls.css`).
+
+```html
+<form>
+  <pf-time-range-picker label="Traffic for" name="period" max="2026-12-31T23:59">
+    <option value="1h">Last hour</option>
+    <option value="24h" selected>Last 24 hours</option>
+    <option value="7d">Last 7 days</option>
+    <option value="today">Today</option>
+  </pf-time-range-picker>
+</form>
+```
+
+| | |
+|---|---|
+| Content | `<option>`s: `value` a duration (`<n>m`, `h`, `d` or `w`) or `today`, `yesterday`; the text is the label (default "Last 7 days"); `selected` marks the initial one. Not rendered |
+| Attributes | `label` (visible; names the button), `hide-label`, `value` (a preset, or an absolute range as an ISO 8601 interval of local times: `2026-12-01T09:00/2026-12-02T17:00`), `min`, `max` (the earliest start and latest end of a custom range, `datetime-local` values), `no-custom` (presets only), `name`, `disabled` |
+| Properties | `range` (`{ start, end }` as `Date`s, resolved now: a preset ends at this moment), `presets` |
+| Methods | `show()`, `hide()` |
+| Keyboard | The button opens the panel, focusing the chosen preset (or From for a custom range); Up/Down, Home/End move through the presets; Enter or Space chooses one; Enter in the custom fields or Apply applies them; Esc (or a click outside) closes. Focus returns to the button |
+| Custom range | Checked on Apply: both ends, the end after the start, within `min` and `max`. The error shows under the fields and the wrong field gets `aria-invalid` and focus |
+| Events | `pf-change` (`{ value, start, end, label }`; `start` and `end` ISO strings resolved now), bubbles |
+| Form | Form-associated: submits `name` with the value (the preset, or the interval); resets to the `value` attribute or the `selected` option |
+| Accessibility | The button is named by the label and the range ("Traffic for Last 24 hours"), with `aria-haspopup="dialog"` and `aria-expanded`; the panel is a dialog; presets are buttons with `aria-pressed`; the panel ends with the resolved range in words |
+| Parts | `label`, `trigger`, `panel`, `presets`, `preset`, `custom`, `input`, `apply`, `summary` |
+| Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--surface1`, `--pf-field-bg`, `--pf-time-range-error` |
+| Helpers | `time-range.ts`: `resolveRange()`, `presetLabel()`, `intervalValue()`, `formatRange()`, `rangeError()` |
+
 ### `pf-tree`
 
 A tree: nodes that open and close, with one chosen node, cascading checkboxes or links. The page writes nested `<ul>`s, so the tree is in the server HTML (and shows as nested lists, closed nodes hidden, before the script loads: `pf-tree.css`); the element reads them (and watches for changes) and renders its own `role="tree"` in shadow DOM. Or set `items` from script.

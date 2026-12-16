@@ -651,6 +651,38 @@ function StepperSection() {
   );
 }
 
+/** pf-time-range-picker: relative presets from the page's options, or a custom range. */
+function TimeRangeSection() {
+  const [picked, setPicked] = useState("Last 24 hours");
+  useEffect(() => {
+    import("../elements/components/pf-time-range-picker");
+  }, []);
+  return (
+    <section aria-labelledby="time-range-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="time-range-element" className="text-2xl font-bold">Time range picker</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Presets are <code>option</code>s in the server HTML (<code>15m</code>, <code>24h</code>, <code>7d</code>, <code>today</code>); a
+        custom range uses the browser&apos;s own date and time fields.
+      </p>
+      <div className="flex flex-wrap gap-6 items-start">
+        <form className="flex flex-col gap-2" onSubmit={(e) => e.preventDefault()}>
+          <pf-time-range-picker label="Traffic for" name="period"
+            onpf-change={(e: CustomEvent<{ label: string }>) => setPicked(e.detail.label)}>
+            <option value="1h">Last hour</option>
+            <option value="24h" selected>Last 24 hours</option>
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+          </pf-time-range-picker>
+          <span className="text-sm" aria-live="polite">Showing: {picked}</span>
+        </form>
+        <pf-time-range-picker label="Quick range" no-custom></pf-time-range-picker>
+      </div>
+    </section>
+  );
+}
+
 /** Small elements: a menu button, removable chips, a reload button and a search field. */
 function SmallElementsSection() {
   const [chosen, setChosen] = useState("none yet");
@@ -1180,6 +1212,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <TreeSection />
           <ListSelectorSection />
           <StepperSection />
+          <TimeRangeSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />

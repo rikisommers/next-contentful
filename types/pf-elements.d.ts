@@ -206,6 +206,17 @@ declare module 'react' {
         required?: boolean;
         'onpf-change'?: Handler<{ values: string[] }>;
       }>;
+      'pf-time-range-picker': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        value?: string;
+        min?: string;
+        max?: string;
+        'no-custom'?: boolean;
+        name?: string;
+        disabled?: boolean;
+        'onpf-change'?: Handler<{ value: string; start: string; end: string; label: string }>;
+      }>;
       'pf-stepper': ElementProps<{
         label?: string;
         value?: string;
