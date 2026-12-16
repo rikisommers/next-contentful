@@ -22,6 +22,7 @@ export const EDITOR_CHROME_VARS: Record<string, string> = {
   '--text-color': '#e4e4e7',
   '--subtext-color': '#a1a1aa',
   '--text-color-inv': '#18181b',
+  '--text-on-accent': '#18181b',
   '--text-accent': '#93c5fd',
   '--accent-pri': '#60a5fa',
   '--accent-sec': '#a78bfa',

@@ -44,5 +44,5 @@
 .pf-chip--selected {
   background: var(--accent-pri, #111);
   border-color: transparent;
-  color: var(--text-color-inv, #fff);
+  color: var(--text-on-accent, var(--text-color-inv, #fff));
 }

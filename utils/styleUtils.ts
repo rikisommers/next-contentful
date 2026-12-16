@@ -2,6 +2,7 @@
 
 import { resolveTheme } from './themes/config/default-theme';
 import { motionCssVars } from '../lib/tokens/motion';
+import { mixHex, readableOn } from './color-contrast';
 import { heroBackgroundThemes, heroCssGradientThemes, heroTextImageThemes, heroTextPositionThemes, textAlignThemes, textAnimationThemes } from './theme';
 
 /** Anything with `style.setProperty`: an element, or a collector for server rendering. */
@@ -56,6 +57,14 @@ export const setStyleProperties = (rawTheme?: ThemeInput, root: StyleTarget = do
     set("--text-color-inv", theme.data.textColorInv || "#000000");
     set("--nav-bg", theme.data.navBg || "#ffffff");
     set("--accent-pri", theme.data.accentPri || "#000000");
+    // Derived text colours, so text stays readable whatever the theme's colours:
+    // on the primary accent (primary buttons, selected chips, pressed controls)…
+    set("--text-on-accent", readableOn([theme.data.accentPri || "#000000"], [theme.data.textColorInv, theme.data.textColor]));
+    // …and the hero title over a CSS gradient (large text: 3:1). The title sits in the middle or
+    // lower half (every layout preset), so it's checked against the gradient's midpoint and end.
+    set("--hero-text-color", theme.data.heroBackground === "cssgradient"
+      ? readableOn([mixHex(theme.data.gradStart, theme.data.gradStop), theme.data.gradStop], [theme.data.textColorInv, theme.data.textColor], 3)
+      : "var(--text-color-inv)");
     set("--accent-sec", theme.data.accentSec || "#000000");
     set("--accent-image-bg", theme.data.accentImageBg || "#000000");
     

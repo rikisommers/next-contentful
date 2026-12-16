@@ -135,7 +135,7 @@ export class PfTabs extends PfComponent {
     .tab[aria-selected='true'] {
       border-color: var(--accent-pri, currentColor);
       background: var(--accent-pri, currentColor);
-      color: var(--text-color-inv, var(--text-color, Canvas));
+      color: var(--text-on-accent, var(--text-color-inv, var(--text-color, Canvas)));
     }
     .tab:disabled { opacity: 0.5; cursor: not-allowed; }
     .tab:focus-visible {

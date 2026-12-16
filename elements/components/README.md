@@ -32,7 +32,8 @@ Load the CSS with the page (the site imports it in `pages/_app.tsx`). Load the e
 
 | Variable | Used for |
 |---|---|
-| `--text-color`, `--text-color-inv`, `--text-accent` | Text, text on accent, highlights |
+| `--text-color`, `--text-color-inv`, `--text-accent` | Text, inverted text, highlights |
+| `--text-on-accent` | Text on `--accent-pri` (the app derives a readable one; falls back to `--text-color-inv`) |
 | `--accent-pri`, `--accent-sec` | Accent fills, focus rings |
 | `--surface1`, `--surface2`, `--surface3` | Panels, tracks, borders |
 | `--body-background-color` | The wipe's hover colour |
@@ -519,7 +520,7 @@ A tooltip, self-contained: a short description of the element in its `trigger` s
 | Accessibility | The content stays in the page, so the element points the trigger's `aria-describedby` at it (giving it an id if it has none), or sets `aria-description` for bare text, and takes both off again. A tooltip describes; it never names: an icon-only trigger keeps its own `aria-label` |
 | Events | `pf-toggle` when it opens or closes, `detail.open` |
 | Parts | `trigger`, `tooltip` |
-| Reads | `--pf-tooltip-max-width` (default 200px), `--pf-tooltip-bg`, `--pf-tooltip-fg` (default: `--text-color` and `--text-color-inv`); `--duration-fast`, `--ease-out-cubic` |
+| Reads | `--pf-tooltip-max-width` (default 200px), `--pf-tooltip-bg`, `--pf-tooltip-fg` (default: `--text-color` and `--body-background-color`, the page colour on the text colour); `--duration-fast`, `--ease-out-cubic` |
 | Before the script | `pf-overlays.css` shows the trigger and hides the content |
 
 ### `pf-relative-time`

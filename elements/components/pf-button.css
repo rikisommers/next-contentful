@@ -47,7 +47,7 @@ pf-button:not(:defined)[effect='wipe'] {
 }
 pf-button:not(:defined)[effect='wipe'][variant='primary'] {
   background-color: var(--accent-pri);
-  color: var(--text-color-inv, var(--text-color));
+  color: var(--text-on-accent, var(--text-color-inv, var(--text-color)));
 }
 pf-button:not(:defined)[effect='wipe'][variant='secondary'] {
   border: 1px solid var(--accent-sec);

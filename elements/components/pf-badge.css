@@ -11,7 +11,7 @@
  */
 .pf-badge {
   --_bg: var(--accent-pri, #111);
-  --_fg: var(--text-color-inv, #fff);
+  --_fg: var(--text-on-accent, var(--text-color-inv, #fff));
   align-items: center;
   background: var(--pf-badge-bg, var(--_bg));
   border: 1px solid transparent;

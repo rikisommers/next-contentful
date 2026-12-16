@@ -14,7 +14,7 @@
   aspect-ratio: 1;
   background: var(--pf-avatar-bg, var(--accent-pri, #111));
   border-radius: 50%;
-  color: var(--pf-avatar-fg, var(--text-color-inv, #fff));
+  color: var(--pf-avatar-fg, var(--text-on-accent, var(--text-color-inv, #fff)));
   display: inline-flex;
   flex: none;
   font-size: calc(var(--_size) * 0.4);
