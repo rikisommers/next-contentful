@@ -8,16 +8,31 @@
     <script type="module" src="../pf-sidebar-menu.ts"></script>
   </head>
   <body>
-    <div style="height:400px;position:relative">
+    <div style="height:400px;position:relative;--pf-sidebar-height:400px">
       <pf-sidebar id="nav" open label="Docs" heading="Docs" collapsible="icon" resizable>
         <pf-sidebar-menu label="Guides">
           <pf-sidebar-item href="#start" label="Start" active></pf-sidebar-item>
           <pf-sidebar-submenu label="Tokens" open>
-            <pf-sidebar-item href="#colour" label="Colour"></pf-sidebar-item>
+            <pf-sidebar-item href="#colour" label="Colour"><button slot="actions" type="button" aria-label="Colour options">⋯</button></pf-sidebar-item>
           </pf-sidebar-submenu>
         </pf-sidebar-menu>
         <div slot="page-content"><pf-sidebar-trigger target="nav" label="Docs"></pf-sidebar-trigger><p>The page.</p></div>
       </pf-sidebar>
+    </div>
+    <div style="position:relative;margin-top:2rem;--pf-sidebar-height:400px">
+      <pf-sidebar id="outer" label="Main" heading="Main" collapsible="icon">
+        <pf-sidebar-menu label="Main">
+          <pf-sidebar-item href="#home" label="Home"></pf-sidebar-item>
+          <pf-sidebar-submenu label="Reports"><pf-sidebar-item href="#daily" label="Daily"></pf-sidebar-item></pf-sidebar-submenu>
+        </pf-sidebar-menu>
+        <div slot="page-content">
+          <pf-sidebar id="details" side="right" mode="over" backdrop collapsible="offcanvas" label="Details" heading="Details">
+            <p>Details <button type="button">Inside details</button></p>
+            <div slot="page-content"><button type="button" data-sidebar="details">Open details</button></div>
+          </pf-sidebar>
+        </div>
+      </pf-sidebar>
+      <pf-sidebar id="auto" size="auto" open label="Auto" collapsible="none"><p style="margin:0;white-space:nowrap">A fairly long line that sets the width</p></pf-sidebar>
     </div>
   </body>
 </html>

@@ -294,7 +294,7 @@ declare module 'react' {
         mode?: 'push' | 'over';
         collapsible?: 'icon' | 'offcanvas' | 'none';
         backdrop?: boolean;
-        size?: 'menu' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+        size?: 'menu' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
         label?: string;
         heading?: string;
         'hide-trigger'?: boolean;

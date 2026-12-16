@@ -144,12 +144,13 @@ export class PfSidebarMenu extends PfComponent {
  * button (listen for `click`). `active` marks the current page (`aria-current="page"`).
  * @slot - The label, if not given as `label`.
  * @slot icon - A decorative icon, shown on the icon rail. Without one the rail shows the label's first letter.
+ * @slot actions - Controls after the row (a menu button, say), beside the link or button, not in it. Hidden on the rail.
  * @prop href - Makes it a link.
  * @prop target - The link's target.
  * @prop label - Its text.
  * @prop badge - A count or short note; a dot on the icon rail.
  * @prop active - The current page.
- * @csspart item, icon, label, badge
+ * @csspart item, icon, label, badge, actions
  */
 export class PfSidebarItem extends PfComponent {
   static override properties = {
@@ -159,7 +160,9 @@ export class PfSidebarItem extends PfComponent {
     badge: { type: String },
     active: { type: Boolean, reflect: true },
     _icon: { state: true },
+    _actions: { state: true },
   };
+  declare _actions: boolean;
   declare href: string | undefined;
   declare target: string | undefined;
   declare label: string | undefined;
@@ -167,18 +170,28 @@ export class PfSidebarItem extends PfComponent {
   declare active: boolean;
   declare _icon: boolean;
 
-  static override styles = [css`:host { display: block; }`, row];
+  static override styles = [
+    css`
+      :host { display: flex; align-items: center; gap: 0.25rem; }
+      .item { flex: 1; min-width: 0; }
+      .actions { display: flex; flex: none; align-items: center; gap: 0.25rem; }
+      [hidden], :host([rail]) .actions { display: none; }
+    `,
+    row,
+  ];
 
   constructor() {
     super();
     this.active = false;
     this._icon = false;
+    this._actions = false;
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
     if (!this.hasAttribute('role')) this.setAttribute('role', 'listitem');
     this._icon = hasIcon(this);
+    this._actions = !!this.querySelector(':scope > [slot="actions"]');
   }
 
   protected override render() {
@@ -188,11 +201,16 @@ export class PfSidebarItem extends PfComponent {
       ${this.badge ? html`<span class="badge" part="badge">${this.badge}</span>` : nothing}
     `;
     const letter = this._icon ? nothing : initial(this.label ?? this.textContent ?? '');
-    return this.href
+    const item = this.href
       ? html`<a class="item" part="item" href=${this.href} target=${this.target ?? nothing}
           aria-current=${this.active ? 'page' : nothing} ?data-active=${this.active} data-initial=${letter}>${content}</a>`
       : html`<button class="item" part="item" type="button" ?data-active=${this.active} data-initial=${letter}>${content}</button>`;
+    return html`${item}<span class="actions" part="actions" ?hidden=${!this._actions}><slot name="actions" @slotchange=${this.#onActions}></slot></span>`;
   }
+
+  #onActions = (event: Event): void => {
+    this._actions = (event.target as HTMLSlotElement).assignedElements().length > 0;
+  };
 
   override focus(options?: FocusOptions): void {
     this.renderRoot.querySelector<HTMLElement>('.item')?.focus(options);
@@ -210,7 +228,8 @@ export class PfSidebarItem extends PfComponent {
  * @prop badge - A count or short note.
  * @prop open - Expanded. Reflected.
  * @prop active - Something inside is the current page; shown on the row while it is closed.
- * @event pf-toggle - Opened or closed; `detail.open`. Doesn't bubble.
+ * @event pf-toggle - Opened or closed; `detail.open`. Doesn't bubble. On the icon rail a mouse opens its
+ * flyout by hovering, and moving away closes it.
  * @csspart summary, icon, label, badge, list
  */
 export class PfSidebarSubmenu extends PfComponent {
@@ -284,12 +303,14 @@ export class PfSidebarSubmenu extends PfComponent {
     super.connectedCallback();
     if (!this.hasAttribute('role')) this.setAttribute('role', 'listitem');
     this._icon = hasIcon(this);
+    this.addEventListener('pointerenter', this.#onEnter);
+    this.addEventListener('pointerleave', this.#onLeave);
   }
 
   protected override render() {
     return html`
       <details ?open=${this.open} @toggle=${this.#onToggle}>
-        <summary class="item" part="summary" ?data-active=${this.active} data-initial=${this._icon ? nothing : initial(this.label)}>
+        <summary class="item" part="summary" @click=${this.#onSummaryClick} ?data-active=${this.active} data-initial=${this._icon ? nothing : initial(this.label)}>
           ${iconSlot(this)}
           <span class="label" part="label">${this.label}</span>
           ${this.badge ? html`<span class="badge" part="badge">${this.badge}</span>` : nothing}
@@ -306,7 +327,46 @@ export class PfSidebarSubmenu extends PfComponent {
     this.open = (event.target as HTMLDetailsElement).open;
   };
 
+  /** On the icon rail a mouse opens the flyout by hovering, and leaving it (after a moment, to cross the gap) closes it. */
+  #leave: ReturnType<typeof setTimeout> | undefined;
+
+  #onEnter = (event: PointerEvent): void => {
+    if (event.pointerType !== 'mouse' || !this.hasAttribute('rail')) return;
+    clearTimeout(this.#leave);
+    if (!this.open) this.#hovered = true;
+    this.open = true;
+  };
+
+  /** Keyboard focus inside holds the flyout open (a click's focus doesn't). */
+  #keyboardFocus(): boolean {
+    return !!(this.renderRoot.querySelector(':focus-visible') ?? this.querySelector(':focus-visible, :has(:focus-visible)'));
+  }
+
+  /** Opened by hovering: a click on the row then keeps it open (the mouse closes it by leaving). */
+  #hovered = false;
+
+  #onSummaryClick = (event: MouseEvent): void => {
+    if (this.#hovered && this.open && this.hasAttribute('rail')) event.preventDefault();
+  };
+
+  #onLeave = (event: PointerEvent): void => {
+    if (event.pointerType !== 'mouse' || !this.hasAttribute('rail') || !this.open) return;
+    clearTimeout(this.#leave);
+    this.#leave = setTimeout(() => {
+      if (this.hasAttribute('rail') && !this.matches(':hover') && !this.#keyboardFocus()) {
+        this.open = false;
+        this.#hovered = false;
+      }
+    }, 300);
+  };
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    clearTimeout(this.#leave);
+  }
+
   protected override updated(changed: PropertyValues<this>): void {
+    if (!this.open) this.#hovered = false;
     if (changed.has('open') && changed.get('open') !== undefined) {
       this.dispatchEvent(new CustomEvent('pf-toggle', { detail: { open: this.open } }));
     }
