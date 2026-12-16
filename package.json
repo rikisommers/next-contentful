@@ -17,7 +17,9 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "analyze": "next experimental-analyze",
-    "setup": "node ./contentful/setup.js"
+    "setup": "node ./contentful/setup.js",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build -o storybook-static --quiet"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -47,6 +49,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
     "@playwright/test": "^1.58.2",
+    "@storybook/web-components-vite": "11.0.6",
     "@tailwindcss/postcss": "^4.1.4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
@@ -65,8 +68,10 @@
     "postcss": "^8.5.3",
     "prettier": "^3.8.1",
     "sass": "^1.60.0",
+    "storybook": "11.0.6",
     "tailwindcss": "^4.1.4",
     "typescript": "~5.9.3",
+    "vite": "8.3.6",
     "vitest": "^4"
   },
   "packageManager": "yarn@4.9.1+sha512.f95ce356460e05be48d66401c1ae64ef84d163dd689964962c6888a9810865e39097a5e9de748876c2e0bf89b232d583c33982773e9903ae7a76257270986538",

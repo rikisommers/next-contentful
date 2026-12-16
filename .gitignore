@@ -48,3 +48,6 @@ content/case-studies/*/media/
 # Playwright
 /test-results/
 /playwright-report/
+
+# Storybook build
+storybook-static
