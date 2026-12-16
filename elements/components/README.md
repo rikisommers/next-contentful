@@ -237,29 +237,21 @@ handle.dismiss(); // a toast for a condition the caller ends itself
 
 ### `pf-ticker`
 
-Text scrolling sideways in a loop. The scrolling is CSS: it runs before any JavaScript, pauses on hover and focus, and stays still for reduced motion. The element adds the pause button (moving content that runs longer than five seconds needs one, WCAG 2.2.2) and pauses while the ticker is off screen.
+Text scrolling sideways in a loop, self-contained. The text is the tag's content, so it is in the page's HTML (crawlers, no JavaScript) and assistive technology reads it once; the element draws the scrolling copies (hidden from assistive technology) and the pause button in shadow DOM. Moving content that runs longer than five seconds needs a way to pause it (WCAG 2.2.2).
 
 ```html
-<pf-ticker>
-  <div class="pf-ticker" style="--pf-ticker-duration: 20s">
-    <span class="pf-ticker__label">Let's make something great</span>
-    <span class="pf-ticker__track" aria-hidden="true">
-      <span class="pf-ticker__group"><span class="pf-ticker__item">Let's make something great</span>…</span>
-      <span class="pf-ticker__group"><span class="pf-ticker__item">Let's make something great</span>…</span>
-    </span>
-    <button type="button" class="pf-ticker__toggle" aria-pressed="false" aria-label="Pause scrolling text">
-      <svg class="pf-ticker__pause" aria-hidden="true">…</svg><svg class="pf-ticker__play" aria-hidden="true">…</svg>
-    </button>
-  </div>
-</pf-ticker>
+<pf-ticker speed="20" repetitions="4">Let's make something great</pf-ticker>
 ```
 
 | | |
 |---|---|
-| Markup | `.pf-ticker` holding a visually hidden `.pf-ticker__label` (the text, read once), an `aria-hidden` `.pf-ticker__track` of two identical `.pf-ticker__group`s of `.pf-ticker__item`s (enough copies to fill the band), and a `button.pf-ticker__toggle` with `aria-pressed`. The button stays hidden until the element loads, since only it can pause. |
-| Attributes | `paused` (reflected). The element sets `offscreen` while the ticker is out of view. |
-| Events | `pf-toggle` (does not bubble): `detail` is `{ paused }` |
-| Reads | `--pf-ticker-duration` (one loop, default 20s), `--pf-ticker-separator` (between copies, default `"*"`); the button uses `--surface1`, `--surface3`, `--text-color`, `--accent-pri` |
+| Attributes | `speed` (seconds per loop, default 20), `repetitions` (copies in each half of the loop, enough to fill the widest band; default 4), `paused` (reflected; set by the button) |
+| Slots | default: the text |
+| Events | `pf-toggle` when the button pauses or resumes it, `detail.paused` |
+| Pauses | On hover, on focus, with the button, and while off screen; still (and no button) for reduced motion |
+| Parts | `track`, `item`, `toggle` |
+| Reads | `--pf-ticker-separator` (between copies, default `"*"`); `--surface1`, `--surface3`, `--text-color`, `--accent-pri` |
+| Before the script | `pf-ticker.css` shows the text on one still line, as wide as the band |
 
 ### `pf-popover`
 

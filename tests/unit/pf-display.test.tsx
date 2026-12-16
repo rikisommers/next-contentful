@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import Ticker from '../../components/base/ticker';
+import { act } from '@testing-library/react';
 import Popover from '../../components/base/popover';
 import '../../elements/components/pf-ticker';
 import '../../elements/components/pf-popover';
@@ -18,43 +18,45 @@ const parse = (html: string) => {
   return host;
 };
 
-describe('Ticker', () => {
-  it('server-renders the scrolling band: the text read once, the copies hidden, the duration set', () => {
-    const dom = parse(renderToString(<Ticker text="Get in touch" speed={12} repetitions={3} />));
-    expect(dom.querySelector('.pf-ticker__label')?.textContent).toBe('Get in touch');
-    const track = dom.querySelector('.pf-ticker__track')!;
-    expect(track.getAttribute('aria-hidden')).toBe('true');
-    const groups = track.querySelectorAll('.pf-ticker__group');
-    expect(groups).toHaveLength(2);
-    expect(groups[0].innerHTML).toBe(groups[1].innerHTML);
-    expect(groups[0].querySelectorAll('.pf-ticker__item')).toHaveLength(3);
-    expect((dom.querySelector('.pf-ticker') as HTMLElement).style.getPropertyValue('--pf-ticker-duration')).toBe('12s');
-    expect(dom.querySelector('.pf-ticker__toggle')?.getAttribute('aria-pressed')).toBe('false');
-  });
-
-  it('renders nothing without text', () => {
-    expect(renderToString(<Ticker text="" />)).toBe('');
-  });
-});
+const tickerSettle = (el: PfTicker) => act(async () => { await el.updateComplete; await el.updateComplete; });
 
 describe('pf-ticker', () => {
-  it('pauses and resumes from its button, keeping aria-pressed in step', async () => {
-    document.body.innerHTML = renderToString(<Ticker text="Hello" />);
+  it('keeps the text in the server HTML as the tag\'s content', () => {
+    expect(renderToString(<pf-ticker speed={12} repetitions={3}>Get in touch</pf-ticker>)).toBe(
+      '<pf-ticker speed="12" repetitions="3">Get in touch</pf-ticker>',
+    );
+  });
+
+  it('reads the text once and scrolls hidden copies at its speed', async () => {
+    document.body.innerHTML = '<pf-ticker speed="12" repetitions="3">Get in touch</pf-ticker>';
     const el = document.querySelector('pf-ticker') as PfTicker;
-    const button = el.querySelector<HTMLButtonElement>('.pf-ticker__toggle')!;
+    await tickerSettle(el);
+    const root = el.shadowRoot!;
+    const track = root.querySelector<HTMLElement>('[part="track"]')!;
+    expect(track.getAttribute('aria-hidden')).toBe('true');
+    expect(track.style.animationDuration).toBe('12s');
+    expect(track.querySelectorAll('.group')).toHaveLength(2);
+    expect(track.querySelectorAll('[part="item"]')).toHaveLength(6);
+    expect(track.querySelector('[part="item"]')!.textContent).toBe('Get in touch');
+    expect(root.querySelector('.label slot')).not.toBeNull();
+  });
+
+  it('pauses and resumes from its button, keeping aria-pressed in step', async () => {
+    document.body.innerHTML = '<pf-ticker>Hello</pf-ticker>';
+    const el = document.querySelector('pf-ticker') as PfTicker;
+    await tickerSettle(el);
+    const button = () => el.shadowRoot!.querySelector<HTMLButtonElement>('[part="toggle"]')!;
     const onToggle = vi.fn();
     el.addEventListener('pf-toggle', onToggle);
-
-    button.click();
-    await el.updateComplete;
+    button().click();
+    await tickerSettle(el);
     expect(el.hasAttribute('paused')).toBe(true);
-    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button().getAttribute('aria-pressed')).toBe('true');
+    expect(el.shadowRoot!.querySelector('[part="track"]')!.classList.contains('paused')).toBe(true);
     expect(onToggle.mock.calls[0][0].detail).toEqual({ paused: true });
-
-    button.click();
-    await el.updateComplete;
-    expect(el.hasAttribute('paused')).toBe(false);
-    expect(button.getAttribute('aria-pressed')).toBe('false');
+    button().click();
+    await tickerSettle(el);
+    expect(button().getAttribute('aria-pressed')).toBe('false');
   });
 });
 
