@@ -7,7 +7,6 @@ import ColorInput from "../components/base/form/color-input";
 import ColorInputContrast from "../components/base/form/color-input-contrast";
 import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
 import { useToast } from "../lib/toast";
-import Popover from "../components/base/popover";
 import PostTileReone from "../components/tile/post-tile-reone";
 import PostTileMonks from "../components/tile/post-tile-monks";
 import PostTileCs from "../components/tile/post-tile-cs";
@@ -280,23 +279,24 @@ function OverlaysSection() {
 function DisplaySection() {
   useEffect(() => {
     import("../elements/components/pf-ticker");
+    import("../elements/components/pf-popover");
   }, []);
-  const dot = <span className="block w-4 h-4 rounded-full bg-[var(--accent-pri)]" aria-hidden="true" />;
+  const dot = <span slot="trigger" className="block w-4 h-4 rounded-full bg-[var(--accent-pri)]" aria-hidden="true" />;
   return (
     <section aria-labelledby="display" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="display" className="text-2xl font-bold">Ticker and popover</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        <code>&lt;pf-ticker&gt;</code> scrolls its text (the tag&apos;s content, in the server HTML) and draws the pause button; it pauses on hover, focus and off screen. Popovers are
-        native (<code>popover</code>, anchor positioning); <code>&lt;pf-popover hover&gt;</code> also opens them on hover.
+        <code>&lt;pf-ticker&gt;</code> scrolls its text (the tag&apos;s content, in the server HTML) and draws the pause button; it pauses on hover, focus and off screen. <code>&lt;pf-popover&gt;</code>
+        draws a native popover button and panel (anchor positioning) around its <code>trigger</code> slot and content; with <code>hover</code> it also opens on hover.
       </p>
       <pf-ticker className="text-4xl font-medium uppercase py-2 bg-[var(--surface1)]" speed={15}>
         Let&apos;s make something great
       </pf-ticker>
       <div className="flex flex-wrap gap-10 items-center py-8">
-        <Popover label="Click me (right)" trigger={dot}>Opens on click, Enter or Space. Esc or a click outside closes it.</Popover>
-        <Popover label="Hover me (top)" trigger={dot} hover placement="top">Opens on hover too.</Popover>
-        <Popover label="Bottom" trigger={dot} placement="bottom">Below the button.</Popover>
-        <Popover label="Left" trigger={dot} hover placement="left">Left of the button; flips when there is no room.</Popover>
+        <pf-popover label="Click me (right)">{dot}<p>Opens on click, Enter or Space. Esc or a click outside closes it.</p></pf-popover>
+        <pf-popover label="Hover me (top)" hover placement="top">{dot}<p>Opens on hover too.</p></pf-popover>
+        <pf-popover label="Bottom" placement="bottom">{dot}<p>Below the button.</p></pf-popover>
+        <pf-popover label="Left" hover placement="left">{dot}<p>Left of the button; flips when there is no room.</p></pf-popover>
       </div>
     </section>
   );

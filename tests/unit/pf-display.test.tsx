@@ -2,21 +2,15 @@ import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { act } from '@testing-library/react';
-import Popover from '../../components/base/popover';
 import '../../elements/components/pf-ticker';
 import '../../elements/components/pf-popover';
 import type { PfTicker } from '../../elements/components/pf-ticker';
+import type { PfPopover } from '../../elements/components/pf-popover';
 
 afterEach(() => {
   document.body.replaceChildren();
   vi.useRealTimers();
 });
-
-const parse = (html: string) => {
-  const host = document.createElement('div');
-  host.innerHTML = html;
-  return host;
-};
 
 const tickerSettle = (el: PfTicker) => act(async () => { await el.updateComplete; await el.updateComplete; });
 
@@ -60,59 +54,64 @@ describe('pf-ticker', () => {
   });
 });
 
-describe('Popover', () => {
-  it('server-renders a native popover the browser can open without JavaScript', () => {
-    const dom = parse(renderToString(<Popover label="Kitchen" trigger={<span />}>Kitchen bench</Popover>));
-    const button = dom.querySelector('button.pf-popover__trigger')!;
-    const panel = dom.querySelector('.pf-popover')!;
-    expect(button.getAttribute('aria-label')).toBe('Kitchen');
-    expect(button.getAttribute('popovertarget')).toBe(panel.id);
-    expect(panel.getAttribute('popover')).toBe('auto');
-    expect(panel.classList.contains('pf-popover--right')).toBe(true);
-    // Each instance gets its own anchor name, so buttons and popovers pair up.
-    const anchor = (dom.querySelector('pf-popover') as HTMLElement).style.getPropertyValue('--pf-anchor');
-    expect(anchor).toBe(`--${panel.id}`);
-  });
-});
-
 describe('pf-popover', () => {
-  /** happy-dom has no popover API: stand in for it. */
-  const mount = (hover = true) => {
-    document.body.innerHTML = renderToString(
-      <Popover label="Kitchen" trigger={<span />} hover={hover}>
-        Kitchen bench
-      </Popover>
+  it('keeps the trigger and content in the server HTML', () => {
+    expect(renderToString(<pf-popover label="Kitchen" hover><span slot="trigger" /><span>Kitchen bench</span></pf-popover>)).toBe(
+      '<pf-popover label="Kitchen" hover=""><span slot="trigger"></span><span>Kitchen bench</span></pf-popover>',
     );
-    const el = document.querySelector('pf-popover')!;
-    const button = el.querySelector('button')!;
-    const panel = el.querySelector<HTMLElement>('[popover]')!;
+  });
+
+  /** happy-dom has no popover API: stand in for it. */
+  const mount = async (hover = true) => {
+    document.body.innerHTML = `<pf-popover label="Kitchen" ${hover ? 'hover' : ''}><span slot="trigger"></span><span>Kitchen bench</span></pf-popover>`;
+    const el = document.querySelector('pf-popover') as PfPopover;
+    await el.updateComplete;
+    const button = el.shadowRoot!.querySelector<HTMLButtonElement>('[part="trigger"]')!;
+    const panel = el.shadowRoot!.querySelector<HTMLElement>('[part="panel"]')!;
     let open = false;
-    panel.showPopover = vi.fn(() => void (open = true));
-    panel.hidePopover = vi.fn(() => void (open = false));
+    const toggle = (state: boolean) => {
+      open = state;
+      panel.dispatchEvent(Object.assign(new Event('toggle'), { newState: state ? 'open' : 'closed' }));
+    };
+    panel.showPopover = vi.fn(() => toggle(true));
+    panel.hidePopover = vi.fn(() => toggle(false));
     const matches = panel.matches.bind(panel);
     panel.matches = (selector: string) => (selector === ':popover-open' ? open : matches(selector));
     return { el, button, panel, isOpen: () => open };
   };
 
   const pointer = (type: string, target: Element, relatedTarget: Element | null = null) =>
-    target.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse', relatedTarget }));
+    target.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, pointerType: 'mouse', relatedTarget }));
 
-  it('opens on hover after a short delay and closes after leaving', () => {
+  it('renders a native popover button named by label, with the content slotted into the panel', async () => {
+    const { button, panel } = await mount();
+    expect(button.getAttribute('aria-label')).toBe('Kitchen');
+    expect(button.getAttribute('popovertarget')).toBe(panel.id);
+    expect(panel.getAttribute('popover')).toBe('auto');
+    expect(button.querySelector('slot[name="trigger"]')).not.toBeNull();
+    expect(panel.querySelector('slot:not([name])')).not.toBeNull();
+  });
+
+  it('opens on hover after a short delay, closes after leaving, and reports open', async () => {
+    const { el, button, isOpen } = await mount();
     vi.useFakeTimers();
-    const { button, isOpen } = mount();
+    const onToggle = vi.fn();
+    el.addEventListener('pf-toggle', onToggle);
     pointer('pointerover', button);
     expect(isOpen()).toBe(false);
     vi.advanceTimersByTime(100);
     expect(isOpen()).toBe(true);
-
+    expect(el.open).toBe(true);
+    expect(onToggle.mock.calls[0][0].detail).toEqual({ open: true });
     pointer('pointerout', button, document.body);
     vi.advanceTimersByTime(250);
     expect(isOpen()).toBe(false);
+    expect(el.open).toBe(false);
   });
 
-  it('stays open while the pointer moves from the button onto the popover', () => {
+  it('stays open while the pointer moves from the button onto the popover', async () => {
+    const { button, panel, isOpen } = await mount();
     vi.useFakeTimers();
-    const { button, panel, isOpen } = mount();
     pointer('pointerover', button);
     vi.advanceTimersByTime(100);
     pointer('pointerout', button, panel);
@@ -120,9 +119,9 @@ describe('pf-popover', () => {
     expect(isOpen()).toBe(true);
   });
 
-  it('keeps a hover-opened popover open when the button is clicked', () => {
+  it('keeps a hover-opened popover open when the button is clicked', async () => {
+    const { button, isOpen } = await mount();
     vi.useFakeTimers();
-    const { button, isOpen } = mount();
     pointer('pointerover', button);
     vi.advanceTimersByTime(100);
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
@@ -133,16 +132,27 @@ describe('pf-popover', () => {
     expect(isOpen()).toBe(true);
   });
 
-  it('ignores hover unless asked, and ignores touch', () => {
+  it('ignores hover unless asked, and ignores touch', async () => {
+    const { button, isOpen } = await mount(false);
     vi.useFakeTimers();
-    const { button, isOpen } = mount(false);
     pointer('pointerover', button);
     vi.advanceTimersByTime(100);
     expect(isOpen()).toBe(false);
-
-    const second = mount(true);
-    second.button.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'touch' }));
+    vi.useRealTimers();
+    const second = await mount(true);
+    vi.useFakeTimers();
+    second.button.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, composed: true, pointerType: 'touch' }));
     vi.advanceTimersByTime(100);
     expect(second.isOpen()).toBe(false);
+  });
+
+  it('opens and closes when the page sets open', async () => {
+    const { el, isOpen } = await mount(false);
+    el.open = true;
+    await el.updateComplete;
+    expect(isOpen()).toBe(true);
+    el.open = false;
+    await el.updateComplete;
+    expect(isOpen()).toBe(false);
   });
 });

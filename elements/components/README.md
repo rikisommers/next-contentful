@@ -255,22 +255,23 @@ Text scrolling sideways in a loop, self-contained. The text is the tag's content
 
 ### `pf-popover`
 
-A button that shows a small panel beside it: a native popover. The browser opens and closes it (click, Enter, Esc, a click outside), puts it in the top layer and links the button to it, and CSS anchor positioning places it; all before any JavaScript. The element adds opening on hover for mouse and pen, and places the popover in browsers without anchor positioning. It is not a menu (`role="menu"` with arrow keys): use it for labels, notes and small panels.
+A button that shows a small panel beside it, self-contained (ATUI's tooltip and menu pattern): a native `button[popovertarget]` and `[popover]` in shadow DOM, the page's trigger and content in slots. The browser opens and closes it (click, Enter, Esc, a click outside) and puts it in the top layer; CSS anchor positioning places it beside the button (anchor names are scoped to the shadow root, so instances don't clash), and the element places it where that is missing.
 
 ```html
-<pf-popover hover placement="right" style="--pf-anchor: --kitchen">
-  <button type="button" class="pf-popover__trigger" popovertarget="kitchen" aria-label="Kitchen">●</button>
-  <div id="kitchen" popover="auto" class="pf-popover pf-popover--right">Kitchen bench</div>
+<pf-popover label="Kitchen" hover placement="top">
+  <span slot="trigger" class="dot"></span>
+  <p>Kitchen bench</p>
 </pf-popover>
 ```
 
 | | |
 |---|---|
-| Markup | A `button.pf-popover__trigger` with `popovertarget` and an accessible name, and its `.pf-popover[popover]`. Set `--pf-anchor` on the element to a name unique in the page, so the button and its popover pair up. |
-| Classes | `pf-popover--top`, `--right` (default), `--bottom`, `--left`. Each flips to the other side when it doesn't fit. |
-| Attributes | `hover`: also open while a mouse or pen rests on the button (a click then keeps it open); `placement`: the side, for the fallback placement |
-| Events | None: the popover's native `toggle` |
-| Reads | `--pf-anchor`; `--surface1`, `--surface3`, `--text-color`, `--accent-pri`, `--ease-out-cubic`, `--duration-fast` |
+| Attributes | `label` (names the button), `placement` (`top`, `right` default, `bottom`, `left`; flips when there is no room), `hover` (a mouse or pen resting on the button opens it; a click then keeps it open; touch only clicks), `open` (reflected; set it to open or close) |
+| Slots | `trigger` (what the button shows; decorative, `label` names it), default (the content: wrap it in an element) |
+| Events | `pf-toggle` when it opens or closes, `detail.open`; doesn't bubble |
+| Parts | `trigger`, `panel` |
+| Reads | `--surface1`, `--surface3`, `--text-color`, `--accent-pri`, `--ease-out-cubic`, `--duration-fast` |
+| Before the script | The trigger shows; the content is in the HTML but hidden (`pf-overlays.css`), and the button does nothing until the element loads |
 
 ### `pf-tile`
 
