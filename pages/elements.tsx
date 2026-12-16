@@ -742,6 +742,37 @@ function SmallElementsSection() {
           <pf-menu-item>Rename</pf-menu-item>
           <pf-menu-item>Archive</pf-menu-item>
         </pf-menu>
+        <pf-menu label="Edit" trigger="hover" align="end" onpf-select={(e: CustomEvent<{ value: string }>) => setChosen(e.detail.value)}>
+          <span slot="trigger">Edit (hover)</span>
+          <pf-menu-item value="cut">Cut<kbd slot="actions">⌘X</kbd></pf-menu-item>
+          <pf-menu-item value="copy">Copy<kbd slot="actions">⌘C</kbd></pf-menu-item>
+          <pf-menu-item value="paste" label="Paste"><kbd slot="actions">⌘V</kbd></pf-menu-item>
+        </pf-menu>
+        <pf-menu label="Sort by" menu-role="listbox" onpf-select={(e: CustomEvent<{ value: string; item: HTMLElement }>) => {
+          for (const item of e.currentTarget instanceof Element ? e.currentTarget.querySelectorAll("pf-menu-item") : []) item.toggleAttribute("active", item === e.detail.item);
+          setChosen(`sort by ${e.detail.value}`);
+        }}>
+          <span slot="trigger">Sort by</span>
+          <pf-menu-item value="name" active>Name</pf-menu-item>
+          <pf-menu-item value="date">Date</pf-menu-item>
+          <pf-menu-item value="size">Size</pf-menu-item>
+        </pf-menu>
+        <pf-menu label="Columns" keep-open persistent max-height="10rem" onpf-select={(e: CustomEvent<{ value: string; item: HTMLElement }>) => {
+          e.detail.item.toggleAttribute("active");
+          setChosen(`toggled ${e.detail.value}`);
+        }}>
+          <span slot="trigger">Columns (stays open)</span>
+          <pf-menu-item value="name" active>Name</pf-menu-item>
+          <pf-menu-item value="owner" active>Owner</pf-menu-item>
+          <pf-menu-item value="status">Status</pf-menu-item>
+          <pf-menu-item value="updated">Updated</pf-menu-item>
+          <pf-menu-item value="size">Size</pf-menu-item>
+        </pf-menu>
+        <button type="button" className="pf-button" data-menu="row-actions">Row actions (page trigger)</button>
+        <pf-menu label="Row actions" trigger-id="row-actions" onpf-select={(e: CustomEvent<{ value: string }>) => setChosen(e.detail.value)}>
+          <pf-menu-item>Open</pf-menu-item>
+          <pf-menu-item>Move</pf-menu-item>
+        </pf-menu>
         <span className="text-sm" aria-live="polite">Chosen: {chosen}</span>
       </div>
       <ul className="pf-chips" aria-label="Filters (demo)">
