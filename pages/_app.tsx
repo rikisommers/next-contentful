@@ -37,6 +37,7 @@ import "../elements/components/pf-breadcrumb.css";
 import "../elements/components/pf-stepper.css";
 import "../elements/components/pf-table.css";
 import "../elements/components/pf-chart.css";
+import "../elements/components/pf-tree.css";
 
 // The component library plays no sound by itself: the site supplies its audio files (and the
 // audio flag). The library checks the theme's --audio-enabled and --audio-volume first.
