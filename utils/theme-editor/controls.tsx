@@ -11,6 +11,7 @@ import ColorInputContrast from "../../components/base/form/color-input-contrast"
 import { PositionPicker, PositionWithSpans } from "./position";
 import GradientStopsInput from "./gradient-stops";
 import FontCatalogue from "./font-catalogue";
+import { FONTS, isFontKey } from "../themes/fonts";
 import { shouldDisplayField } from "./field-visibility";
 import { getContrastPair, getContrastLabel } from "./contrast";
 import type { ControlConfig, EditorContext, SelectOption } from "./types";
@@ -327,6 +328,11 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
             options={toOptions(config.options) ?? []}
             onChange={(val: unknown) => updateThemeProp(key, val)}
           />
+          {isFontKey(value) && FONTS[value].license === "trial" && (
+            <p className="text-xs opacity-70">
+              A trial font: shown in development only. The live site uses a fallback font in its place.
+            </p>
+          )}
           <FontCatalogue label={config.label} onAdd={(fontKey) => updateThemeProp(key, fontKey)} />
         </div>
       );
