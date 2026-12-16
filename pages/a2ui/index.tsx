@@ -103,9 +103,11 @@ export default function A2uiPreview({ messages: sample, articles, id }: A2uiPrev
             )}
           </div>
           {blocks.length > 0 && <PostBody blocks={blocks} firstHeading="h2" />}
-          <details className="mx-auto w-[min(65ch,calc(100%-4rem))]">
-            <summary className="cursor-pointer">Messages</summary>
-            <pre className="overflow-x-auto p-4 mt-2 text-xs rounded-lg bg-[var(--surface1)]">{JSON.stringify(messages.slice(0, applied), null, 2)}</pre>
+          <details className="pf-accordion__item mx-auto w-[min(65ch,calc(100%-4rem))]">
+            <summary className="pf-accordion__trigger">Messages</summary>
+            <div className="pf-accordion__content">
+              <pre className="overflow-x-auto p-4 text-xs rounded-lg bg-[var(--surface1)]">{JSON.stringify(messages.slice(0, applied), null, 2)}</pre>
+            </div>
           </details>
         </main>
       </ScrollContainer>

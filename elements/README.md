@@ -75,7 +75,7 @@ Base components follow ATUI's principles: the element renders its own markup and
 
 Groups of controls have one Tab stop (the selected one) and move with the arrow keys (`components/keys.ts`). Their styles are in `components/pf-controls.css`. An element that reports values fires a `pf-*` event; React 19 pages listen with `onpf-*` props.
 
-Not every component needs an element. Text, checkbox, select and colour inputs are native controls styled by `pf-field` classes (`components/pf-field.css`): a `label.pf-field` holding a text `span` and a `.pf-field__control`, with `pf-field--bare` when the control is named another way. Badges are `pf-badge` classes (`components/pf-badge.css`) on any inline element. Add an element only for behaviour HTML and CSS can't give.
+Not every component needs an element. Text, checkbox, select and colour inputs are native controls styled by `pf-field` classes (`components/pf-field.css`): a `label.pf-field` holding a text `span` and a `.pf-field__control`, with `pf-field--bare` when the control is named another way. Badges are `pf-badge` classes (`components/pf-badge.css`) on any inline element, and accordions `pf-accordion` classes on native `details` and `summary` (`components/pf-accordion.css`). Add an element only for behaviour HTML and CSS can't give.
 
 Inside a `label`, use a `span` for extra text such as a readout, never `output`: a label names the first labellable element inside it, and `output` is one.
 

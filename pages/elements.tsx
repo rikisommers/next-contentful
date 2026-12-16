@@ -336,7 +336,7 @@ function FeedbackSection() {
   const types = ["default", "info", "success", "warning", "error"] as const;
   return (
     <section aria-labelledby="feedback" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
-      <h2 id="feedback" className="text-2xl font-bold">Messages and badges</h2>
+      <h2 id="feedback" className="text-2xl font-bold">Messages, badges and accordion</h2>
       <p className="text-sm text-[var(--subtext-color)]">
         <code>&lt;pf-message&gt;</code> draws the box, the type&apos;s icon and the close button around its text (the tag&apos;s content, in the server HTML).
         Badges are <code>pf-badge</code> classes, no element. Dismissed: {closed}.
@@ -367,6 +367,20 @@ function FeedbackSection() {
       <div className="flex flex-wrap gap-2 items-center">
         <span className="pf-badge pf-badge--rounded font-medium uppercase">Case study</span>
         <span className="pf-badge pf-badge--lg pf-badge--low pf-badge--success">Large</span>
+      </div>
+      <h3 className="mt-4 text-lg font-bold">Accordion</h3>
+      <p className="text-sm text-[var(--subtext-color)]">
+        <code>pf-accordion</code> classes on native <code>&lt;details&gt;</code>; the shared <code>name</code> keeps one open at a time.
+      </p>
+      <div className="pf-accordion">
+        {["What is it?", "Does it need JavaScript?", "Can several be open?"].map((question, i) => (
+          <details key={question} className="pf-accordion__item" name="demo-accordion" open={i === 0}>
+            <summary className="pf-accordion__trigger">{question}</summary>
+            <div className="pf-accordion__content text-sm">
+              {["ATUI's accordion as CSS on native details and summary.", "No: the browser opens and closes it, and find-in-page searches closed items.", "Not in this group: they share a name. Leave name off to let them open independently."][i]}
+            </div>
+          </details>
+        ))}
       </div>
     </section>
   );
