@@ -223,6 +223,30 @@ declare module 'react' {
         'onpf-select-point'?: Handler<{ index: number; label: string; values: { series: string; value: number | null }[] }>;
         'onpf-toggle-series'?: Handler<{ series: string; visible: boolean }>;
       }>;
+      'pf-gauge': ElementProps<{
+        value?: number;
+        min?: number;
+        max?: number;
+        thresholds?: number[] | string;
+        status?: 'good' | 'warning' | 'bad' | 'unreachable';
+        'center-value'?: string;
+        'center-text'?: string;
+        unit?: string;
+        label?: string;
+        cutout?: number;
+        height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
+      }>;
+      'pf-trend': ElementProps<{
+        value?: string;
+        unit?: string;
+        data?: number[] | string;
+        delta?: number;
+        'delta-direction'?: 'up-is-bad' | 'up-is-good';
+        label?: string;
+        mode?: 'line' | 'area';
+        status?: 'good' | 'warning' | 'bad' | 'unreachable';
+        height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
+      }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';

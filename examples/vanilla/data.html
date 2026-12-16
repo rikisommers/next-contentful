@@ -83,6 +83,15 @@
         </table>
       </pf-chart>
     </section>
+    <section id="gauge-trend">
+      <h2>Gauge <code>&lt;pf-gauge&gt;</code> and trend <code>&lt;pf-trend&gt;</code></h2>
+      <p>One value against a scale, and one metric with its change and recent shape.</p>
+      <div class="row">
+        <pf-gauge value="72" unit="%" center-text="CPU" thresholds="60, 85" status="warning" height="sm" style="width:14rem"></pf-gauge>
+        <pf-trend label="p95 latency" value="182" unit="ms" data="120, 150, 140, 182" height="sm" style="width:14rem"></pf-trend>
+        <pf-trend label="Uptime" value="99.2" unit="%" delta-direction="up-is-good" data="99.8, 99.6, 99.4, 99.2" mode="area" status="good" height="sm" style="width:14rem"></pf-trend>
+      </div>
+    </section>
     </main>
   </body>
 </html>
