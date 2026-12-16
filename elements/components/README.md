@@ -1,6 +1,6 @@
 # Component library (`elements/components`)
 
-Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar`, `pf-dialog` and `pf-side-panel` work this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar`, `pf-dialog`, `pf-side-panel` and `pf-tabs` work this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
 
 This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
 
@@ -103,26 +103,26 @@ Text, checkbox, select and colour inputs are native controls styled by `pf-field
 | Events | None: the input's own `input` and `change` |
 | Reads | `--pf-progress` (the fill; set it in the markup so it's right before JavaScript, `rangeProgress()` computes it); `--accent-*`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
 
-### `pf-tabs`
+### `pf-tabs` and `pf-tab-panel`
 
-Arrow keys, Home and End move between tabs and select them; selecting plays the secondary button sound. The tabs are buttons, so click and Tab work before any JavaScript.
+ATUI's tabs (`at-tabs`, `at-tab-trigger`, `at-tab-content`), self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<pf-tab-panel>` children and shows the selected one. Arrow keys, Home and End move between tabs and select them (automatic activation, one Tab stop, disabled tabs skipped); selecting plays the secondary button sound and the new panel slides in (the motion tokens, not under reduced motion).
 
 ```html
-<pf-tabs>
-  <div role="tablist" class="pf-tabs__list" aria-label="Breakpoint">
-    <button role="tab" class="pf-tabs__tab" aria-selected="true" tabindex="0">Small</button>
-    <button role="tab" class="pf-tabs__tab" aria-selected="false" tabindex="-1">Large</button>
-  </div>
+<pf-tabs label="Breakpoint" value="sm">
+  <pf-tab-panel value="sm" label="Small" active>Controls for small screens</pf-tab-panel>
+  <pf-tab-panel value="lg" label="Large">Controls for large screens</pf-tab-panel>
 </pf-tabs>
 ```
 
 | | |
 |---|---|
-| Markup | A `[role=tablist]` with an accessible name, of `button[role=tab]`; one Tab stop (the selected tab has `tabindex="0"`). Optional `.pf-tabs__panel[role=tabpanel]`. |
-| Classes | `pf-tabs__tab--md`, `--lg` (sizes) |
-| Attributes | None |
-| Events | None: arrow keys click the tab, so listen for `click` |
-| Reads | `--audio-enabled`, `--audio-volume`, `--audio-secondary-button`; `--surface*`, `--accent-pri`, `--text-color*`, `--ease-out-expo`, `--duration-base` |
+| `pf-tabs` attributes | `label` (the tab list's name), `value` (the selected panel's `value`; reflected), `layout` (`horizontal`, `vertical`), `size` (`sm`, `md`, `lg`), `fill` (tabs share the width) |
+| `pf-tab-panel` attributes | `value` (defaults to its position), `label` (the tab's text), `disabled`, `active` (set by the tabs; put it on the initial panel so the right one shows before the script loads), `activated` (shown at least once: defer heavy content until then) |
+| Slots | `pf-tabs`: default (`<pf-tab-panel>`s), `nav-content` (after the tabs, in the tab row). `pf-tab-panel`: default |
+| Events | `pf-change` on `pf-tabs` when the user selects a tab, `detail.value`; bubbles. Setting `value` doesn't fire it |
+| Parts | `nav`, `tablist`, `tab`, `panel` |
+| Reads | `--audio-enabled`, `--audio-volume`, `--audio-secondary-button`; `--surface2`, `--surface3`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--pf-tabs-gap`, `--pf-tabs-panel-padding` |
+| Before the script | `pf-controls.css` hides every panel but the one marked `active` |
 
 ### `pf-grid-picker`
 

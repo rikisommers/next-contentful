@@ -13,7 +13,7 @@ export * from './motion';
 export { PfButton } from './pf-button';
 export { PfSlider } from './pf-slider';
 export { rangeProgress } from './pf-slider-progress';
-export { PfTabs } from './pf-tabs';
+export { PfTabs, PfTabPanel, type TabsLayout, type TabsSize } from './pf-tabs';
 export { PfGridPicker } from './pf-grid-picker';
 export { PfJoystick, clampPosition } from './pf-joystick';
 export { PfDialog, PfSidePanel, type DialogCloseReason, type DialogSize } from './pf-dialog';

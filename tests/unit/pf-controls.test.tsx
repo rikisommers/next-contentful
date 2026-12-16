@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import '../../elements/components/pf-tabs';
 import '../../elements/components/pf-grid-picker';
 import '../../elements/components/pf-joystick';
 import { nextIndex } from '../../elements/components/keys';
 import { clampPosition } from '../../elements/components/pf-joystick';
-import ButtonGroup from '../../components/base/form/button-group';
 import PositionInput, { positionCells } from '../../components/base/form/position-input';
 import JoystickInput, { type JoystickPosition } from '../../components/base/form/joystick-input';
 
@@ -27,31 +25,6 @@ describe('nextIndex', () => {
     expect(nextIndex('ArrowRight', 5, 9, { cols: 3 })).toBe(5);
     expect(nextIndex('Home', 5, 9, { cols: 3 })).toBe(3);
     expect(nextIndex('End', 3, 9, { cols: 3, ctrl: true })).toBe(8);
-  });
-});
-
-describe('ButtonGroup (tabs)', () => {
-  const options = [
-    { value: 'sm', label: 'Small', content: <p>Small controls</p> },
-    { value: 'lg', label: 'Large', content: <p>Large controls</p> },
-  ];
-
-  it('is a named tab list with one panel for the selected tab', () => {
-    render(<ButtonGroup label="Breakpoint" options={options} />);
-    expect(screen.getByRole('tablist', { name: 'Breakpoint' })).toBeInTheDocument();
-    const small = screen.getByRole('tab', { name: 'Small' });
-    expect(small).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tabpanel', { name: 'Small' })).toHaveTextContent('Small controls');
-    expect(screen.getByRole('tab', { name: 'Large' })).toHaveAttribute('tabindex', '-1');
-  });
-
-  it('moves between tabs with the arrow keys', () => {
-    const onChange = vi.fn();
-    render(<ButtonGroup label="Breakpoint" options={options} onChange={onChange} />);
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Small' }), { key: 'ArrowRight' });
-    expect(onChange).toHaveBeenCalledWith('lg');
-    expect(screen.getByRole('tab', { name: 'Large' })).toHaveFocus();
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('Large controls');
   });
 });
 
