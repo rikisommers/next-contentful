@@ -10,6 +10,7 @@
   <body>
     <pf-message id="note" type="error" heading="Could not save" dismissible>Try again.</pf-message>
     <pf-message id="kept" type="info" dismissible>Kept.</pf-message>
+    <pf-message id="scripted" type="success" heading="Saved" content="Set as an attribute."><a href="#more" slot="actions">More</a></pf-message>
     <script type="module">document.getElementById("kept").addEventListener("pf-close", (e) => e.preventDefault());</script>
   </body>
 </html>

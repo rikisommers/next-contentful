@@ -24,3 +24,4 @@ export const Types: Story = {
 };
 export const LowImpact: Story = { args: { impact: 'low' } };
 export const Dismissible: Story = { args: { dismissible: true } };
+export const ContentProperty: Story = { render: () => html`<pf-message type="success" heading="Saved" .content=${'Set from script with the content property.'}></pf-message>` };

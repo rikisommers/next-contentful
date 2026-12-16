@@ -65,4 +65,14 @@ describe('pf-message', () => {
     close.click();
     expect(el.hidden).toBe(false);
   });
+
+  it('content renders before the slotted text and follows the property', async () => {
+    const el = await mount('<pf-message content="From script.">Slotted.</pf-message>');
+    const content = el.shadowRoot!.querySelector('[part="content"]')!;
+    expect(content.textContent).toBe('From script.');
+    expect(content.compareDocumentPosition(el.shadowRoot!.querySelector('.body slot:not([name])')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    el.content = '';
+    await settle(el);
+    expect(el.shadowRoot!.querySelector('[part="content"]')).toBeNull();
+  });
 });
