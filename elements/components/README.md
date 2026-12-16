@@ -649,27 +649,31 @@ A search field that reports what to search for once typing pauses: label, native
 
 ### `pf-select`
 
-A select you can type into to narrow the choices, one value or several: an editable combobox (ARIA's list-autocomplete pattern). The page writes plain `<option>`s and `<optgroup>`s, as for a native select, so the choices are in the server HTML; the element reads them (and watches for changes) and renders its own label, input, listbox and, for `multiple`, chips in shadow DOM. The listbox is a popover beside the field.
+A select, one value or several: a combobox. By default the field is read-only and opens a list (ARIA's select-only pattern; typed letters move to the option they start). With `typeahead` it is a text input that narrows the choices (the list-autocomplete pattern). The page writes plain `<option>`s and `<optgroup>`s, as for a native select, so the choices are in the server HTML; the element reads them (and watches for changes) and renders its own label, hint, field, listbox, error and, for `multiple`, chips or a count, in shadow DOM. The listbox is a popover beside the field.
 
 ```html
-<pf-select label="Fruit" name="fruit" placeholder="Choose a fruit">
+<pf-select label="Fruit" name="fruit" placeholder="Choose a fruit" hint-text="In season only" clearable>
   <option value="apple">Apple</option>
   <option value="banana" selected>Banana</option>
   <optgroup label="Citrus"><option value="lemon">Lemon</option></optgroup>
 </pf-select>
-<pf-select label="Skills" multiple>…</pf-select>
+<pf-select label="Skills" multiple typeahead allow-custom>…</pf-select>
+<pf-select label="Status" placeholder="Status" multiple selection-display="count">…</pf-select>
 ```
 
 | | |
 |---|---|
 | Content | `<option>` (`value`, `label`, `disabled`, `selected`) and `<optgroup>` (`label`, `disabled`); not rendered |
-| Attributes | `label`, `hide-label`, `placeholder`, `multiple`, `value` (the initial choice), `name`, `disabled`, `required`, `empty-label` ("No matches"), `remove-label` ("Remove"); `open` (reflected while the list shows) |
-| Properties | `value` (the first chosen), `values` (all, in the order chosen), `options` (`{ value, label, disabled?, group? }[]`; setting it replaces the markup's) |
-| Keyboard | Typing filters (case and accents ignored) and opens; Down/Up (Alt+Down) open and move, skipping disabled; Home/End while open; Enter chooses; Esc closes, then clears what was typed; Backspace in an empty field removes the last value (`multiple`); Tab closes |
-| Events | `pf-change` (`{ value, values }`; bubbles). The native `input` and `change` stay inside |
-| Form | Form-associated: `name` once per value; `required` sets `valueMissing`; reset restores the markup's choice |
-| Parts | `label`, `field`, `input`, `listbox`, `option`, `chip` |
-| Reads | `--pf-field-bg`, `--pf-chip-bg`, `--surface1`, `--surface2`, `--text-color`, `--subtext-color`, `--accent-pri`, `--body-background-color` |
+| Attributes | `label`, `hide-label` (label for screen readers only), `placeholder`, `typeahead`, `multiple`, `selection-display` (`chips`, the default, or `count`: a badge with how many; the label is then for screen readers only and the hint isn't shown), `value` (the initial choice), `name`, `disabled`, `required` (a mark by the label; not while `readonly`), `readonly` (shows the value, never opens or changes), `invalid` (with `error-text` below the field), `hint-text`, `info-text` (an info button by the label with a `pf-tooltip`), `clearable` (a clear button; all values with `multiple`), `keep-open` (a single select's list stays open after choosing), `allow-custom` (with `typeahead`: offers `Use "…"` for text no option has, and shows such a value as typed), `max-rendered-options` (shows that many matches, then "N more matches. Refine your search."), `menu-max-height` (a CSS length), `search-debounce-ms`; texts: `empty-label` ("No matches"), `no-options-label` ("No options available"), `more-label`, `custom-label` ("Use"), `remove-label` ("Remove"), `clear-label` ("Clear selection"), `info-label` ("More information"); `open` (reflected while the list shows) |
+| Properties | `value` (the first chosen), `values` (all, in the order chosen), `options` (`{ value, label?, disabled?, group?, children? }[]`: `children` make a group; setting it replaces the markup's; read back flat, each with its `group`), `visibleOptions` (the rows shown) |
+| Slots | `label` (after the label's text), `input-actions` (in the field, before the chevron) |
+| Keyboard | Down/Up (Alt+Down) open and move, skipping disabled; Home/End while open; Enter chooses; Esc closes; Tab closes. Without `typeahead`: Enter and Space open, Space chooses, letters move to the next option starting with them (the same letter cycles). With `typeahead`: typing filters (case and accents ignored) and opens, Enter applies a pending debounce first. Backspace in an empty field removes the last value (`multiple`) |
+| Events | `pf-change` (`{ value, values }`; bubbles, composed; only for the user's choices), `pf-search-change` (`{ query }`; bubbles, composed; after `search-debounce-ms`: the hook for fetching options). The native `input` and `change` stay inside |
+| Form | Form-associated: `name` once per value; `required` sets `valueMissing` (a `readonly` field is barred, as natively); reset restores the markup's choice; state restore after navigation |
+| Accessibility | The input is the combobox: `aria-expanded`, `aria-activedescendant`, `aria-describedby` (hint, error, the count chosen), `aria-invalid`, `aria-required`, `aria-readonly`; the result count is announced while filtering |
+| Testing hooks | `data-name`: `select-input-container`, `select-input`, `select-hint`, `select-info`, `select-error`, `select-clear-main`, `select-chip`, `select-count-badge`, `select-menu-option`, `select-custom-option`, `select-more-matches`, `no-results-found`, `no-options-available` |
+| Parts | `head`, `label`, `info`, `hint`, `field`, `input`, `clear`, `badge`, `listbox`, `option`, `chip`, `error` |
+| Reads | `--pf-select-menu-max-height`, `--pf-error-color` (default #b91c1c), `--pf-field-bg`, `--pf-field-readonly-bg`, `--pf-chip-bg`, `--surface1`, `--surface2`, `--text-color`, `--subtext-color`, `--accent-pri`, `--body-background-color` |
 
 ### `pf-table`
 

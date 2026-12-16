@@ -80,7 +80,7 @@ describe('pf-select', () => {
   });
 
   it('typing filters (ignoring case and accents) and announces the count; Esc closes, then restores', async () => {
-    const { el, input, key, type, options, active } = await mount();
+    const { el, input, key, type, options, active } = await mount('typeahead');
     await type('LI');
     expect(options().map((o) => o.textContent!.trim())).toEqual(['Citrus: Lime']);
     expect(active()).toContain('Lime');
@@ -94,7 +94,7 @@ describe('pf-select', () => {
   });
 
   it('multiple: toggles values, keeps the list open, shows chips, Backspace removes the last', async () => {
-    const { el, input, key, type, active } = await mount('multiple');
+    const { el, input, key, type, active } = await mount('multiple typeahead');
     expect(el.values).toEqual(['banana']);
     await type('l');
     expect(active()).toBe('Apple');
@@ -124,5 +124,172 @@ describe('pf-select', () => {
     options()[3].click();
     await el.updateComplete;
     expect(el.value).toBe('lemon');
+  });
+
+  it('without typeahead the field is read-only: Space and Enter open and choose, letters move', async () => {
+    const { el, input, key, active } = await mount();
+    expect(input.readOnly).toBe(true);
+    expect(input.hasAttribute('aria-autocomplete')).toBe(false);
+    await key(' ');
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(active()).toBe('Banana');
+    await key('l');
+    expect(active()).toContain('Lemon');
+    await key('l');
+    expect(active()).toContain('Lime'); // the same letter again moves on
+    await key('Enter'); // Space just after letters would continue the word
+    expect(el.value).toBe('lime');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    await key('Enter');
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('hint, error and info text; invalid and required are marked', async () => {
+    const { el, input } = await mount('required invalid hint-text="Pick one" error-text="Choose a fruit" info-text="Seasonal stock"');
+    const root = el.shadowRoot!;
+    expect(root.querySelector('[data-name="select-hint"]')!.textContent).toBe('Pick one');
+    expect(root.querySelector('[data-name="select-error"]')!.textContent).toBe('Choose a fruit');
+    expect(input.getAttribute('aria-describedby')).toBe('hint error');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-required')).toBe('true');
+    expect(root.querySelector('.required')!.getAttribute('aria-hidden')).toBe('true');
+    expect(root.querySelector('[data-name="select-info"]')!.getAttribute('aria-label')).toBe('More information');
+    expect(root.querySelector('pf-tooltip')!.textContent).toContain('Seasonal stock');
+    el.invalid = false;
+    await el.updateComplete;
+    expect(root.querySelector('[data-name="select-error"]')).toBeNull();
+    expect(input.getAttribute('aria-describedby')).toBe('hint');
+  });
+
+  it('readonly shows the value but never opens or changes; no required mark', async () => {
+    const { el, input, key } = await mount('readonly required clearable multiple');
+    await key('ArrowDown');
+    await key(' ');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(input.getAttribute('aria-readonly')).toBe('true');
+    const root = el.shadowRoot!;
+    expect(root.querySelector('.required')).toBeNull();
+    expect(root.querySelector('.chevron')).toBeNull();
+    expect(root.querySelector('[data-name="select-clear-main"]')).toBeNull();
+    expect(root.querySelector('[part="chip"] button')).toBeNull();
+    expect(el.values).toEqual(['banana']);
+  });
+
+  it('clearable: a button clears the choice and reports it', async () => {
+    const { el, input } = await mount('clearable');
+    const onChange = vi.fn();
+    el.addEventListener('pf-change', onChange);
+    const clear = el.shadowRoot!.querySelector<HTMLButtonElement>('[data-name="select-clear-main"]')!;
+    expect(clear.getAttribute('aria-label')).toBe('Clear selection');
+    clear.click();
+    await el.updateComplete;
+    expect(el.value).toBe('');
+    expect(input.value).toBe('');
+    expect(onChange.mock.calls[0][0].detail).toEqual({ value: '', values: [] });
+    expect(onChange.mock.calls[0][0].composed).toBe(true);
+    expect(el.shadowRoot!.querySelector('[data-name="select-clear-main"]')).toBeNull();
+  });
+
+  it('keep-open: a single select stays open after choosing', async () => {
+    const { el, input, key } = await mount('keep-open');
+    await key('ArrowDown');
+    await key('ArrowDown');
+    await key('Enter');
+    expect(el.value).toBe('lemon');
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('allow-custom offers what was typed and shows it verbatim', async () => {
+    const { el, input, key, type, options } = await mount('typeahead allow-custom');
+    await type('Mango');
+    const custom = el.shadowRoot!.querySelector('[data-name="select-custom-option"]')!;
+    expect(custom.textContent!.trim()).toBe('Use "Mango"');
+    expect(options()).toHaveLength(1);
+    await key('Enter');
+    expect(el.value).toBe('Mango');
+    expect(input.value).toBe('Mango');
+    await type('apple');
+    expect(el.shadowRoot!.querySelector('[data-name="select-custom-option"]')).toBeNull(); // an option has it
+  });
+
+  it('a value no option has shows empty unless allow-custom', async () => {
+    const { el, input } = await mount();
+    el.value = 'mango';
+    await el.updateComplete;
+    expect(input.value).toBe('');
+  });
+
+  it('max-rendered-options caps the rows and says how many more', async () => {
+    const { el, key, options } = await mount('max-rendered-options="2"');
+    await key('ArrowDown');
+    expect(options()).toHaveLength(2);
+    expect(el.shadowRoot!.querySelector('[data-name="select-more-matches"]')!.textContent).toBe('3 more matches. Refine your search.');
+  });
+
+  it('menu-max-height sets the list height', async () => {
+    const { list } = await mount('menu-max-height="300px"');
+    expect(list.getAttribute('style')).toContain('--pf-select-menu-max-height: 300px');
+  });
+
+  it('search-debounce-ms waits before filtering and pf-search-change; Enter flushes it', async () => {
+    vi.useFakeTimers();
+    try {
+      const { el, input, key, type, options } = await mount('typeahead search-debounce-ms="200"');
+      const onSearch = vi.fn();
+      el.addEventListener('pf-search-change', onSearch);
+      await type('lem');
+      expect(input.value).toBe('lem');
+      expect(options()).toHaveLength(5);
+      expect(onSearch).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(200);
+      await el.updateComplete;
+      expect(options()).toHaveLength(1);
+      expect(onSearch.mock.calls[0][0].detail).toEqual({ query: 'lem' });
+      await type('lim');
+      await key('Enter');
+      expect(el.value).toBe('lime');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('options take children as groups; no options says so', async () => {
+    const { el, options } = await mount();
+    el.options = [{ value: 'fruit', label: 'Fruit', children: [{ value: 'a', label: 'Apple' }, { value: 'b' }] }];
+    await el.updateComplete;
+    expect(el.options).toEqual([
+      { value: 'a', label: 'Apple', disabled: false, group: 'Fruit' },
+      { value: 'b', label: 'b', disabled: false, group: 'Fruit' },
+    ]);
+    expect(options().map((o) => o.textContent!.trim())).toEqual(['Fruit: Apple', 'Fruit: b']);
+    el.options = [];
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('[data-name="no-options-available"]')!.textContent).toBe('No options available');
+  });
+
+  it('selection-display="count" shows a badge instead of chips and hides the label visually', async () => {
+    const { el, input } = await mount('multiple selection-display="count" placeholder="Fruit" hint-text="Hidden"');
+    const root = el.shadowRoot!;
+    expect(root.querySelector('[part="chip"]')).toBeNull();
+    expect(root.querySelector('[data-name="select-count-badge"]')!.textContent).toBe('1');
+    expect(root.querySelector('label')!.classList.contains('hidden-label')).toBe(true);
+    expect(root.querySelector('[data-name="select-hint"]')).toBeNull();
+    expect(input.placeholder).toBe('Fruit');
+  });
+
+  it('has the label and input-actions slots', async () => {
+    const { el } = await mount();
+    const root = el.shadowRoot!;
+    expect(root.querySelector('label slot[name="label"]')).not.toBeNull();
+    expect(root.querySelector('.field slot[name="input-actions"]')).not.toBeNull();
+  });
+
+  it('restores its state from the form', async () => {
+    const { el } = await mount('multiple');
+    const data = new FormData();
+    data.append('fruit', 'apple');
+    data.append('fruit', 'lime');
+    el.formStateRestoreCallback(data);
+    expect(el.values).toEqual(['apple', 'lime']);
   });
 });
