@@ -1,0 +1,31 @@
+name: Roadmap item
+description: Planned work for the site or the component library. Claude picks these up at the start of a session.
+labels: ["roadmap"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: What should exist or change, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: A checklist of the pieces, if there are several. Name files or routes when you know them.
+      placeholder: |
+        - [ ] …
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How to tell it's finished (a page that works, a check that passes).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - elements (the pf-* component library)
+        - platform (framework, routing, build, site features)
+        - other
