@@ -6,7 +6,7 @@ import globals from 'globals';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['.next/**', '.next-*/**', 'node_modules/**', 'next-env.d.ts', 'coverage/**', 'playwright-report/**']),
+  globalIgnores(['.next/**', '.next-*/**', 'node_modules/**', 'next-env.d.ts', 'coverage/**', 'playwright-report/**', 'storybook-static/**']),
   {
     // Catch undefined identifiers (e.g. a missing import) in JavaScript; TypeScript checks its own files.
     files: ['**/*.{js,jsx,mjs}'],
