@@ -339,11 +339,11 @@ function SelectSection() {
     <section aria-labelledby="select-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="select-element" className="text-2xl font-bold">Select</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        Type to narrow the choices. The options are plain <code>option</code>s in the server HTML.
+        A plain select, or with <code>typeahead</code> one you type into to narrow the choices. The options are plain <code>option</code>s in the server HTML.
       </p>
       <div className="grid gap-6 sm:grid-cols-2 items-start">
         <div className="flex flex-col gap-2">
-          <pf-select label="Fruit" placeholder="Choose a fruit" value={one} onpf-change={(e: CustomEvent<{ value: string }>) => setOne(e.detail.value)}>
+          <pf-select label="Fruit" placeholder="Choose a fruit" hint-text="Type to narrow the choices" info-text="Stock changes with the season" typeahead clearable value={one} onpf-change={(e: CustomEvent<{ value: string }>) => setOne(e.detail.value)}>
             <option value="apple">Apple</option>
             <option value="banana">Banana</option>
             <option value="cherry" disabled>Cherry (out of season)</option>
@@ -357,7 +357,7 @@ function SelectSection() {
           <span className="text-sm">Value: {one || "none"}</span>
         </div>
         <div className="flex flex-col gap-2">
-          <pf-select label="Skills" placeholder="Add skills" multiple onpf-change={(e: CustomEvent<{ values: string[] }>) => setMany(e.detail.values)}>
+          <pf-select label="Skills" placeholder="Add skills" multiple typeahead allow-custom clearable onpf-change={(e: CustomEvent<{ values: string[] }>) => setMany(e.detail.values)}>
             <option value="ts" selected>TypeScript</option>
             <option value="react">React</option>
             <option value="lit">Lit</option>
@@ -368,6 +368,32 @@ function SelectSection() {
           </pf-select>
           <span className="text-sm">Values: {many.join(", ") || "none"}</span>
         </div>
+        <pf-select label="Size" placeholder="Choose a size">
+          <option value="s">Small</option>
+          <option value="m" selected>Medium</option>
+          <option value="l">Large</option>
+        </pf-select>
+        <pf-select label="Status" placeholder="Status" multiple selection-display="count">
+          <option value="live" selected>Live</option>
+          <option value="beta" selected>Beta</option>
+          <option value="planned">Planned</option>
+        </pf-select>
+        <pf-select label="Region" required invalid error-text="Choose a region" placeholder="Choose a region">
+          <option value="eu">Europe</option>
+          <option value="us">United States</option>
+        </pf-select>
+        <pf-select label="Plan" readonly value="pro">
+          <option value="free">Free</option>
+          <option value="pro">Pro</option>
+        </pf-select>
+        <pf-select label="Country" placeholder="Search countries" typeahead max-rendered-options={3} menu-max-height="12rem">
+          {["Australia", "Austria", "Belgium", "Brazil", "Canada", "Chile", "Denmark", "Egypt", "Finland", "France"].map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </pf-select>
+        <pf-select label="Theme" placeholder="Choose a theme" disabled>
+          <option value="dark">Dark</option>
+        </pf-select>
       </div>
     </section>
   );
