@@ -1,9 +1,12 @@
 import React from 'react';
-import { ToastType } from '../toast/toast-types';
-
-/**
- * Export ToastType as MessageType for convenience
- */
+/** Message types. */
+export enum ToastType {
+  DEFAULT = 'default',
+  SUCCESS = 'success',
+  ERROR = 'error',
+  WARNING = 'warning',
+  INFO = 'info',
+}
 export { ToastType as MessageType };
 
 /**

@@ -18,6 +18,7 @@ import "../elements/components/pf-button.css";
 import "../elements/components/pf-field.css";
 import "../elements/components/pf-controls.css";
 import "../elements/components/pf-overlays.css";
+import { loadToaster } from "../lib/toast";
 import "../elements/components/pf-ticker.css";
 import "../elements/components/pf-tile.css";
 import "../elements/components/pf-resizable.css";
@@ -47,6 +48,7 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
   // ask first with a cancelable pf-navigate; Next's router takes them (no page load).
   useEffect(() => {
     import("../elements/components/pf-button");
+    loadToaster(); // the toasts' live region, ready before the first one
     const onNavigate = (event: Event) => {
       const { href } = (event as CustomEvent<{ href: string }>).detail;
       event.preventDefault();

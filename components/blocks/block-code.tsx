@@ -1,6 +1,6 @@
 "use client";
 import React, { useRef, useEffect, useState, useId } from "react";
-import { useToast } from "../context/toastContext";
+import { useToast } from "../../lib/toast";
 import type { CodeBlock, BlockFields } from "../../lib/blocks/types";
 import Prism from "prismjs";
 import "prismjs/themes/prism-tomorrow.css"; // Dark theme

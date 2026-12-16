@@ -6,7 +6,7 @@ import SelectInput from "../components/base/form/select-input";
 import ColorInput from "../components/base/form/color-input";
 import ColorInputContrast from "../components/base/form/color-input-contrast";
 import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
-import { useToast } from "../components/context/toastContext";
+import { useToast } from "../lib/toast";
 import Ticker from "../components/base/ticker";
 import Popover from "../components/base/popover";
 import PostTileReone from "../components/tile/post-tile-reone";
@@ -198,7 +198,7 @@ function EditorControlsSection() {
   );
 }
 
-/** Dialogs and side panels (`<pf-dialog>`, `<pf-side-panel>`: plain tags, each renders its own native <dialog>) and toasts (pf-toast). */
+/** Dialogs and side panels (`<pf-dialog>`, `<pf-side-panel>`: plain tags, each renders its own native <dialog>) and toasts (`<pf-toaster>`, fed by the toaster service through `useToast()`). */
 function OverlaysSection() {
   const [dialog, setDialog] = useState(false);
   const [panel, setPanel] = useState(false);
@@ -212,7 +212,7 @@ function OverlaysSection() {
       <h2 id="overlays" className="text-2xl font-bold">Dialogs and toasts</h2>
       <p className="text-sm text-[var(--subtext-color)]">
         <code>&lt;pf-dialog&gt;</code> and <code>&lt;pf-side-panel&gt;</code> render their own native <code>&lt;dialog&gt;</code>: modal (page inert, focus kept
-        inside) or a panel beside the page. <code>&lt;pf-toast&gt;</code> pauses its timer while hovered or focused.
+        inside) or a panel beside the page. Toasts come from the toaster service: one <code>&lt;pf-toaster&gt;</code> per corner renders them, holds a toast while it is focused (and hovered, here), and can offer an action such as Undo with a countdown.
       </p>
       <div className="flex flex-wrap gap-3">
         <pf-button variant="primary" onClick={() => setDialog(true)}>Open dialog</pf-button>
@@ -221,7 +221,18 @@ function OverlaysSection() {
         <pf-button data-dialog="plain-dialog">Plain HTML dialog</pf-button>
         <pf-button onClick={() => toast.showSuccess("Code copied to clipboard!")}>Success toast</pf-button>
         <pf-button onClick={() => toast.showError("Failed to save theme.", { title: "Error" })}>Error toast</pf-button>
-        <pf-button onClick={() => toast.showInfo("Saved as a draft.", { position: "bottom-center" as never })}>Info toast, bottom</pf-button>
+        <pf-button onClick={() => toast.showInfo("Saved as a draft.", { position: "bottom-center" })}>Info toast, bottom</pf-button>
+        <pf-button
+          onClick={() =>
+            toast.showWarning("Theme deleted.", {
+              timeout: 8000,
+              showProgress: true,
+              action: { label: "Undo", onTrigger: () => toast.showSuccess("Theme restored.") },
+            })
+          }
+        >
+          Toast with Undo
+        </pf-button>
       </div>
       <pf-dialog
         open={dialog}

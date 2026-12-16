@@ -9,7 +9,6 @@
  * @param {Object} [props.footerData] - Footer entry (social links feed the profile)
  */
 import { MousePosProvider } from './context/mousePosContext';
-import { ToastProvider } from './context/toastContext';
 import { ThemeProvider } from './context/themeContext';
 import { MenuProvider } from './context/menuContext';
 import type { ReactNode } from 'react';
@@ -30,9 +29,7 @@ const AppProviders = ({ children, globalData, footerData }: AppProvidersProps) =
   <SiteProvider settings={globalData} footer={footerData}>
     <ThemeProvider initialTheme={globalData?.currentTheme}>
       <MousePosProvider>
-        <ToastProvider>
-          <MenuProvider menuData={globalData?.menuCollection?.items}>{children}</MenuProvider>
-        </ToastProvider>
+        <MenuProvider menuData={globalData?.menuCollection?.items}>{children}</MenuProvider>
       </MousePosProvider>
     </ThemeProvider>
   </SiteProvider>

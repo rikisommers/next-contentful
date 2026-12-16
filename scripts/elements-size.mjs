@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 const BUDGET_KB = { enhancer: 8, component: 20, 'pf-page': 30 };
 
 const COMPONENTS = [
-  'pf-button', 'pf-slider', 'pf-tabs', 'pf-grid-picker', 'pf-joystick', 'pf-dialog', 'pf-toast',
+  'pf-button', 'pf-slider', 'pf-tabs', 'pf-grid-picker', 'pf-joystick', 'pf-dialog', 'pf-toaster',
   'pf-ticker', 'pf-popover', 'pf-tile', 'pf-sidebar', 'pf-resizable',
 ];
 const entries = {

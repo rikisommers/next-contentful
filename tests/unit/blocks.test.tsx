@@ -5,7 +5,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 const showSuccess = vi.fn();
 const showError = vi.fn();
 
-vi.mock('../../components/context/toastContext', () => ({
+vi.mock('../../lib/toast', () => ({
   useToast: () => ({ showSuccess, showError }),
 }));
 
