@@ -2,7 +2,13 @@ import { css, html, nothing, type PropertyValues } from 'lit';
 import { PfComponent } from './component';
 
 /** Why a dialog is closing. */
-export type DialogCloseReason = 'escape' | 'backdrop' | 'button' | 'method' | 'form';
+/**
+ * Why a dialog is closing: `escape`, `backdrop` (a click on a modal's backdrop), `outside` (a click
+ * outside a modeless `light-dismiss` one), `button` (its close button or a `data-close` element),
+ * `form` (a `<form method="dialog">` inside), `method` (`close()`, `toggle()`, `open = false`, a
+ * trigger).
+ */
+export type DialogCloseReason = 'escape' | 'backdrop' | 'outside' | 'button' | 'method' | 'form';
 /** Dialog and panel widths: 320, 400, 500, 600, 700px. */
 export type DialogSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -97,6 +103,8 @@ const shared = css`
     overscroll-behavior: contain;
   }
   :host([flush]) .body { padding: 0; }
+  /* The content scrolls itself (a table with its own scroller, say). */
+  :host([no-scroll]) .body { overflow: hidden; }
 
   @media (prefers-reduced-motion: no-preference) {
     dialog {
@@ -145,6 +153,11 @@ abstract class PfDialogBase extends PfComponent {
     persistent: { type: Boolean },
     hideClose: { type: Boolean, attribute: 'hide-close' },
     flush: { type: Boolean, reflect: true },
+    noScroll: { type: Boolean, attribute: 'no-scroll', reflect: true },
+    noEscapeClose: { type: Boolean, attribute: 'no-escape-close' },
+    noBackdropClose: { type: Boolean, attribute: 'no-backdrop-close' },
+    lightDismiss: { type: Boolean, attribute: 'light-dismiss' },
+    contained: { type: Boolean, reflect: true },
   };
   declare open: boolean;
   declare heading: string | undefined;
@@ -154,7 +167,14 @@ abstract class PfDialogBase extends PfComponent {
   declare persistent: boolean;
   declare hideClose: boolean;
   declare flush: boolean;
+  declare noScroll: boolean;
+  declare noEscapeClose: boolean;
+  declare noBackdropClose: boolean;
+  declare lightDismiss: boolean;
+  declare contained: boolean;
 
+  /** Why the pending close happens, for pf-toggle; `method` when nothing set it. */
+  #closing: DialogCloseReason | undefined;
   /** The open state last reported (or found on connect), so pf-toggle fires only for changes. */
   #reported: boolean | undefined;
 
@@ -164,6 +184,11 @@ abstract class PfDialogBase extends PfComponent {
     this.persistent = false;
     this.hideClose = false;
     this.flush = false;
+    this.noScroll = false;
+    this.noEscapeClose = false;
+    this.noBackdropClose = false;
+    this.lightDismiss = false;
+    this.contained = false;
   }
 
   /** Opens without trapping focus or blocking the page (`show()`), instead of `showModal()`. */
@@ -174,7 +199,11 @@ abstract class PfDialogBase extends PfComponent {
   }
   /** Whether a click on the backdrop asks to close. */
   protected get closesOnBackdrop(): boolean {
-    return !this.persistent;
+    return !this.persistent && !this.noBackdropClose;
+  }
+  /** Whether Esc asks to close. */
+  get #closesOnEscape(): boolean {
+    return !this.persistent && !this.noEscapeClose;
   }
 
   /** The native dialog in the shadow root. */
@@ -204,6 +233,8 @@ abstract class PfDialogBase extends PfComponent {
     this.addEventListener('keydown', this.#onKey);
     this.addEventListener('submit', this.#onSubmit);
     this.ownerDocument.addEventListener('click', this.#onTrigger);
+    this.ownerDocument.addEventListener('keydown', this.#onTriggerKey);
+    this.ownerDocument.addEventListener('pointerdown', this.#onOutside);
   }
 
   override disconnectedCallback(): void {
@@ -212,6 +243,8 @@ abstract class PfDialogBase extends PfComponent {
     this.removeEventListener('keydown', this.#onKey);
     this.removeEventListener('submit', this.#onSubmit);
     this.ownerDocument.removeEventListener('click', this.#onTrigger);
+    this.ownerDocument.removeEventListener('keydown', this.#onTriggerKey);
+    this.ownerDocument.removeEventListener('pointerdown', this.#onOutside);
   }
 
   #has(slot: string): boolean {
@@ -258,8 +291,10 @@ abstract class PfDialogBase extends PfComponent {
     // Only real changes: the state the element connected with is the starting point.
     if (this.#reported !== this.open) {
       this.#reported = this.open;
-      this.dispatchEvent(new CustomEvent('pf-toggle', { detail: { open: this.open } }));
+      const detail = this.open ? { open: true } : { open: false, reason: this.#closing ?? 'method' };
+      this.dispatchEvent(new CustomEvent('pf-toggle', { detail }));
     }
+    this.#closing = undefined;
   }
 
   /** The innermost dialog element an event passed through is this one (not a dialog nested in it). */
@@ -270,13 +305,16 @@ abstract class PfDialogBase extends PfComponent {
 
   #requestClose(reason: DialogCloseReason): void {
     const event = new CustomEvent('pf-close', { detail: { reason }, cancelable: true });
-    if (this.dispatchEvent(event)) this.open = false;
+    if (this.dispatchEvent(event)) {
+      this.#closing = reason;
+      this.open = false;
+    }
   }
 
   /** Esc on a modal dialog: the browser would close it; ask first. */
   #onCancel = (event: Event): void => {
     event.preventDefault();
-    if (!this.persistent) this.#requestClose('escape');
+    if (this.#closesOnEscape) this.#requestClose('escape');
   };
 
   /** Closed by the browser: keep `open` in step. */
@@ -286,7 +324,7 @@ abstract class PfDialogBase extends PfComponent {
 
   /** Esc in a modeless dialog (the browser does nothing there). */
   #onKey = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape' && this.opensModeless && this.open && !this.persistent && !event.defaultPrevented && this.#ours(event)) {
+    if (event.key === 'Escape' && this.opensModeless && this.open && this.#closesOnEscape && !event.defaultPrevented && this.#ours(event)) {
       event.preventDefault();
       this.#requestClose('escape');
     }
@@ -317,11 +355,32 @@ abstract class PfDialogBase extends PfComponent {
     }
   };
 
+  /** The `data-dialog="<id>"` element outside this one that an event came from, if any. */
+  #triggerOf(event: Event): Element | null {
+    if (!this.id) return null;
+    const trigger = (event.target as Element).closest?.('[data-dialog]');
+    return trigger && trigger.getAttribute('data-dialog') === this.id && !this.contains(trigger) ? trigger : null;
+  }
+
   /** A `data-dialog="<id>"` element anywhere toggles this one. */
   #onTrigger = (event: MouseEvent): void => {
-    if (!this.id) return;
-    const trigger = (event.target as Element).closest?.('[data-dialog]');
-    if (trigger && trigger.getAttribute('data-dialog') === this.id && !this.contains(trigger)) this.toggle();
+    if (this.#triggerOf(event)) this.toggle();
+  };
+
+  /** Enter and Space on a trigger that isn't a native control (which clicks by itself). */
+  #onTriggerKey = (event: KeyboardEvent): void => {
+    if ((event.key !== 'Enter' && event.key !== ' ') || event.defaultPrevented || !this.#triggerOf(event)) return;
+    const origin = event.composedPath()[0];
+    if (origin instanceof Element && origin.closest('button, a[href], input, select, textarea, summary')) return;
+    event.preventDefault();
+    this.toggle();
+  };
+
+  /** `light-dismiss`: a press outside a modeless one (not on its trigger) asks to close. */
+  #onOutside = (event: PointerEvent): void => {
+    if (!this.open || !this.lightDismiss || this.persistent || !this.opensModeless) return;
+    if (event.composedPath().includes(this) || this.#triggerOf(event)) return;
+    this.#requestClose('outside');
   };
 }
 
@@ -340,12 +399,18 @@ abstract class PfDialogBase extends PfComponent {
  * @prop size - `xs` … `xl` (320–700px). Default `sm`.
  * @prop alert - An `alertdialog`: a confirmation that interrupts.
  * @prop modeless - Opens with `show()`: no backdrop, the page stays usable.
- * @prop persistent - Esc and the backdrop don't ask to close; the close
+ * @prop persistent - Esc, the backdrop and outside presses don't ask to close; the close
  * button, `data-close` and `close()` still close it.
+ * @prop no-escape-close - Esc doesn't ask to close (a backdrop click still does).
+ * @prop no-backdrop-close - A backdrop click doesn't ask to close (Esc still does).
+ * @prop light-dismiss - Modeless: a press outside it (not on its trigger) asks to close.
+ * @prop contained - Inside its nearest positioned ancestor instead of the viewport; always modeless.
  * @prop hide-close - No close button.
  * @prop flush - No padding around the content.
- * @event pf-close - Cancelable; `detail.reason` is `escape`, `backdrop`, `button` or `form`. Doesn't bubble.
- * @event pf-toggle - Opened or closed, by any path; `detail.open`. Doesn't bubble.
+ * @prop no-scroll - The body doesn't scroll: the content scrolls itself.
+ * @event pf-close - Cancelable; `detail.reason` is `escape`, `backdrop`, `outside`, `button` or `form`. Doesn't bubble.
+ * @event pf-toggle - Opened or closed, by any path; `detail.open`, and on closing `detail.reason`
+ * (as for `pf-close`, or `method`). Once per change. Doesn't bubble.
  * @csspart dialog, header, title, subtitle, actions, close, body, footer
  */
 export class PfDialog extends PfDialogBase {
@@ -370,6 +435,11 @@ export class PfDialog extends PfDialogBase {
         margin: auto;
         border-radius: 0.5rem;
       }
+      :host([contained]) dialog {
+        position: absolute;
+        max-width: calc(100% - 2rem);
+        max-height: calc(100% - 2rem);
+      }
     `,
   ];
 
@@ -385,7 +455,7 @@ export class PfDialog extends PfDialogBase {
   }
 
   protected override get opensModeless(): boolean {
-    return this.modeless;
+    return this.modeless || this.contained;
   }
 }
 
@@ -401,10 +471,9 @@ export class PfDialog extends PfDialogBase {
  * @prop open - Reflected.
  * @prop side - `right` (default) or `left`.
  * @prop size - `xs` (default) … `xl` (320–700px).
- * @prop heading, subheading, label, persistent, hide-close, flush - As for `<pf-dialog>`.
+ * @prop heading, subheading, label, persistent, no-escape-close, no-backdrop-close, light-dismiss,
+ * contained, hide-close, flush, no-scroll - As for `<pf-dialog>`.
  * @prop backdrop - Dims and blocks the page: a modal panel. A click on the backdrop closes it.
- * @prop contained - Inside its nearest positioned ancestor instead of the viewport;
- * always modeless.
  * @event pf-close, pf-toggle - As for `<pf-dialog>`.
  * @csspart dialog, header, title, subtitle, actions, close, body, footer
  */
@@ -413,11 +482,9 @@ export class PfSidePanel extends PfDialogBase {
     ...PfDialogBase.properties,
     side: { type: String, reflect: true },
     backdrop: { type: Boolean, reflect: true },
-    contained: { type: Boolean, reflect: true },
   };
   declare side: 'left' | 'right';
   declare backdrop: boolean;
-  declare contained: boolean;
 
   static override styles = [
     shared,
@@ -428,6 +495,8 @@ export class PfSidePanel extends PfDialogBase {
         width: min(var(--_width, 320px), 100vw);
         height: 100dvh;
       }
+      /* The footer sits under short content and sticks to the bottom once the body scrolls. */
+      .body { flex: 0 1 auto; }
       :host([side='left']) dialog {
         --_from: translateX(-100%);
         right: auto;
@@ -446,7 +515,6 @@ export class PfSidePanel extends PfDialogBase {
     this.size = 'xs';
     this.side = 'right';
     this.backdrop = false;
-    this.contained = false;
   }
 
   protected override get opensModeless(): boolean {

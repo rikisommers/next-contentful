@@ -205,6 +205,90 @@ describe('pf-dialog without a framework', () => {
     await settle();
     expect(el.open).toBe(false);
   });
+
+  it('pf-toggle carries the reason it closed, once per change', async () => {
+    const el = mount();
+    await settle();
+    const toggles: unknown[] = [];
+    el.addEventListener('pf-toggle', (e) => toggles.push((e as CustomEvent).detail));
+    el.show();
+    await settle();
+    (el.querySelector('[data-close]') as HTMLElement).click();
+    await settle();
+    el.show();
+    await settle();
+    el.close();
+    await settle();
+    el.close();
+    await settle();
+    expect(toggles).toEqual([{ open: true }, { open: false, reason: 'button' }, { open: true }, { open: false, reason: 'method' }]);
+  });
+
+  it('no-escape-close ignores Esc; no-backdrop-close leaves Esc working', async () => {
+    const el = mount();
+    el.noEscapeClose = true;
+    el.show();
+    await settle();
+    el.dialog!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await settle();
+    expect(el.open).toBe(true);
+    el.noEscapeClose = false;
+    el.noBackdropClose = true;
+    el.dialog!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await settle();
+    expect(el.open).toBe(false);
+  });
+
+  it('Enter and Space on a trigger that is not a native control toggle it; a button trigger toggles once', async () => {
+    document.body.innerHTML = `
+      <span role="button" tabindex="0" data-dialog="kbd">Open</span>
+      <button data-dialog="kbd">Also open</button>
+      <pf-dialog id="kbd" heading="Keys"><p>Body</p></pf-dialog>`;
+    const el = document.querySelector('pf-dialog') as PfDialog;
+    await settle();
+    const span = document.querySelector('span')!;
+    span.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    await settle();
+    expect(el.open).toBe(true);
+    span.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    await settle();
+    expect(el.open).toBe(false);
+    document.querySelector('button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    await settle();
+    expect(el.open).toBe(false);
+  });
+
+  it('light-dismiss: a press outside a modeless one closes it with reason "outside"; inside and on its trigger do not', async () => {
+    document.body.innerHTML = `
+      <button data-dialog="ld">Open</button><p id="away">Away</p>
+      <pf-dialog id="ld" heading="Light" modeless light-dismiss><p id="inside">Body</p></pf-dialog>`;
+    const el = document.querySelector('pf-dialog') as PfDialog;
+    await settle();
+    const reasons: string[] = [];
+    el.addEventListener('pf-close', (e) => reasons.push((e as CustomEvent).detail.reason));
+    el.show();
+    await settle();
+    document.getElementById('inside')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+    document.querySelector('button')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+    await settle();
+    expect(el.open).toBe(true);
+    document.getElementById('away')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+    await settle();
+    expect(el.open).toBe(false);
+    expect(reasons).toEqual(['outside']);
+  });
+
+  it('contained and no-scroll reflect; a contained dialog opens modeless', async () => {
+    const el = mount();
+    el.contained = true;
+    el.noScroll = true;
+    el.show();
+    await settle();
+    expect(el.hasAttribute('contained')).toBe(true);
+    expect(el.hasAttribute('no-scroll')).toBe(true);
+    expect(el.dialog!.open).toBe(true);
+    expect(el.dialog!.matches(':modal')).toBe(false);
+  });
 });
 
 describe('pf-toaster and the toaster service', () => {

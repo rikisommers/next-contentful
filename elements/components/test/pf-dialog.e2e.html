@@ -20,5 +20,13 @@
       <div slot="footer"><button type="button" data-close>Done</button></div>
     </pf-dialog>
     <pf-side-panel id="panel" heading="Filters" backdrop><p>Filters go here.</p></pf-side-panel>
+    <span role="button" tabindex="0" data-dialog="keyed">Open with keys</span>
+    <button type="button" data-dialog="sticky">Open the sticky dialog</button>
+    <button type="button" data-dialog="note">Toggle the note</button>
+    <button type="button" data-dialog="short">Open the short panel</button>
+    <pf-dialog id="keyed" heading="Keyed"><p>Opened from a span.</p></pf-dialog>
+    <pf-dialog id="sticky" heading="Sticky" no-backdrop-close><p>The backdrop does nothing here.</p></pf-dialog>
+    <pf-dialog id="note" heading="Note" modeless light-dismiss><p>Click away to close.</p></pf-dialog>
+    <pf-side-panel id="short" heading="Short"><p>One line.</p><div slot="footer"><button type="button" data-close>Apply</button></div></pf-side-panel>
   </body>
 </html>
