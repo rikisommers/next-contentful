@@ -281,11 +281,12 @@ function DisplaySection() {
     import("../elements/components/pf-ticker");
     import("../elements/components/pf-popover");
     import("../elements/components/pf-tooltip");
+    import("../elements/components/pf-relative-time");
   }, []);
   const dot = <span slot="trigger" className="block w-4 h-4 rounded-full bg-[var(--accent-pri)]" aria-hidden="true" />;
   return (
     <section aria-labelledby="display" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
-      <h2 id="display" className="text-2xl font-bold">Ticker, popover and tooltip</h2>
+      <h2 id="display" className="text-2xl font-bold">Ticker, popover, tooltip and time</h2>
       <p className="text-sm text-[var(--subtext-color)]">
         <code>&lt;pf-ticker&gt;</code> scrolls its text (the tag&apos;s content, in the server HTML) and draws the pause button; it pauses on hover, focus and off screen. <code>&lt;pf-popover&gt;</code>
         draws a native popover button and panel (anchor positioning) around its <code>trigger</code> slot and content; with <code>hover</code> it also opens on hover.
@@ -314,6 +315,14 @@ function DisplaySection() {
           <span>Aligned to the start, after a delay. Longer text wraps at the maximum width.</span>
         </pf-tooltip>
       </div>
+      <p className="text-sm text-[var(--subtext-color)]">
+        <code>&lt;pf-relative-time&gt;</code> says a date relative to now and keeps it current; its content is the server&apos;s absolute date.
+      </p>
+      <ul className="text-sm list-disc pl-5">
+        <li>Fixed: <pf-relative-time datetime="2026-01-01T00:00:00Z" format="relative">Jan 1, 2026</pf-relative-time></li>
+        <li>Past the 30-day threshold (auto): <pf-relative-time datetime="2025-06-01T00:00:00Z">Jun 1, 2025</pf-relative-time></li>
+        <li>Unreadable date, fallback shown: <pf-relative-time datetime="soon">some day</pf-relative-time></li>
+      </ul>
     </section>
   );
 }

@@ -331,6 +331,22 @@ ATUI's tooltip (`at-tooltip`), self-contained: a short description of the elemen
 | Before the script | `pf-overlays.css` shows the trigger and hides the content |
 | ATUI | `position`, `align`, `delay`, `disabled` as ATUI; slot `tooltip-trigger` → `trigger`; `width` → `--pf-tooltip-max-width`; `offset` → fixed 8px; `openTooltip()` / `closeTooltip()` → `show()` / `hide()`; `popover_mode` → always `hint` (a tooltip that must survive a click on its trigger is a `pf-popover`); `trigger_id` (one tooltip for many triggers) is not ported. Unlike ATUI, the tooltip can be hovered |
 
+### `pf-relative-time`
+
+A date said relative to now ("3 days ago", "yesterday"), kept current while the page is open (every 15 seconds while it counts minutes, then less often; again when the tab comes back). Not an ATUI component. The tag's content is the server's fallback, an absolute date in a `<time>`, so crawlers and pages without JavaScript read a real date; the element shows its own `<time>` in shadow DOM, titled with the full date and time. The language is the nearest `lang` attribute.
+
+```html
+<pf-relative-time><time datetime="2026-12-10T09:00:00Z">Dec 10, 2026</time></pf-relative-time>
+<pf-relative-time datetime="2026-12-10" format="relative">Dec 10, 2026</pf-relative-time>
+```
+
+| | |
+|---|---|
+| Attributes | `datetime` (ISO 8601; or the content's `<time datetime>`), `format` (`auto`, the default: relative within `threshold` days, then the date; `relative`; `date`), `threshold` (days, default 30) |
+| Slots | default: the fallback, shown until the element runs and whenever the date can't be read |
+| Parts | `time` |
+| Helpers | `relative-time.ts` (Lit-free): `formatDate(date, locale, timeZone)` for the server's fallback (pass `'UTC'` so it hydrates the same everywhere), `formatRelative`, `formatTime`, `relativeParts` |
+
 ### `pf-tile`
 
 Plays a tile's entrance once it has scrolled into view, self-contained. The tile is the page's: any markup and look (the site's tile variants stay in the app). The element watches it, marks itself `in-view` once, and brings the entrance rules for the hook classes. It is `display: contents`, so it doesn't change a grid's layout; it watches its first child.
