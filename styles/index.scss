@@ -279,14 +279,17 @@ display:none;
 }
 
 
-// While a SidePanel with `push` is open (the theme editor), the body makes room beside it
-// (pf-overlays.css); the fixed navigation doesn't follow the body's margin, so narrow it too.
-body.pf-pushed-right .theme-editor-active-offset,
-body.pf-pushed-left .theme-editor-active-offset {
-  width: calc(100% - var(--pf-push-width));
+// Until <pf-sidebar> loads, only the page shows (its panel content would otherwise sit above it).
+pf-sidebar:not(:defined) > :not([slot="page-content"]) {
+  display: none;
 }
-body.pf-pushed-left .theme-editor-active-offset {
-  left: var(--pf-push-width);
+
+// The theme editor sidebar (development) pushes the page aside; the fixed navigation doesn't
+// follow the page's width, so it makes room using the sidebar's --pf-sidebar-left/right.
+.theme-editor-active-offset {
+  left: var(--pf-sidebar-left, 0px);
+  width: calc(100% - var(--pf-sidebar-left, 0px) - var(--pf-sidebar-right, 0px));
+  transition: width var(--duration-base, 0.3s) var(--ease-out-cubic, ease);
 }
 
 

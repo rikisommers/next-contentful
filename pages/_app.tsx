@@ -4,6 +4,8 @@ import Head from "next/head";
 import { AnimatePresence } from "../utils/motion";
 import AppProviders from "../components/providers";
 import Navigation from "../components/navigation/primary-navigation";
+import ThemeEditorSidebar from "../components/navigation/theme-editor-sidebar";
+import type { ThemeEditorPanelProps } from "../components/navigation/theme-editor-panel";
 import Preloader from "../components/utils/preloader";
 import SvgFilters from "../components/base/svg-filters";
 import { SkipLinks } from "../components/utils/accessibility-helper";
@@ -91,17 +93,14 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
         <SvgFilters />
 
         <AppProviders globalData={globalData} footerData={footerData}>
-          {menuItems && menuItems.length > 0 && (
-            <Navigation
-              title={globalData?.sitetitle}
-              data={menuItems}
-              logo={globalData?.logo}
-              customThemes={customThemes}
-            />
-          )}
-          <AnimatePresence mode="wait" initial={false}>
-            <Component {...pageProps} key={router.asPath} />
-          </AnimatePresence>
+          <ThemeEditorSidebar customThemes={customThemes as ThemeEditorPanelProps["customThemes"]}>
+            {menuItems && menuItems.length > 0 && (
+              <Navigation title={globalData?.sitetitle} data={menuItems} logo={globalData?.logo} />
+            )}
+            <AnimatePresence mode="wait" initial={false}>
+              <Component {...pageProps} key={router.asPath} />
+            </AnimatePresence>
+          </ThemeEditorSidebar>
         </AppProviders>
       </div>
     </>

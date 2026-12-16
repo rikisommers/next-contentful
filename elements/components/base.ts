@@ -1,14 +1,14 @@
 /**
- * The base for the component library's elements (`pf-*` controls).
+ * The bases for the component library's elements (`pf-*` controls).
  *
- * The library depends only on `lit`: no app code, no framework. Each element enhances markup
- * that is already in the page (server-rendered by the app, or written by hand): the markup works
- * and is styled by the component's CSS before any JavaScript, and the element only adds
- * behaviour. Settings come from attributes and from the theme's CSS variables. Contract per
- * element: elements/components/README.md.
+ * The library depends only on `lit`: no app code, no framework. Components follow ATUI's
+ * principles: an element owns its markup and all its behaviour (`PfComponent`, shadow DOM with
+ * named slots for the page's content), and the page only places the tags. Older elements still
+ * enhance markup already in the page (`PfEnhancer`) and are being converted. Settings come from
+ * attributes and from the theme's CSS variables. Contract per element: elements/components/README.md.
  * @module elements/components/base
  */
-import { ReactiveElement } from 'lit';
+import { LitElement, ReactiveElement } from 'lit';
 
 export { cssVar, prefersReducedMotion } from './env';
 
@@ -23,3 +23,54 @@ export class PfEnhancer extends ReactiveElement {
     return this;
   }
 }
+
+/**
+ * The base for self-contained components (ATUI's model): the element renders its own markup and
+ * styles in its shadow root, and the page's content goes in through named slots, so a framework
+ * that renders the children (React) never has its nodes moved.
+ */
+export class PfComponent extends LitElement {}
+
+/** Whether `node` is inside `container`, following slots and shadow roots (the flat tree). */
+export function composedContains(container: Node | null | undefined, node: Node | null | undefined): boolean {
+  let current: Node | null | undefined = node;
+  while (current) {
+    if (current === container) return true;
+    current = slotOf(current) ?? current.parentNode ?? (current instanceof ShadowRoot ? current.host : null);
+  }
+  return false;
+}
+
+/** The slot a node is shown in, if its parent has a shadow root (`assignedSlot`, worked out where it is missing). */
+function slotOf(node: Node): HTMLSlotElement | null {
+  const assigned = (node as Element).assignedSlot;
+  if (assigned !== undefined) return assigned;
+  const root = node.parentElement?.shadowRoot;
+  if (!root) return null;
+  const name = node instanceof Element ? (node.getAttribute('slot') ?? '') : '';
+  return [...root.querySelectorAll('slot')].find((slot) => (slot.getAttribute('name') ?? '') === name) ?? null;
+}
+
+/** The focused element, looking inside shadow roots. */
+export function deepActiveElement(doc: Document = document): Element | null {
+  let active = doc.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+}
+
+/**
+ * Installs page-wide rules a shadow root can't reach (the resize cursor on `<html>`), once per
+ * document, as a `<style data-pf="<id>">` in the head.
+ */
+export function installGlobalStyles(doc: Document, id: string, css: string): void {
+  if (doc.head.querySelector(`style[data-pf="${id}"]`)) return;
+  const style = doc.createElement('style');
+  style.dataset.pf = id;
+  style.textContent = css;
+  doc.head.append(style);
+}
+
+/** While a handle is dragged, the whole page shows the resize cursor and selects no text. */
+export const RESIZING_CSS = `:root[data-pf-resizing]{user-select:none}
+:root[data-pf-resizing="x"],:root[data-pf-resizing="x"] *{cursor:col-resize!important}
+:root[data-pf-resizing="y"],:root[data-pf-resizing="y"] *{cursor:row-resize!important}`;
