@@ -1,6 +1,6 @@
 # Component library (`elements/components`)
 
-Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. `pf-sidebar`, `pf-dialog`, `pf-side-panel`, `pf-tabs`, `pf-slider` and `pf-button` work this way, and `pf-resizable` owns all its markup in light DOM (panel and handle elements); the older elements still enhance markup already in the page (`PfEnhancer`: the markup works and is styled before any JavaScript, the element adds behaviour) and are being converted. The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+Components follow ATUI's principles: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. Every element works this way; `pf-resizable` owns all its markup in light DOM (panel and handle elements, on `PfEnhancer`, the light-DOM base). The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
 
 This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
 
@@ -18,7 +18,6 @@ import './elements/components/index.js';     // or all of them
 @import './elements/components/pf-overlays.css';
 @import './elements/components/pf-ticker.css';
 @import './elements/components/pf-tile.css';
-@import './elements/components/pf-sidebar.css';
 @import './elements/components/pf-resizable.css';
 ```
 
@@ -275,13 +274,12 @@ A button that shows a small panel beside it, self-contained (ATUI's tooltip and 
 
 ### `pf-tile`
 
-Marks a tile once it has scrolled into view, so CSS can play its entrance. Everything else about a tile, hover effects included, is CSS on the tile link. The element is `display: contents`, so it doesn't change a grid's layout; it watches its first child.
+Plays a tile's entrance once it has scrolled into view, self-contained. The tile is the page's: any markup and look (the site's tile variants stay in the app). The element watches it, marks itself `in-view` once, and brings the entrance rules for the hook classes. It is `display: contents`, so it doesn't change a grid's layout; it watches its first child.
 
 ```html
 <pf-tile>
-  <a class="group" href="/articles/design-systems">
+  <a href="/articles/design-systems">
     <h2 class="pf-tile__enter">Design systems</h2>
-    <span class="pf-tile__nudge"><img class="pf-tile__arrow" src="/arrow_forward.svg" alt=""></span>
     <div class="pf-tile__zoom"><img src="cover.jpg" alt="…"></div>
   </a>
 </pf-tile>
@@ -289,11 +287,13 @@ Marks a tile once it has scrolled into view, so CSS can play its entrance. Every
 
 | | |
 |---|---|
-| Markup | One tile, usually a link with the class `group` (hover and `:focus-visible` effects key off it). |
-| Classes | `pf-tile__zoom`: settles from a 1.3 zoom over 4s once in view. `pf-tile__enter`: slides in from the left once in view. `pf-tile__arrow`: passes through its circle on hover or focus. `pf-tile__nudge`: nudges right and bounces back on hover or focus. The in-view states apply only once `pf-tile` is defined, so nothing is left zoomed or hidden without JavaScript; reduced motion shows the settled state. |
-| Attributes | `threshold`: how much of the tile must be visible, 0–1 (default 0.5). The element sets `in-view` once. |
-| Events | None |
+| Shadow DOM | One default slot; `:host { display: contents }` |
+| Slots | Default: one tile, usually a link |
+| Classes | Hooks in the tile's own markup. `pf-tile__zoom`: settles from a 1.3 zoom over 4s once in view. `pf-tile__enter`: slides in from the left once in view. Shadow DOM can't style past its slot's direct children, so the element installs these rules once in the document (or the shadow root it is in), as an adopted stylesheet. They exist only once the element is defined, so nothing is left zoomed or hidden without JavaScript; reduced motion shows the settled state |
+| Attributes | `threshold`: how much of the tile must be visible, 0–1 (default 0.5). `in-view` (`inView`): set once, reflected |
+| Events | `pf-in-view`, once, when the tile comes into view; doesn't bubble |
 | Reads | `--ease-out-expo`, `--ease-out-cubic`, `--duration-slow` |
+| Before the script | `pf-tile.css` gives the tag `display: contents`; the tile shows settled |
 
 ### `pf-sidebar`
 
@@ -391,7 +391,7 @@ Differences from ATUI, on purpose: a collapsed panel's space goes to its neighbo
 
 | Export | File | |
 |---|---|---|
-| `PfEnhancer` | `base.ts` | Base class: reactive properties, light DOM, no template |
+| `PfEnhancer` | `base.ts` | Base class for light-DOM elements (`pf-resizable`): reactive properties, no template |
 | `cssVar(el, name)` | `env.ts` (also from `base.ts`) | Reads a CSS variable (`""` when unset) |
 | `prefersReducedMotion()` | `env.ts` (also from `base.ts`) | |
 | `setSoundPlayer(fn)`, `playThemeSound(el, variable, sound?)` | `sound.ts` | The host's sound player, and a themed call to it |
@@ -403,7 +403,8 @@ Differences from ATUI, on purpose: a collapsed panel's space goes to its neighbo
 
 ## Adding a component
 
-- Extend `PfEnhancer`; read settings from attributes and CSS variables, never from the app.
-- Put the look in a CSS file here, so it works before JavaScript; the site imports it in `pages/_app.tsx`.
+- Extend `PfComponent` (`component.ts`): the element renders its markup and styles in shadow DOM, and the page's content goes in through slots. Read settings from attributes and CSS variables, never from the app.
+- Keep a CSS file here only for the tag before its script loads (`:not(:defined)`); the site imports it in `pages/_app.tsx`.
+- Choosing between a theme's variants (which tile, which footer) is the app's job, not the library's.
 - Write its section above (markup, classes, attributes, events, variables) and add its JSX type to `types/pf-elements.d.ts` (the app's typing, not the library's).
 - Add an element only for behaviour HTML and CSS can't give.

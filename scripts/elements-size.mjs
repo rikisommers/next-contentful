@@ -13,10 +13,10 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 /**
- * KB gzip a page pays to load one entry, including the shared chunks. Enhancers need only Lit's
+ * KB gzip a page pays to load one entry, including the shared chunks. Light-DOM elements need only Lit's
  * reactive base; self-contained components (and pf-page) load its template renderer too.
  */
-const BUDGET_KB = { enhancer: 8, component: 20, 'pf-page': 30 };
+const BUDGET_KB = { 'light-dom': 8, component: 20, 'pf-page': 30 };
 
 const COMPONENTS = [
   'pf-button', 'pf-slider', 'pf-tabs', 'pf-grid-picker', 'pf-joystick', 'pf-dialog', 'pf-toaster',
@@ -46,7 +46,7 @@ const result = await build({
         entryFileNames: '[name].js',
         chunkFileNames: 'chunks/[name]-[hash].js',
         // Lit in two parts: every element needs ReactiveElement; only self-contained components
-        // (and the site's blocks) need the template renderer, so enhancers don't load it.
+        // (and the site's blocks) need the template renderer, so light-DOM elements don't load it.
         codeSplitting: {
           groups: [
             { name: 'reactive-element', test: /node_modules[\\/]@lit[\\/]reactive-element/, priority: 2 },
@@ -78,7 +78,7 @@ for (const name of Object.keys(entries)) {
   const files = closure(`${name}.js`);
   const total = [...files].reduce((sum, file) => sum + gzip.get(file), 0);
   const renders = [...files].some((file) => file.startsWith('chunks/lit-html-'));
-  const tier = BUDGET_KB[name] !== undefined ? name : renders ? 'component' : 'enhancer';
+  const tier = BUDGET_KB[name] !== undefined ? name : renders ? 'component' : 'light-dom';
   const budget = name === 'pf-elements' ? undefined : BUDGET_KB[tier];
   const over = budget !== undefined && total / 1024 > budget;
   failed ||= over;

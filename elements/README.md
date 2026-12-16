@@ -4,7 +4,7 @@ Web components in two parts, kept apart so the first can become its own package:
 
 | Folder | What | May import |
 |---|---|---|
-| `components/` | **The component library.** Elements that enhance server-rendered markup (`pf-button`, `pf-slider`, `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-sidebar`, `pf-resizable`), their CSS, helpers and the motion tokens. Contract (markup, attributes, events, CSS variables): [`components/README.md`](components/README.md). | `lit` and its own files only (ESLint `no-restricted-imports`) |
+| `components/` | **The component library.** Self-contained elements (`pf-button`, `pf-slider`, `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-sidebar`, `pf-resizable`), their CSS, helpers and the motion tokens. Contract (markup, attributes, events, CSS variables): [`components/README.md`](components/README.md). | `lit` and its own files only (ESLint `no-restricted-imports`) |
 | `site/` | **The site's block elements.** `pf-page` and the A2UI catalog blocks (`pf-hero`, `pf-article`...), rendered with Lit templates from the site's plain block data and grounding. | The library, and the app's `lib/` |
 
 The app depends on the library, never the other way round. What the library needs from the app it is handed: theme settings as CSS variables, and sounds through `setSoundPlayer()` (registered in `pages/_app.tsx` with `lib/audio`). The JSX types for the tags are the app's (`types/pf-elements.d.ts`). The motion tokens live in the library (`components/motion.ts`); `lib/tokens/motion.ts` re-exports them for the app.
@@ -41,18 +41,18 @@ Each block element (`site/blocks/`) also works on its own: set `block` to plain 
 | `pf-embed` | `embed` (a link card; no iframes) |
 | `pf-case-studies` | `articles` |
 
-## Base components: enhance, don't render
+## Base components: self-contained
 
-Base components used on the site's pages enhance HTML that React renders on the server, instead of rendering their own. The markup inside the tag works and is styled before any JavaScript; the element only adds behaviour once its script loads. Nothing pops in late, crawlers see the links, and the page still works if the script fails.
+Base components follow ATUI's principles: the element renders its own markup and styles in shadow DOM, and the page's content (text, links, images) goes in through slots, so it is in the server HTML (crawlers, no JavaScript) and React never has its children moved. Pages use the tags directly; there are no React wrappers that render a component's markup or hold its logic.
 
 ```html
-<pf-tile><article class="tile">…</article></pf-tile>
+<pf-tile><a href="/articles/design-systems">…</a></pf-tile>
 ```
 
-- Extend `PfEnhancer` (`components/base.ts`): reactive properties, light DOM, no template.
-- The look and any CSS-only effects go in a stylesheet beside the element (`components/pf-tile.css`), imported in `pages/_app.tsx` so it applies on first paint.
-- The React component renders the markup inside the tag and loads the element in an effect (`import(...)`), so Lit is not in the first-load bundle.
-- Read theme settings from CSS variables (`cssVar()`), not React props, so the element also works outside the site.
+- Extend `PfComponent` (`components/component.ts`): reactive properties, a template, styles inside.
+- A stylesheet beside the element (`components/pf-tile.css`), imported in `pages/_app.tsx`, holds only what the tag needs before its script loads (`:not(:defined)`), so nothing shifts when it upgrades.
+- A page that uses a component loads it in an effect (`import(...)`), so Lit is not in the first-load bundle; `pf-button` is loaded once in `_app`.
+- Read theme settings from CSS variables, not React props, so the element also works outside the site. Picking a theme's variant (which tile, which footer) stays in the app.
 - Write its contract in `components/README.md` and add the tag to `types/pf-elements.d.ts`.
 
 | Element | React component | Adds |
@@ -65,12 +65,12 @@ Base components used on the site's pages enhance HTML that React renders on the 
 | `pf-dialog`, `pf-side-panel` | Self-contained: pages use the tags directly (the theme editor's save and delete dialogs; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the native `<dialog>` (`showModal()` or `show()`), header, close button, footer, close requests (`pf-close`), the open state (`pf-toggle`), `data-dialog` triggers |
 | `pf-toaster` | Self-contained: the toaster service (`components/toaster.ts`) creates one per corner; the site calls it through `useToast()` in `lib/toast.ts` (loaded on first use; `_app` loads it early so the live region is ready), no React provider or component | Everything, in shadow DOM: the live region, each toast (icon, title, message, action, close button, countdown bar), timeouts held by focus (and hover, opt-in), entrance and exit, the top layer above modal dialogs |
 | `pf-ticker` | Self-contained: pages use the tag directly with the text as its content (the footer in `components/footer/footer-format.tsx`; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the scrolling copies, the pause button (WCAG 2.2.2), pausing on hover, focus and off screen, reduced motion. The text stays in the server HTML |
-| `pf-tile` | `components/tile/tile-reveal.tsx` (the reone, monks and list-img tiles) | Marks a tile `in-view` once, for its CSS entrance (the image settles from a zoom). Every tile's hover effects are CSS (`components/tile/tile-motion.ts`) |
+| `pf-tile` | Self-contained: the site's tile variants use the tag directly around their own markup (the reone, monks and list-img tiles in `components/tile/`), no React wrapper | The in-view trigger (`in-view`, `pf-in-view`) and the entrance rules for the tile's `pf-tile__zoom` and `pf-tile__enter` hooks. The tile, its look and its hover effects are the app's (`components/tile/tile-motion.ts`, `styles/_tiles.scss`) |
 | `pf-popover` | Self-contained: pages use the tag directly with a `trigger` slot and the content (the hotspot image in `components/blocks/block-hotspot-image.tsx`; the `/elements` demo), no React wrapper | Everything, in shadow DOM: the native popover button and panel, anchor positioning (and placement where it is missing), opening on hover for mouse and pen, `open` and `pf-toggle` |
 | `pf-sidebar` | Self-contained: pages use `<pf-sidebar>`, `<pf-sidebar-menu>`, `<pf-sidebar-item>`, `<pf-sidebar-submenu>`, `<pf-sidebar-trigger>` directly (the `/elements` demo; the dev theme editor in `components/navigation/theme-editor-sidebar.tsx`), no React wrapper | Everything, in shadow DOM: the panel, header toggle, rail, flyouts, backdrop, focus, Esc, resizing (remembered). The page's content goes in ATUI's slots |
 | `pf-resizable` | Self-contained: pages use `<pf-resizable>`, `<pf-resizable-panel>` and `<pf-resizable-handle>` directly (the `/elements` demo), no React wrapper | Everything: the handles' grip, role and ARIA, dragging (pointer and keys), collapsing panels, resetting on double click, sizes remembered in localStorage. The size math is `components/resize-controller.ts`. Panel content is the page's |
 
-Groups of controls have one Tab stop (the selected one) and move with the arrow keys (`components/keys.ts`). Their styles are in `components/pf-controls.css`. An element that reports values fires a `pf-*` event; the React wrapper listens with a ref.
+Groups of controls have one Tab stop (the selected one) and move with the arrow keys (`components/keys.ts`). Their styles are in `components/pf-controls.css`. An element that reports values fires a `pf-*` event; React 19 pages listen with `onpf-*` props.
 
 Not every component needs an element. Text, checkbox, select and colour inputs are native controls styled by `pf-field` classes (`components/pf-field.css`): a `label.pf-field` holding a text `span` and a `.pf-field__control`, with `pf-field--bare` when the control is named another way. Add an element only for behaviour HTML and CSS can't give.
 
@@ -95,5 +95,5 @@ Use Lit templates (`PfElement`, `PfBlockElement` in `site/base.ts`) only where n
 ## Checks
 
 - `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx tests/unit/pf-controls.test.tsx tests/unit/pf-overlays.test.tsx tests/unit/pf-display.test.tsx tests/unit/pf-tile.test.tsx tests/unit/pf-sidebar.test.tsx tests/unit/pf-resizable.test.tsx tests/unit/resize-controller.test.ts`: rendering, grounding, styles, reveal and component behaviour in happy-dom.
-- `yarn size:elements`: builds an entry per component and fails when one costs more to load (the entry plus its shared chunks, gzip) than its budget: 8 KB for an enhancer, 20 KB for a self-contained component, 30 KB for `pf-page`. `pf-elements.js` (everything) is reported, not budgeted.
+- `yarn size:elements`: builds an entry per component and fails when one costs more to load (the entry plus its shared chunks, gzip) than its budget: 8 KB for a light-DOM element, 20 KB for a self-contained component, 30 KB for `pf-page`. `pf-elements.js` (everything) is reported, not budgeted.
 - `/elements` in development: every Button variant, the form inputs, the editor controls, dialogs and toasts, the ticker and popover, the sidebar, the resizable panels, and the sample answer from `/a2ui` rendered by `<pf-page>`.

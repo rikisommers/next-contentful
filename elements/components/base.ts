@@ -3,21 +3,19 @@
  *
  * The library depends only on `lit`: no app code, no framework. Components follow ATUI's
  * principles: an element owns its markup and all its behaviour (`PfComponent` in `component.ts`,
- * shadow DOM with named slots for the page's content), and the page only places the tags. Older elements still
- * enhance markup already in the page (`PfEnhancer`) and are being converted. Settings come from
+ * shadow DOM with named slots for the page's content), and the page only places the tags. `PfEnhancer`
+ * is the base for the one light-DOM element (`pf-resizable`, which owns its panel and handle tags). Settings come from
  * attributes and from the theme's CSS variables. Contract per element: elements/components/README.md.
  * @module elements/components/base
  */
-// From Lit's own reactive base, not the `lit` index: enhancers then don't load the template renderer.
+// From Lit's own reactive base, not the `lit` index: light-DOM elements then don't load the template renderer.
 import { ReactiveElement } from '@lit/reactive-element';
 
 export { cssVar, prefersReducedMotion } from './env';
 
 /**
- * The base for elements that enhance server-rendered HTML instead of rendering it: the page's
- * markup inside the tag works and is styled before any JavaScript, and the element only adds
- * behaviour once it loads. Reactive properties, no template, light DOM. Their styles live in the
- * component CSS files, so they apply on first paint.
+ * The base for light-DOM elements (`pf-resizable`): reactive properties, no template, no shadow
+ * root. Their styles live in the component CSS files, so they apply on first paint.
  */
 export class PfEnhancer extends ReactiveElement {
   protected override createRenderRoot(): HTMLElement {
