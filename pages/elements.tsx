@@ -438,6 +438,83 @@ function TableSection() {
   );
 }
 
+/** pf-chart: SVG charts drawn from a native table in the server HTML. */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
+const VISITS = { Organic: [420, 480, 510, 470, 620, 700, 760, 810], Referral: [120, 150, 140, 180, 210, 190, 240, 260], Social: [80, 60, 110, 140, 120, 160, 150, 200] };
+
+function ChartTable({ caption, series }: { caption: string; series: Record<string, number[]> }) {
+  return (
+    <table>
+      <caption>{caption}</caption>
+      <thead>
+        <tr><th>Month</th>{Object.keys(series).map((name) => <th key={name}>{name}</th>)}</tr>
+      </thead>
+      <tbody>
+        {MONTHS.map((month, i) => (
+          <tr key={month}><td>{month}</td>{Object.values(series).map((values, j) => <td key={j}>{values[i]}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function ChartSection() {
+  const [picked, setPicked] = useState("none yet");
+  useEffect(() => {
+    import("../elements/components/pf-chart");
+  }, []);
+  const onPick = (e: CustomEvent<{ label: string; values: { series: string; value: number | null }[] }>) =>
+    setPicked(`${e.detail.label}: ${e.detail.values.map((v) => `${v.series} ${v.value}`).join(", ")}`);
+  return (
+    <section aria-labelledby="chart-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
+      <h2 id="chart-element" className="text-2xl font-bold">Charts</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        SVG charts from a plain <code>table</code> in the server HTML. Point or use the arrow keys to read values; the legend shows and hides series.
+      </p>
+      <div className="grid gap-8 md:grid-cols-2">
+        <pf-chart type="line" onpf-select-point={onPick}><ChartTable caption="Visits by source" series={VISITS} /></pf-chart>
+        <pf-chart type="area" stacked><ChartTable caption="Visits, stacked" series={VISITS} /></pf-chart>
+        <pf-chart type="bar" onpf-select-point={onPick}><ChartTable caption="Visits per month" series={VISITS} /></pf-chart>
+        <pf-chart type="bar" stacked><ChartTable caption="Visits per month, stacked" series={VISITS} /></pf-chart>
+        <pf-chart type="bar" horizontal unit="%">
+          <table>
+            <caption>Share of time</caption>
+            <thead><tr><th>Task</th><th>Share</th></tr></thead>
+            <tbody>
+              <tr><td>Design</td><td>38</td></tr>
+              <tr><td>Build</td><td>27</td></tr>
+              <tr><td>Research</td><td>18</td></tr>
+              <tr><td>Reviews</td><td>11</td></tr>
+              <tr><td>Other</td><td>6</td></tr>
+            </tbody>
+          </table>
+        </pf-chart>
+        <pf-chart type="donut" currency="USD">
+          <table>
+            <caption>Budget</caption>
+            <thead><tr><th>Area</th><th>Spend</th></tr></thead>
+            <tbody>
+              <tr><td>People</td><td>$64,000</td></tr>
+              <tr><td>Tools</td><td>$12,500</td></tr>
+              <tr><td>Hosting</td><td>$8,200</td></tr>
+              <tr><td>Travel</td><td>$5,300</td></tr>
+            </tbody>
+          </table>
+        </pf-chart>
+        <pf-chart type="pie"><ChartTable caption="Organic visits by month" series={{ Organic: VISITS.Organic }} /></pf-chart>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm">
+            Sparklines:{" "}
+            <pf-chart type="line" sparkline style={{ display: "inline-block", width: "6rem", verticalAlign: "middle" }} data={{ labels: MONTHS, series: [{ name: "Organic", values: VISITS.Organic }] }} />{" "}
+            <pf-chart type="bar" sparkline style={{ display: "inline-block", width: "6rem", verticalAlign: "middle" }} data={{ labels: MONTHS, series: [{ name: "Social", values: VISITS.Social }] }} />
+          </p>
+          <span className="text-sm">Picked: {picked}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Small elements: a menu button, removable chips, a reload button and a search field. */
 function SmallElementsSection() {
   const [chosen, setChosen] = useState("none yet");
@@ -963,6 +1040,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <SmallElementsSection />
           <SelectSection />
           <TableSection />
+          <ChartSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />

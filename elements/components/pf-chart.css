@@ -1,0 +1,14 @@
+/*
+ * pf-chart before its script loads: it already takes its height, so nothing shifts when the chart
+ * draws, and the page's <table> stays readable to screen readers and crawlers, visually hidden.
+ */
+pf-chart { display: block; height: var(--pf-chart-height, 16rem); }
+pf-chart[sparkline] { height: var(--pf-chart-height, 2.5rem); }
+pf-chart:not(:defined) > table {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

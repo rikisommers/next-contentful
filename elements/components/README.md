@@ -676,6 +676,39 @@ A data table: sorting, a filter field, row selection and pages. The page writes 
 | Reads | `--pf-table-max-height` (the body scrolls under a sticky header), `--pf-field-bg`, `--surface1`, `--text-color`, `--subtext-color`, `--accent-pri` |
 | Helpers | `table-data.ts`: `readTable()`, `sortRows()`, `filterRows()`, `compareValues()`, `parseNumber()`, `formatValue()` (shared with charts) |
 
+### `pf-chart`
+
+A chart drawn in SVG with no dependency: line, area, bar (grouped, stacked or horizontal), pie and donut, or a sparkline. The page writes a native `<table>`, so the numbers are in the server HTML; the first column holds the labels and each other column is a series. Or set `data` from script. Before the script loads the element already takes its height and the table is visually hidden (`pf-chart.css`), so nothing shifts.
+
+```html
+<pf-chart type="line">
+  <table>
+    <caption>Visits by source</caption>
+    <thead><tr><th>Month</th><th>Organic</th><th data-color="#ec4899">Social</th></tr></thead>
+    <tbody>
+      <tr><td>Jan</td><td>420</td><td>80</td></tr>
+      <tr><td>Feb</td><td>480</td><td></td></tr>
+    </tbody>
+  </table>
+</pf-chart>
+<pf-chart type="donut" currency="USD">…</pf-chart>
+<pf-chart type="line" sparkline style="width: 6rem"></pf-chart> <!-- data set from script -->
+```
+
+| | |
+|---|---|
+| Content | A `<table>` read as by `pf-table` (`table-data.ts`): labels as written in the first column, numbers in the others (separators, currency signs and units ignored; an empty cell is a gap); `th` `data-color` sets a series' colour; not rendered |
+| Attributes | `type` (`line`, `area`, `bar` (default), `pie`, `donut`), `label` (default: the caption), `stacked` (bar, area), `horizontal` (bar), `legend` (`auto`: shown for more than one series and for pies; `top`, `bottom`, `none`), `sparkline` (no axes, legend, tooltip or Tab stop), `hide-grid`, `y-min`, `y-max` (default: from the data, from zero), `currency` (ISO code), `unit` (after values: `%`, `ms`), `decimals` |
+| Properties | `data` (`{ labels, series: [{ name, values: (number \| null)[], color? }] }`; setting it replaces the markup's), `format(value, short?)` |
+| Pies | Slices are the labels, from the first series; a donut shows the total in its middle; the tooltip and announcement give each slice's share |
+| Interaction | Pointing shows a tooltip with every series' value at that label (or the slice); the chart is one Tab stop: arrow keys move label to label (or slice to slice) and announce the values, Home and End jump, Enter or Space selects, Esc clears. The legend's buttons (`aria-pressed`) show and hide series (pie: slices); one always stays |
+| Events | `pf-select-point` (`{ index, label, values: [{ series, value }] }`), `pf-toggle-series` (`{ series, visible }`); both bubble |
+| Accessibility | The plot is `role="img"` (`aria-roledescription="chart"`), named by the label and a summary (type, labels, series); the data is also a visually hidden table in shadow DOM; key moves are announced in a status region |
+| Motion | Lines draw in, bars and slices grow in; none with reduced motion |
+| Parts | `plot`, `legend`, `tooltip` |
+| Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-8` (default: `--accent-pri`, then fixed distinct hues), `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`, the motion tokens |
+| Helpers | `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
+
 ### `pf-tile`
 
 Plays a tile's entrance once it has scrolled into view, self-contained. The tile is the page's: any markup and look (the site's tile variants stay in the app). The element watches it, marks itself `in-view` once, and brings the entrance rules for the hook classes. It is `display: contents`, so it doesn't change a grid's layout; it watches its first child.

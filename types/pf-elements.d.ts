@@ -168,6 +168,23 @@ declare module 'react' {
         'onpf-page'?: Handler<{ page: number }>;
         'onpf-selection-change'?: Handler<{ selected: string[] }>;
       }>;
+      'pf-chart': ElementProps<{
+        type?: 'line' | 'area' | 'bar' | 'pie' | 'donut';
+        data?: import('../elements/components/chart-math').ChartData;
+        label?: string;
+        stacked?: boolean;
+        horizontal?: boolean;
+        legend?: 'auto' | 'top' | 'bottom' | 'none';
+        sparkline?: boolean;
+        'hide-grid'?: boolean;
+        'y-min'?: number;
+        'y-max'?: number;
+        currency?: string;
+        unit?: string;
+        decimals?: number;
+        'onpf-select-point'?: Handler<{ index: number; label: string; values: { series: string; value: number | null }[] }>;
+        'onpf-toggle-series'?: Handler<{ series: string; visible: boolean }>;
+      }>;
       'pf-search': ElementProps<{
         value?: string;
         label?: string;
