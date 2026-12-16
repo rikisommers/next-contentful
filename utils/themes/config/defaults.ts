@@ -97,6 +97,10 @@ export const themeContent = {
   bodyTextAlign:bodyTextAlign.center,
 
   textHighlight:textHighlightThemes.text,
+  // The gradient highlight's colours; empty uses the theme's primary accent and text accent.
+  textHighlightGradientStart: '',
+  textHighlightGradientEnd: '',
+  textHighlightGradientAngle: 90,
   textAnimation:textAnimationThemes.navigators,
   textAnimationSec:textAnimationThemes.none,
 
