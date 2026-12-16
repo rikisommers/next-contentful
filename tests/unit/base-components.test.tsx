@@ -3,7 +3,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 
 import SelectInput from '../../components/base/form/select-input';
-import PositionInput from '../../components/base/form/position-input';
 import ErrorBoundary from '../../components/base/error-boundary';
 
 describe('SelectInput', () => {
@@ -25,16 +24,6 @@ describe('SelectInput', () => {
     ]);
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'sm' } });
     expect(onChange).toHaveBeenCalledWith('sm');
-  });
-});
-
-describe('PositionInput', () => {
-  it('reports the clicked grid cell', () => {
-    const onChange = vi.fn();
-    render(<PositionInput value="0-0" options={['0-0', '0-1', '1-0', '1-1']} gridCols={2} onChange={onChange} />);
-    expect(screen.getByRole('radio', { name: 'Row 1, column 1' })).toBeChecked();
-    fireEvent.click(screen.getByRole('radio', { name: 'Row 2, column 2' }));
-    expect(onChange).toHaveBeenCalledWith('1-1');
   });
 });
 

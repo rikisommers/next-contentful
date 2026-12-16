@@ -60,7 +60,20 @@ declare module 'react' {
         'onpf-change'?: Handler<{ value: string }>;
       }>;
       'pf-tab-panel': ElementProps<{ value?: string; label?: string; disabled?: boolean; active?: boolean }>;
-      'pf-grid-picker': ElementProps<{ cols?: number }>;
+      'pf-grid-picker': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        value?: string;
+        cols?: number;
+        rows?: number;
+        /** "row-col" cells, separated by spaces (a string, so React can set it before the element loads). */
+        options?: string;
+        /** JSON of `GridHighlight[]` (a string, so React can set it before the element loads). */
+        highlights?: string;
+        disabled?: boolean;
+        name?: string;
+        'onpf-change'?: Handler<{ value: string }>;
+      }>;
       'pf-joystick': ElementProps<{ x?: number; y?: number }>;
       'pf-dialog': ElementProps<DialogProps & { alert?: boolean; modeless?: boolean }>;
       'pf-side-panel': ElementProps<DialogProps & { side?: 'left' | 'right'; backdrop?: boolean; contained?: boolean }>;

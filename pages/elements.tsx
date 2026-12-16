@@ -5,7 +5,6 @@ import CheckboxInput from "../components/base/form/checkbox-input";
 import SelectInput from "../components/base/form/select-input";
 import ColorInput from "../components/base/form/color-input";
 import ColorInputContrast from "../components/base/form/color-input-contrast";
-import PositionInput from "../components/base/form/position-input";
 import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
 import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
 import { useToast } from "../components/context/toastContext";
@@ -145,6 +144,7 @@ function EditorControlsSection() {
   const [breakpoint, setBreakpoint] = useState("sm");
   useEffect(() => {
     import("../elements/components/pf-tabs");
+    import("../elements/components/pf-grid-picker");
   }, []);
   return (
     <section aria-labelledby="editor-controls" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -178,7 +178,20 @@ function EditorControlsSection() {
         </pf-tab-panel>
       </pf-tabs>
       <div className="max-w-xs">
-        <PositionInput label="Text position" value={position} onChange={setPosition} gridCols={6} gridRows={6} />
+        <pf-grid-picker label="Text position" cols={6} rows={6} value={position} onpf-change={(e) => setPosition(e.detail.value)} />
+        <p className="text-xs text-[var(--subtext-color)]">Selected: {position}</p>
+      </div>
+      <div className="max-w-xs">
+        <pf-grid-picker
+          label="Hero layout"
+          cols={6}
+          rows={4}
+          value="1-1"
+          highlights={JSON.stringify([
+            { name: "Text", color: "#3b82f6", cells: ["1-1", "1-2", "1-3"], detail: "3×1" },
+            { name: "Image", color: "#a855f7", cells: ["2-3", "2-4", "3-3", "3-4"], detail: "2×2" },
+          ])}
+        />
       </div>
       <JoystickInput label="Gradient position" value={stick} onChange={setStick} />
     </section>

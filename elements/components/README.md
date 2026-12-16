@@ -132,26 +132,23 @@ ATUI's tabs (`at-tabs`, `at-tab-trigger`, `at-tab-content`), self-contained. `<p
 
 ### `pf-grid-picker`
 
-A grid of radio buttons (a position picker). Arrow keys move in two dimensions; Home and End go to the ends of the row, with Ctrl to the ends of the grid. The selection dot slides in CSS.
+A position picker, self-contained: a grid of radio cells with a dot that slides to the selected one. It renders its label, the grid and an optional legend in shadow DOM. One Tab stop (the selected cell); arrow keys move in two dimensions, Home and End go to the ends of the row, with Ctrl to the ends of the grid. Form-associated.
 
 ```html
-<pf-grid-picker cols="3">
-  <div role="radiogroup" aria-label="Position" class="pf-grid-picker" style="--cols: 3; --rows: 1; --row: 0; --col: 1">
-    <button role="radio" class="pf-grid-picker__cell" aria-checked="false" tabindex="-1" aria-label="Left"></button>
-    <button role="radio" class="pf-grid-picker__cell" aria-checked="true" tabindex="0" aria-label="Centre"></button>
-    <button role="radio" class="pf-grid-picker__cell" aria-checked="false" tabindex="-1" aria-label="Right"></button>
-    <span class="pf-grid-picker__indicator" aria-hidden="true"></span>
-  </div>
-</pf-grid-picker>
+<pf-grid-picker label="Text position" cols="6" rows="6" value="3-4"></pf-grid-picker>
+<pf-grid-picker label="Alignment" cols="3" rows="1" options="0-0 0-1 0-2" value="0-1"></pf-grid-picker>
+<pf-grid-picker label="Hero layout" cols="6" rows="4"
+  highlights='[{"name":"Text","color":"#3b82f6","cells":["1-1","1-2"],"detail":"2×1"}]'></pf-grid-picker>
 ```
 
 | | |
 |---|---|
-| Markup | A named `[role=radiogroup]` of `button[role=radio]` in row order; one Tab stop (the checked cell). |
-| Classes | `pf-grid-picker--row` (a single row) |
-| Attributes | `cols`: columns (default: the group's `--cols`, else 12) |
-| Events | None: arrow keys click the cell, so listen for `click` |
-| Reads | `--cols`, `--rows` (grid size), `--row`, `--col` (the dot's cell); `--surface*`, `--accent-pri`, `--ease-out-expo`, `--duration-base` |
+| Attributes | `label` (always names the group), `hide-label` (read, not shown), `value` (`row-col`), `cols`, `rows` (default 12 each; a single row is drawn wider), `options` (the cells offered, separated by spaces or commas; default every cell), `highlights` (JSON or a `GridHighlight[]` property: `{name, color, cells, detail?}` groups tinted in their colour, named in their cells' labels and listed in a legend), `disabled`, `name` |
+| Slots | `label` (a label with markup) |
+| Events | `pf-change` when the user picks a cell, `detail.value`; bubbles. Setting `value` doesn't fire it |
+| Parts | `label`, `legend`, `grid`, `cell`, `indicator` |
+| Reads | `--surface1`, `--surface2`, `--surface3`, `--accent-pri`, `--text-color`, `--text-accent`; `--ease-out-expo`, `--duration-slow` |
+| From a framework | `options` and `highlights` take strings, so React can set them as attributes before the element loads |
 
 ### `pf-joystick`
 
