@@ -109,11 +109,22 @@ declare module 'react' {
       'pf-menu': ElementProps<{
         label?: string;
         placement?: 'top' | 'right' | 'bottom' | 'left';
+        align?: 'start' | 'end';
+        'offset-x'?: number;
+        'offset-y'?: number;
+        width?: string;
+        'max-height'?: string;
+        trigger?: 'click' | 'hover';
+        'trigger-id'?: string;
+        'menu-role'?: 'menu' | 'listbox' | 'presentation';
+        'keep-open'?: boolean;
+        persistent?: boolean;
+        disabled?: boolean;
         open?: boolean;
         'onpf-select'?: Handler<{ value: string; item: HTMLElement }>;
         'onpf-toggle'?: Handler<{ open: boolean }>;
       }>;
-      'pf-menu-item': ElementProps<{ value?: string; disabled?: boolean }>;
+      'pf-menu-item': ElementProps<{ value?: string; label?: string; disabled?: boolean; active?: boolean }>;
       'pf-removable-chip': ElementProps<{
         value?: string;
         'remove-label'?: string;
