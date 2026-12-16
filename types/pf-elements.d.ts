@@ -185,6 +185,14 @@ declare module 'react' {
         'onpf-select-point'?: Handler<{ index: number; label: string; values: { series: string; value: number | null }[] }>;
         'onpf-toggle-series'?: Handler<{ series: string; visible: boolean }>;
       }>;
+      'pf-tree': ElementProps<{
+        label?: string;
+        selection?: 'none' | 'single' | 'multiple';
+        items?: import('../elements/components/tree-data').TreeNode[];
+        value?: string;
+        'onpf-change'?: Handler<{ value: string; values: string[] }>;
+        'onpf-expand'?: Handler<{ value: string; expanded: boolean }>;
+      }>;
       'pf-search': ElementProps<{
         value?: string;
         label?: string;

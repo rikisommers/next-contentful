@@ -515,6 +515,48 @@ function ChartSection() {
   );
 }
 
+/** pf-tree: nested lists in the server HTML, shown as a tree with keys, one choice or cascading checks. */
+function TreeSection() {
+  const [chosen, setChosen] = useState("Tokens");
+  const [checked, setChecked] = useState<string[]>([]);
+  useEffect(() => {
+    import("../elements/components/pf-tree");
+  }, []);
+  const files = (
+    <ul>
+      <li data-expanded>Design system
+        <ul>
+          <li data-selected>Tokens</li>
+          <li>Components
+            <ul><li>Button</li><li>Card</li><li data-disabled>Data grid (soon)</li><li>Tree</li></ul>
+          </li>
+          <li>Patterns<ul><li>Forms</li><li>Empty states</li></ul></li>
+        </ul>
+      </li>
+      <li>Site<ul><li><a href="#tree-element">Home</a></li><li><a href="#tree-element">Articles</a></li></ul></li>
+      <li>Research</li>
+    </ul>
+  );
+  return (
+    <section aria-labelledby="tree-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="tree-element" className="text-2xl font-bold">Tree</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Nested <code>ul</code>s in the server HTML. Arrow keys move and open nodes; type a letter to jump.
+      </p>
+      <div className="grid gap-6 sm:grid-cols-2 items-start">
+        <div className="flex flex-col gap-2">
+          <pf-tree label="Project files" onpf-change={(e: CustomEvent<{ value: string }>) => setChosen(e.detail.value)}>{files}</pf-tree>
+          <span className="text-sm">Chosen: {chosen || "none"}</span>
+        </div>
+        <div className="flex flex-col gap-2">
+          <pf-tree label="Project files to export" selection="multiple" onpf-change={(e: CustomEvent<{ values: string[] }>) => setChecked(e.detail.values)}>{files}</pf-tree>
+          <span className="text-sm">Checked: {checked.join(", ") || "none"}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Small elements: a menu button, removable chips, a reload button and a search field. */
 function SmallElementsSection() {
   const [chosen, setChosen] = useState("none yet");
@@ -1041,6 +1083,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <SelectSection />
           <TableSection />
           <ChartSection />
+          <TreeSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />

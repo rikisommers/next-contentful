@@ -709,6 +709,36 @@ A chart drawn in SVG with no dependency: line, area, bar (grouped, stacked or ho
 | Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-8` (default: `--accent-pri`, then fixed distinct hues), `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`, the motion tokens |
 | Helpers | `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
 
+### `pf-tree`
+
+A tree: nodes that open and close, with one chosen node, cascading checkboxes or links. The page writes nested `<ul>`s, so the tree is in the server HTML (and shows as nested lists, closed nodes hidden, before the script loads: `pf-tree.css`); the element reads them (and watches for changes) and renders its own `role="tree"` in shadow DOM. Or set `items` from script.
+
+```html
+<pf-tree label="Project files">
+  <ul>
+    <li data-expanded>Design system
+      <ul><li data-selected>Tokens</li><li data-value="components">Components<ul><li>Button</li></ul></li></ul>
+    </li>
+    <li><a href="/research">Research</a></li>
+  </ul>
+</pf-tree>
+<pf-tree label="Files to export" selection="multiple">…</pf-tree>
+```
+
+| | |
+|---|---|
+| Content | A `<ul>` or `<ol>`: each `<li>` is a node, its text (less its own list) the label; `data-value` (default: the label), `data-expanded`, `data-selected`, `data-disabled`; an `<a href>` makes it a link; its own `<ul>` holds the children. Not rendered |
+| Attributes | `label` (names the tree), `selection` (`single` (default), `multiple`: checkboxes that cascade, `none`: navigation only) |
+| Properties | `items` (`{ value, label, children?, expanded?, selected?, disabled?, href? }[]`; setting it replaces the markup's), `value` (the chosen node's; setting it chooses and reveals the first node with that value), `values` (every checked node's, in tree order) |
+| Methods | `expandAll()`, `collapseAll()` |
+| Keyboard | One Tab stop (the chosen node, else the first): Down/Up move through visible nodes; Right opens, then moves to the first child; Left closes, then moves to the parent; Home/End; `*` opens the siblings; typing jumps to the next node starting with the letters; Enter and Space choose or check (Enter follows a link) |
+| Checks | `multiple`: checking a node checks everything under it (disabled nodes keep theirs); a parent is checked when all its enabled children are, `mixed` when some are (`aria-checked`) |
+| Events | `pf-change` (`{ value, values }`), `pf-expand` (`{ value, expanded }`); both bubble |
+| Accessibility | `role="tree"` (`aria-multiselectable` for checks), `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded`, `aria-selected` or `aria-checked`, `aria-disabled`. Changes to the lists keep what's open and chosen |
+| Parts | `tree`, `item`, `toggle`, `checkbox`, `label` |
+| Reads | `--text-color`, `--accent-pri`, `--text-on-accent`, the motion tokens |
+| Helpers | `tree-data.ts`: `readTree()`, `indexTree()`, `visibleIds()`, `cascade()`, `checkState()` |
+
 ### `pf-tile`
 
 Plays a tile's entrance once it has scrolled into view, self-contained. The tile is the page's: any markup and look (the site's tile variants stay in the app). The element watches it, marks itself `in-view` once, and brings the entrance rules for the hook classes. It is `display: contents`, so it doesn't change a grid's layout; it watches its first child.
