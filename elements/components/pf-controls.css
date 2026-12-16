@@ -1,54 +1,9 @@
 /*
- * Joystick: the theme editor's own control. Native markup styled here, enhanced by pf-joystick
- * (pf-tabs and pf-grid-picker style themselves). Imported in pages/_app.tsx.
+ * The editor controls (pf-tabs, pf-grid-picker, pf-joystick) style themselves in shadow DOM; this is
+ * only what they need before their scripts load. Imported in pages/_app.tsx.
  */
-pf-joystick {
-  display: contents;
-}
 
 /* Tabs render their own tab list (shadow DOM); before the script loads, show only the active panel. */
 pf-tabs:not(:defined) > pf-tab-panel:not([active]) {
   display: none;
-}
-
-/* Joystick: a square pad with crosshairs and a knob at --x, --y */
-.pf-joystick {
-  display: flex;
-  flex-direction: column;
-  font-size: 0.75rem;
-  gap: 0.5rem;
-}
-.pf-joystick__pad {
-  background:
-    linear-gradient(var(--surface3), var(--surface3)) center / 1px 100% no-repeat,
-    linear-gradient(var(--surface3), var(--surface3)) center / 100% 1px no-repeat,
-    var(--surface1);
-  border: 1px solid var(--surface3);
-  border-radius: 0.5rem;
-  cursor: crosshair;
-  height: 8rem;
-  overflow: hidden;
-  position: relative;
-  touch-action: none;
-  width: 8rem;
-}
-.pf-joystick__pad:focus-visible {
-  outline: 2px solid var(--accent-pri, currentColor);
-  outline-offset: 2px;
-}
-.pf-joystick__knob {
-  background: var(--accent-pri);
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 3px var(--accent-pri), inset 0 0 0 6px #fff;
-  height: 0.75rem;
-  left: var(--x, 50%);
-  pointer-events: none;
-  position: absolute;
-  top: var(--y, 50%);
-  transform: translate(-50%, -50%);
-  width: 0.75rem;
-}
-.pf-joystick__value {
-  color: var(--text-accent);
-  font-family: ui-monospace, monospace;
 }

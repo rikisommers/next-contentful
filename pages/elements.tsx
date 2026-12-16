@@ -5,7 +5,6 @@ import CheckboxInput from "../components/base/form/checkbox-input";
 import SelectInput from "../components/base/form/select-input";
 import ColorInput from "../components/base/form/color-input";
 import ColorInputContrast from "../components/base/form/color-input-contrast";
-import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
 import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
 import { useToast } from "../components/context/toastContext";
 import Ticker from "../components/base/ticker";
@@ -140,19 +139,20 @@ function FormSection() {
 /** The theme editor's own controls: tabs, a position grid and a joystick. */
 function EditorControlsSection() {
   const [position, setPosition] = useState("3-4");
-  const [stick, setStick] = useState<JoystickPosition>({ x: 50, y: 50 });
+  const [stick, setStick] = useState({ x: 50, y: 50 });
   const [breakpoint, setBreakpoint] = useState("sm");
   useEffect(() => {
     import("../elements/components/pf-tabs");
     import("../elements/components/pf-grid-picker");
+    import("../elements/components/pf-joystick");
   }, []);
   return (
     <section aria-labelledby="editor-controls" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="editor-controls" className="text-2xl font-bold">Editor controls</h2>
       <p className="text-sm text-[var(--subtext-color)]">
         <code>&lt;pf-tabs&gt;</code> renders its tab list from its <code>&lt;pf-tab-panel&gt;</code>s;{" "}
-        <code>&lt;pf-grid-picker&gt;</code> adds arrow keys to native buttons;{" "}
-        <code>&lt;pf-joystick&gt;</code> adds dragging (mouse, touch, pen) and arrow keys to the pad.
+        <code>&lt;pf-grid-picker&gt;</code> renders its label, radio grid and sliding dot;{" "}
+        <code>&lt;pf-joystick&gt;</code> renders its pad, knob and value, with dragging (mouse, touch, pen) and arrow keys.
       </p>
       <pf-tabs label="Breakpoint" onpf-change={(e: CustomEvent<{ value: string }>) => setBreakpoint(e.detail.value)}>
         <pf-tab-panel value="sm" label="Small" active>
@@ -193,7 +193,7 @@ function EditorControlsSection() {
           ])}
         />
       </div>
-      <JoystickInput label="Gradient position" value={stick} onChange={setStick} />
+      <pf-joystick label="Gradient position" x={stick.x} y={stick.y} onpf-change={(e) => setStick(e.detail)} />
     </section>
   );
 }

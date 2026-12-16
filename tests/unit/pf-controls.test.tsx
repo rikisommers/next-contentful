@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, fireEvent, act } from '@testing-library/react';
 import '../../elements/components/pf-grid-picker';
 import '../../elements/components/pf-joystick';
 import { nextIndex } from '../../elements/components/keys';
 import { clampPosition } from '../../elements/components/pf-joystick';
 import type { PfGridPicker } from '../../elements/components/pf-grid-picker';
 import { positionChoice, PositionPicker } from '../../utils/theme-editor/position';
-import JoystickInput, { type JoystickPosition } from '../../components/base/form/joystick-input';
+import type { PfJoystick } from '../../elements/components/pf-joystick';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -109,22 +109,60 @@ describe('theme editor position picker', () => {
   });
 });
 
-describe('JoystickInput', () => {
-  it('reports arrow-key moves, clamped, with Shift for bigger steps', () => {
+const settleJoystick = () =>
+  act(async () => {
+    for (let i = 0; i < 2; i++) {
+      await Promise.all([...document.querySelectorAll<PfJoystick>('pf-joystick')].map((el) => el.updateComplete));
+    }
+  });
+const padOf = (host: Element) => host.shadowRoot!.querySelector<HTMLElement>('[role="slider"]')!;
+
+describe('pf-joystick', () => {
+  it('renders a named slider pad with the knob and value at x and y', async () => {
+    document.body.innerHTML = '<pf-joystick label="Gradient" x="95" y="120"></pf-joystick>';
+    await settleJoystick();
+    const host = document.querySelector<PfJoystick>('pf-joystick')!;
+    const pad = padOf(host);
+    expect(host.shadowRoot!.getElementById(pad.getAttribute('aria-labelledby')!)!.textContent).toContain('Gradient');
+    expect(host.y).toBe(100); // clamped
+    expect(pad).toHaveAttribute('aria-valuetext', 'X 95%, Y 100%');
+    expect(pad.style.getPropertyValue('--x')).toBe('95%');
+    expect(host.shadowRoot!.querySelector('[part="value"]')!.textContent).toBe('X: 95% Y: 100%');
+  });
+
+  it('reports arrow-key moves, clamped, with Shift for bigger steps and Home to centre', async () => {
     const onChange = vi.fn();
     function Harness() {
-      const [v, setV] = useState<JoystickPosition>({ x: 95, y: 50 });
-      return <JoystickInput label="Gradient" value={v} onChange={(p) => { onChange(p); setV(p); }} />;
+      const [v, setV] = useState({ x: 95, y: 50 });
+      return <pf-joystick label="Gradient" x={v.x} y={v.y} onpf-change={(e) => { onChange(e.detail); setV(e.detail); }} />;
     }
     render(<Harness />);
-    const pad = screen.getByRole('slider', { name: 'Gradient' });
-    expect(pad).toHaveAttribute('aria-valuetext', 'X 95%, Y 50%');
+    await settleJoystick();
+    const pad = padOf(document.querySelector('pf-joystick')!);
     fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true });
+    await settleJoystick();
     expect(onChange).toHaveBeenLastCalledWith({ x: 100, y: 50 });
     fireEvent.keyDown(pad, { key: 'ArrowUp' });
+    await settleJoystick();
     expect(onChange).toHaveBeenLastCalledWith({ x: 100, y: 49 });
     expect(pad).toHaveAttribute('aria-valuetext', 'X 100%, Y 49%');
     expect(pad.style.getPropertyValue('--y')).toBe('49%');
+    fireEvent.keyDown(pad, { key: 'Home' });
+    await settleJoystick();
+    expect(onChange).toHaveBeenLastCalledWith({ x: 50, y: 50 });
+  });
+
+  it('ignores keys while disabled, and setting x does not fire pf-change', async () => {
+    document.body.innerHTML = '<pf-joystick label="Gradient" disabled></pf-joystick>';
+    await settleJoystick();
+    const host = document.querySelector<PfJoystick>('pf-joystick')!;
+    const onChange = vi.fn();
+    host.addEventListener('pf-change', onChange);
+    fireEvent.keyDown(padOf(host), { key: 'ArrowRight' });
+    host.x = 10;
+    await settleJoystick();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(padOf(host).tabIndex).toBe(-1);
   });
 
   it('clamps and rounds positions', () => {

@@ -9,7 +9,6 @@ import SelectInput from "../../components/base/form/select-input";
 import CheckboxInput from "../../components/base/form/checkbox-input";
 import ColorInputContrast from "../../components/base/form/color-input-contrast";
 import { PositionPicker, PositionWithSpans } from "./position";
-import JoystickInput from "../../components/base/form/joystick-input";
 import { shouldDisplayField } from "./field-visibility";
 import { getContrastPair, getContrastLabel } from "./contrast";
 import type { ControlConfig, EditorContext, SelectOption } from "./types";
@@ -367,15 +366,19 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
           onpf-change={(e: CustomEvent<{ value: number }>) => updateThemeProp(key, e.detail.value)}
         />
       );
-    case "joystick":
+    case "joystick": {
+      const { x = 50, y = 50 } = typeof value === "object" && value ? (value as { x?: number; y?: number }) : {};
       return (
-        <JoystickInput
+        <pf-joystick
           key={key}
-          label={config.label}
-          value={typeof value === "object" && value ? value : { x: 50, y: 50 }}
-          onChange={(val: unknown) => updateThemeProp(key, val)}
+          label={config.label || "Position"}
+          hide-label={!config.label}
+          x={x}
+          y={y}
+          onpf-change={(e: CustomEvent<{ x: number; y: number }>) => updateThemeProp(key, e.detail)}
         />
       );
+    }
     case "display":
       return (
         <div key={key} className="flex flex-col gap-1">
