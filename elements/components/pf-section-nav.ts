@@ -42,9 +42,9 @@ export class PfSectionNav extends PfComponent {
       --_bg: var(--pf-section-nav-bg, var(--surface2, Canvas));
       --_fg: var(--pf-section-nav-fg, var(--text-color, CanvasText));
       --_accent: var(--pf-section-nav-accent, var(--text-accent, currentColor));
-      /* Markers in the text colour, faded, so they read on any background; the rail sits on a surface. */
+      /* Markers in the text colour, faded, so they read on any background. The rail has no background of its own. */
       --_marker: var(--pf-section-nav-marker, color-mix(in srgb, var(--_fg) 45%, transparent));
-      --_rail: var(--pf-section-nav-rail, var(--_bg));
+      --_rail: var(--pf-section-nav-rail, transparent);
       --_speed: var(--duration-fast, 0.2s);
       --_ease: var(--ease-out-cubic, ease-out);
       display: block;
@@ -68,7 +68,6 @@ export class PfSectionNav extends PfComponent {
       padding: 0.875rem 0.625rem;
       border-radius: 999px;
       background: var(--_rail);
-      box-shadow: 0 4px 16px -6px rgb(0 0 0 / 0.35);
       cursor: pointer;
     }
     :host([side='left']) button {
