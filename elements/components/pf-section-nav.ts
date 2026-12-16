@@ -12,7 +12,7 @@ export type SectionNavSide = 'left' | 'right';
  * @slot - The links, one `<a href="#id">` per section, in page order.
  * @prop label - Names the navigation and the rail's button (default "Sections").
  * @prop side - The edge the rail sits on, `right` (default) or `left`; the panel opens away from it.
- * @prop open - Whether the panel is open (hover and focus open it too).
+ * @prop open - Whether the panel is open (hover and focus open it too; hover closes a moment after the pointer leaves).
  * @prop offset - Where on the screen a section becomes current, as a fraction of its height from the top (default 0.35).
  * @fires pf-change - The current section changed; `detail.id` ('' before the first).
  * @csspart nav
@@ -123,12 +123,23 @@ export class PfSectionNav extends PfComponent {
       pointer-events: auto;
       transform: translate(0, -50%);
     }
-    @media (hover: hover) {
-      :host(:hover) .panel {
-        opacity: 1;
-        pointer-events: auto;
-        transform: translate(0, -50%);
-      }
+    :host([data-hover]) .panel {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(0, -50%);
+    }
+    /* Covers the gap between the panel and the rail, so the pointer stays over the element on its way across. */
+    .panel::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 100%;
+      width: calc(var(--_gap) + 0.25rem);
+    }
+    :host([side='left']) .panel::after {
+      left: auto;
+      right: 100%;
     }
     ::slotted(a) {
       display: block;
@@ -166,6 +177,10 @@ export class PfSectionNav extends PfComponent {
 
   #links: HTMLAnchorElement[] = [];
   #frame = 0;
+  #leaveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** How long the panel stays open after the pointer leaves, so a diagonal move to the links doesn't drop it. */
+  static closeDelay = 300;
 
   constructor() {
     super();
@@ -184,6 +199,8 @@ export class PfSectionNav extends PfComponent {
     document.addEventListener('pointerdown', this.#onOutside);
     this.addEventListener('keydown', this.#onKeyDown);
     this.addEventListener('click', this.#onClick);
+    this.addEventListener('pointerenter', this.#onPointerEnter);
+    this.addEventListener('pointerleave', this.#onPointerLeave);
   }
 
   override disconnectedCallback(): void {
@@ -193,7 +210,10 @@ export class PfSectionNav extends PfComponent {
     document.removeEventListener('pointerdown', this.#onOutside);
     this.removeEventListener('keydown', this.#onKeyDown);
     this.removeEventListener('click', this.#onClick);
+    this.removeEventListener('pointerenter', this.#onPointerEnter);
+    this.removeEventListener('pointerleave', this.#onPointerLeave);
     cancelAnimationFrame(this.#frame);
+    this.#setHover(false);
   }
 
   protected override firstUpdated(): void {
@@ -244,14 +264,32 @@ export class PfSectionNav extends PfComponent {
     this.dispatchEvent(new CustomEvent('pf-change', { detail: { id }, bubbles: true, composed: true }));
   }
 
+  #setHover(on: boolean): void {
+    if (this.#leaveTimer) clearTimeout(this.#leaveTimer);
+    this.#leaveTimer = null;
+    this.toggleAttribute('data-hover', on);
+  }
+
+  // Touch has no hover: a tap on the rail toggles `open` instead.
+  #onPointerEnter = (event: PointerEvent): void => {
+    if (event.pointerType !== 'touch') this.#setHover(true);
+  };
+
+  #onPointerLeave = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch' || !this.hasAttribute('data-hover')) return;
+    if (this.#leaveTimer) clearTimeout(this.#leaveTimer);
+    this.#leaveTimer = setTimeout(() => this.#setHover(false), PfSectionNav.closeDelay);
+  };
+
   #onClick = (event: Event): void => {
     const link = (event.target as Element | null)?.closest?.('a');
     if (link && this.#links.includes(link as HTMLAnchorElement)) this.open = false;
   };
 
   #onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || !(this.open || this.matches(':focus-within'))) return;
+    if (event.key !== 'Escape' || !(this.open || this.hasAttribute('data-hover') || this.matches(':focus-within'))) return;
     this.open = false;
+    this.#setHover(false);
     this.renderRoot.querySelector<HTMLButtonElement>('button')?.focus();
   };
 

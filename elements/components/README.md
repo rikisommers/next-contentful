@@ -566,7 +566,7 @@ A date said relative to now ("3 days ago", "yesterday"), kept current while the 
 
 ### `pf-section-nav`
 
-A page's sections: a rail of markers, one per section, with the current one lit as the page scrolls, that opens into a panel of links on hover, keyboard focus or a tap on the rail. The links are the tag's content, so they are in the server HTML; the element marks the current one `aria-current="location"`. It isn't positioned: the page places it (the case studies fix it to the screen's edge).
+A page's sections: a rail of markers, one per section, with the current one lit as the page scrolls, that opens into a panel of links on hover, keyboard focus or a tap on the rail. Hover keeps it open for a moment after the pointer leaves (`PfSectionNav.closeDelay`, 300 ms), and the gap between the rail and the panel counts as the element, so moving across to the links doesn't close it. The links are the tag's content, so they are in the server HTML; the element marks the current one `aria-current="location"`. It isn't positioned: the page places it (the case studies fix it to the screen's edge).
 
 ```html
 <pf-section-nav side="right" label="Sections">

@@ -29,6 +29,25 @@ const WIDTH_CLASSES: Record<string, string> = {
   medium: "max-w-[1024px] mx-auto", // Equivalent to previous max-w-screen-lg
 };
 
+/**
+ * Where an aside (the section nav) sits, per page width: just outside the content column when the
+ * screen has room beside it, else in a gutter the column gives up on that side. Wide screens only.
+ * The column is the aside's containing block, so a sticky aside stays beside the blocks.
+ */
+const ASIDE_LAYOUT: Record<string, { right: string; left: string; padRight: string; padLeft: string }> = {
+  // Room beside 768px and 1024px columns on every xl screen (1280px and up).
+  small: { right: "-right-20", left: "-left-20", padRight: "", padLeft: "" },
+  medium: { right: "-right-20", left: "-left-20", padRight: "", padLeft: "" },
+  // A 1280px column has room beside it from 1440px; below that it keeps a gutter.
+  large: {
+    right: "right-4 min-[1440px]:-right-20",
+    left: "left-4 min-[1440px]:-left-20",
+    padRight: "xl:max-[1439px]:pr-24",
+    padLeft: "xl:max-[1439px]:pl-24",
+  },
+  fluid: { right: "right-4", left: "left-4", padRight: "xl:pr-24", padLeft: "xl:pl-24" },
+};
+
 const ArticleWrapper = ({ children }: { children?: ReactNode }) => {
   const { currentTheme } = useThemeContext();
   return (
@@ -51,6 +70,10 @@ interface PostBodyProps {
   firstHeading?: "h1" | "h2";
   /** Put anchor ids on the blocks that start a section (default true). Off for blocks added after the content. */
   anchors?: boolean;
+  /** Shown beside the blocks on wide screens, sticky (the section nav). */
+  aside?: ReactNode;
+  /** The side the aside sits on (default right). */
+  asideSide?: "left" | "right";
 }
 
 /**
@@ -60,17 +83,22 @@ interface PostBodyProps {
  * @param {string[]} [props.tags] - Case study tags, for blocks that filter by tag
  * @param {"h1"|"h2"} [props.firstHeading] - Heading level of a hero in first place (default "h1")
  * @param {boolean} [props.anchors] - Anchor ids on the blocks that start a section (default true)
+ * @param {ReactNode} [props.aside] - Shown beside the blocks on wide screens, sticky (the section nav)
+ * @param {"left"|"right"} [props.asideSide] - The side the aside sits on (default right)
  */
-export default function PostBody({ blocks, tags, firstHeading = "h1", anchors = true }: PostBodyProps) {
+export default function PostBody({ blocks, tags, firstHeading = "h1", anchors = true, aside, asideSide = "right" }: PostBodyProps) {
   const { currentTheme } = useThemeContext();
   // Tailwind v4 max-width classes, defaulting to 'medium'
   const width = String(currentTheme.data.pageWidth || "medium");
   // Anchors for the section nav (and links to a section), on the blocks that start one.
   const sections = anchors ? blockSections(blocks) : [];
 
-  return (
+  const asideLayout = aside ? ASIDE_LAYOUT[width] ?? ASIDE_LAYOUT.medium : null;
+  const asidePad = asideLayout ? (asideSide === "left" ? asideLayout.padLeft : asideLayout.padRight) : "";
+
+  const column = (
     <div className={`o-edit-outline flex flex-col gap-8 self-center scanlines
-       ${WIDTH_CLASSES[width]}
+       ${asideLayout ? "w-full" : WIDTH_CLASSES[width]}
     
     `}>
 
@@ -177,6 +205,18 @@ export default function PostBody({ blocks, tags, firstHeading = "h1", anchors = 
             </section>
           );
         })}
+    </div>
+  );
+
+  if (!asideLayout) return column;
+  // The column clips its overflow (scanlines), which would hide the aside and stop it sticking, so the
+  // aside sits on a wrapper that takes the column's width instead.
+  return (
+    <div className={`relative self-center ${WIDTH_CLASSES[width]} ${asidePad}`}>
+      <div className={`hidden xl:block absolute inset-y-0 z-40 ${asideSide === "left" ? asideLayout.left : asideLayout.right}`}>
+        <div className="sticky top-1/2 -translate-y-1/2">{aside}</div>
+      </div>
+      {column}
     </div>
   );
 }
