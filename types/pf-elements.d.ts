@@ -29,7 +29,10 @@ declare module 'react' {
         target?: string;
         rel?: string;
         navigation?: 'browser' | 'router';
-        variant?: 'default' | 'primary' | 'secondary' | 'transparent';
+        variant?: 'default' | 'primary' | 'secondary' | 'destructive' | 'transparent';
+        appearance?: 'solid' | 'outline' | 'text';
+        'in-progress'?: boolean;
+        'spinner-delay'?: number;
         size?: 'sm' | 'md' | 'lg';
         effect?: 'wipe';
         type?: 'button' | 'submit' | 'reset';
