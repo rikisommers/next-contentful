@@ -19,5 +19,23 @@
         </tbody>
       </table>
     </pf-chart>
+    <pf-chart id="latency" type="line" label="Latency" height="md" label-format="date" x-min="2026-03-02" unit="ms" lang="en-US"
+      thresholds='[{"label":"Budget","value":200,"color":"rgb(220, 38, 38)"}]' style="display:block;width:640px">
+      <table>
+        <thead><tr><th>Day</th><th>p95</th></tr></thead>
+        <tbody>
+          <tr><th>2026-03-01</th><td>120</td></tr>
+          <tr><th>2026-03-02</th><td>180</td></tr>
+          <tr><th>2026-03-03</th><td>150</td></tr>
+          <tr><th>2026-03-04</th><td>240</td></tr>
+        </tbody>
+      </table>
+    </pf-chart>
+    <pf-chart id="uptime" type="donut" label="Uptime" height="sm" center-value="99.9%" center-text="Uptime" cutout="80" legend="right" style="display:block;width:640px">
+      <table>
+        <thead><tr><th>State</th><th>Hours</th></tr></thead>
+        <tbody><tr><th>Up</th><td>999</td></tr><tr><th>Down</th><td>1</td></tr></tbody>
+      </table>
+    </pf-chart>
   </body>
 </html>
