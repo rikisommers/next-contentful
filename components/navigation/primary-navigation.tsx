@@ -1,6 +1,5 @@
 "use client";
 import React, { useRef } from "react";
-import Button, { ButtonType } from "../base/button/button";
 import SearchLauncher from "../search/search-launcher";
 //import { useScrollPosition } from "../scrollPosContext";
 import { useThemeContext } from "../context/themeContext";
@@ -75,17 +74,11 @@ export default function Navigation({ data, logo, title }: NavigationProps) {
 <div className="flex col-start-5 row-start-1 max-sm:row-start-5 gap-2 justify-end items-center max-sm:items-end">
 
         {isEnabled("search") && <SearchLauncher />}
-        <Button
-          type={ButtonType.PRIMARY}
-          aria-label="Switch theme"
-          onClick={selectNextTheme}
-          className="pointer-events-auto"
-          icon={
-            <svg viewBox="0 0 16 16" fill="currentColor">
-              <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z" />
-            </svg>
-          }
-        />
+        <pf-button variant="primary" label="Switch theme" onClick={selectNextTheme} className="pointer-events-auto">
+          <svg slot="icon" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z" />
+          </svg>
+        </pf-button>
         {IS_DEV && (
         // The theme editor sidebar keeps the trigger's expanded state in step.
         <pf-sidebar-trigger target={THEME_EDITOR_ID} label="Theme editor" className="pointer-events-auto bg-[var(--surface2)] text-[var(--text-color)]" />

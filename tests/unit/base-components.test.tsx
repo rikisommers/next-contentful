@@ -2,35 +2,9 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 
-import Button from '../../components/base/button/button';
 import SelectInput from '../../components/base/form/select-input';
 import PositionInput from '../../components/base/form/position-input';
 import ErrorBoundary from '../../components/base/error-boundary';
-
-describe('Button', () => {
-  it('is a keyboard-reachable button that does not submit forms', () => {
-    const onClick = vi.fn();
-    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
-    render(
-      <form onSubmit={onSubmit}>
-        <Button aria-label="Close theme editor" onClick={onClick}>
-          <svg aria-hidden="true" />
-        </Button>
-      </form>,
-    );
-    const button = screen.getByRole('button', { name: 'Close theme editor' });
-    expect(button).toHaveAttribute('type', 'button');
-    fireEvent.click(button);
-    expect(onClick).toHaveBeenCalledOnce();
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it('renders a link, not a button inside a link, when given href', () => {
-    render(<Button href="/work" label="See the work" />);
-    expect(screen.getByRole('link', { name: 'See the work' })).toHaveAttribute('href', '/work');
-    expect(screen.queryByRole('button')).toBeNull();
-  });
-});
 
 describe('SelectInput', () => {
   it('accepts plain strings and value/label pairs, including empty values', () => {

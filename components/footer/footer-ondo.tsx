@@ -4,8 +4,6 @@ import { linkProps } from "../utils/links";
 import { useSite } from "../context/siteContext";
 
 
-import Button from "../base/button/button";
-import { ButtonType } from "../base/button/button.util";
 import type { BlockFooterData } from "../../lib/contentful/types";
 
 export default function FooterOnto({ data }: { data: BlockFooterData }) {
@@ -41,7 +39,7 @@ export default function FooterOnto({ data }: { data: BlockFooterData }) {
         )}
 
         {data?.ctalink && data?.cta && (
-          <Button {...linkProps(data.ctalink)} label={data.cta} type={ButtonType.PRIMARY} effect="wipe" />
+          <pf-button mode="link" navigation="router" {...linkProps(data.ctalink)} variant="primary" effect="wipe">{data.cta}</pf-button>
         )}
       </div>
 

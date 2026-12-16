@@ -1,11 +1,10 @@
 import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import { render, screen } from '@testing-library/react';
-
-import Button, { buttonClasses, ButtonType, ButtonSize } from '../../components/base/button/button';
-import { linkProps } from '../../components/utils/links';
+import { render, act } from '@testing-library/react';
 import '../../elements/components/pf-button';
+import type { PfButton } from '../../elements/components/pf-button';
+import { linkProps } from '../../components/utils/links';
 import { setSoundPlayer } from '../../elements/components/sound';
 
 // The library plays sounds only through the player the host registers.
@@ -17,75 +16,129 @@ afterEach(() => {
   playSound.mockClear();
 });
 
-describe('Button markup', () => {
-  it('server-renders a real, styled control inside pf-button, so it works before any JavaScript', () => {
-    const html = renderToString(<Button label="Send" type={ButtonType.PRIMARY} effect="wipe" />);
-    expect(html).toBe(
-      '<pf-button><button type="button" class="pf-button pf-button--primary pf-button--wipe"><span class="pf-button__label">Send</span></button></pf-button>'
-    );
+const settle = () =>
+  act(async () => {
+    await Promise.all([...document.querySelectorAll<PfButton>('pf-button')].map((el) => el.updateComplete));
   });
+const controlOf = (host: Element) => host.shadowRoot!.querySelector<HTMLElement>('.control')!;
+// Theme variables go on the element itself: happy-dom doesn't inherit custom properties (browsers do).
+const AUDIO = '--audio-enabled: true; --audio-volume: 0.4; --audio-primary-button: plink';
 
-  it('renders the slots in ATUI order: icon, label, children, icon after (icons hidden from assistive technology)', () => {
-    render(<Button label="Download" icon={<svg data-testid="before" />} iconAfter={<svg data-testid="after" />}><span>.zip</span></Button>);
-    const button = screen.getByRole('button', { name: /^Download\s?\.zip$/ });
-    expect([...button.children].map((c) => c.className || c.tagName.toLowerCase())).toEqual([
-      'pf-button__icon',
-      'pf-button__label',
-      'span',
-      'pf-button__icon-after',
-    ]);
-    expect(button.querySelector('.pf-button__icon')).toHaveAttribute('aria-hidden', 'true');
-    expect(button.querySelector('.pf-button__icon-after')).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  it('maps type, size and effect to classes, with safe defaults', () => {
-    expect(buttonClasses({ type: 'nonsense', size: ButtonSize.MD })).toBe('pf-button pf-button--default');
-    expect(buttonClasses({ type: ButtonType.SECONDARY, size: ButtonSize.LG, className: 'ml-2' })).toBe('pf-button pf-button--secondary pf-button--lg ml-2');
-  });
-
-  it('passes external link attributes through', () => {
-    render(<Button {...linkProps('https://example.test')} label="Elsewhere" />);
-    const link = screen.getByRole('link', { name: 'Elsewhere' });
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-  });
-});
+async function mount(html: string) {
+  document.body.innerHTML = html;
+  await settle();
+  return document.querySelector<PfButton>('pf-button')!;
+}
 
 describe('pf-button', () => {
-  const mount = (html: string, vars = '--audio-enabled: true; --audio-volume: 0.4; --audio-primary-button: plink') => {
-    // Variables go on the element itself: happy-dom doesn't inherit custom properties (browsers do).
-    document.body.innerHTML = html.replace('<pf-button', `<pf-button style="${vars}"`);
-    return document.body.querySelector('pf-button')!;
-  };
-
-  it('plays the theme sound from its CSS variables on click', () => {
-    mount('<pf-button><button class="pf-button">Go</button></pf-button>').querySelector('button')!.click();
-    expect(playSound).toHaveBeenCalledWith('plink', 0.4);
+  it('server-renders the tag and its label, so the text is in the HTML before any JavaScript', () => {
+    const html = renderToString(
+      <pf-button mode="link" {...linkProps('/contact')} variant="primary" effect="wipe">Get in touch</pf-button>,
+    );
+    expect(html).toBe('<pf-button mode="link" href="/contact" variant="primary" effect="wipe">Get in touch</pf-button>');
   });
 
-  it('uses its own sound when given one', () => {
-    mount('<pf-button sound="drip"><button class="pf-button">Go</button></pf-button>').querySelector('button')!.click();
-    expect(playSound).toHaveBeenCalledWith('drip', 0.4);
+  it('renders a native button by default, never submitting a form by accident', async () => {
+    const onSubmit = vi.fn((e: Event) => e.preventDefault());
+    document.body.innerHTML = '<form><pf-button variant="primary">Save</pf-button></form>';
+    document.querySelector('form')!.addEventListener('submit', onSubmit);
+    await settle();
+    const host = document.querySelector<PfButton>('pf-button')!;
+    const control = controlOf(host);
+    expect(control.tagName).toBe('BUTTON');
+    expect(control.getAttribute('type')).toBe('button');
+    control.click();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('stays silent without the theme, and for disabled controls', () => {
-    mount('<pf-button><button class="pf-button">Go</button></pf-button>', '').querySelector('button')!.click();
-    expect(playSound).not.toHaveBeenCalled();
-    mount('<pf-button><a class="pf-button" aria-disabled="true">Go</a></pf-button>').querySelector('a')!.click();
-    expect(playSound).not.toHaveBeenCalled();
+  it('swaps to a link template with mode="link"', async () => {
+    const host = await mount('<pf-button mode="link" href="https://example.test" target="_blank" rel="noopener">Out</pf-button>');
+    const control = controlOf(host);
+    expect(control.tagName).toBe('A');
+    expect(control.getAttribute('href')).toBe('https://example.test');
+    expect(control.getAttribute('target')).toBe('_blank');
+    expect(control.getAttribute('rel')).toBe('noopener');
+    host.mode = 'button';
+    await settle();
+    expect(controlOf(host).tagName).toBe('BUTTON');
   });
 
-  it('stays silent when the host registers no player', () => {
+  it('with navigation="router", offers same-site link clicks to the app as a cancelable pf-navigate', async () => {
+    const host = await mount('<pf-button mode="link" navigation="router" href="/work?x=1#top">Work</pf-button>');
+    const seen: string[] = [];
+    document.addEventListener('pf-navigate', (e) => {
+      seen.push((e as CustomEvent<{ href: string }>).detail.href);
+      e.preventDefault();
+    }, { once: true });
+    const click = new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, button: 0 });
+    controlOf(host).dispatchEvent(click);
+    expect(seen).toEqual(['/work?x=1#top']);
+    expect(click.defaultPrevented).toBe(true);
+  });
+
+  it('leaves other sites, new tabs and modified clicks to the browser', async () => {
+    const onNavigate = vi.fn();
+    const stay = (e: Event) => e.preventDefault(); // the test DOM would really follow the link
+    document.addEventListener('pf-navigate', onNavigate);
+    document.addEventListener('click', stay);
+    for (const markup of [
+      '<pf-button mode="link" navigation="router" href="https://elsewhere.test/">X</pf-button>',
+      '<pf-button mode="link" navigation="router" href="/work" target="_blank">X</pf-button>',
+      '<pf-button mode="link" href="/work">X (browser, the default)</pf-button>',
+    ]) {
+      const host = await mount(markup);
+      controlOf(host).dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, cancelable: true }));
+    }
+    const host = await mount('<pf-button mode="link" navigation="router" href="/work">X</pf-button>');
+    controlOf(host).dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, metaKey: true }));
+    expect(onNavigate).not.toHaveBeenCalled();
+    document.removeEventListener('pf-navigate', onNavigate);
+    document.removeEventListener('click', stay);
+  });
+
+  it('a disabled link has no href, and a disabled button stops the click reaching the page', async () => {
+    const link = await mount('<pf-button mode="link" href="/work" disabled>Work</pf-button>');
+    expect(controlOf(link).hasAttribute('href')).toBe(false);
+    expect(controlOf(link).getAttribute('aria-disabled')).toBe('true');
+    document.body.replaceChildren();
+    const onClick = vi.fn();
+    const { container } = render(<pf-button disabled onClick={onClick}>No</pf-button>);
+    await settle();
+    container.querySelector<PfButton>('pf-button')!.click();
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('names an icon-only button with label, and hides icons from assistive technology', async () => {
+    const host = await mount('<pf-button label="Switch theme"><svg slot="icon"></svg></pf-button>');
+    const control = controlOf(host);
+    expect(control.getAttribute('aria-label')).toBe('Switch theme');
+    const icon = host.shadowRoot!.querySelector('.icon')!;
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.hasAttribute('hidden')).toBe(false);
+    expect(host.shadowRoot!.querySelector('.icon-after')!.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('moves ARIA state from the tag to the control', async () => {
+    const host = await mount('<pf-button aria-expanded="false">Menu</pf-button>');
+    expect(host.hasAttribute('aria-expanded')).toBe(false);
+    expect(controlOf(host).getAttribute('aria-expanded')).toBe('false');
+    host.setAttribute('aria-expanded', 'true');
+    await settle();
+    expect(host.hasAttribute('aria-expanded')).toBe(false);
+    expect(controlOf(host).getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('plays the theme sound from its CSS variables, or its own, and stays silent when disabled or without a player', async () => {
+    controlOf(await mount(`<pf-button style="${AUDIO}">Go</pf-button>`)).click();
+    expect(playSound).toHaveBeenLastCalledWith('plink', 0.4);
+    controlOf(await mount(`<pf-button sound="drip" style="${AUDIO}">Go</pf-button>`)).click();
+    expect(playSound).toHaveBeenLastCalledWith('drip', 0.4);
+    playSound.mockClear();
+    controlOf(await mount('<pf-button>Go</pf-button>')).click();
+    (await mount(`<pf-button disabled style="${AUDIO}">Go</pf-button>`)).click();
     setSoundPlayer(null);
-    mount('<pf-button><button class="pf-button">Go</button></pf-button>').querySelector('button')!.click();
-    expect(playSound).not.toHaveBeenCalled();
+    controlOf(await mount(`<pf-button style="${AUDIO}">Go</pf-button>`)).click();
     setSoundPlayer(playSound);
-  });
-
-  it('renders nothing of its own: the markup inside is untouched', async () => {
-    const el = mount('<pf-button><button class="pf-button">Go</button></pf-button>') as HTMLElement & { updateComplete: Promise<unknown> };
-    await el.updateComplete;
-    expect(el.innerHTML).toBe('<button class="pf-button">Go</button>');
-    expect(el.shadowRoot).toBeNull();
+    expect(playSound).not.toHaveBeenCalled();
   });
 });

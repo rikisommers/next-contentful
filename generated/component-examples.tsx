@@ -3,7 +3,6 @@ import React from 'react';
 import GridBasic from '../components/articleList/grid-basic';
 import GridBento from '../components/articleList/grid-bento';
 import GridThings from '../components/articleList/grid-things';
-import Button from '../components/base/button/button';
 import BlockCode from '../components/blocks/block-code';
 import CursorCta from '../components/cursor/cursor-cta';
 import CursorDot from '../components/cursor/cursor-dot';
@@ -29,13 +28,6 @@ import Link from 'next/link';
 import { withDeclarativeAudio } from '../components/audio/audio-trigger';
 
 // Define button enums
-const ButtonType = {
-  DEFAULT: 'default',
-  PRIMARY: 'primary',
-  SECONDARY: 'secondary',
-  TRANSPARENT: 'transparent'
-};
-
 const ButtonSound = {
   CLICK: 'click',
   HOVER: 'hover',
@@ -277,52 +269,34 @@ description: "Non-profit campaign"
               <PostContent post={examplePost} />
             </AudioGridTile>
           </div>),
-  "ButtonWipe_0": (<Button effect="wipe"
-label="Default Wipe"
-type={ButtonType.DEFAULT}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonWipe_1": (<Button effect="wipe"
-label="Submit Form"
-type={ButtonType.PRIMARY}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonWipe_2": (<Button effect="wipe"
-label="Enable Feature"
-type={ButtonType.SECONDARY}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonWipe_3": (<Button effect="wipe"
-label="Disable"
-type={ButtonType.TRANSPARENT}
-sound={ButtonSound.CLICK}
-/>),
-  "ButtonWipe_4": (<Button effect="wipe"
-label="Learn More"
-type={ButtonType.SECONDARY}
-sound={ButtonSound.CLICK}
-/>),
-  "Button_0": (<Button
-label="Default Button"
-type={ButtonType.DEFAULT}
-/>),
-  "Button_1": (<Button
-label="Submit Form"
-type={ButtonType.PRIMARY}
-/>),
-  "Button_2": (<Button
-label="Secondary Action"
-type={ButtonType.SECONDARY}
-/>),
-  "Button_3": (<Button
-label="Cancel"
-type={ButtonType.TRANSPARENT}
-/>),
-  "Button_4": (<Button
-type={ButtonType.PRIMARY}
+  "ButtonWipe_0": (<pf-button effect="wipe"
+variant="default"
+sound={ButtonSound.CLICK}>Default Wipe</pf-button>),
+  "ButtonWipe_1": (<pf-button effect="wipe"
+variant="primary"
+sound={ButtonSound.CLICK}>Submit Form</pf-button>),
+  "ButtonWipe_2": (<pf-button effect="wipe"
+variant="secondary"
+sound={ButtonSound.CLICK}>Enable Feature</pf-button>),
+  "ButtonWipe_3": (<pf-button effect="wipe"
+variant="transparent"
+sound={ButtonSound.CLICK}>Disable</pf-button>),
+  "ButtonWipe_4": (<pf-button effect="wipe"
+variant="secondary"
+sound={ButtonSound.CLICK}>Learn More</pf-button>),
+  "Button_0": (<pf-button
+variant="default">Default Button</pf-button>),
+  "Button_1": (<pf-button
+variant="primary">Submit Form</pf-button>),
+  "Button_2": (<pf-button
+variant="secondary">Secondary Action</pf-button>),
+  "Button_3": (<pf-button
+variant="transparent">Cancel</pf-button>),
+  "Button_4": (<pf-button
+variant="primary"
 >
 <span>🚀 Launch App</span>
-</Button>),
+</pf-button>),
   "BlockCode_0": (<BlockCode
 data={{
 code: "console.log('Hello World');",
