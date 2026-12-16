@@ -226,6 +226,7 @@ declare module 'react' {
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';
+        size?: 'sm' | 'md' | 'lg';
         items?: import('../elements/components/tree-data').TreeNode[];
         value?: string;
         'onpf-change'?: Handler<{ value: string; values: string[] }>;
