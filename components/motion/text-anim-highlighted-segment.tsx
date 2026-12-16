@@ -37,6 +37,15 @@ export const HighlightedSegment = ({ segment, highlight }: HighlightedSegmentPro
           return { textDecoration: 'underline', textDecorationColor: 'var(--accent-pri)' };
         case 'highlight':
           return { backgroundColor: 'var(--accent-sec)', color: 'var(--text-color)', filter: 'blur(20px)' };
+        case 'gradient':
+          // The words filled with the theme's gradient (colours and angle from getThemeCssVars).
+          return {
+            backgroundImage: 'linear-gradient(var(--text-highlight-grad-angle, 90deg), var(--text-highlight-grad-start, var(--accent-pri)), var(--text-highlight-grad-end, var(--text-accent)))',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            color: 'transparent',
+          };
         case 'figma':
           return { backgroundColor: 'var(--surface1)' };
         case 'figma-neumorphic':
@@ -58,6 +67,13 @@ export const HighlightedSegment = ({ segment, highlight }: HighlightedSegmentPro
   
     const renderSegmentContent = (contentNodes: React.ReactNode) => {
       switch (highlight) {
+        case 'gradient':
+          return (
+            <span className="inline-flex relative py-0">
+              {/* Clipped to the glyphs; a little bottom padding keeps descenders inside the fill. */}
+              <span className="z-10 px-3 pb-[0.08em]" style={style}>{contentNodes}</span>
+            </span>
+          );
         case 'underline':
           return (
             <span className="inline-flex relative py-0">

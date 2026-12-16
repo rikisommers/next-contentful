@@ -78,3 +78,30 @@ export const HERO_LAYOUTS: Record<string, HeroLayoutPreset> = {
 export function heroLayoutValues(name: unknown): Record<string, ThemeValue> | null {
   return typeof name === 'string' && name in HERO_LAYOUTS ? HERO_LAYOUTS[name].values : null;
 }
+
+/** A hero element's cells: start (0-based) and spans. */
+export interface HeroArea {
+  row: number;
+  col: number;
+  colSpan: number;
+  rowSpan: number;
+}
+
+const areasOverlap = (a: HeroArea, b: HeroArea) =>
+  a.row < b.row + b.rowSpan && b.row < a.row + a.rowSpan && a.col < b.col + b.colSpan && b.col < a.col + a.colSpan;
+
+/**
+ * The row the subtitle starts on (0-based): where the theme put it, or, when that would overlap the
+ * title's cells, the row after the title. The grid's rows grow with their content, so the title can
+ * wrap onto more lines and push the subtitle down, but two elements placed in the same cells would
+ * still be drawn on top of each other.
+ */
+export function heroSubtextRow(title: HeroArea, subtitle: HeroArea): number {
+  return areasOverlap(title, subtitle) ? title.row + title.rowSpan : subtitle.row;
+}
+
+/** A theme's span value as a number of cells ("auto" and missing values count as one). */
+export const spanCount = (value: unknown, fallback = 1): number => {
+  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : fallback;
+};

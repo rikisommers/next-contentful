@@ -4,6 +4,7 @@ import { resolveTheme } from './themes/config/default-theme';
 import { motionCssVars } from '../lib/tokens/motion';
 import { mixHex, readableOn } from './color-contrast';
 import { fontStack, SYSTEM_SANS, SYSTEM_SERIF } from './themes/fonts';
+import { heroSubtextRow, spanCount } from './themes/config/hero-layouts';
 import { heroBackgroundThemes, heroCssGradientThemes, heroTextImageThemes, heroTextPositionThemes, textAlignThemes, textAnimationThemes } from './theme';
 
 /** Anything with `style.setProperty`: an element, or a collector for server rendering. */
@@ -26,6 +27,13 @@ export const setStyleProperties = (rawTheme?: ThemeInput, root: StyleTarget = do
   if (theme && theme.data) {
     // Color properties
     set("--text-highlight", theme.data.textHighlight || "text");
+    // The gradient highlight (emphasised words in titles): colours default to the theme's accents.
+    const highlightColor = (value: unknown, fallback: string) =>
+      typeof value === "string" && /^#[0-9a-f]{3,8}$/i.test(value.trim()) ? value.trim() : fallback;
+    set("--text-highlight-grad-start", highlightColor(theme.data.textHighlightGradientStart, "var(--accent-pri)"));
+    set("--text-highlight-grad-end", highlightColor(theme.data.textHighlightGradientEnd, "var(--text-accent)"));
+    const highlightAngle = Number(theme.data.textHighlightGradientAngle);
+    set("--text-highlight-grad-angle", `${Number.isFinite(highlightAngle) ? highlightAngle : 90}deg`);
     set("--text-animation", theme.data.textAnimation || "linesup");
     set("--text-animation-sec", theme.data.textAnimationSec || "linesup");
     set("--page-transition", theme.data.pageTransition || "fade");
@@ -152,10 +160,16 @@ export const setStyleProperties = (rawTheme?: ThemeInput, root: StyleTarget = do
     set("--hero-subtext-col-start-lg", heroSubTextPosLg.col);
     set("--hero-subtext-col-start-xl", heroSubTextPosXl.col);
 
-    set("--hero-subtext-row-start-sm", heroSubTextPosSm.row);
-    set("--hero-subtext-row-start-md", heroSubTextPosMd.row);
-    set("--hero-subtext-row-start-lg", heroSubTextPosLg.row);
-    set("--hero-subtext-row-start-xl", heroSubTextPosXl.row);
+    // A subtitle placed on the title's cells starts on the row after the title instead.
+    const subtextRow = (bp: "Sm" | "Md" | "Lg" | "Xl", title: { row: number; col: number }, sub: { row: number; col: number }) =>
+      heroSubtextRow(
+        { row: title.row - 1, col: title.col - 1, colSpan: spanCount(theme.data[`heroTextColSpan${bp}`], bp === "Sm" || bp === "Md" ? 4 : 3), rowSpan: spanCount(theme.data[`heroTextRowSpan${bp}`]) },
+        { row: sub.row - 1, col: sub.col - 1, colSpan: spanCount(theme.data[`heroSubTextColSpan${bp}`], bp === "Sm" || bp === "Md" ? 4 : 1), rowSpan: spanCount(theme.data[`heroSubTextRowSpan${bp}`]) }
+      ) + 1;
+    set("--hero-subtext-row-start-sm", subtextRow("Sm", heroTextPosSm, heroSubTextPosSm));
+    set("--hero-subtext-row-start-md", subtextRow("Md", heroTextPosMd, heroSubTextPosMd));
+    set("--hero-subtext-row-start-lg", subtextRow("Lg", heroTextPosLg, heroSubTextPosLg));
+    set("--hero-subtext-row-start-xl", subtextRow("Xl", heroTextPosXl, heroSubTextPosXl));
     // Hero Text Column Span - Responsive
     set("--hero-text-col-span-sm", theme.data.heroTextColSpanSm || 4);
     set("--hero-text-col-span-md", theme.data.heroTextColSpanMd || 4);

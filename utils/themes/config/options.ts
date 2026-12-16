@@ -69,6 +69,7 @@ export const textHighlightThemes = {
   tabloid: "tabloid",
   underline: "underline",
   highlight: "highlight",
+  gradient: "gradient",
   none: "none"
 };
 
