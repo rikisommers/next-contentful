@@ -1,0 +1,11 @@
+/* The fixtures' page: plain, with the few theme variables the components read for spacing and colour. */
+:root {
+  --body-background-color: #fafafa;
+  --text-color: #09090b;
+  --surface1: #e4e4e7;
+  --surface2: #d4d4d8;
+  --surface3: #a1a1aa;
+  --accent-pri: #2563eb;
+  color-scheme: light;
+}
+body { margin: 0; padding: 2rem; font: 16px/1.5 system-ui, sans-serif; background: var(--body-background-color); color: var(--text-color); }

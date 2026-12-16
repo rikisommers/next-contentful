@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-table</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <link rel="stylesheet" href="../pf-table.css" />
+    <script type="module" src="../pf-table.ts"></script>
+  </head>
+  <body>
+    <pf-table id="projects" selection="multiple" searchable page-size="3">
+      <table>
+        <caption>Projects</caption>
+        <thead><tr><th data-key="name">Name</th><th data-key="users" data-type="number">Users</th></tr></thead>
+        <tbody>
+          <tr data-id="a"><td>Atlas</td><td>1240</td></tr>
+          <tr data-id="b"><td>Beacon</td><td>310</td></tr>
+          <tr data-id="c"><td>Cobalt</td><td>5120</td></tr>
+          <tr data-id="d"><td>Delta</td><td>0</td></tr>
+          <tr data-id="e"><td>Ember</td><td>880</td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+  </body>
+</html>

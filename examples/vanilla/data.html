@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data · pf elements</title>
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+    <h1>Data</h1>
+    <p>Tables and charts drawn from the page’s own tables, which stay readable without script.</p>
+    <section id="table">
+      <h2>Table <code>&lt;pf-table&gt;</code></h2>
+      <p>Sorting, a filter field, row selection and pages.</p>
+      <pf-table id="projects" selection="multiple" searchable page-size="5">
+        <table>
+        <caption>Projects</caption>
+        <thead><tr><th data-key="name">Name</th><th data-key="area">Area</th><th data-key="users" data-type="number" data-align="end">Users</th><th data-key="status">Status</th></tr></thead>
+        <tbody>
+          <tr data-id="r1"><td>Atlas</td><td>Design system</td><td>1240</td><td><span class="pf-badge pf-badge--low">Live</span></td></tr>
+          <tr data-id="r2"><td>Beacon</td><td>Marketing site</td><td>310</td><td><span class="pf-badge pf-badge--low">Live</span></td></tr>
+          <tr data-id="r3"><td>Cobalt</td><td>Analytics</td><td>5120</td><td><span class="pf-badge pf-badge--low">Beta</span></td></tr>
+          <tr data-id="r4"><td>Delta</td><td>Mobile app</td><td>0</td><td><span class="pf-badge pf-badge--low">Planned</span></td></tr>
+          <tr data-id="r5"><td>Ember</td><td>Checkout</td><td>880</td><td><span class="pf-badge pf-badge--low">Live</span></td></tr>
+          <tr data-id="r6"><td>Fjord</td><td>Data pipeline</td><td>2210</td><td><span class="pf-badge pf-badge--low">Beta</span></td></tr>
+          <tr data-id="r7"><td>Garnet</td><td>Search</td><td>1530</td><td><span class="pf-badge pf-badge--low">Live</span></td></tr>
+        </tbody>
+        </table>
+      </pf-table>
+    </section>
+    <section id="chart-bar">
+      <h2>Bar chart <code>&lt;pf-chart&gt;</code></h2>
+      <p>Grouped bars; the legend toggles a series.</p>
+      <pf-chart type="bar" label="Visits by source" style="max-width:40rem">
+        <table>
+        <caption>Visits by source</caption>
+        <thead><tr><th>Month</th><th>Organic</th><th>Referral</th><th>Social</th></tr></thead>
+        <tbody>
+          <tr><th>Jan</th><td>420</td><td>120</td><td>80</td></tr>
+          <tr><th>Feb</th><td>480</td><td>150</td><td>60</td></tr>
+          <tr><th>Mar</th><td>530</td><td>140</td><td>95</td></tr>
+          <tr><th>Apr</th><td>590</td><td>190</td><td>110</td></tr>
+          <tr><th>May</th><td>620</td><td>210</td><td>120</td></tr>
+          <tr><th>Jun</th><td>700</td><td>260</td><td>90</td></tr>
+        </tbody>
+        </table>
+      </pf-chart>
+    </section>
+    <section id="chart-line">
+      <h2>Line chart <code>&lt;pf-chart&gt;</code></h2>
+      <p>Lines with a tooltip on hover and keys.</p>
+      <pf-chart type="line" label="Visits by source" style="max-width:40rem">
+        <table>
+        <caption>Visits by source</caption>
+        <thead><tr><th>Month</th><th>Organic</th><th>Referral</th><th>Social</th></tr></thead>
+        <tbody>
+          <tr><th>Jan</th><td>420</td><td>120</td><td>80</td></tr>
+          <tr><th>Feb</th><td>480</td><td>150</td><td>60</td></tr>
+          <tr><th>Mar</th><td>530</td><td>140</td><td>95</td></tr>
+          <tr><th>Apr</th><td>590</td><td>190</td><td>110</td></tr>
+          <tr><th>May</th><td>620</td><td>210</td><td>120</td></tr>
+          <tr><th>Jun</th><td>700</td><td>260</td><td>90</td></tr>
+        </tbody>
+        </table>
+      </pf-chart>
+    </section>
+    <section id="chart-donut">
+      <h2>Donut chart <code>&lt;pf-chart&gt;</code></h2>
+      <p>One series as slices.</p>
+      <pf-chart type="donut" label="Organic visits" style="max-width:24rem">
+        <table>
+        <caption>Visits by source</caption>
+        <thead><tr><th>Month</th><th>Organic</th></tr></thead>
+        <tbody>
+          <tr><th>Jan</th><td>420</td></tr>
+          <tr><th>Feb</th><td>480</td></tr>
+          <tr><th>Mar</th><td>530</td></tr>
+          <tr><th>Apr</th><td>590</td></tr>
+          <tr><th>May</th><td>620</td></tr>
+          <tr><th>Jun</th><td>700</td></tr>
+        </tbody>
+        </table>
+      </pf-chart>
+    </section>
+    </main>
+  </body>
+</html>

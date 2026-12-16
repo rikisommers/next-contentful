@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-sidebar</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-sidebar.ts"></script>
+    <script type="module" src="../pf-sidebar-menu.ts"></script>
+  </head>
+  <body>
+    <div style="height:400px;position:relative">
+      <pf-sidebar id="nav" open label="Docs" heading="Docs" collapsible="icon" resizable>
+        <pf-sidebar-menu label="Guides">
+          <pf-sidebar-item href="#start" label="Start" active></pf-sidebar-item>
+          <pf-sidebar-submenu label="Tokens" open>
+            <pf-sidebar-item href="#colour" label="Colour"></pf-sidebar-item>
+          </pf-sidebar-submenu>
+        </pf-sidebar-menu>
+        <div slot="page-content"><pf-sidebar-trigger target="nav" label="Docs"></pf-sidebar-trigger><p>The page.</p></div>
+      </pf-sidebar>
+    </div>
+  </body>
+</html>

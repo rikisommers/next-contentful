@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-stepper</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <link rel="stylesheet" href="../pf-stepper.css" />
+    <link rel="stylesheet" href="../pf-controls.css" />
+    <script type="module" src="../pf-stepper.ts"></script>
+  </head>
+  <body>
+    <pf-stepper id="checkout" label="Checkout" linear controls finish-label="Place order">
+      <pf-step value="cart" label="Cart" active><p>Cart panel</p></pf-step>
+      <pf-step value="details" label="Details"><p>Details panel <input aria-label="Name" id="name" /></p></pf-step>
+      <pf-step value="extras" label="Extras" optional><p>Extras panel</p></pf-step>
+      <pf-step value="pay" label="Payment"><p>Payment panel</p></pf-step>
+    </pf-stepper>
+    <script type="module">
+      // The page checks a step before leaving it: an empty name keeps the person on Details.
+      const stepper = document.getElementById("checkout");
+      stepper.addEventListener("pf-change", (e) => {
+        const details = stepper.querySelector('[value="details"]');
+        if (e.detail.previous === "details" && e.detail.value !== "cart" && !document.getElementById("name").value) {
+          e.preventDefault();
+          details.invalid = true;
+        } else details.invalid = false;
+      });
+    </script>
+  </body>
+</html>

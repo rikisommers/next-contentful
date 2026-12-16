@@ -29,3 +29,17 @@ jobs:
       - run: yarn build-storybook
       - run: yarn build
       - run: yarn size
+
+  # The component library in a real browser: the specs beside each component, and the example app's build.
+  elements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: npx playwright install --with-deps chromium
+      - run: yarn test:elements
+      - run: yarn build-examples

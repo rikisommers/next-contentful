@@ -51,3 +51,6 @@ content/case-studies/*/media/
 
 # Storybook build
 storybook-static
+
+# Example app build
+examples/vanilla/dist

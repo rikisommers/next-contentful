@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-message</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <link rel="stylesheet" href="../pf-message.css" />
+    <script type="module" src="../pf-message.ts"></script>
+  </head>
+  <body>
+    <pf-message id="note" type="error" heading="Could not save" dismissible>Try again.</pf-message>
+    <pf-message id="kept" type="info" dismissible>Kept.</pf-message>
+    <script type="module">document.getElementById("kept").addEventListener("pf-close", (e) => e.preventDefault());</script>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Forms and actions · pf elements</title>
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+    <h1>Forms and actions</h1>
+    <p>Buttons and the form controls. The form-associated ones submit with the form below: press Submit to see what it sends.</p>
+    <section id="button">
+      <h2>Button <code>&lt;pf-button&gt;</code></h2>
+      <p>A native button or link, by mode; variants, sizes and states.</p>
+      <div class="row">
+        <pf-button variant="primary">Primary</pf-button>
+        <pf-button variant="secondary">Secondary</pf-button>
+        <pf-button variant="tertiary">Tertiary</pf-button>
+        <pf-button disabled>Disabled</pf-button>
+        <pf-button mode="link" href="#button">A link</pf-button>
+        <pf-button size="sm">Small</pf-button>
+        <pf-button size="lg">Large</pf-button>
+      </div>
+    </section>
+    <section id="reload-button">
+      <h2>Reload button <code>&lt;pf-reload-button&gt;</code></h2>
+      <p>Shows progress while the promise it is handed runs.</p>
+      <div class="row">
+        <pf-reload-button id="reload-ok">Refresh</pf-reload-button>
+        <pf-reload-button id="reload-fail">Refresh (fails)</pf-reload-button>
+        <pf-reload-button label="Refresh feed"></pf-reload-button>
+        <pf-reload-button disabled>Disabled</pf-reload-button>
+      </div>
+    </section>
+    <section id="form">
+      <h2>A form <code>&lt;form&gt;</code></h2>
+      <p>The form-associated controls in one form.</p>
+      <form id="demo-form" class="stack">
+        <search><pf-search name="q" label="Search" placeholder="Search projects"></pf-search></search>
+        <pf-select name="fruit" label="Fruit" placeholder="Choose a fruit">
+          <option value="apple">Apple</option>
+          <option value="banana" selected>Banana</option>
+          <option value="cherry">Cherry</option>
+          <option value="durian" disabled>Durian</option>
+        </pf-select>
+        <pf-select name="tags" label="Tags" multiple>
+          <option value="ts" selected>TypeScript</option>
+          <option value="lit">Lit</option>
+          <option value="css" selected>CSS</option>
+          <option value="a11y">Accessibility</option>
+        </pf-select>
+        <pf-slider name="volume" label="Volume" value="40" min="0" max="100" step="5" suffix="%"></pf-slider>
+        <pf-grid-picker name="position" label="Position" cols="3" rows="3" value="1-1"></pf-grid-picker>
+        <pf-joystick name="offset" label="Offset" x="0" y="0"></pf-joystick>
+        <pf-time-range-picker name="period" label="Period">
+          <option value="1h">Last hour</option>
+          <option value="24h" selected>Last 24 hours</option>
+          <option value="7d">Last 7 days</option>
+          <option value="today">Today</option>
+        </pf-time-range-picker>
+        <pf-list-selector name="team" label="Team" available-label="People" chosen-label="Team" searchable reorder>
+          <option value="ana">Ana Lima</option>
+          <option value="ben" selected>Ben Okafor</option>
+          <option value="cai">Cai Jones</option>
+          <option value="dev">Dev Patel</option>
+          <option value="eli" disabled>Eli Moss</option>
+        </pf-list-selector>
+        <div class="row"><button type="submit">Submit</button><button type="reset">Reset</button></div>
+        <output id="form-output" aria-live="polite"></output>
+      </form>
+    </section>
+    <section id="removable-chip">
+      <h2>Removable chip <code>&lt;pf-removable-chip&gt;</code></h2>
+      <p>A chip with a remove button; focus moves to the next chip.</p>
+      <ul class="pf-chips" aria-label="Filters" id="chips">
+        <li><pf-removable-chip value="ts">TypeScript</pf-removable-chip></li>
+        <li><pf-removable-chip value="lit">Lit</pf-removable-chip></li>
+        <li><pf-removable-chip value="css">CSS</pf-removable-chip></li>
+        <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
+      </ul>
+    </section>
+    </main>
+    <script type="module">
+      const wait = (ms, fail) => new Promise((ok, no) => setTimeout(() => (fail ? no(new Error('failed')) : ok()), ms));
+      document.querySelectorAll('pf-reload-button').forEach((button) =>
+        button.addEventListener('pf-reload', (e) => e.detail.waitUntil(wait(1000, button.id === 'reload-fail'))),
+      );
+      // Removing a chip is the page's call: the chip asks (pf-remove), the page takes its item out.
+      document.getElementById('chips').addEventListener('pf-remove', (e) => e.target.closest('li').remove());
+      const form = document.getElementById('demo-form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const out = [...new FormData(form)].map(([k, v]) => `${k}=${v}`).join('&');
+        document.getElementById('form-output').textContent = out;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Navigation · pf elements</title>
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+    <h1>Navigation</h1>
+    <p>Menus, tabs, trees, steppers and the section rail.</p>
+    <section id="menu">
+      <h2>Menu <code>&lt;pf-menu&gt;</code></h2>
+      <p>A menu button: arrows, Home/End and typeahead; hover, listbox and persistent menus; a trigger elsewhere on the page.</p>
+      <div class="row">
+        <pf-menu label="Actions">
+          <span slot="trigger">Actions</span>
+          <pf-menu-item value="edit">Edit</pf-menu-item>
+          <pf-menu-item value="duplicate">Duplicate</pf-menu-item>
+          <pf-menu-item value="delete" disabled>Delete</pf-menu-item>
+          <hr />
+          <pf-menu-item value="copy">Copy<kbd slot="actions">⌘C</kbd></pf-menu-item>
+        </pf-menu>
+        <pf-menu label="More" trigger="hover" align="end">
+          <span slot="trigger">Hover me</span>
+          <pf-menu-item value="share">Share</pf-menu-item>
+          <pf-menu-item value="download">Download</pf-menu-item>
+        </pf-menu>
+        <pf-menu id="sort" label="Sort by" menu-role="listbox">
+          <span slot="trigger">Sort by</span>
+          <pf-menu-item value="name" active>Name</pf-menu-item>
+          <pf-menu-item value="date">Date</pf-menu-item>
+          <pf-menu-item value="size">Size</pf-menu-item>
+        </pf-menu>
+        <pf-menu label="Columns" persistent keep-open max-height="10rem">
+          <span slot="trigger">Columns</span>
+          <pf-menu-item value="name">Name</pf-menu-item>
+          <pf-menu-item value="area">Area</pf-menu-item>
+          <pf-menu-item value="users">Users</pf-menu-item>
+          <pf-menu-item value="status">Status</pf-menu-item>
+        </pf-menu>
+        <button type="button" data-menu="row-actions">Row actions</button>
+        <pf-menu id="row-actions" trigger-id="row-actions" label="Row actions">
+          <pf-menu-item value="open">Open</pf-menu-item>
+          <pf-menu-item value="archive">Archive</pf-menu-item>
+        </pf-menu>
+      </div>
+    </section>
+    <section id="tabs">
+      <h2>Tabs <code>&lt;pf-tabs&gt;</code></h2>
+      <p>The tab list is drawn from the panels.</p>
+      <pf-tabs label="Breakpoint">
+        <pf-tab-panel value="sm" label="Small" active>Controls for small screens</pf-tab-panel>
+        <pf-tab-panel value="md" label="Medium">Controls for medium screens</pf-tab-panel>
+        <pf-tab-panel value="lg" label="Large">Controls for large screens</pf-tab-panel>
+        <pf-tab-panel value="xl" label="Extra large" disabled>Not yet</pf-tab-panel>
+      </pf-tabs>
+    </section>
+    <section id="tree">
+      <h2>Tree <code>&lt;pf-tree&gt;</code></h2>
+      <p>From nested lists: one choice, checkboxes, or links.</p>
+      <div class="row" style="align-items:start">
+        <pf-tree label="Project files" selection="single" style="min-width:16rem">
+          <ul>
+            <li data-expanded>Design system
+              <ul>
+                <li data-selected>Tokens</li>
+                <li>Components<ul><li>Button</li><li>Card</li><li data-disabled>Data grid (soon)</li></ul></li>
+              </ul>
+            </li>
+            <li>Research</li>
+          </ul>
+        </pf-tree>
+        <pf-tree label="Permissions" selection="multiple" style="min-width:16rem">
+          <ul>
+            <li data-expanded>Content<ul><li>Read</li><li>Write</li><li>Publish</li></ul></li>
+            <li>Settings<ul><li>Read</li><li>Write</li></ul></li>
+          </ul>
+        </pf-tree>
+      </div>
+    </section>
+    <section id="stepper">
+      <h2>Stepper <code>&lt;pf-stepper&gt;</code></h2>
+      <p>Steps with state; linear, with Back, Next and Finish.</p>
+      <pf-stepper label="Checkout" linear controls finish-label="Place order">
+        <pf-step value="cart" label="Cart" description="2 items" active><p>Two items, ready to check out.</p></pf-step>
+        <pf-step value="details" label="Details" description="Name and address"><p>Your details.</p></pf-step>
+        <pf-step value="extras" label="Extras" optional><p>Gift wrap.</p></pf-step>
+        <pf-step value="pay" label="Payment"><p>Choose how to pay.</p></pf-step>
+      </pf-stepper>
+    </section>
+    <section id="section-nav">
+      <h2>Section nav <code>&lt;pf-section-nav&gt;</code></h2>
+      <p>A rail of this page’s sections, marking the one passing the line; fixed to the right edge.</p>
+      <pf-section-nav label="Sections" side="right" style="position:fixed;top:50%;right:1rem;transform:translateY(-50%);z-index:5">
+        <a href="#menu">Menu</a>
+        <a href="#tabs">Tabs</a>
+        <a href="#tree">Tree</a>
+        <a href="#stepper">Stepper</a>
+        <a href="#section-nav">Section nav</a>
+      </pf-section-nav>
+    </section>
+    </main>
+    <script type="module">
+      // A listbox menu marks the chosen option: the page keeps that state.
+      const sort = document.getElementById('sort');
+      sort.addEventListener('pf-select', (e) => {
+        for (const item of sort.querySelectorAll('pf-menu-item')) item.toggleAttribute('active', item === e.detail.item);
+      });
+    </script>
+  </body>
+</html>
