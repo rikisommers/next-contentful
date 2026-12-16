@@ -594,6 +594,63 @@ function ListSelectorSection() {
   );
 }
 
+/** pf-stepper: steps with state; the page checks a step before the person leaves it. */
+function StepperSection() {
+  const [name, setName] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const [log, setLog] = useState("Not finished");
+  useEffect(() => {
+    import("../elements/components/pf-stepper");
+  }, []);
+  // Leaving Details forward needs a name: cancel the move and mark the step.
+  const onChange = (e: CustomEvent<{ value: string; previous: string | undefined }>) => {
+    const order = ["cart", "details", "extras", "pay"];
+    if (e.detail.previous === "details" && order.indexOf(e.detail.value) > 1 && !name.trim()) {
+      e.preventDefault();
+      setInvalid(true);
+    }
+  };
+  return (
+    <section aria-labelledby="stepper-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
+      <h2 id="stepper-element" className="text-2xl font-bold">Stepper</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Steps with state: Next completes a step, a linear stepper opens steps in order, and the page can keep
+        someone on a step (leave the name empty and press Next).
+      </p>
+      <pf-stepper label="Checkout" linear controls finish-label="Place order"
+        onpf-change={onChange} onpf-finish={(e: CustomEvent<{ values: string[] }>) => setLog(`Finished: ${e.detail.values.join(", ")}`)}>
+        <pf-step value="cart" label="Cart" description="2 items" active>
+          <p className="text-sm">Two items, ready to check out.</p>
+        </pf-step>
+        <pf-step value="details" label="Details" description="Name and address" invalid={invalid}>
+          <div className="flex flex-col gap-1 max-w-sm">
+            <label className="pf-field pf-field--stack">
+              <span>Name</span>
+              <input className="pf-field__control" value={name} aria-invalid={invalid || undefined}
+                aria-describedby={invalid ? "stepper-name-error" : undefined}
+                onChange={(e) => { setName(e.target.value); if (e.target.value.trim()) setInvalid(false); }} />
+            </label>
+            {invalid ? <span id="stepper-name-error" className="text-sm text-red-600">Enter a name to go on.</span> : null}
+          </div>
+        </pf-step>
+        <pf-step value="extras" label="Extras" optional>
+          <label className="pf-field"><span>Gift wrap</span><input className="pf-field__control" type="checkbox" /></label>
+        </pf-step>
+        <pf-step value="pay" label="Payment" description="Card or invoice">
+          <p className="text-sm">Choose how to pay, then place the order.</p>
+        </pf-step>
+      </pf-stepper>
+      <span className="text-sm" aria-live="polite">{log}</span>
+      <pf-stepper label="Onboarding" orientation="vertical">
+        <pf-step label="Account" complete><p className="text-sm">Signed in.</p></pf-step>
+        <pf-step label="Profile" description="Photo and bio" complete><p className="text-sm">Profile saved.</p></pf-step>
+        <pf-step label="Invite" description="Bring your team" active><p className="text-sm">Invite people by email.</p></pf-step>
+        <pf-step label="Billing" disabled><p className="text-sm">Coming soon.</p></pf-step>
+      </pf-stepper>
+    </section>
+  );
+}
+
 /** Small elements: a menu button, removable chips, a reload button and a search field. */
 function SmallElementsSection() {
   const [chosen, setChosen] = useState("none yet");
@@ -1122,6 +1179,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <ChartSection />
           <TreeSection />
           <ListSelectorSection />
+          <StepperSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />

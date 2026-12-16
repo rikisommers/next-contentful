@@ -273,7 +273,7 @@ Where the page sits: a `nav` with an ordered list of links, the current page las
 
 ### `pf-stepper` (CSS only)
 
-The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too).
+The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too). For a stepper that keeps its own state (current step, completed steps, moving between them), use the `<pf-stepper>` element below.
 
 ```html
 <ol class="pf-stepper" aria-label="Checkout">
@@ -287,6 +287,31 @@ The steps of a process on an ordered list; the page marks the state. Numbers com
 |---|---|
 | Classes | `pf-stepper`, `--vertical`; `pf-stepper__step`, `--done`. The current step has `aria-current="step"` |
 | Reads | `--accent-pri`, `--text-color`, `--text-color-inv`, `--subtext-color` |
+
+### `pf-stepper` (element)
+
+A stepper with state: the steps of a process from its `<pf-step>` children, which one is current and which are complete. It renders the list of steps (numbers, ticks, errors, the line between), the current step's content and, with `controls`, Back, Next and Finish. Before the script loads only the step marked `active` shows (`pf-controls.css`).
+
+```html
+<pf-stepper label="Checkout" linear controls finish-label="Place order">
+  <pf-step value="cart" label="Cart" description="2 items" active>…</pf-step>
+  <pf-step value="details" label="Details">…</pf-step>
+  <pf-step value="extras" label="Extras" optional>…</pf-step>
+  <pf-step value="pay" label="Payment">…</pf-step>
+</pf-stepper>
+```
+
+| | |
+|---|---|
+| `pf-step` | `value` (default: its position), `label`, `description`, `optional` (can be skipped in a linear stepper), `complete` (reflected; set by Next or the page), `invalid` (has errors: an error marker, "has errors" for screen readers), `disabled`, `active` (set by the stepper; put it on the first step shown) |
+| Attributes | `label` (names the list of steps), `value` (the current step), `linear` (a step is reachable once every required step before it is complete), `orientation` (`horizontal`, default: steps across, content below; `vertical`: steps down the side, stacking when narrow), `controls`, `back-label`, `next-label`, `finish-label` |
+| Properties | `steps`, `current` (the current `pf-step`), `completed` (the complete steps' values) |
+| Methods | `goTo(value)`, `next()` (completes the current step, then moves on), `previous()`, `finish()` (completes the last step; fires `pf-finish` if every required step is complete, else goes to the first missing one), `reset()`, `reachable(step)`. Each returns whether it happened |
+| Events | `pf-change` (`{ value, previous }`): before moving; cancelable, so the page can keep someone on a step that isn't valid (Next then leaves the step not complete). `pf-finish` (`{ values }`). Both bubble |
+| Slots | default (`pf-step`s), `actions` (extra buttons beside Back and Next) |
+| Accessibility | An `ol` of buttons; the current one has `aria-current="step"`; each says "complete", "has errors" or "optional" in words; unreachable steps are disabled. The content is a group named "Step 2 of 4: Details"; moving focuses it and a status region announces it |
+| Parts | `steps`, `step`, `marker`, `label`, `description`, `panel`, `controls`, `button` |
+| Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--pf-stepper-error`, the motion tokens |
 
 ### `pf-progress` (CSS only)
 

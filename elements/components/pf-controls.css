@@ -1,11 +1,20 @@
 /*
- * The editor controls (pf-tabs, pf-grid-picker, pf-joystick) and the small controls (pf-menu,
+ * The editor controls (pf-tabs, pf-stepper, pf-grid-picker, pf-joystick) and the small controls (pf-menu,
  * pf-removable-chip, pf-reload-button, pf-search, pf-select, pf-list-selector) style themselves in shadow DOM; this is only what
  * they need before their scripts load. Imported in pages/_app.tsx.
  */
 
 /* Tabs render their own tab list (shadow DOM); before the script loads, show only the active panel. */
 pf-tabs:not(:defined) > pf-tab-panel:not([active]) {
+  display: none;
+}
+
+/* The stepper (the element; the static list is pf-stepper.css) likewise shows only the active step. */
+pf-stepper:not(:defined) {
+  display: block;
+  padding-top: 3rem;
+}
+pf-stepper:not(:defined) > pf-step:not([active]) {
   display: none;
 }
 
