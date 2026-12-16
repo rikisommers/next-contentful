@@ -328,6 +328,163 @@ function DisplaySection() {
 }
 
 /** Messages (`<pf-message>`) of every type, and `pf-badge` classes. */
+/** Form controls styled by CSS alone: inputs, textarea, switch, option groups, labels, a joined bar. */
+function CssFormSection() {
+  return (
+    <section aria-labelledby="css-forms" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="css-forms" className="text-2xl font-bold">More form controls</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        All CSS on native controls (<code>pf-field.css</code> and <code>pf-control-group</code>): no element, no script.
+      </p>
+      <form className="flex flex-col gap-4 max-w-sm" onSubmit={(e) => e.preventDefault()}>
+        <label className="pf-field"><span>Number</span><input className="pf-field__control" type="number" defaultValue={12} min={0} /></label>
+        <label className="pf-field"><span>Date</span><input className="pf-field__control" type="date" defaultValue="2026-12-12" /></label>
+        <label className="pf-field"><span>Time</span><input className="pf-field__control" type="time" defaultValue="09:30" /></label>
+        <label className="pf-field"><span>Email</span><input className="pf-field__control" type="email" placeholder="name@example.com" /></label>
+        <label className="pf-field"><span>Sounds</span><input className="pf-switch" type="checkbox" role="switch" defaultChecked /></label>
+        <label className="pf-field"><span>Disabled switch</span><input className="pf-switch" type="checkbox" role="switch" disabled /></label>
+        <div className="flex flex-col gap-1">
+          <label className="pf-label pf-label--required" htmlFor="css-message">
+            <span className="pf-label__text">Message</span>
+            <span className="pf-label__hint">Grows with its text.</span>
+          </label>
+          <textarea id="css-message" className="pf-field__control" required defaultValue="A textarea sized by field-sizing: content." />
+        </div>
+        <fieldset className="pf-fieldset">
+          <legend className="pf-fieldset__legend">Size</legend>
+          {["Small", "Medium", "Large"].map((size, i) => (
+            <label key={size} className="pf-fieldset__option"><input type="radio" name="css-size" value={size} defaultChecked={i === 1} /> {size}</label>
+          ))}
+        </fieldset>
+        <fieldset className="pf-fieldset pf-fieldset--row">
+          <legend className="pf-fieldset__legend">Show</legend>
+          {["Tags", "Dates", "Images"].map((item, i) => (
+            <label key={item} className="pf-fieldset__option"><input type="checkbox" defaultChecked={i !== 1} /> {item}</label>
+          ))}
+        </fieldset>
+        <div className="pf-control-group" role="group" aria-label="Search the demo">
+          <input className="pf-control-group__grow" type="search" aria-label="Search" placeholder="Search" />
+          <button type="submit">Go</button>
+        </div>
+        <div className="pf-control-group" role="group" aria-label="Width">
+          <input type="number" aria-label="Width" defaultValue={1280} className="pf-control-group__grow" />
+          <span className="pf-control-group__addon">px</span>
+        </div>
+        <div className="pf-control-group" role="group" aria-label="View">
+          <button type="button" aria-pressed="true">Grid</button>
+          <button type="button" aria-pressed="false">List</button>
+          <button type="button" aria-pressed="false">Map</button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+/** Display components styled by CSS alone. */
+function CssDisplaySection() {
+  return (
+    <section aria-labelledby="css-display" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="css-display" className="text-2xl font-bold">Layout and status</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Header, breadcrumb, card, chips, avatars, description list, stepper, progress, skeletons and a spinner: classes on native elements.
+      </p>
+      <nav className="pf-breadcrumb" aria-label="Breadcrumb (demo)">
+        <ol>
+          <li><Link href="/">Home</Link></li>
+          <li><Link href="/work">Work</Link></li>
+          <li><a href="#css-display" aria-current="page">This page</a></li>
+        </ol>
+      </nav>
+      <header className="pf-header">
+        <div className="pf-header__text">
+          <p className="pf-header__eyebrow">Library</p>
+          <h3 className="pf-header__title">A page header</h3>
+          <p className="pf-header__description">An eyebrow, the heading, a description and actions that wrap below on narrow screens.</p>
+        </div>
+        <div className="pf-header__actions">
+          <pf-button>Share</pf-button>
+        </div>
+      </header>
+      <header className="pf-header pf-header--section">
+        <div className="pf-header__text">
+          <h3 className="pf-header__title">A section header</h3>
+          <p className="pf-header__description">Smaller, without the rule.</p>
+        </div>
+      </header>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <article className="pf-card">
+          <div className="pf-card__media bg-[var(--accent-sec)]" aria-hidden="true" />
+          <div className="pf-card__body">
+            <h3 className="pf-card__title"><a className="pf-card__link" href="#css-display">A whole-card link</a></h3>
+            <p className="text-sm">The heading&apos;s link covers the card; the chip below stays clickable.</p>
+            <ul className="pf-chips" aria-label="Topics">
+              <li className="pf-chip"><a href="#css-display">Lit</a></li>
+              <li className="pf-chip">CSS</li>
+            </ul>
+          </div>
+        </article>
+        <article className="pf-card pf-card--outline">
+          <div className="pf-card__body">
+            <h3 className="pf-card__title">An outline card</h3>
+            <p className="text-sm">With a footer.</p>
+          </div>
+          <div className="pf-card__footer">
+            <div className="pf-avatar-group">
+              <span className="pf-avatar pf-avatar--sm" role="img" aria-label="Ana Lima">AL</span>
+              <span className="pf-avatar pf-avatar--sm [--pf-avatar-bg:var(--accent-sec)]" role="img" aria-label="Ben Ito">BI</span>
+            </div>
+            <span className="text-xs text-[var(--subtext-color)]">2 people</span>
+          </div>
+        </article>
+      </div>
+      <ul className="pf-chips" aria-label="Chips (demo)">
+        <li className="pf-chip">Static</li>
+        <li className="pf-chip pf-chip--selected">Selected</li>
+        <li className="pf-chip"><button type="button">A button chip</button></li>
+      </ul>
+      <div className="flex gap-3 items-center">
+        <span className="pf-avatar pf-avatar--sm" role="img" aria-label="Small avatar">S</span>
+        <span className="pf-avatar" role="img" aria-label="Medium avatar">MD</span>
+        <span className="pf-avatar pf-avatar--lg pf-avatar--square" role="img" aria-label="Large square avatar">LG</span>
+      </div>
+      <dl className="pf-dl">
+        <div className="pf-dl__item"><dt>Client</dt><dd>A studio</dd></div>
+        <div className="pf-dl__item"><dt>Role</dt><dd>Design and front end</dd></div>
+        <div className="pf-dl__item"><dt>Stack</dt><dd>Next.js, Lit, Contentful</dd></div>
+      </dl>
+      <dl className="pf-dl pf-dl--grid">
+        <div className="pf-dl__item"><dt>Year</dt><dd>2026</dd></div>
+        <div className="pf-dl__item"><dt>Duration</dt><dd>6 weeks</dd></div>
+        <div className="pf-dl__item"><dt>Team</dt><dd>3</dd></div>
+      </dl>
+      <ol className="pf-stepper" aria-label="Checkout (demo)">
+        <li className="pf-stepper__step pf-stepper__step--done">Cart <span className="pf-visually-hidden">(done)</span></li>
+        <li className="pf-stepper__step" aria-current="step">Details</li>
+        <li className="pf-stepper__step">Payment</li>
+      </ol>
+      <ol className="pf-stepper pf-stepper--vertical" aria-label="Onboarding (demo)">
+        <li className="pf-stepper__step pf-stepper__step--done">Account <span className="pf-visually-hidden">(done)</span></li>
+        <li className="pf-stepper__step pf-stepper__step--done">Profile <span className="pf-visually-hidden">(done)</span></li>
+        <li className="pf-stepper__step" aria-current="step">Invite</li>
+      </ol>
+      <div className="flex flex-col gap-3">
+        <label className="pf-field pf-field--stack"><span>Upload</span><progress className="pf-progress" value={40} max={100}>40%</progress></label>
+        <label className="pf-field pf-field--stack"><span>Done</span><progress className="pf-progress pf-progress--success pf-progress--lg" value={100} max={100}>100%</progress></label>
+        <label className="pf-field pf-field--stack"><span>Waiting</span><progress className="pf-progress">In progress</progress></label>
+      </div>
+      <div className="flex gap-4 items-start" aria-busy="true">
+        <div className="pf-skeleton pf-skeleton--circle" aria-hidden="true" />
+        <div className="flex flex-col flex-1 gap-2" aria-hidden="true">
+          <div className="pf-skeleton pf-skeleton--heading" />
+          <div className="pf-skeleton pf-skeleton--text" />
+          <div className="pf-skeleton pf-skeleton--text" />
+        </div>
+        <span className="pf-spinner" role="status"><span className="pf-visually-hidden">Loading</span></span>
+      </div>
+    </section>
+  );
+}
+
 function FeedbackSection() {
   const [closed, setClosed] = useState(0);
   useEffect(() => {
@@ -621,6 +778,8 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <OverlaysSection />
           <DisplaySection />
           <FeedbackSection />
+          <CssFormSection />
+          <CssDisplaySection />
           <SidebarSection />
           <ResizableSection />
           <TilesSection articles={articles} />

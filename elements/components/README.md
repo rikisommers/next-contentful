@@ -80,7 +80,7 @@ A button, self-contained. `mode` swaps the template in its shadow DOM: `button` 
 
 ### `pf-field` (CSS only)
 
-Text, checkbox, select and colour inputs are native controls styled by `pf-field.css`; there is no element.
+Text, number, date and time, select, checkbox, colour and textarea controls are native, styled by `pf-field.css`; there is no element. The same file styles the switch, option groups and form labels (below). A textarea grows with its text (`field-sizing: content`).
 
 ```html
 <label class="pf-field"><span>Name</span><input class="pf-field__control" type="text"></label>
@@ -89,10 +89,10 @@ Text, checkbox, select and colour inputs are native controls styled by `pf-field
 | | |
 |---|---|
 | Markup | `label.pf-field` holding a text `span` and a `.pf-field__control`. Readouts are a `span`, never `output` (a label names the first labellable element inside it, and `output` is one). |
-| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--color`; `pf-field__value` (readout) |
+| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--color`, `--stack` (label above: textareas, progress bars); `pf-field__value` (readout). `pf-field__control` on `input` (text, email, url, tel, search, password, number, date, time, datetime-local, month, week), `select` or `textarea` |
 | Attributes | None |
 | Events | None: the input's own `input` and `change` |
-| Reads | `--accent-*`, `--surface3`, `--text-color` |
+| Reads | `--pf-field-bg` (the controls' fill; default: the page colour tinted by the text colour), `--accent-pri`, `--text-color`, `--body-background-color` |
 
 ### `pf-badge` (CSS only)
 
@@ -127,6 +127,194 @@ An accordion on native `<details>` and `<summary>`: the browser opens and closes
 | Attributes | The native ones: `open`, `name` (exclusive group) |
 | Events | The native `toggle` on each `details` |
 | Reads | `--text-color`, `--accent-pri`; `--duration-fast`, `--duration-base`, `--ease-out-cubic` |
+
+### Switch, option groups and form labels (CSS only, in `pf-field.css`)
+
+```html
+<label class="pf-field"><span>Sounds</span><input class="pf-switch" type="checkbox" role="switch"></label>
+
+<fieldset class="pf-fieldset">
+  <legend class="pf-fieldset__legend">Size</legend>
+  <label class="pf-fieldset__option"><input type="radio" name="size" value="s"> Small</label>
+</fieldset>
+
+<label class="pf-label pf-label--required" for="email">
+  <span class="pf-label__text">Email</span>
+  <span class="pf-label__hint">For replies only</span>
+</label>
+```
+
+| | |
+|---|---|
+| Classes | `pf-switch` (on a checkbox with `role="switch"`: a track and thumb). `pf-fieldset` (radios or checkboxes in a `fieldset`, named by its `legend`), `--row`; `pf-fieldset__legend`, `pf-fieldset__option`. `pf-label`, `--required` (a mark after `pf-label__text`, hidden from screen readers: mark the control `required`); `pf-label__hint` |
+| Events | The native `change` |
+| Reads | `--accent-pri`, `--text-color`, `--subtext-color`, `--body-background-color`; `--duration-fast`, `--ease-out-cubic` |
+
+### `pf-control-group` (CSS only)
+
+Controls joined into one bar: an input and its button, a unit after a number, a set of toggle buttons. The group draws one border and rounds its ends.
+
+```html
+<div class="pf-control-group" role="group" aria-label="Search">
+  <input class="pf-control-group__grow" type="search" aria-label="Search">
+  <button type="submit">Go</button>
+</div>
+```
+
+| | |
+|---|---|
+| Markup | A `div` with `role="group"` and a name, holding `input`, `select`, `button`, `a` or `.pf-control-group__addon` |
+| Classes | `pf-control-group__grow` (takes the free width; without one the group is as wide as its controls), `pf-control-group__addon` (a unit or prefix). Buttons with `aria-pressed="true"` show as selected |
+| Reads | `--pf-field-bg`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--subtext-color`, `--body-background-color` |
+
+### `pf-chip` (CSS only)
+
+A static list of chips: tags, skills, applied filters. On a native list, so screen readers count them.
+
+```html
+<ul class="pf-chips" aria-label="Skills">
+  <li class="pf-chip">TypeScript</li>
+  <li class="pf-chip"><a href="/tags/lit">Lit</a></li>
+</ul>
+```
+
+| | |
+|---|---|
+| Classes | `pf-chips` (the list), `pf-chip`, `--selected`. A chip that links or acts holds its own `a` or `button` |
+| Reads | `--pf-chip-bg`, `--pf-chip-fg`; `--surface2`, `--text-color`, `--accent-pri`, `--text-color-inv` |
+
+### `pf-avatar` (CSS only)
+
+A person's picture, or their initials.
+
+```html
+<img class="pf-avatar" src="…" alt="Ana Lima">
+<span class="pf-avatar" role="img" aria-label="Ana Lima">AL</span>
+<div class="pf-avatar-group">…avatars…</div>
+```
+
+| | |
+|---|---|
+| Classes | `pf-avatar`, `--sm`, `--lg`, `--square`; `pf-avatar-group` (overlapping, ringed in the page colour) |
+| Reads | `--pf-avatar-bg`, `--pf-avatar-fg`; `--accent-pri`, `--text-color-inv`, `--body-background-color` |
+
+### `pf-card` (CSS only)
+
+A surface with media, a heading, text and actions. `pf-card__link` on the heading's link stretches its click area over the card, so the card is one link named by its heading; other links and buttons in it stay clickable.
+
+```html
+<article class="pf-card">
+  <img class="pf-card__media" src="…" alt="">
+  <div class="pf-card__body">
+    <h3 class="pf-card__title"><a class="pf-card__link" href="/work/x">Title</a></h3>
+    <p>Text</p>
+  </div>
+  <div class="pf-card__footer">…</div>
+</article>
+```
+
+| | |
+|---|---|
+| Classes | `pf-card`, `--outline`, `--flat`; `pf-card__media`, `__body`, `__title`, `__link`, `__footer` |
+| Reads | `--pf-card-bg`, `--pf-card-media-ratio` (default 16 / 9); `--surface1`, `--text-color`, `--accent-pri` |
+
+### `pf-header` (CSS only)
+
+A page or section header: eyebrow, heading, description and actions (which wrap below on narrow screens). The heading level is the page's; the size follows the variant.
+
+```html
+<header class="pf-header">
+  <div class="pf-header__text">
+    <p class="pf-header__eyebrow">Work</p>
+    <h1 class="pf-header__title">Case studies</h1>
+    <p class="pf-header__description">…</p>
+  </div>
+  <div class="pf-header__actions">…</div>
+</header>
+```
+
+| | |
+|---|---|
+| Classes | `pf-header`, `--section` (smaller, no rule); `pf-header__text`, `__eyebrow`, `__title`, `__description`, `__actions` |
+| Reads | `--text-color`, `--subtext-color`, `--accent-pri` |
+
+### `pf-description-list` (CSS only)
+
+Terms and details on a native `dl`: project facts, settings, metadata. Each pair sits in a `div`.
+
+```html
+<dl class="pf-dl">
+  <div class="pf-dl__item"><dt>Client</dt><dd>Studio</dd></div>
+</dl>
+```
+
+| | |
+|---|---|
+| Classes | `pf-dl` (rows: term beside details, stacked on narrow screens), `--stacked`, `--grid` (pairs in columns); `pf-dl__item` |
+| Reads | `--text-color`, `--subtext-color` |
+
+### `pf-breadcrumb` (CSS only)
+
+Where the page sits: a `nav` with an ordered list of links, the current page last with `aria-current="page"`. The separators are CSS, hidden from screen readers.
+
+```html
+<nav class="pf-breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/work/x" aria-current="page">This project</a></li>
+  </ol>
+</nav>
+```
+
+| | |
+|---|---|
+| Reads | `--text-color`, `--subtext-color`, `--accent-pri` |
+
+### `pf-stepper` (CSS only)
+
+The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too).
+
+```html
+<ol class="pf-stepper" aria-label="Checkout">
+  <li class="pf-stepper__step pf-stepper__step--done">Cart <span class="pf-visually-hidden">(done)</span></li>
+  <li class="pf-stepper__step" aria-current="step">Details</li>
+  <li class="pf-stepper__step">Payment</li>
+</ol>
+```
+
+| | |
+|---|---|
+| Classes | `pf-stepper`, `--vertical`; `pf-stepper__step`, `--done`. The current step has `aria-current="step"` |
+| Reads | `--accent-pri`, `--text-color`, `--text-color-inv`, `--subtext-color` |
+
+### `pf-progress` (CSS only)
+
+A progress bar on native `progress`: value, max and role from the browser; no value means in progress, amount unknown (a sliding band). Name it with a label.
+
+```html
+<label class="pf-field pf-field--stack"><span>Uploading</span><progress class="pf-progress" value="40" max="100">40%</progress></label>
+```
+
+| | |
+|---|---|
+| Classes | `pf-progress`, `--lg`; `--success`, `--warning`, `--error` |
+| Reads | `--pf-progress-color`; `--accent-pri`, `--text-color`; `--duration-base`, `--ease-out-cubic` |
+
+### `pf-loading`: skeletons and spinner (CSS only)
+
+Placeholders while content loads. Skeletons are decoration (`aria-hidden`), inside a region with `aria-busy="true"`; the spinner is a `role="status"` with words in it. Under reduced motion the shimmer stops and the spinner slows.
+
+```html
+<div aria-busy="true">
+  <div class="pf-skeleton pf-skeleton--text" aria-hidden="true"></div>
+</div>
+<span class="pf-spinner" role="status"><span class="pf-visually-hidden">Loading</span></span>
+```
+
+| | |
+|---|---|
+| Classes | `pf-skeleton`, `--text`, `--heading`, `--circle`, `--block`; `pf-spinner`, `--sm`, `--lg`; `pf-visually-hidden` (text for screen readers only) |
+| Reads | `--pf-skeleton-width`, `--pf-skeleton-height`, `--pf-skeleton-ratio`, `--pf-spinner-size`, `--pf-spinner-color`; `--text-color`, `--accent-pri` |
 
 ### `pf-slider`
 

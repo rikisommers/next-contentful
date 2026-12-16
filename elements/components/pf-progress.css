@@ -1,0 +1,72 @@
+/*
+ * pf-progress: a progress bar on the native <progress> element: its value, max and role come
+ * from the browser, and no value means "in progress, amount unknown". CSS only. Imported in
+ * pages/_app.tsx.
+ *
+ *   <label class="pf-field pf-field--stack">
+ *     <span>Uploading</span>
+ *     <progress class="pf-progress" value="40" max="100">40%</progress>
+ *   </label>
+ *
+ * Name it with a label or aria-label. Types: --success, --warning, --error. Size: --lg.
+ */
+.pf-progress {
+  --_fill: var(--pf-progress-color, var(--accent-pri, #111));
+  --_track: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent);
+  appearance: none;
+  background: var(--_track);
+  block-size: 0.5rem;
+  border: 0;
+  border-radius: 9999px;
+  color: var(--_fill);
+  display: block;
+  inline-size: 100%;
+  overflow: hidden;
+}
+.pf-progress--lg { block-size: 0.75rem; }
+.pf-progress--success { --_fill: #15803d; }
+.pf-progress--warning { --_fill: #a16207; }
+.pf-progress--error { --_fill: #b91c1c; }
+
+.pf-progress::-webkit-progress-bar {
+  background: var(--_track);
+}
+.pf-progress::-webkit-progress-value {
+  background: var(--_fill);
+  border-radius: inherit;
+  transition: inline-size var(--duration-base, 0.3s) var(--ease-out-cubic, ease-out);
+}
+.pf-progress::-moz-progress-bar {
+  background: var(--_fill);
+  border-radius: inherit;
+}
+
+/* No value: a band slides along the track. */
+.pf-progress:indeterminate {
+  background: linear-gradient(90deg, transparent 0 30%, var(--_fill) 30% 60%, transparent 60%) 0 0 / 250% 100% no-repeat, var(--_track);
+  animation: pf-progress-slide 1.2s ease-in-out infinite;
+}
+.pf-progress:indeterminate::-webkit-progress-bar {
+  background: transparent;
+}
+.pf-progress:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+@keyframes pf-progress-slide {
+  from { background-position: 100% 0, 0 0; }
+  to { background-position: 0% 0, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-progress:indeterminate {
+    animation-duration: 3.6s;
+  }
+  .pf-progress::-webkit-progress-value {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .pf-progress {
+    border: 1px solid CanvasText;
+  }
+}

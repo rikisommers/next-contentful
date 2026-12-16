@@ -1,0 +1,96 @@
+/*
+ * pf-stepper: the steps of a process and where it's at, on an ordered list (static: the page
+ * marks the state). CSS only. Imported in pages/_app.tsx.
+ *
+ *   <ol class="pf-stepper" aria-label="Checkout">
+ *     <li class="pf-stepper__step pf-stepper__step--done">Cart <span class="pf-visually-hidden">(done)</span></li>
+ *     <li class="pf-stepper__step" aria-current="step">Details</li>
+ *     <li class="pf-stepper__step">Payment</li>
+ *   </ol>
+ *
+ * The numbers come from the list (a counter); a done step shows a tick. Say "done" in words for
+ * screen readers: the tick is decoration. Layouts: across (default) or --vertical.
+ */
+.pf-stepper {
+  color: var(--text-color, inherit);
+  counter-reset: pf-step;
+  display: flex;
+  font-size: 0.875rem;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pf-stepper__step {
+  --_dot: color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+  --_dot-fg: var(--text-color, inherit);
+  align-items: center;
+  color: var(--subtext-color, inherit);
+  counter-increment: pf-step;
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.pf-stepper__step::before {
+  align-items: center;
+  background: var(--_dot);
+  border-radius: 50%;
+  color: var(--_dot-fg);
+  content: counter(pf-step) / '';
+  display: inline-flex;
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  height: 1.75rem;
+  justify-content: center;
+  width: 1.75rem;
+}
+/* The line to the next step. */
+.pf-stepper__step:not(:last-child)::after {
+  background: color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+  content: '';
+  flex: 1;
+  height: 2px;
+  min-width: 1rem;
+}
+.pf-stepper__step[aria-current='step'] {
+  --_dot: var(--accent-pri, #111);
+  --_dot-fg: var(--text-color-inv, #fff);
+  color: var(--text-color, inherit);
+  font-weight: 600;
+}
+.pf-stepper__step--done {
+  --_dot: color-mix(in srgb, var(--accent-pri, #111) 20%, transparent);
+  --_dot-fg: var(--accent-pri, inherit);
+  color: var(--text-color, inherit);
+}
+.pf-stepper__step--done::before {
+  content: '✓' / '';
+}
+.pf-stepper__step--done:not(:last-child)::after {
+  background: var(--accent-pri, currentColor);
+}
+
+.pf-stepper--vertical {
+  flex-direction: column;
+  gap: 0;
+}
+.pf-stepper--vertical .pf-stepper__step {
+  align-items: start;
+  display: grid;
+  gap: 0 0.75rem;
+  grid-template-columns: 1.75rem 1fr;
+  min-height: 3rem;
+}
+.pf-stepper--vertical .pf-stepper__step::before {
+  grid-row: 1;
+}
+.pf-stepper--vertical .pf-stepper__step:not(:last-child)::after {
+  grid-column: 1;
+  height: auto;
+  justify-self: center;
+  min-height: 1rem;
+  min-width: 0;
+  width: 2px;
+}
