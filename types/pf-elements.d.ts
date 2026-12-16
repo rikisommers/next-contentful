@@ -206,6 +206,28 @@ declare module 'react' {
         required?: boolean;
         'onpf-change'?: Handler<{ values: string[] }>;
       }>;
+      'pf-stepper': ElementProps<{
+        label?: string;
+        value?: string;
+        linear?: boolean;
+        orientation?: 'horizontal' | 'vertical';
+        controls?: boolean;
+        'back-label'?: string;
+        'next-label'?: string;
+        'finish-label'?: string;
+        'onpf-change'?: Handler<{ value: string; previous: string | undefined }>;
+        'onpf-finish'?: Handler<{ values: string[] }>;
+      }>;
+      'pf-step': ElementProps<{
+        value?: string;
+        label?: string;
+        description?: string;
+        optional?: boolean;
+        complete?: boolean;
+        invalid?: boolean;
+        disabled?: boolean;
+        active?: boolean;
+      }>;
       'pf-search': ElementProps<{
         value?: string;
         label?: string;
