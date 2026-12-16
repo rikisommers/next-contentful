@@ -108,15 +108,9 @@ export default function FooterDefault({ data, pages }: { data: BlockFooterData; 
               // >
               //   {data?.title}
               // </h1>
-                     <div
-                     className="inline-flex px-2 py-1 text-xs font-medium uppercase rounded-full"
-                     style={{
-                       color: "var(--text-color-inv)",
-                       backgroundColor: "var(--accent-pri)",
-                     }}
-                   >
+              <div className="pf-badge pf-badge--rounded font-medium uppercase">
                 {data?.title}
-                </div>
+              </div>
             )}
 
             {data?.content && (
