@@ -1,17 +1,47 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FONTS, fontFaceCss, fontOptions, fontPreloads, fontStack, isFontKey, SYSTEM_SANS, SYSTEM_SERIF } from '../../utils/themes/fonts';
+import {
+  FONTS,
+  fontFaceCss,
+  fontFilePath,
+  fontOptions,
+  fontPreloads,
+  fontStack,
+  isFontKey,
+  SYSTEM_SANS,
+  SYSTEM_SERIF,
+  type FontKey,
+} from '../../utils/themes/fonts';
 import { themes } from '../../utils/themes/registry';
 import { getThemeCssVars } from '../../utils/styleUtils';
 
-const PUBLIC = join(__dirname, '../../public');
+const ROOT = join(__dirname, '../..');
+const PUBLIC = join(ROOT, 'public');
 
 describe('font registry', () => {
-  it.each(Object.entries(FONTS))('%s has its files in public/fonts', (_key, font) => {
+  it.each(Object.entries(FONTS))('%s has its files (public/fonts, or styles/fonts/trial)', (key, font) => {
     for (const face of font.faces) {
       expect(face.files.length).toBeGreaterThan(0);
-      for (const file of face.files) expect(existsSync(join(PUBLIC, 'fonts', file)), file).toBe(true);
+      for (const file of face.files) expect(existsSync(join(ROOT, fontFilePath(key as FontKey, file))), file).toBe(true);
+    }
+  });
+
+  it('keeps trial fonts out of public/ (they are not deployed)', () => {
+    for (const [key, font] of Object.entries(FONTS).filter(([, f]) => f.license === 'trial')) {
+      for (const file of font.faces.flatMap((f) => f.files)) {
+        expect(fontFilePath(key as FontKey, file)).toMatch(/^styles\/fonts\/trial\//);
+        expect(existsSync(join(PUBLIC, 'fonts', file)), file).toBe(false);
+      }
+    }
+  });
+
+  it('bundled themes use no trial fonts (production would replace them)', () => {
+    for (const [name, theme] of Object.entries(themes)) {
+      const data = (theme as { data: Record<string, unknown> }).data;
+      for (const value of [data.fontFamilyPrimary, data.fontFamilySecondary]) {
+        if (isFontKey(value)) expect(FONTS[value].license, `${name}: ${value}`).not.toBe('trial');
+      }
     }
   });
 
@@ -81,5 +111,20 @@ describe('font faces', () => {
       '/fonts/crimson-pro/crimson-pro-latin-wght-normal.woff2',
       '/fonts/oswald/oswald-latin-wght-normal.woff2',
     ]);
+  });
+});
+
+describe('trial fonts', () => {
+  it('are replaced by their fallback stack outside development', () => {
+    expect(fontStack('brett', SYSTEM_SERIF, false)).toBe(SYSTEM_SANS);
+    expect(fontFaceCss(['brett', 'oswald'], false)).not.toContain("'brett'");
+    expect(fontFaceCss(['brett'], false)).toBe('');
+    expect(fontPreloads(['brett', 'oswald'], false)).toEqual(['/fonts/oswald/oswald-latin-wght-normal.woff2']);
+  });
+
+  it('work in development, from the dev-only route', () => {
+    expect(fontStack('brett', SYSTEM_SANS, true)).toBe(`'brett', 'brett fallback', ${SYSTEM_SANS}`);
+    expect(fontFaceCss(['brett'], true)).toContain("url('/api/fonts/trial/BrettTrial-Regular.woff2')");
+    expect(fontPreloads(['interphase'], true)).toEqual(['/api/fonts/trial/interphase/TTInterphasesProTrlVariable.woff2']);
   });
 });

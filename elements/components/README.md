@@ -646,6 +646,36 @@ A select you can type into to narrow the choices, one value or several: an edita
 | Parts | `label`, `field`, `input`, `listbox`, `option`, `chip` |
 | Reads | `--pf-field-bg`, `--pf-chip-bg`, `--surface1`, `--surface2`, `--text-color`, `--subtext-color`, `--accent-pri`, `--body-background-color` |
 
+### `pf-table`
+
+A data table: sorting, a filter field, row selection and pages. The page writes a native `<table>`, so the data is in the server HTML and shows as a plain table before the script loads (`pf-table.css`); the element reads it (and watches for changes) and draws its own table in shadow DOM. Each cell shows a copy of the page's cell content (links, badges, any markup), kept in the element's own light DOM and slotted into the cell, so the page's styles still apply and the reading order follows the sorted rows; the page's nodes are never moved. Or set `columns` and `rows` from script. With `manual` the page sorts, filters and pages the data (from the events) and the element only shows it, for data that lives on a server.
+
+```html
+<pf-table searchable selection="multiple" page-size="10">
+  <table>
+    <caption>Releases</caption>
+    <thead><tr><th>Name</th><th data-type="number">Users</th><th data-type="date">Released</th><th data-sortable="false">Notes</th></tr></thead>
+    <tbody>
+      <tr data-id="atlas"><td><a href="/atlas">Atlas</a></td><td>12,840</td><td data-value="2026-03-14">Mar 14</td><td>…</td></tr>
+    </tbody>
+  </table>
+</pf-table>
+```
+
+| | |
+|---|---|
+| Content | A `<table>`: headings from the `<thead>`'s first row (or the first row), rows from the `<tbody>`s; not rendered. `th` `data-key` (default: the label, slugged), `data-type` (`text`, `number`, `date`; numbers are inferred), `data-sortable="false"`, `data-align` (`start`, `center`, `end`; numbers default to `end`); `tr` `data-id` (default: its index); `td` `data-value` (what it sorts and filters by, instead of its text) |
+| Attributes | `caption` (default: the `<caption>`), `hide-caption`, `selection` (`none`, `single`, `multiple`), `sort-key`, `sort-direction` (`ascending`, `descending`; both reflected), `searchable`, `search-label` ("Filter rows"), `page-size` (0: every row), `page` (1-based, reflected), `manual`, `total` (with `manual`), `density` (`comfortable`, `compact`), `striped`, `empty-label` ("No rows to show") |
+| Properties | `columns` (`{ key, label, type?, sortable?, align? }[]`), `rows` (`{ id, [key]: value }[]`; setting either replaces the markup's), `selected` (ids), `filter`, `visibleRows` (read only: filtered and sorted) |
+| Sorting | A button in each sortable heading: ascending, descending, then as written; `aria-sort` on the column. Numbers and dates by value, text by the reader's language (`item 2` before `item 10`), empty cells last. Sorting and filtering go back to page 1 |
+| Selection | A checkbox per row and one in the heading for all the filtered rows (indeterminate when some are), or a radio per row (`single`); each named by the row's first cell. Selected rows get `aria-selected` |
+| Events | `pf-sort` (`{ key, direction }`, direction `null` when back to as written), `pf-filter` (`{ filter }`), `pf-page` (`{ page }`), `pf-selection-change` (`{ selected }`); all bubble |
+| Slots | `actions` (in the toolbar, beside the filter), `empty` (when no row matches) |
+| Accessibility | A real table; the scroll box is a focusable region named by the caption; `aria-rowcount` and `aria-rowindex` when paged; sorting and filtering are announced in a status region |
+| Parts | `toolbar`, `search`, `scroll`, `table`, `header`, `sort`, `row`, `cell`, `footer`, `pager` |
+| Reads | `--pf-table-max-height` (the body scrolls under a sticky header), `--pf-field-bg`, `--surface1`, `--text-color`, `--subtext-color`, `--accent-pri` |
+| Helpers | `table-data.ts`: `readTable()`, `sortRows()`, `filterRows()`, `compareValues()`, `parseNumber()`, `formatValue()` (shared with charts) |
+
 ### `pf-tile`
 
 Plays a tile's entrance once it has scrolled into view, self-contained. The tile is the page's: any markup and look (the site's tile variants stay in the app). The element watches it, marks itself `in-view` once, and brings the entrance rules for the hook classes. It is `display: contents`, so it doesn't change a grid's layout; it watches its first child.

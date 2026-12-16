@@ -31,7 +31,10 @@ export type FontCategory = 'sans' | 'serif' | 'mono';
 export type FontLicense = 'ofl' | 'open' | 'trial' | 'unknown';
 
 export interface FontFaceDef {
-  /** Files under public/fonts, best format first (woff2, then woff). */
+  /**
+   * Files under public/fonts (styles/fonts/trial for trial fonts, which aren't deployed), best
+   * format first (woff2, then woff).
+   */
   files: string[];
   /** A CSS font-weight: one weight, or a range for a variable font ('200 700'). */
   weight: string;
@@ -60,7 +63,7 @@ const FALLBACK_LOCAL: Record<FontCategory, string> = {
 /** Keyed by the name a theme stores; the key is also the CSS family name. */
 export const FONTS = {
   roobertRegular: { label: 'Roobert', category: 'sans', license: 'unknown', faces: [{ files: ['Roobert-Regular.woff2', 'Roobert-Regular.woff'], weight: '400' }] },
-  interphase: { label: 'Interphases Pro (trial)', category: 'sans', license: 'trial', faces: [{ files: ['interphase/TTInterphasesProTrlVariable.woff2', 'interphase/TTInterphasesProTrlVariable.woff'], weight: '400' }] },
+  interphase: { label: 'Interphases Pro (trial, dev only)', category: 'sans', license: 'trial', faces: [{ files: ['interphase/TTInterphasesProTrlVariable.woff2', 'interphase/TTInterphasesProTrlVariable.woff'], weight: '400' }] },
   tron: { label: 'Tronica Mono', category: 'mono', license: 'unknown', faces: [{ files: ['TronicaMono-Regular.woff2', 'TronicaMono-Regular.woff'], weight: '400' }] },
   mono: { label: 'Aeonik Mono Light', category: 'mono', license: 'unknown', faces: [{ files: ['AeonikMono-Light.woff2', 'AeonikMono-Light.woff'], weight: '300' }] },
   aeonikMono: { label: 'Aeonik Mono Regular', category: 'mono', license: 'unknown', faces: [{ files: ['AeonikMono-Regular.woff2', 'AeonikMono-Regular.woff'], weight: '400' }] },
@@ -69,10 +72,10 @@ export const FONTS = {
   aonPro: { label: 'Aeonik Pro Light', category: 'sans', license: 'unknown', faces: [{ files: ['AeonikPro-Light.woff2', 'AeonikPro-Light.woff'], weight: '300' }] },
   aonBold: { label: 'Aeonik Bold', category: 'sans', license: 'unknown', faces: [{ files: ['Aeonik-Bold.woff2'], weight: '600' }] },
   aonRegular: { label: 'Aeonik Regular', category: 'sans', license: 'unknown', faces: [{ files: ['Aeonik-Regular.woff2'], weight: '300', style: 'italic' }] },
-  milling: { label: 'Milling Duplex (trial)', category: 'sans', license: 'trial', faces: [{ files: ['MillingTrial-Duplex1mm.woff2'], weight: '400' }] },
-  jetBrains: { label: 'JetBrains Mono', category: 'mono', license: 'unknown', faces: [{ files: ['JetBrainsMono-Regular.woff2', 'JetBrainsMono-Regular.woff'], weight: '400' }] },
+  milling: { label: 'Milling Duplex (trial, dev only)', category: 'sans', license: 'trial', faces: [{ files: ['MillingTrial-Duplex1mm.woff2'], weight: '400' }] },
+  jetBrains: { label: 'JetBrains Mono', category: 'mono', license: 'ofl', faces: [{ files: ['jetbrains-mono/JetBrainsMono-Regular.woff2', 'jetbrains-mono/JetBrainsMono-Regular.woff'], weight: '400' }] },
   itcGaramonLightNarrow: { label: 'ITC Garamond Light Narrow', category: 'serif', license: 'unknown', faces: [{ files: ['ITCGaramondStd-LtNarrow.woff'], weight: '300' }] },
-  brett: { label: 'Brett (trial)', category: 'sans', license: 'trial', faces: [{ files: ['BrettTrial-Regular.woff2'], weight: '300' }] },
+  brett: { label: 'Brett (trial, dev only)', category: 'sans', license: 'trial', faces: [{ files: ['BrettTrial-Regular.woff2'], weight: '300' }] },
   oswald: { label: 'Oswald', category: 'sans', license: 'ofl', faces: [{ files: ['oswald/oswald-latin-wght-normal.woff2'], weight: '200 700' }] },
   crimsonPro: {
     label: 'Crimson Pro',
@@ -89,10 +92,29 @@ export type FontKey = keyof typeof FONTS;
 
 const registry: Record<string, FontDef> = FONTS;
 
-export const fontUrl = (file: string) => `/fonts/${file}`;
-
 export const isFontKey = (value: unknown): value is FontKey =>
   typeof value === 'string' && Object.prototype.hasOwnProperty.call(registry, value);
+
+/**
+ * Trial fonts work only in development: their licence doesn't cover a public site. Their files
+ * live outside public/ (styles/fonts/trial), served by a development-only route, and elsewhere a
+ * theme naming one gets its category's fallback stack instead.
+ */
+export const TRIAL_FONTS_ENABLED = process.env.NODE_ENV === 'development';
+
+/** Whether a registry font may be used here: any font in development, all but trial fonts elsewhere. */
+export const isFontAvailable = (key: FontKey, trialEnabled = TRIAL_FONTS_ENABLED): boolean =>
+  registry[key].license !== 'trial' || trialEnabled;
+
+const TRIAL_ROUTE = '/api/fonts/trial';
+
+/** A font file's URL: /fonts/… from public/fonts, or the dev route for trial files. */
+export const fontUrl = (file: string, key?: FontKey) =>
+  key && registry[key].license === 'trial' ? `${TRIAL_ROUTE}/${file}` : `/fonts/${file}`;
+
+/** A font file's path in the project: public/fonts/…, or styles/fonts/trial/… for trial fonts. */
+export const fontFilePath = (key: FontKey, file: string) =>
+  registry[key].license === 'trial' ? `styles/fonts/trial/${file}` : `public/fonts/${file}`;
 
 /** The editor's options: registry fonts by category, labelled. */
 export const fontOptions = (): { value: string; label: string }[] =>
@@ -104,10 +126,16 @@ export const fontOptions = (): { value: string; label: string }[] =>
 
 /**
  * The CSS value for a theme's font setting: a registry key becomes the family with a fallback stack
- * for its category; anything else is used as given (a CSS font stack); empty gives `fallback`.
+ * for its category; anything else is used as given (a CSS font stack); empty gives `fallback`. A
+ * trial font outside development gives its category's fallback stack.
  */
-export const fontStack = (value: unknown, fallback: string = SYSTEM_SANS): string => {
+export const fontStack = (
+  value: unknown,
+  fallback: string = SYSTEM_SANS,
+  trialEnabled = TRIAL_FONTS_ENABLED
+): string => {
   if (isFontKey(value)) {
+    if (!isFontAvailable(value, trialEnabled)) return FALLBACKS[registry[value].category];
     const matched = FONT_METRICS[value] ? `'${fallbackFamily(value)}', ` : '';
     return `'${value}', ${matched}${FALLBACKS[registry[value].category]}`;
   }
@@ -128,14 +156,15 @@ export const fallbackFaceCss = (key: FontKey): string => {
 
 /**
  * `@font-face` rules for the given fonts, each with its fallback face (unknown values, such as plain
- * stacks, are skipped).
+ * stacks, and trial fonts outside development, are skipped).
  */
-export const fontFaceCss = (values: unknown[]): string =>
+export const fontFaceCss = (values: unknown[], trialEnabled = TRIAL_FONTS_ENABLED): string =>
   [...new Set(values.filter(isFontKey))]
+    .filter((key) => isFontAvailable(key, trialEnabled))
     .flatMap((key) => [
       ...registry[key].faces.map((face) => {
         const src = face.files
-          .map((file) => `url('${fontUrl(file)}') format('${FORMATS[file.split('.').pop() ?? ''] ?? 'woff2'}')`)
+          .map((file) => `url('${fontUrl(file, key)}') format('${FORMATS[file.split('.').pop() ?? ''] ?? 'woff2'}')`)
           .join(',');
         return `@font-face{font-family:'${key}';src:${src};font-weight:${face.weight};font-style:${face.style ?? 'normal'};font-display:swap}`;
       }),
@@ -144,12 +173,14 @@ export const fontFaceCss = (values: unknown[]): string =>
     .join('');
 
 /** The file to preload per font: the first file of its upright face. */
-export const fontPreloads = (values: unknown[]): string[] =>
-  [...new Set(values.filter(isFontKey))].map((key) => {
-    const faces = registry[key].faces;
-    const face = faces.find((f) => (f.style ?? 'normal') === 'normal') ?? faces[0];
-    return fontUrl(face.files[0]);
-  });
+export const fontPreloads = (values: unknown[], trialEnabled = TRIAL_FONTS_ENABLED): string[] =>
+  [...new Set(values.filter(isFontKey))]
+    .filter((key) => isFontAvailable(key, trialEnabled))
+    .map((key) => {
+      const faces = registry[key].faces;
+      const face = faces.find((f) => (f.style ?? 'normal') === 'normal') ?? faces[0];
+      return fontUrl(face.files[0], key);
+    });
 
 /** The font settings a theme uses. */
 export const themeFonts = (data: Record<string, unknown> | undefined): unknown[] => [
