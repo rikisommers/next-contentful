@@ -15,6 +15,7 @@ import { playSound } from "../lib/audio";
 import { isEnabled } from "../lib/flags";
 import "../styles/index.scss";
 import "../styles/page-transitions.css";
+import { pageKey } from "../lib/split-view";
 import "../elements/components/pf-button.css";
 import "../elements/components/pf-field.css";
 import "../elements/components/pf-controls.css";
@@ -22,6 +23,7 @@ import "../elements/components/pf-overlays.css";
 import { loadToaster } from "../lib/toast";
 import "../elements/components/pf-ticker.css";
 import "../elements/components/pf-tile.css";
+import "../elements/components/pf-section-nav.css";
 import "../elements/components/pf-resizable.css";
 import "../elements/components/pf-message.css";
 import "../elements/components/pf-badge.css";
@@ -130,7 +132,7 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
             {menuItems && menuItems.length > 0 && (
               <Navigation title={globalData?.sitetitle} data={menuItems} logo={globalData?.logo} />
             )}
-            <PageTransition route={router.asPath}>
+            <PageTransition route={pageKey(router.pathname, router.query, router.asPath)}>
               <Component {...pageProps} />
             </PageTransition>
           </ThemeEditorSidebar>

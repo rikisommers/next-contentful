@@ -86,6 +86,93 @@ export const FONTS = {
       { files: ['crimson-pro/crimson-pro-latin-wght-italic.woff2'], weight: '200 900', style: 'italic' },
     ],
   },
+  inter: {
+    label: 'Inter',
+    category: 'sans',
+    license: 'ofl',
+    faces: [
+      { files: ['inter/inter-latin-wght-normal.woff2'], weight: '100 900' },
+      { files: ['inter/inter-latin-wght-italic.woff2'], weight: '100 900', style: 'italic' },
+    ],
+  },
+  spaceGrotesk: { label: 'Space Grotesk', category: 'sans', license: 'ofl', faces: [{ files: ['space-grotesk/space-grotesk-latin-wght-normal.woff2'], weight: '300 700' }] },
+  ibmPlexSans: {
+    label: 'IBM Plex Sans',
+    category: 'sans',
+    license: 'ofl',
+    faces: [
+      { files: ['ibm-plex-sans/ibm-plex-sans-latin-wght-normal.woff2'], weight: '100 700' },
+      { files: ['ibm-plex-sans/ibm-plex-sans-latin-wght-italic.woff2'], weight: '100 700', style: 'italic' },
+    ],
+  },
+  ibmPlexSerif: {
+    label: 'IBM Plex Serif',
+    category: 'serif',
+    license: 'ofl',
+    faces: [
+      { files: ['ibm-plex-serif/ibm-plex-serif-latin-400-normal.woff2'], weight: '400' },
+      { files: ['ibm-plex-serif/ibm-plex-serif-latin-400-italic.woff2'], weight: '400', style: 'italic' },
+      { files: ['ibm-plex-serif/ibm-plex-serif-latin-700-normal.woff2'], weight: '700' },
+      { files: ['ibm-plex-serif/ibm-plex-serif-latin-700-italic.woff2'], weight: '700', style: 'italic' },
+    ],
+  },
+  ibmPlexMono: {
+    label: 'IBM Plex Mono',
+    category: 'mono',
+    license: 'ofl',
+    faces: [
+      { files: ['ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2'], weight: '400' },
+      { files: ['ibm-plex-mono/ibm-plex-mono-latin-400-italic.woff2'], weight: '400', style: 'italic' },
+      { files: ['ibm-plex-mono/ibm-plex-mono-latin-700-normal.woff2'], weight: '700' },
+      { files: ['ibm-plex-mono/ibm-plex-mono-latin-700-italic.woff2'], weight: '700', style: 'italic' },
+    ],
+  },
+  sourceSerif4: {
+    label: 'Source Serif 4',
+    category: 'serif',
+    license: 'ofl',
+    faces: [
+      { files: ['source-serif-4/source-serif-4-latin-wght-normal.woff2'], weight: '200 900' },
+      { files: ['source-serif-4/source-serif-4-latin-wght-italic.woff2'], weight: '200 900', style: 'italic' },
+    ],
+  },
+  fraunces: {
+    label: 'Fraunces',
+    category: 'serif',
+    license: 'ofl',
+    faces: [
+      { files: ['fraunces/fraunces-latin-wght-normal.woff2'], weight: '100 900' },
+      { files: ['fraunces/fraunces-latin-wght-italic.woff2'], weight: '100 900', style: 'italic' },
+    ],
+  },
+  playfairDisplay: {
+    label: 'Playfair Display',
+    category: 'serif',
+    license: 'ofl',
+    faces: [
+      { files: ['playfair-display/playfair-display-latin-wght-normal.woff2'], weight: '400 900' },
+      { files: ['playfair-display/playfair-display-latin-wght-italic.woff2'], weight: '400 900', style: 'italic' },
+    ],
+  },
+  archivo: {
+    label: 'Archivo',
+    category: 'sans',
+    license: 'ofl',
+    faces: [
+      { files: ['archivo/archivo-latin-wght-normal.woff2'], weight: '100 900' },
+      { files: ['archivo/archivo-latin-wght-italic.woff2'], weight: '100 900', style: 'italic' },
+    ],
+  },
+  bebasNeue: { label: 'Bebas Neue', category: 'sans', license: 'ofl', faces: [{ files: ['bebas-neue/bebas-neue-latin-400-normal.woff2'], weight: '400' }] },
+  dmSerifDisplay: {
+    label: 'DM Serif Display',
+    category: 'serif',
+    license: 'ofl',
+    faces: [
+      { files: ['dm-serif-display/dm-serif-display-latin-400-normal.woff2'], weight: '400' },
+      { files: ['dm-serif-display/dm-serif-display-latin-400-italic.woff2'], weight: '400', style: 'italic' },
+    ],
+  },
 } satisfies Record<string, FontDef>;
 
 export type FontKey = keyof typeof FONTS;

@@ -106,6 +106,13 @@ declare module 'react' {
         'onpf-toggle'?: Handler<{ open: boolean }>;
       }>;
       'pf-relative-time': ElementProps<{ datetime?: string; format?: 'auto' | 'relative' | 'date'; threshold?: number }>;
+      'pf-section-nav': ElementProps<{
+        label?: string;
+        side?: 'left' | 'right';
+        open?: boolean;
+        offset?: number;
+        'onpf-change'?: Handler<{ id: string }>;
+      }>;
       'pf-menu': ElementProps<{
         label?: string;
         placement?: 'top' | 'right' | 'bottom' | 'left';

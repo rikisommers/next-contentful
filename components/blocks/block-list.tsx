@@ -67,7 +67,7 @@ export default function BlockList({ data }: { data: BlockFields<ListBlock> }) {
     switch (data.listType) {
       case "content":
         return (
-          <article className="flex flex-col gap-4" id={data.title}>
+          <article className="flex flex-col gap-4">
               <div
                 className="flex flex-col gap-2 p-4 w-full rounded"
               

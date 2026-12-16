@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`, `pf-table`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-stepper`, `pf-time-range-picker`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`, `pf-table`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-stepper`, `pf-time-range-picker`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -25,6 +25,7 @@ export { PfTile } from './pf-tile';
 export { PfMessage, type MessageType, type MessageImpact } from './pf-message';
 export { PfTooltip } from './pf-tooltip';
 export { PfRelativeTime } from './pf-relative-time';
+export { PfSectionNav, type SectionNavSide } from './pf-section-nav';
 export { PfMenu, PfMenuItem } from './pf-menu';
 export { PfRemovableChip } from './pf-removable-chip';
 export { PfReloadButton, type ReloadState, type ReloadDetail } from './pf-reload-button';

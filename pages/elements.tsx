@@ -1216,6 +1216,23 @@ function TilesSection({ articles }: { articles: Record<string, ArticleSummary> }
  * The sample A2UI answer rendered by the Lit elements (`<pf-page>`), every Button variant (`<pf-button>`) and the form inputs, for comparing with the React
  * blocks at /a2ui. Development only: 404 when deployed.
  */
+/** The demo sections, for the section nav (`<pf-section-nav>`) at the page's edge. */
+const DEMO_SECTIONS: [id: string, label: string][] = [
+  ["buttons", "Button"],
+  ["form-inputs", "Form inputs"],
+  ["editor-controls", "Editor controls"],
+  ["overlays", "Dialogs and toasts"],
+  ["display", "Ticker, popover, tooltip"],
+  ["feedback", "Messages and badges"],
+  ["small-elements", "Menu, chips, search"],
+  ["select-element", "Select"],
+  ["css-forms", "More form controls"],
+  ["css-display", "Layout and status"],
+  ["sidebar", "Sidebar"],
+  ["resizable", "Resizable panels"],
+  ["tiles", "Tiles"],
+];
+
 export default function ElementsPreview({ messages, articles, id }: ElementsPreviewProps) {
   const host = useRef<HTMLDivElement>(null);
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -1256,6 +1273,11 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
               </div>
             )}
           </div>
+          <pf-section-nav label="Demos" className="hidden xl:block fixed top-1/2 right-4 -translate-y-1/2 z-40">
+            {DEMO_SECTIONS.map(([sectionId, label]) => (
+              <a key={sectionId} href={`#${sectionId}`}>{label}</a>
+            ))}
+          </pf-section-nav>
           <ButtonSection />
           <FormSection />
           <EditorControlsSection />

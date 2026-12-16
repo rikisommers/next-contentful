@@ -57,7 +57,7 @@ export const BlockArticle = ({ data }: { data: BlockFields<ArticleBlock> }) => {
 
   return (
 
-    <article className={`${getContentClass(currentTheme.data.bodyTextAlign)} richtext`} id={data.title}>
+    <article className={`${getContentClass(currentTheme.data.bodyTextAlign)} richtext`}>
  
 
         

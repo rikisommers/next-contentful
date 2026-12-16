@@ -127,6 +127,16 @@ export const FLAGS = {
     scope: 'browser',
     read: () => process.env.NEXT_PUBLIC_FEATURE_TRANSITIONS,
   },
+  /**
+   * On extra-large screens, a case study opened from a grid on a landing page shows in a pane
+   * beside the grid (the URL is still /articles/<slug>). Off by default while it's explored.
+   */
+  splitView: {
+    env: 'NEXT_PUBLIC_FEATURE_SPLIT_VIEW',
+    default: false,
+    scope: 'browser',
+    read: () => process.env.NEXT_PUBLIC_FEATURE_SPLIT_VIEW,
+  },
   /** Hover and click sounds (the theme can still turn them off). */
   audio: {
     env: 'NEXT_PUBLIC_FEATURE_AUDIO',

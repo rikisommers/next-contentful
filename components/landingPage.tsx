@@ -6,6 +6,7 @@ import BackgroundGrad from "./background/background-grad";
 import TextureContainer from "./background/texture-container";
 import type { ContentfulEntry } from "../lib/contentful/api";
 import { blocksFromContentful } from "../lib/blocks/from-contentful";
+import SplitView from "./split-view";
 
 interface LandingPageProps {
   data: ContentfulEntry | null;
@@ -23,14 +24,17 @@ interface LandingPageProps {
 export default function LandingPage({ data, footerData, tags }: LandingPageProps) {
 
   return (
-      <TextureContainer>  
-        <ClipContainer background={<BackgroundGrad/>}>
-            {data?.csblocksCollection?.items && (
-              <PostBody blocks={blocksFromContentful(data.csblocksCollection)} tags={tags} />
-            )}
-        </ClipContainer>
-        
-        {footerData && <BlockFooter data={footerData} />}
+      <TextureContainer>
+        {/* On extra-large screens, case studies opened from the page's grids show beside them. */}
+        <SplitView>
+          <ClipContainer background={<BackgroundGrad/>}>
+              {data?.csblocksCollection?.items && (
+                <PostBody blocks={blocksFromContentful(data.csblocksCollection)} tags={tags} />
+              )}
+          </ClipContainer>
+
+          {footerData && <BlockFooter data={footerData} />}
+        </SplitView>
       </TextureContainer>
    
   );
