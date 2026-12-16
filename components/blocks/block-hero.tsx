@@ -133,11 +133,12 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
           {/* <figcaption className="flex absolute right-4 bottom-4 flex-col gap-4 max-w-[200px] bg-[var(--background-color)]/40  rounded-lg shadow-2xl p-4">
           <p className="text-[var(--text-color)] text-xs">{data.title}</p>
           </figcaption> */}
-          <p
+          {/* A div, not a p: the text animation renders divs inside it (body-text keeps the body font
+              a p gets). No aria-label, which would replace the subtitle's own words for screen readers. */}
+          <div
             id="hero-content"
-            className={`text-${currentTheme.data.heroSubTextAlign} text-sm font-normal pointer-events-auto text-balance text-[var(--subtext-color)]`}
+            className={`body-text text-${currentTheme.data.heroSubTextAlign} text-sm font-normal pointer-events-auto text-balance text-[var(--subtext-color)]`}
             role="doc-subtitle"
-            aria-label="Hero section description"
           >
             {content && (
               <AnimatedText
@@ -146,7 +147,7 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
                 delay={AnimTextOrder.THREE}
               />
             )}
-          </p>
+          </div>
 
           {infoMessage && (
             <div className="absolute right-6 bottom-6">
