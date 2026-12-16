@@ -1,0 +1,6 @@
+/* pf-section-nav before its script runs: the links are in the server HTML (crawlers read them)
+   but aren't drawn, so the rail appears without a flash of the open list. */
+pf-section-nav:not(:defined) {
+  display: block;
+  visibility: hidden;
+}

@@ -271,6 +271,13 @@ export const navigationPositionThemes = {
   rightCenter: 'right-center',
 };
 
+/** The section nav on case studies: off, or the edge its rail sits on. */
+export const sectionNavOptions = {
+  none: 'none',
+  right: 'right',
+  left: 'left',
+};
+
 export const footerOptions = {
   position: {
     fixed: 'fixed',
