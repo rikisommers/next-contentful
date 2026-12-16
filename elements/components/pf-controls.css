@@ -1,9 +1,42 @@
 /*
- * The editor controls (pf-tabs, pf-grid-picker, pf-joystick) style themselves in shadow DOM; this is
- * only what they need before their scripts load. Imported in pages/_app.tsx.
+ * The editor controls (pf-tabs, pf-grid-picker, pf-joystick) and the small controls (pf-menu,
+ * pf-removable-chip, pf-reload-button, pf-search) style themselves in shadow DOM; this is only what
+ * they need before their scripts load. Imported in pages/_app.tsx.
  */
 
 /* Tabs render their own tab list (shadow DOM); before the script loads, show only the active panel. */
 pf-tabs:not(:defined) > pf-tab-panel:not([active]) {
   display: none;
+}
+
+/*
+ * pf-menu, pf-removable-chip, pf-reload-button, pf-search: before their scripts load. The menu shows
+ * only its trigger; the chip and the button keep their text in a chip or button shape; the search
+ * keeps its height so nothing shifts on upgrade.
+ */
+pf-menu:not(:defined) {
+  display: inline-block;
+}
+pf-menu:not(:defined) > :not([slot='trigger']) {
+  display: none;
+}
+pf-removable-chip:not(:defined) {
+  border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+  border-radius: 9999px;
+  display: inline-flex;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  padding: 0.125rem 1.75rem 0.125rem 0.625rem;
+}
+pf-reload-button:not(:defined) {
+  display: inline-flex;
+  min-height: 2rem;
+  min-width: 2rem;
+}
+pf-search:not(:defined) {
+  display: block;
+  min-height: 2.125rem;
+}
+pf-search:not([hide-label]):not(:defined) {
+  min-height: 3.5rem;
 }
