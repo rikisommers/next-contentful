@@ -557,6 +557,43 @@ function TreeSection() {
   );
 }
 
+/** pf-list-selector: options in the server HTML, moved between two lists. */
+function ListSelectorSection() {
+  const [team, setTeam] = useState<string[]>(["ana", "kai"]);
+  useEffect(() => {
+    import("../elements/components/pf-list-selector");
+  }, []);
+  return (
+    <section aria-labelledby="list-selector-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
+      <h2 id="list-selector-element" className="text-2xl font-bold">List selector</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Plain <code>option</code>s in the server HTML. Mark items (Shift and Ctrl or ⌘ for several) and move them across; double click moves one.
+      </p>
+      <form className="flex flex-col gap-2" onSubmit={(e) => e.preventDefault()}>
+        <pf-list-selector label="Project team" available-label="People" chosen-label="On the team" name="team" searchable reorder max={6}
+          onpf-change={(e: CustomEvent<{ values: string[] }>) => setTeam(e.detail.values)}>
+          <optgroup label="Design">
+            <option value="ana" selected>Ana Silva</option>
+            <option value="ben">Ben Okafor</option>
+            <option value="cai">Cai Jones</option>
+          </optgroup>
+          <optgroup label="Engineering">
+            <option value="dev">Devi Rao</option>
+            <option value="eli">Eli Brooks</option>
+            <option value="fin" disabled>Finn Moore (away)</option>
+            <option value="kai" selected>Kai Tanaka</option>
+          </optgroup>
+          <optgroup label="Research">
+            <option value="lia">Lia Novak</option>
+            <option value="max">Max Weber</option>
+          </optgroup>
+        </pf-list-selector>
+        <span className="text-sm">Team, in order: {team.join(", ") || "nobody"}</span>
+      </form>
+    </section>
+  );
+}
+
 /** Small elements: a menu button, removable chips, a reload button and a search field. */
 function SmallElementsSection() {
   const [chosen, setChosen] = useState("none yet");
@@ -1084,6 +1121,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <TableSection />
           <ChartSection />
           <TreeSection />
+          <ListSelectorSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />
