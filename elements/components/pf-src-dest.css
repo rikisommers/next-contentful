@@ -1,0 +1,35 @@
+/*
+ * pf-src-dest: a source and a destination side by side, with arrows between them (a connection,
+ * a transfer, a route). CSS only. Imported in pages/_app.tsx.
+ *
+ *   <div class="pf-src-dest">
+ *     <div class="pf-src-dest__end">
+ *       <p class="pf-src-dest__title">Source</p>
+ *       <p class="pf-src-dest__text">10.0.0.12</p>
+ *       <p class="pf-src-dest__subtitle">Office LAN</p>
+ *     </div>
+ *     <span class="pf-src-dest__arrows" role="img" aria-label="to"></span>
+ *     <div class="pf-src-dest__end">…</div>
+ *   </div>
+ *
+ * `--center` centres the row; `--one-way` draws a single arrow instead of two. Each end's title,
+ * text and subtitle are optional. The arrows are an image named "to" (or "to and from"), so the
+ * row reads in order.
+ */
+.pf-src-dest { align-items: center; color: var(--text-color, inherit); display: flex; flex-wrap: wrap; gap: 1rem; }
+.pf-src-dest--center { justify-content: center; }
+.pf-src-dest__end { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+.pf-src-dest__end > * { margin: 0; }
+.pf-src-dest__title { font-size: 1.125rem; font-weight: 600; }
+.pf-src-dest__text { font-weight: 500; }
+.pf-src-dest__subtitle { color: var(--subtext-color, inherit); font-size: 0.875rem; }
+.pf-src-dest__arrows {
+  background: color-mix(in srgb, currentColor 55%, transparent);
+  flex: none;
+  height: 1.25rem;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 20' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h26M24 1l5 5-5 5M29 14H3M8 9l-5 5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  width: 2rem;
+}
+.pf-src-dest--one-way .pf-src-dest__arrows {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 20' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h26M24 5l5 5-5 5'/%3E%3C/svg%3E");
+}
