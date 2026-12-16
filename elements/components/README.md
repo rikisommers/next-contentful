@@ -580,12 +580,13 @@ A menu button: a button that opens a list of actions. The button and the `role="
 
 | | |
 |---|---|
-| Slots | `trigger` (the button's content; an icon alone takes its name from `label`), default (`pf-menu-item`s, `hr` between groups) |
-| Attributes | `label` (names the menu; and the button when it has no text), `placement` (`bottom` default, `top`, `right`, `left`; flips when there's no room), `open`. On items: `value` (default: the text), `disabled` (skipped) |
-| Keyboard | On the button: Enter, Space or Down open on the first item, Up on the last. In the menu: Up and Down (wrap), Home, End, letters (typeahead; a repeated letter cycles), Enter or Space choose, Esc closes back to the button, Tab closes and moves on |
+| Slots | `trigger` (the button's content; an icon alone takes its name from `label`), default (`pf-menu-item`s, `hr` between groups; any content with `menu-role="presentation"`). On items: default (after the label), `icon` (before it), `actions` (at the far end: a shortcut, a count) |
+| Attributes | `label` (names the menu; and the button when it has no text), `placement` (`bottom` default, `top`, `right`, `left`; flips when there's no room), `align` (`start` default, `end`: the edge of the button it lines up with), `offset-x`, `offset-y` (pixels across and away from the button), `width` (CSS; default the content's, at least the button's), `max-height` (CSS; less when the viewport is shorter; scrolls beyond), `trigger` (`click` default, `hover`: also opens while the pointer rests on it, closing shortly after it leaves), `trigger-id` (use the page's own trigger: every element with a matching `data-menu` opens it, including ones added later, and gets `aria-haspopup` and `aria-expanded`; the element's own button isn't shown), `menu-role` (`menu` default; `listbox`: items are `option`s, the `active` one selected; `presentation`: any content, a dialog), `keep-open` (stays open when an item is chosen, for choosing several), `persistent` (stays open while the page is used: clicks outside, focus leaving and choosing don't close it, and opening doesn't move focus; the trigger, Esc and `hide()` do), `disabled`, `open`. On items: `value` (default: the label or text, less the icon and actions), `label` (text from an attribute), `disabled` (skipped), `active` (the current item: highlighted, `aria-current`, or `aria-selected` in a listbox; the menu opens on it) |
+| Keyboard | On the button: Enter, Space or Down open on the first (or active) item, Up on the last. In the menu: Up and Down (wrap), Home, End, letters (typeahead; a repeated letter cycles), Enter or Space choose, Esc closes back to the button, Tab closes and moves on (not when `persistent`). The same on a `trigger-id` element |
 | Events | `pf-select` (`{ value, item }`; bubbles; cancel it to keep the menu open), `pf-toggle` (`{ open }`) |
-| Methods | `show('first' \| 'last')`, `hide()` |
-| Parts | `trigger`, `menu` |
+| Methods | `show('first' \| 'last' \| null)`, `hide()`, `toggle()`; `items`, `pageTriggers` |
+| Testing hooks | `data-name="menu-trigger"`, `"menu-panel"`, `"menu-item"`; `data-state` on the panel (`open`, `closed`) and items (`idle`, `active`, `disabled`) |
+| Parts | `trigger`, `menu`; on items `icon`, `label`, `actions` |
 | Reads | `--pf-menu-trigger-bg`, `--surface1`, `--text-color`, `--accent-pri`; `--duration-fast`, `--ease-out-cubic` |
 
 ### `pf-removable-chip`
