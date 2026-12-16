@@ -31,10 +31,10 @@ describe('flags', () => {
     for (const name of names) expect(FLAGS[name].env.startsWith('NEXT_PUBLIC_')).toBe(FLAGS[name].scope === 'browser');
   });
 
-  it('uses the defaults when unset: paid and planned features off, the rest on', () => {
+  it('uses the defaults when unset: paid, planned and spike features off, the rest on', () => {
     for (const name of names) vi.stubEnv(FLAGS[name].env, '');
     const off = names.filter((n) => !isEnabled(n));
-    expect(off.sort()).toEqual(['a2uiAgent', 'mcp', 'pitchPages']);
+    expect(off.sort()).toEqual(['a2uiAgent', 'appRouterLab', 'mcp', 'pitchPages']);
   });
 
   it('can turn any feature off', () => {

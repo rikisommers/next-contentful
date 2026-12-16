@@ -1,0 +1,51 @@
+/* The /lab App Router spike (issue #64). */
+
+/* The card image morphs into the case study's cover (React <ViewTransition share="morph">). */
+::view-transition-group(.morph) {
+  animation-duration: var(--duration-slow, 400ms);
+  animation-timing-function: var(--ease-out-expo, ease-out);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: lab-via-blur;
+}
+@keyframes lab-via-blur {
+  30% { filter: blur(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+.lab-modal {
+  background: var(--body-background-color, #fff);
+  border: 0;
+  border-radius: 0.75rem;
+  color: var(--text-color, inherit);
+  height: calc(100dvh - 4rem);
+  margin: auto;
+  max-width: min(1200px, calc(100vw - 4rem));
+  overflow-y: auto;
+  padding: 0;
+  width: 100%;
+}
+.lab-modal::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.lab-modal__close {
+  background: var(--surface1, #fff);
+  border-radius: 999px;
+  height: 2.5rem;
+  position: sticky;
+  left: calc(100% - 3.5rem);
+  top: 1rem;
+  width: 2.5rem;
+  z-index: 10;
+  cursor: pointer;
+}
+.lab-modal__close:focus-visible {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: 2px;
+}
