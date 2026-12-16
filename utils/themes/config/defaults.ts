@@ -232,6 +232,9 @@ heroBgBorderRadius:borderRadiusThemes.none,
   canvasCameraPositionZ: 3,    // Camera Z position
   canvasCameraFov: 75,         // Field of view
   canvasOrbitControlsEnabled: true, // Enable orbit controls
+  canvasOrbitLockRotate: false, // Orbit controls: turn off rotating
+  canvasOrbitLockZoom: false,   // Orbit controls: turn off zooming (the mouse wheel then scrolls the page)
+  canvasOrbitLockPan: false,    // Orbit controls: turn off panning
 
   // Canvas Geometry Controls
   canvasPlaneWidth: 10,        // Plane width
