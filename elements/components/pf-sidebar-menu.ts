@@ -108,7 +108,7 @@ function iconSlot(host: PfComponent & { _icon: boolean }) {
 
 /**
  * @category Navigation
- * @description A group of sidebar items (ATUI's `at-sidebar-menu`): a list, named by its `label`.
+ * @description A group of sidebar items: a list, named by its `label`.
  * Plain navigation, not an ARIA menu. The label hides on the icon rail.
  * @slot - `<pf-sidebar-item>`s and `<pf-sidebar-submenu>`s.
  * @prop label - A heading for the group.
@@ -140,7 +140,7 @@ export class PfSidebarMenu extends PfComponent {
 
 /**
  * @category Navigation
- * @description One sidebar entry (ATUI's `at-sidebar-menuitem`): a link with `href`, otherwise a
+ * @description One sidebar entry: a link with `href`, otherwise a
  * button (listen for `click`). `active` marks the current page (`aria-current="page"`).
  * @slot - The label, if not given as `label`.
  * @slot icon - A decorative icon, shown on the icon rail. Without one the rail shows the label's first letter.
@@ -201,7 +201,7 @@ export class PfSidebarItem extends PfComponent {
 
 /**
  * @category Navigation
- * @description A group of items that opens and closes (ATUI's `at-sidebar-submenu`), on a native
+ * @description A group of items that opens and closes, on a native
  * `<details>`. The sidebar closes submenus when it collapses and reopens them when it expands; on
  * the icon rail an opened submenu is a flyout beside it.
  * @slot - `<pf-sidebar-item>`s (or more submenus).

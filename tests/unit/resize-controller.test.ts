@@ -8,7 +8,7 @@ const make = (storageKey?: string) => {
   return { c: new ResizeController({ storageKey, onChange }), onChange };
 };
 
-describe('ResizeController (ATUI resize-controller)', () => {
+describe('ResizeController', () => {
   it('drags size from one panel to the next, within both panels’ bounds', () => {
     const { c } = make();
     c.register('a', { defaultSize: 30, minSize: 20, maxSize: 60 });

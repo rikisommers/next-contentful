@@ -1,0 +1,85 @@
+/*
+ * pf-card: a card: a surface holding media, a heading, text and actions. CSS only. Imported in
+ * pages/_app.tsx.
+ *
+ *   <article class="pf-card">
+ *     <img class="pf-card__media" src="…" alt="">
+ *     <div class="pf-card__body">
+ *       <h3 class="pf-card__title"><a class="pf-card__link" href="/work/x">Title</a></h3>
+ *       <p>Text</p>
+ *     </div>
+ *     <div class="pf-card__footer">…</div>
+ *   </article>
+ *
+ * `pf-card__link` stretches its click area over the whole card, so the card has one link (with
+ * the heading as its name) instead of a link around everything. Other links and buttons in the
+ * card stay clickable above it. Variants: --outline (a border, no fill), --flat (no shadow).
+ */
+.pf-card {
+  background: var(--pf-card-bg, var(--surface1, transparent));
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  color: var(--text-color, inherit);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.pf-card--outline {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+  box-shadow: none;
+}
+.pf-card--flat {
+  box-shadow: none;
+}
+.pf-card__media {
+  aspect-ratio: var(--pf-card-media-ratio, 16 / 9);
+  display: block;
+  object-fit: cover;
+  width: 100%;
+}
+.pf-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.pf-card__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+}
+.pf-card__footer {
+  align-items: center;
+  border-top: 1px solid color-mix(in srgb, var(--text-color, currentColor) 10%, transparent);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+.pf-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+.pf-card__link::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+.pf-card :is(a, button):not(.pf-card__link) {
+  position: relative;
+  z-index: 1;
+}
+.pf-card:has(.pf-card__link:hover) {
+  border-color: var(--accent-pri, currentColor);
+}
+.pf-card:has(.pf-card__link:focus-visible) {
+  outline: 2px solid var(--accent-pri, currentColor);
+  outline-offset: 2px;
+}
+.pf-card__link:focus-visible {
+  outline: none;
+}

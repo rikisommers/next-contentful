@@ -1,5 +1,5 @@
 /*
- * pf-badge: ATUI's badge (at-badge) as CSS only: a short label or status on an inline element.
+ * pf-badge: a badge as CSS only: a short label or status on an inline element.
  * No element; the text is in the server HTML. Imported in pages/_app.tsx.
  *
  *   <span class="pf-badge">New</span>                        high impact: accent fill (default)

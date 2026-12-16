@@ -1,5 +1,5 @@
 /*
- * pf-accordion: ATUI's accordion (at-accordion, at-accordion-item) as CSS only, on native
+ * pf-accordion: an accordion as CSS only, on native
  * <details> and <summary>: the browser opens and closes them (click, Enter, Space), finds text in
  * closed ones, and with a shared `name` keeps one open at a time. No element. Imported in
  * pages/_app.tsx.

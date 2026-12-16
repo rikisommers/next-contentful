@@ -45,7 +45,7 @@ describe('pf-dialog', () => {
     );
   }
 
-  it("renders ATUI's parts itself: header (title, subtitle, close), body, footer; named by its title", async () => {
+  it("renders its parts itself: header (title, subtitle, close), body, footer; named by its title", async () => {
     render(<Harness />);
     await settle();
     const host = document.querySelector('pf-dialog')!;
@@ -179,7 +179,7 @@ describe('pf-dialog without a framework', () => {
     expect(events).toEqual(['toggle:true', 'close:button', 'toggle:false']);
   });
 
-  it("has ATUI's methods: show, close, toggle", async () => {
+  it("has the methods show, close, toggle", async () => {
     const el = mount();
     await settle();
     el.show();

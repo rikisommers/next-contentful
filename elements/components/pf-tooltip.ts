@@ -10,7 +10,7 @@ let uid = 0;
 
 /**
  * @category Overlays
- * @description ATUI's tooltip (`at-tooltip`), self-contained: a short description of the element
+ * @description A tooltip, self-contained: a short description of the element
  * in its `trigger` slot, shown while a mouse or pen rests on it or keyboard focus is on it. A
  * native `popover="hint"` in shadow DOM (the top layer, never closing other popovers), placed by
  * CSS anchor positioning or, where that is missing, by the element. It can be hovered, and Esc

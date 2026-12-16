@@ -1,5 +1,5 @@
 /**
- * The toaster service (ATUI's `ToasterService`): shows a toast from anywhere, framework-free. It
+ * The toaster service: shows a toast from anywhere, framework-free. It
  * creates one `<pf-toaster>` per corner on first use and hands the toast to it.
  * @module elements/components/toaster
  */

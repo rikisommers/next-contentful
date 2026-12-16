@@ -9,7 +9,7 @@ export type TabsSize = 'sm' | 'md' | 'lg';
 
 /**
  * @category Navigation
- * @description One tab's content (ATUI's `at-tab-content`). Its `label` names the tab the parent
+ * @description One tab's content. Its `label` names the tab the parent
  * `<pf-tabs>` renders; `value` identifies it (defaults to its position). Shown only while its tab is
  * selected. `activated` is set the first time it is shown, so a page can defer heavy content.
  * @slot - The panel's content.
@@ -64,7 +64,7 @@ export class PfTabPanel extends PfComponent {
 
 /**
  * @category Navigation
- * @description Tabs (ATUI's `at-tabs`): renders a tab list from its `<pf-tab-panel>` children and
+ * @description Tabs: renders a tab list from its `<pf-tab-panel>` children and
  * shows the selected panel. Arrow keys, Home and End move between tabs and select them (automatic
  * activation, one Tab stop); selecting plays the theme's secondary button sound. Fires `pf-change`
  * when the user selects a tab.

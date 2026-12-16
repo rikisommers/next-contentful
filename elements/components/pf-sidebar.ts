@@ -6,7 +6,7 @@ import { PfSidebarSubmenu } from './pf-sidebar-menu';
 export type SidebarSide = 'left' | 'right';
 export type SidebarMode = 'push' | 'over';
 export type SidebarCollapsible = 'icon' | 'offcanvas' | 'none';
-/** ATUI's sidebar widths: `menu` (16rem) for navigation, `xs`–`xl` (320–700px) for panels. */
+/** Sidebar widths: `menu` (16rem) for navigation, `xs`–`xl` (320–700px) for panels. */
 export type SidebarSize = 'menu' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /** Below this width a push sidebar overlays the page, with a backdrop. */
@@ -18,7 +18,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, sum
 
 /**
  * Storage keys in use by resizable sidebars on the page. Two sharing one would overwrite each
- * other's width without any visible sign, so the second warns (as ATUI's at-sidebar does).
+ * other's width without any visible sign, so the second warns.
  */
 const claimedKeys = new Map<string, number>();
 
@@ -27,8 +27,8 @@ export const sidebarIcon = svg`<svg viewBox="0 0 20 20" fill="none" stroke="curr
 
 /**
  * @category Navigation
- * @description A collapsible sidebar beside the page (ATUI's `at-sidebar`, with its provider and
- * inset folded in). It renders its own panel, header toggle, backdrop and resize handle; the page
+ * @description A collapsible sidebar beside the page (no separate
+ * provider or inset element). It renders its own panel, header toggle, backdrop and resize handle; the page
  * supplies content through slots. Collapsed, it shrinks to an icon rail (`collapsible="icon"`;
  * submenus open as flyouts), slides away (`offcanvas`) or stays (`none`). `mode="over"` lays it
  * over the page instead of pushing it; below 40rem a pushing sidebar overlays the page too, with a
@@ -634,7 +634,7 @@ export class PfSidebar extends PfComponent {
 
   /**
    * `min-width` and `max-width` in px, resolved by the browser (any CSS length; `none` for no
-   * limit). The width never exceeds the space the sidebar is in, as ATUI caps it at its group.
+   * limit). The width never exceeds the space the sidebar is in.
    */
   #bounds(): { min: number; max: number } {
     if (!this.panel) return { min: 0, max: Infinity };
@@ -789,7 +789,7 @@ export class PfSidebar extends PfComponent {
 
 /**
  * @category Navigation
- * @description A button that opens and closes a `<pf-sidebar>` (ATUI's `at-sidebar-trigger`):
+ * @description A button that opens and closes a `<pf-sidebar>`:
  * the one named by `target`, or the sidebar it is in. The sidebar keeps `expanded` in step.
  * @slot - Its content; the sidebar icon by default.
  * @prop target - The sidebar's `id`. Leave it out inside a sidebar.

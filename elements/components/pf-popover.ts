@@ -10,7 +10,7 @@ const GAP = 8;
 
 /**
  * @category Overlays
- * @description A button that shows a small panel beside it (ATUI's tooltip and menu pattern),
+ * @description A button that shows a small panel beside it,
  * self-contained: a native `button[popovertarget]` and `[popover]` in shadow DOM, the page's
  * trigger and content in slots. The browser opens and closes it (click, Enter, Esc, a click
  * outside) and puts it in the top layer; CSS anchor positioning places it beside the button, and

@@ -1,5 +1,5 @@
 /**
- * Toast types (ATUI's `AtIToast`), apart from the element so a page can import them without Lit.
+ * Toast types, apart from the element so a page can import them without Lit.
  * @module elements/components/toast-types
  */
 
