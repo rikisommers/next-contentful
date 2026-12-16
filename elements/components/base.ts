@@ -36,6 +36,16 @@ export function composedContains(container: Node | null | undefined, node: Node 
   return false;
 }
 
+/** The nearest element matching `selector` around `node`, following slots and shadow roots (the flat tree). */
+export function composedClosest(node: Node | null | undefined, selector: string): Element | null {
+  let current: Node | null | undefined = node;
+  while (current) {
+    if (current instanceof Element && current.matches(selector)) return current;
+    current = slotOf(current) ?? current.parentNode ?? (current instanceof ShadowRoot ? current.host : null);
+  }
+  return null;
+}
+
 /** The slot a node is shown in, if its parent has a shadow root (`assignedSlot`, worked out where it is missing). */
 function slotOf(node: Node): HTMLSlotElement | null {
   const assigned = (node as Element).assignedSlot;

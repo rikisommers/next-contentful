@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { themes } from "./theme";
 import { useThemeContext } from "../components/context/themeContext";
 import { toCamelCase } from "../components/utils/toCamelCase";
-import Dialog from "../components/base/dialog/dialog";
 import Button, { ButtonType, ButtonSize } from "../components/base/button/button";
 import { useToast } from "../components/context/toastContext";
 import { themeControlConfig } from "./themeControlConfig";
@@ -26,6 +25,10 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
   const { currentTheme, updateTheme } = useThemeContext();
   const [themeName, setThemeName] = useState("");
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+  // <pf-dialog> opens, closes and asks to close by itself; the page only mirrors its state.
+  useEffect(() => {
+    import("../elements/components/pf-dialog");
+  }, []);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const presetThemes = themes;
@@ -235,16 +238,10 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
         <span>NAM: {themeName}</span>
       </div> */}
 
-      <Dialog
+      <pf-dialog
         open={isSaveModalOpen}
-        onClose={handleCloseSaveModal}
-        title="Save theme"
-        footer={
-          <>
-            <Button type={ButtonType.SECONDARY} size={ButtonSize.SM} onClick={() => setIsSaveModalOpen(false)} label="Cancel" />
-            <Button type={ButtonType.PRIMARY} size={ButtonSize.SM} onClick={handleSave} label="Save theme" />
-          </>
-        }
+        heading="Save theme"
+        onpf-toggle={(e: CustomEvent<{ open: boolean }>) => !e.detail.open && handleCloseSaveModal()}
       >
         <form onSubmit={handleSave} className="flex flex-col gap-3">
           <input
@@ -255,24 +252,26 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
             aria-label="Theme name"
           />
         </form>
-      </Dialog>
+        <div slot="footer" className="flex gap-3">
+          <Button type={ButtonType.SECONDARY} size={ButtonSize.SM} onClick={() => setIsSaveModalOpen(false)} label="Cancel" />
+          <Button type={ButtonType.PRIMARY} size={ButtonSize.SM} onClick={handleSave} label="Save theme" />
+        </div>
+      </pf-dialog>
 
-      <Dialog
+      <pf-dialog
         open={isDeleteModalOpen}
-        onClose={handleCloseDeleteModal}
-        role="alertdialog"
-        title="Delete theme"
-        footer={
-          <>
-            <Button type={ButtonType.SECONDARY} size={ButtonSize.SM} onClick={() => setIsDeleteModalOpen(false)} label="Cancel" />
-            <Button type={ButtonType.PRIMARY} size={ButtonSize.SM} onClick={handleDelete} label="Delete theme" />
-          </>
-        }
+        alert
+        heading="Delete theme"
+        onpf-toggle={(e: CustomEvent<{ open: boolean }>) => !e.detail.open && handleCloseDeleteModal()}
       >
         <p>
           Delete <strong>{currentTheme.data.key}</strong>? This can&apos;t be undone.
         </p>
-      </Dialog>
+        <div slot="footer" className="flex gap-3">
+          <Button type={ButtonType.SECONDARY} size={ButtonSize.SM} onClick={() => setIsDeleteModalOpen(false)} label="Cancel" />
+          <Button type={ButtonType.PRIMARY} size={ButtonSize.SM} onClick={handleDelete} label="Delete theme" />
+        </div>
+      </pf-dialog>
 
       {/* <RotaryInput
         label="Rotate"

@@ -10,8 +10,6 @@ import SliderInput from "../components/base/form/slider-input";
 import ButtonGroup from "../components/base/form/button-group";
 import PositionInput from "../components/base/form/position-input";
 import JoystickInput, { type JoystickPosition } from "../components/base/form/joystick-input";
-import Dialog from "../components/base/dialog/dialog";
-import SidePanel from "../components/base/dialog/side-panel";
 import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
 import { useToast } from "../components/context/toastContext";
 import Ticker from "../components/base/ticker";
@@ -164,18 +162,21 @@ function EditorControlsSection() {
   );
 }
 
-/** Dialogs (native <dialog> via pf-dialog) and toasts (pf-toast). */
+/** Dialogs and side panels (`<pf-dialog>`, `<pf-side-panel>`: plain tags, each renders its own native <dialog>) and toasts (pf-toast). */
 function OverlaysSection() {
   const [dialog, setDialog] = useState(false);
   const [panel, setPanel] = useState(false);
   const [leftPanel, setLeftPanel] = useState(false);
   const toast = useToast();
+  useEffect(() => {
+    import("../elements/components/pf-dialog");
+  }, []);
   return (
     <section aria-labelledby="overlays" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="overlays" className="text-2xl font-bold">Dialogs and toasts</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        <code>&lt;pf-dialog&gt;</code> opens a native <code>&lt;dialog&gt;</code>: modal (page inert, focus kept inside) or a side panel
-        beside the page. <code>&lt;pf-toast&gt;</code> pauses its timer while hovered or focused.
+        <code>&lt;pf-dialog&gt;</code> and <code>&lt;pf-side-panel&gt;</code> render their own native <code>&lt;dialog&gt;</code>: modal (page inert, focus kept
+        inside) or a panel beside the page. <code>&lt;pf-toast&gt;</code> pauses its timer while hovered or focused.
       </p>
       <div className="flex flex-wrap gap-3">
         <Button label="Open dialog" type={ButtonType.PRIMARY} onClick={() => setDialog(true)} />
@@ -186,48 +187,44 @@ function OverlaysSection() {
         <Button label="Error toast" onClick={() => toast.showError("Failed to save theme.", { title: "Error" })} />
         <Button label="Info toast, bottom" onClick={() => toast.showInfo("Saved as a draft.", { position: "bottom-center" as never })} />
       </div>
-      <Dialog
+      <pf-dialog
         open={dialog}
-        onClose={() => setDialog(false)}
-        title="Example dialog"
-        subtitle="Modal: the page behind is inert"
-        footer={
-          <>
-            <Button label="Cancel" type={ButtonType.SECONDARY} onClick={() => setDialog(false)} />
-            <Button label="Done" type={ButtonType.PRIMARY} onClick={() => setDialog(false)} />
-          </>
-        }
+        heading="Example dialog"
+        subheading="Modal: the page behind is inert"
+        onpf-toggle={(e: CustomEvent<{ open: boolean }>) => setDialog(e.detail.open)}
       >
         <TextInput label="Name" value="" onChange={() => {}} />
-      </Dialog>
-      <SidePanel
+        <div slot="footer" className="flex gap-3">
+          <Button label="Cancel" type={ButtonType.SECONDARY} onClick={() => setDialog(false)} />
+          <Button label="Done" type={ButtonType.PRIMARY} onClick={() => setDialog(false)} />
+        </div>
+      </pf-dialog>
+      <pf-side-panel
         open={panel}
-        onClose={() => setPanel(false)}
-        title="Side panel"
-        subtitle="Modeless: the page stays usable"
+        heading="Side panel"
+        subheading="Modeless: the page stays usable"
         size="sm"
-        footer={<Button label="Close" type={ButtonType.PRIMARY} onClick={() => setPanel(false)} />}
+        onpf-toggle={(e: CustomEvent<{ open: boolean }>) => setPanel(e.detail.open)}
       >
         <p className="text-sm">Esc or the close button closes it. Long content scrolls under the header and footer.</p>
         {Array.from({ length: 20 }, (_, i) => (
           <p key={i} className="text-sm text-[var(--subtext-color)]">Line {i + 1}</p>
         ))}
-      </SidePanel>
-      <SidePanel open={leftPanel} onClose={() => setLeftPanel(false)} side="left" backdrop title="Left, with backdrop" size="xs">
+        <div slot="footer">
+          <Button label="Close" type={ButtonType.PRIMARY} onClick={() => setPanel(false)} />
+        </div>
+      </pf-side-panel>
+      <pf-side-panel
+        open={leftPanel}
+        side="left"
+        backdrop
+        heading="Left, with backdrop"
+        onpf-toggle={(e: CustomEvent<{ open: boolean }>) => setLeftPanel(e.detail.open)}
+      >
         <p className="text-sm">A modal panel: the page behind is inert; the backdrop closes it.</p>
-      </SidePanel>
-      <pf-dialog id="plain-dialog">
-        <dialog className="pf-dialog pf-dialog--center pf-dialog--sm" aria-labelledby="plain-dialog-title">
-          <header className="pf-dialog__header">
-            <div className="pf-dialog__titles">
-              <h2 id="plain-dialog-title" className="pf-dialog__title">Plain HTML</h2>
-            </div>
-            <button type="button" className="pf-dialog__close" data-close aria-label="Close">×</button>
-          </header>
-          <div className="pf-dialog__body">
-            <p className="text-sm">No React state: a <code>data-dialog</code> button opens it and it closes itself.</p>
-          </div>
-        </dialog>
+      </pf-side-panel>
+      <pf-dialog id="plain-dialog" heading="Plain HTML">
+        <p className="text-sm">No React state: a <code>data-dialog</code> button opens it and it closes itself.</p>
       </pf-dialog>
     </section>
   );

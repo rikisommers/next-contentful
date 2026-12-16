@@ -3,6 +3,23 @@ import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 
 type ElementProps<P> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & P;
 
+/** React 19 binds `on<event>` props on custom elements to that event. */
+type Handler<D> = (event: CustomEvent<D>) => void;
+
+/** What <pf-dialog> and <pf-side-panel> share. */
+interface DialogProps {
+  open?: boolean;
+  heading?: string;
+  subheading?: string;
+  label?: string;
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  persistent?: boolean;
+  'hide-close'?: boolean;
+  flush?: boolean;
+  'onpf-toggle'?: Handler<{ open: boolean }>;
+  'onpf-close'?: Handler<{ reason: 'escape' | 'backdrop' | 'button' | 'method' | 'form' }>;
+}
+
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
@@ -11,7 +28,8 @@ declare module 'react' {
       'pf-tabs': ElementProps<object>;
       'pf-grid-picker': ElementProps<{ cols?: number }>;
       'pf-joystick': ElementProps<{ x?: number; y?: number }>;
-      'pf-dialog': ElementProps<{ open?: boolean; modeless?: boolean; persistent?: boolean }>;
+      'pf-dialog': ElementProps<DialogProps & { alert?: boolean; modeless?: boolean }>;
+      'pf-side-panel': ElementProps<DialogProps & { side?: 'left' | 'right'; backdrop?: boolean; contained?: boolean }>;
       'pf-toast': ElementProps<{ timeout?: number }>;
       'pf-ticker': ElementProps<{ paused?: boolean }>;
       'pf-tile': ElementProps<{ threshold?: number }>;
