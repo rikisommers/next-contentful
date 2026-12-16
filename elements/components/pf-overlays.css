@@ -12,3 +12,14 @@ pf-popover:not(:defined) {
 pf-popover:not(:defined) > :not([slot='trigger']) {
   display: none;
 }
+
+/*
+ * Tooltip before its script loads: the trigger shows, the tooltip's content waits (it is in the
+ * HTML for crawlers). <pf-tooltip> draws the popover and wires the trigger's description.
+ */
+pf-tooltip:not(:defined) {
+  display: inline-block;
+}
+pf-tooltip:not(:defined) > :not([slot='trigger']) {
+  display: none;
+}

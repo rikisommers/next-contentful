@@ -20,7 +20,7 @@ const BUDGET_KB = { 'light-dom': 8, component: 20, 'pf-page': 30 };
 
 const COMPONENTS = [
   'pf-button', 'pf-slider', 'pf-tabs', 'pf-grid-picker', 'pf-joystick', 'pf-dialog', 'pf-toaster',
-  'pf-ticker', 'pf-popover', 'pf-tile', 'pf-message', 'pf-sidebar', 'pf-resizable',
+  'pf-ticker', 'pf-popover', 'pf-tile', 'pf-message', 'pf-tooltip', 'pf-sidebar', 'pf-resizable',
 ];
 const entries = {
   ...Object.fromEntries(COMPONENTS.map((name) => [name, `elements/components/${name}.ts`])),

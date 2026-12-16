@@ -1,24 +1,12 @@
 import { css, html } from 'lit';
 import { PfComponent } from './component';
+import { hasAnchorPositioning, placePanel, safeMatches, type Side } from './place';
 
-type Placement = 'top' | 'right' | 'bottom' | 'left';
+type Placement = Side;
 
 const OPEN_DELAY = 80;
 const CLOSE_DELAY = 200;
 const GAP = 8;
-
-/** Whether the browser places popovers with CSS anchor positioning. */
-const hasAnchorPositioning = (): boolean =>
-  typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('anchor-name: --pf');
-
-/** `matches()` throws for selectors the browser doesn't know (`:popover-open` in older ones). */
-function safeMatches(el: Element, selector: string): boolean {
-  try {
-    return el.matches(selector);
-  } catch {
-    return false;
-  }
-}
 
 /**
  * @category Overlays
@@ -208,28 +196,7 @@ export class PfPopover extends PfComponent {
   #place = (): void => {
     const trigger = this.#trigger;
     const panel = this.#panel;
-    if (!trigger || !panel) return;
-    const t = trigger.getBoundingClientRect();
-    const p = panel.getBoundingClientRect();
-    const midX = t.left + t.width / 2 - p.width / 2;
-    const midY = t.top + t.height / 2 - p.height / 2;
-    const spots: Record<Placement, [number, number]> = {
-      top: [midX, t.top - p.height - GAP],
-      right: [t.right + GAP, midY],
-      bottom: [midX, t.bottom + GAP],
-      left: [t.left - p.width - GAP, midY],
-    };
-    let [x, y] = spots[this.placement] ?? spots.right;
-    if (this.placement === 'right' && x + p.width > innerWidth) x = spots.left[0];
-    if (this.placement === 'left' && x < 0) x = spots.right[0];
-    if (this.placement === 'bottom' && y + p.height > innerHeight) y = spots.top[1];
-    if (this.placement === 'top' && y < 0) y = spots.bottom[1];
-    const clamp = (v: number, max: number) => Math.min(Math.max(GAP, v), Math.max(GAP, max - GAP));
-    panel.style.position = 'fixed';
-    panel.style.margin = '0';
-    panel.style.inset = 'auto';
-    panel.style.left = `${clamp(x, innerWidth - p.width)}px`;
-    panel.style.top = `${clamp(y, innerHeight - p.height)}px`;
+    if (trigger && panel) placePanel(trigger, panel, this.placement, 'center', GAP);
   };
 
   protected override render() {
