@@ -1,6 +1,6 @@
 /*
  * The editor controls (pf-tabs, pf-stepper, pf-grid-picker, pf-joystick) and the small controls (pf-menu,
- * pf-removable-chip, pf-reload-button, pf-search, pf-select, pf-list-selector) style themselves in shadow DOM; this is only what
+ * pf-removable-chip, pf-reload-button, pf-search, pf-select, pf-list-selector, pf-time-range-picker) style themselves in shadow DOM; this is only what
  * they need before their scripts load. Imported in pages/_app.tsx.
  */
 
@@ -70,5 +70,17 @@ pf-list-selector:not(:defined) {
 }
 pf-list-selector > option,
 pf-list-selector > optgroup {
+  display: none;
+}
+
+/* pf-time-range-picker: its <option>s are its presets, shown in its panel; keep the button's height. */
+pf-time-range-picker:not(:defined) {
+  display: inline-block;
+  min-height: 2.125rem;
+}
+pf-time-range-picker:not([hide-label]):not(:defined) {
+  min-height: 3.5rem;
+}
+pf-time-range-picker > option {
   display: none;
 }
