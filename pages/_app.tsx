@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import type { AppProps } from "next/app";
 import Head from "next/head";
-import { AnimatePresence } from "../utils/motion";
 import AppProviders from "../components/providers";
 import Navigation from "../components/navigation/primary-navigation";
 import ThemeEditorSidebar from "../components/navigation/theme-editor-sidebar";
 import type { ThemeEditorPanelProps } from "../components/navigation/theme-editor-panel";
+import PageTransition from "../components/transition/page-transition";
 import Preloader from "../components/utils/preloader";
 import SvgFilters from "../components/base/svg-filters";
 import { SkipLinks } from "../components/utils/accessibility-helper";
@@ -14,6 +14,7 @@ import { setSoundPlayer } from "../elements/components/sound";
 import { playSound } from "../lib/audio";
 import { isEnabled } from "../lib/flags";
 import "../styles/index.scss";
+import "../styles/page-transitions.css";
 import { pageKey } from "../lib/split-view";
 import "../elements/components/pf-button.css";
 import "../elements/components/pf-field.css";
@@ -37,6 +38,9 @@ import "../elements/components/pf-progress.css";
 import "../elements/components/pf-description-list.css";
 import "../elements/components/pf-breadcrumb.css";
 import "../elements/components/pf-stepper.css";
+import "../elements/components/pf-table.css";
+import "../elements/components/pf-chart.css";
+import "../elements/components/pf-tree.css";
 
 // The component library plays no sound by itself: the site supplies its audio files (and the
 // audio flag). The library checks the theme's --audio-enabled and --audio-volume first.
@@ -128,9 +132,9 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
             {menuItems && menuItems.length > 0 && (
               <Navigation title={globalData?.sitetitle} data={menuItems} logo={globalData?.logo} />
             )}
-            <AnimatePresence mode="wait" initial={false}>
-              <Component {...pageProps} key={pageKey(router.pathname, router.query, router.asPath)} />
-            </AnimatePresence>
+            <PageTransition route={pageKey(router.pathname, router.query, router.asPath)}>
+              <Component {...pageProps} />
+            </PageTransition>
           </ThemeEditorSidebar>
         </AppProviders>
       </div>

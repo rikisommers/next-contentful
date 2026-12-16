@@ -339,11 +339,11 @@ function SelectSection() {
     <section aria-labelledby="select-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="select-element" className="text-2xl font-bold">Select</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        Type to narrow the choices. The options are plain <code>option</code>s in the server HTML.
+        A plain select, or with <code>typeahead</code> one you type into to narrow the choices. The options are plain <code>option</code>s in the server HTML.
       </p>
       <div className="grid gap-6 sm:grid-cols-2 items-start">
         <div className="flex flex-col gap-2">
-          <pf-select label="Fruit" placeholder="Choose a fruit" value={one} onpf-change={(e: CustomEvent<{ value: string }>) => setOne(e.detail.value)}>
+          <pf-select label="Fruit" placeholder="Choose a fruit" hint-text="Type to narrow the choices" info-text="Stock changes with the season" typeahead clearable value={one} onpf-change={(e: CustomEvent<{ value: string }>) => setOne(e.detail.value)}>
             <option value="apple">Apple</option>
             <option value="banana">Banana</option>
             <option value="cherry" disabled>Cherry (out of season)</option>
@@ -357,7 +357,7 @@ function SelectSection() {
           <span className="text-sm">Value: {one || "none"}</span>
         </div>
         <div className="flex flex-col gap-2">
-          <pf-select label="Skills" placeholder="Add skills" multiple onpf-change={(e: CustomEvent<{ values: string[] }>) => setMany(e.detail.values)}>
+          <pf-select label="Skills" placeholder="Add skills" multiple typeahead allow-custom clearable onpf-change={(e: CustomEvent<{ values: string[] }>) => setMany(e.detail.values)}>
             <option value="ts" selected>TypeScript</option>
             <option value="react">React</option>
             <option value="lit">Lit</option>
@@ -368,6 +368,342 @@ function SelectSection() {
           </pf-select>
           <span className="text-sm">Values: {many.join(", ") || "none"}</span>
         </div>
+        <pf-select label="Size" placeholder="Choose a size">
+          <option value="s">Small</option>
+          <option value="m" selected>Medium</option>
+          <option value="l">Large</option>
+        </pf-select>
+        <pf-select label="Status" placeholder="Status" multiple selection-display="count">
+          <option value="live" selected>Live</option>
+          <option value="beta" selected>Beta</option>
+          <option value="planned">Planned</option>
+        </pf-select>
+        <pf-select label="Region" required invalid error-text="Choose a region" placeholder="Choose a region">
+          <option value="eu">Europe</option>
+          <option value="us">United States</option>
+        </pf-select>
+        <pf-select label="Plan" readonly value="pro">
+          <option value="free">Free</option>
+          <option value="pro">Pro</option>
+        </pf-select>
+        <pf-select label="Country" placeholder="Search countries" typeahead max-rendered-options={3} menu-max-height="12rem">
+          {["Australia", "Austria", "Belgium", "Brazil", "Canada", "Chile", "Denmark", "Egypt", "Finland", "France"].map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </pf-select>
+        <pf-select label="Theme" placeholder="Choose a theme" disabled>
+          <option value="dark">Dark</option>
+        </pf-select>
+      </div>
+    </section>
+  );
+}
+
+/** pf-table: a native table in the server HTML, sorted, filtered, selected and paged by the element. */
+const RELEASES = [
+  { id: "r1", name: "Atlas", owner: "Design", status: "Live", users: 12840, date: "2026-03-14" },
+  { id: "r2", name: "Beacon", owner: "Platform", status: "Beta", users: 3120, date: "2026-07-02" },
+  { id: "r3", name: "Cobalt", owner: "Growth", status: "Live", users: 48210, date: "2025-11-20" },
+  { id: "r4", name: "Delta", owner: "Platform", status: "Planned", users: 0, date: "2027-01-10" },
+  { id: "r5", name: "Ember", owner: "Design", status: "Live", users: 9055, date: "2026-05-28" },
+  { id: "r6", name: "Fjord", owner: "Data", status: "Beta", users: 1544, date: "2026-09-09" },
+  { id: "r7", name: "Garnet", owner: "Growth", status: "Live", users: 22630, date: "2026-02-01" },
+  { id: "r8", name: "Harbor", owner: "Data", status: "Retired", users: 410, date: "2024-08-15" },
+];
+
+function TableSection() {
+  const [selected, setSelected] = useState<string[]>([]);
+  useEffect(() => {
+    import("../elements/components/pf-table");
+  }, []);
+  return (
+    <section aria-labelledby="table-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
+      <h2 id="table-element" className="text-2xl font-bold">Table</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        A plain <code>table</code> in the server HTML. Sort by any heading, filter, select rows and page through them.
+      </p>
+      <pf-table searchable selection="multiple" page-size={5} striped onpf-selection-change={(e: CustomEvent<{ selected: string[] }>) => setSelected(e.detail.selected)}>
+        <table>
+          <caption>Releases</caption>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Owner</th>
+              <th data-sortable="false">Status</th>
+              <th data-type="number">Users</th>
+              <th data-type="date">Released</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RELEASES.map((r) => (
+              <tr key={r.id} data-id={r.id}>
+                <td><a className="underline" href={`#${r.id}`}>{r.name}</a></td>
+                <td>{r.owner}</td>
+                <td><span className="pf-badge">{r.status}</span></td>
+                <td>{r.users.toLocaleString("en")}</td>
+                <td data-value={r.date}>{new Date(r.date).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </pf-table>
+      <span className="text-sm">Selected: {selected.join(", ") || "none"}</span>
+      <pf-table density="compact" caption="Compact, sorted by users" hide-caption sort-key="users" sort-direction="descending">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Users</th></tr>
+          </thead>
+          <tbody>
+            {RELEASES.slice(0, 4).map((r) => (
+              <tr key={r.id} data-id={r.id}><td>{r.name}</td><td>{r.users}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </pf-table>
+    </section>
+  );
+}
+
+/** pf-chart: SVG charts drawn from a native table in the server HTML. */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
+const VISITS = { Organic: [420, 480, 510, 470, 620, 700, 760, 810], Referral: [120, 150, 140, 180, 210, 190, 240, 260], Social: [80, 60, 110, 140, 120, 160, 150, 200] };
+
+function ChartTable({ caption, series }: { caption: string; series: Record<string, number[]> }) {
+  return (
+    <table>
+      <caption>{caption}</caption>
+      <thead>
+        <tr><th>Month</th>{Object.keys(series).map((name) => <th key={name}>{name}</th>)}</tr>
+      </thead>
+      <tbody>
+        {MONTHS.map((month, i) => (
+          <tr key={month}><td>{month}</td>{Object.values(series).map((values, j) => <td key={j}>{values[i]}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function ChartSection() {
+  const [picked, setPicked] = useState("none yet");
+  useEffect(() => {
+    import("../elements/components/pf-chart");
+  }, []);
+  const onPick = (e: CustomEvent<{ label: string; values: { series: string; value: number | null }[] }>) =>
+    setPicked(`${e.detail.label}: ${e.detail.values.map((v) => `${v.series} ${v.value}`).join(", ")}`);
+  return (
+    <section aria-labelledby="chart-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
+      <h2 id="chart-element" className="text-2xl font-bold">Charts</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        SVG charts from a plain <code>table</code> in the server HTML. Point or use the arrow keys to read values; the legend shows and hides series.
+      </p>
+      <div className="grid gap-8 md:grid-cols-2">
+        <pf-chart type="line" onpf-select-point={onPick}><ChartTable caption="Visits by source" series={VISITS} /></pf-chart>
+        <pf-chart type="area" stacked><ChartTable caption="Visits, stacked" series={VISITS} /></pf-chart>
+        <pf-chart type="bar" onpf-select-point={onPick}><ChartTable caption="Visits per month" series={VISITS} /></pf-chart>
+        <pf-chart type="bar" stacked><ChartTable caption="Visits per month, stacked" series={VISITS} /></pf-chart>
+        <pf-chart type="bar" horizontal unit="%">
+          <table>
+            <caption>Share of time</caption>
+            <thead><tr><th>Task</th><th>Share</th></tr></thead>
+            <tbody>
+              <tr><td>Design</td><td>38</td></tr>
+              <tr><td>Build</td><td>27</td></tr>
+              <tr><td>Research</td><td>18</td></tr>
+              <tr><td>Reviews</td><td>11</td></tr>
+              <tr><td>Other</td><td>6</td></tr>
+            </tbody>
+          </table>
+        </pf-chart>
+        <pf-chart type="donut" currency="USD">
+          <table>
+            <caption>Budget</caption>
+            <thead><tr><th>Area</th><th>Spend</th></tr></thead>
+            <tbody>
+              <tr><td>People</td><td>$64,000</td></tr>
+              <tr><td>Tools</td><td>$12,500</td></tr>
+              <tr><td>Hosting</td><td>$8,200</td></tr>
+              <tr><td>Travel</td><td>$5,300</td></tr>
+            </tbody>
+          </table>
+        </pf-chart>
+        <pf-chart type="pie"><ChartTable caption="Organic visits by month" series={{ Organic: VISITS.Organic }} /></pf-chart>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm">
+            Sparklines:{" "}
+            <pf-chart type="line" sparkline style={{ display: "inline-block", width: "6rem", verticalAlign: "middle" }} data={{ labels: MONTHS, series: [{ name: "Organic", values: VISITS.Organic }] }} />{" "}
+            <pf-chart type="bar" sparkline style={{ display: "inline-block", width: "6rem", verticalAlign: "middle" }} data={{ labels: MONTHS, series: [{ name: "Social", values: VISITS.Social }] }} />
+          </p>
+          <span className="text-sm">Picked: {picked}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** pf-tree: nested lists in the server HTML, shown as a tree with keys, one choice or cascading checks. */
+function TreeSection() {
+  const [chosen, setChosen] = useState("Tokens");
+  const [checked, setChecked] = useState<string[]>([]);
+  useEffect(() => {
+    import("../elements/components/pf-tree");
+  }, []);
+  const files = (
+    <ul>
+      <li data-expanded>Design system
+        <ul>
+          <li data-selected>Tokens</li>
+          <li>Components
+            <ul><li>Button</li><li>Card</li><li data-disabled>Data grid (soon)</li><li>Tree</li></ul>
+          </li>
+          <li>Patterns<ul><li>Forms</li><li>Empty states</li></ul></li>
+        </ul>
+      </li>
+      <li>Site<ul><li><a href="#tree-element">Home</a></li><li><a href="#tree-element">Articles</a></li></ul></li>
+      <li>Research</li>
+    </ul>
+  );
+  return (
+    <section aria-labelledby="tree-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="tree-element" className="text-2xl font-bold">Tree</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Nested <code>ul</code>s in the server HTML. Arrow keys move and open nodes; type a letter to jump.
+      </p>
+      <div className="grid gap-6 sm:grid-cols-2 items-start">
+        <div className="flex flex-col gap-2">
+          <pf-tree label="Project files" onpf-change={(e: CustomEvent<{ value: string }>) => setChosen(e.detail.value)}>{files}</pf-tree>
+          <span className="text-sm">Chosen: {chosen || "none"}</span>
+        </div>
+        <div className="flex flex-col gap-2">
+          <pf-tree label="Project files to export" selection="multiple" onpf-change={(e: CustomEvent<{ values: string[] }>) => setChecked(e.detail.values)}>{files}</pf-tree>
+          <span className="text-sm">Checked: {checked.join(", ") || "none"}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** pf-list-selector: options in the server HTML, moved between two lists. */
+function ListSelectorSection() {
+  const [team, setTeam] = useState<string[]>(["ana", "kai"]);
+  useEffect(() => {
+    import("../elements/components/pf-list-selector");
+  }, []);
+  return (
+    <section aria-labelledby="list-selector-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
+      <h2 id="list-selector-element" className="text-2xl font-bold">List selector</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Plain <code>option</code>s in the server HTML. Mark items (Shift and Ctrl or ⌘ for several) and move them across; double click moves one.
+      </p>
+      <form className="flex flex-col gap-2" onSubmit={(e) => e.preventDefault()}>
+        <pf-list-selector label="Project team" available-label="People" chosen-label="On the team" name="team" searchable reorder max={6}
+          onpf-change={(e: CustomEvent<{ values: string[] }>) => setTeam(e.detail.values)}>
+          <optgroup label="Design">
+            <option value="ana" selected>Ana Silva</option>
+            <option value="ben">Ben Okafor</option>
+            <option value="cai">Cai Jones</option>
+          </optgroup>
+          <optgroup label="Engineering">
+            <option value="dev">Devi Rao</option>
+            <option value="eli">Eli Brooks</option>
+            <option value="fin" disabled>Finn Moore (away)</option>
+            <option value="kai" selected>Kai Tanaka</option>
+          </optgroup>
+          <optgroup label="Research">
+            <option value="lia">Lia Novak</option>
+            <option value="max">Max Weber</option>
+          </optgroup>
+        </pf-list-selector>
+        <span className="text-sm">Team, in order: {team.join(", ") || "nobody"}</span>
+      </form>
+    </section>
+  );
+}
+
+/** pf-stepper: steps with state; the page checks a step before the person leaves it. */
+function StepperSection() {
+  const [name, setName] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const [log, setLog] = useState("Not finished");
+  useEffect(() => {
+    import("../elements/components/pf-stepper");
+  }, []);
+  // Leaving Details forward needs a name: cancel the move and mark the step.
+  const onChange = (e: CustomEvent<{ value: string; previous: string | undefined }>) => {
+    const order = ["cart", "details", "extras", "pay"];
+    if (e.detail.previous === "details" && order.indexOf(e.detail.value) > 1 && !name.trim()) {
+      e.preventDefault();
+      setInvalid(true);
+    }
+  };
+  return (
+    <section aria-labelledby="stepper-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
+      <h2 id="stepper-element" className="text-2xl font-bold">Stepper</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Steps with state: Next completes a step, a linear stepper opens steps in order, and the page can keep
+        someone on a step (leave the name empty and press Next).
+      </p>
+      <pf-stepper label="Checkout" linear controls finish-label="Place order"
+        onpf-change={onChange} onpf-finish={(e: CustomEvent<{ values: string[] }>) => setLog(`Finished: ${e.detail.values.join(", ")}`)}>
+        <pf-step value="cart" label="Cart" description="2 items" active>
+          <p className="text-sm">Two items, ready to check out.</p>
+        </pf-step>
+        <pf-step value="details" label="Details" description="Name and address" invalid={invalid}>
+          <div className="flex flex-col gap-1 max-w-sm">
+            <label className="pf-field pf-field--stack">
+              <span>Name</span>
+              <input className="pf-field__control" value={name} aria-invalid={invalid || undefined}
+                aria-describedby={invalid ? "stepper-name-error" : undefined}
+                onChange={(e) => { setName(e.target.value); if (e.target.value.trim()) setInvalid(false); }} />
+            </label>
+            {invalid ? <span id="stepper-name-error" className="text-sm text-red-600">Enter a name to go on.</span> : null}
+          </div>
+        </pf-step>
+        <pf-step value="extras" label="Extras" optional>
+          <label className="pf-field"><span>Gift wrap</span><input className="pf-field__control" type="checkbox" /></label>
+        </pf-step>
+        <pf-step value="pay" label="Payment" description="Card or invoice">
+          <p className="text-sm">Choose how to pay, then place the order.</p>
+        </pf-step>
+      </pf-stepper>
+      <span className="text-sm" aria-live="polite">{log}</span>
+      <pf-stepper label="Onboarding" orientation="vertical">
+        <pf-step label="Account" complete><p className="text-sm">Signed in.</p></pf-step>
+        <pf-step label="Profile" description="Photo and bio" complete><p className="text-sm">Profile saved.</p></pf-step>
+        <pf-step label="Invite" description="Bring your team" active><p className="text-sm">Invite people by email.</p></pf-step>
+        <pf-step label="Billing" disabled><p className="text-sm">Coming soon.</p></pf-step>
+      </pf-stepper>
+    </section>
+  );
+}
+
+/** pf-time-range-picker: relative presets from the page's options, or a custom range. */
+function TimeRangeSection() {
+  const [picked, setPicked] = useState("Last 24 hours");
+  useEffect(() => {
+    import("../elements/components/pf-time-range-picker");
+  }, []);
+  return (
+    <section aria-labelledby="time-range-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="time-range-element" className="text-2xl font-bold">Time range picker</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        Presets are <code>option</code>s in the server HTML (<code>15m</code>, <code>24h</code>, <code>7d</code>, <code>today</code>); a
+        custom range uses the browser&apos;s own date and time fields.
+      </p>
+      <div className="flex flex-wrap gap-6 items-start">
+        <form className="flex flex-col gap-2" onSubmit={(e) => e.preventDefault()}>
+          <pf-time-range-picker label="Traffic for" name="period"
+            onpf-change={(e: CustomEvent<{ label: string }>) => setPicked(e.detail.label)}>
+            <option value="1h">Last hour</option>
+            <option value="24h" selected>Last 24 hours</option>
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+          </pf-time-range-picker>
+          <span className="text-sm" aria-live="polite">Showing: {picked}</span>
+        </form>
+        <pf-time-range-picker label="Quick range" no-custom></pf-time-range-picker>
       </div>
     </section>
   );
@@ -405,6 +741,37 @@ function SmallElementsSection() {
           <svg slot="trigger" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><circle cx="3" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="13" cy="8" r="1.5" /></svg>
           <pf-menu-item>Rename</pf-menu-item>
           <pf-menu-item>Archive</pf-menu-item>
+        </pf-menu>
+        <pf-menu label="Edit" trigger="hover" align="end" onpf-select={(e: CustomEvent<{ value: string }>) => setChosen(e.detail.value)}>
+          <span slot="trigger">Edit (hover)</span>
+          <pf-menu-item value="cut">Cut<kbd slot="actions">⌘X</kbd></pf-menu-item>
+          <pf-menu-item value="copy">Copy<kbd slot="actions">⌘C</kbd></pf-menu-item>
+          <pf-menu-item value="paste" label="Paste"><kbd slot="actions">⌘V</kbd></pf-menu-item>
+        </pf-menu>
+        <pf-menu label="Sort by" menu-role="listbox" onpf-select={(e: CustomEvent<{ value: string; item: HTMLElement }>) => {
+          for (const item of e.currentTarget instanceof Element ? e.currentTarget.querySelectorAll("pf-menu-item") : []) item.toggleAttribute("active", item === e.detail.item);
+          setChosen(`sort by ${e.detail.value}`);
+        }}>
+          <span slot="trigger">Sort by</span>
+          <pf-menu-item value="name" active>Name</pf-menu-item>
+          <pf-menu-item value="date">Date</pf-menu-item>
+          <pf-menu-item value="size">Size</pf-menu-item>
+        </pf-menu>
+        <pf-menu label="Columns" keep-open persistent max-height="10rem" onpf-select={(e: CustomEvent<{ value: string; item: HTMLElement }>) => {
+          e.detail.item.toggleAttribute("active");
+          setChosen(`toggled ${e.detail.value}`);
+        }}>
+          <span slot="trigger">Columns (stays open)</span>
+          <pf-menu-item value="name" active>Name</pf-menu-item>
+          <pf-menu-item value="owner" active>Owner</pf-menu-item>
+          <pf-menu-item value="status">Status</pf-menu-item>
+          <pf-menu-item value="updated">Updated</pf-menu-item>
+          <pf-menu-item value="size">Size</pf-menu-item>
+        </pf-menu>
+        <button type="button" className="pf-button" data-menu="row-actions">Row actions (page trigger)</button>
+        <pf-menu label="Row actions" trigger-id="row-actions" onpf-select={(e: CustomEvent<{ value: string }>) => setChosen(e.detail.value)}>
+          <pf-menu-item>Open</pf-menu-item>
+          <pf-menu-item>Move</pf-menu-item>
         </pf-menu>
         <span className="text-sm" aria-live="polite">Chosen: {chosen}</span>
       </div>
@@ -919,6 +1286,12 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <FeedbackSection />
           <SmallElementsSection />
           <SelectSection />
+          <TableSection />
+          <ChartSection />
+          <TreeSection />
+          <ListSelectorSection />
+          <StepperSection />
+          <TimeRangeSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />

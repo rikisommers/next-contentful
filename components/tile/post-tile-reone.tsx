@@ -42,7 +42,8 @@ import type { PostTileProps } from "./types";
  * />
  * @exports PostTileReone
  */
-export default function PostTileReone({ post, layout, aspect, 'data-audio-click': clickSound, 'data-audio-hover': hoverSound, ...props }: PostTileProps) {
+// `layout` is taken out of the props so it isn't spread onto the link; this tile has one layout.
+export default function PostTileReone({ post, layout: _layout, aspect, 'data-audio-click': clickSound, 'data-audio-hover': hoverSound, ...props }: PostTileProps) {
   const audioProps = useRouteAudio({ clickSound, hoverSound });
   useEffect(() => {
     import("../../elements/components/pf-tile");
@@ -62,7 +63,6 @@ export default function PostTileReone({ post, layout, aspect, 'data-audio-click'
       >
         <div className="flex flex-col row-span-1 gap-4 justify-start p-4 w-full h-auto">
           <div className="flex justify-between w-full" style={{ color: "var(--subtext-color)" }}>
-            <span className="text-xs">{layout}</span>
             <span className="text-xs">{post.title}</span>
 
             {post.tags && (

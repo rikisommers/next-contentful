@@ -1,11 +1,20 @@
 /*
- * The editor controls (pf-tabs, pf-grid-picker, pf-joystick) and the small controls (pf-menu,
- * pf-removable-chip, pf-reload-button, pf-search, pf-select) style themselves in shadow DOM; this is only what
+ * The editor controls (pf-tabs, pf-stepper, pf-grid-picker, pf-joystick) and the small controls (pf-menu,
+ * pf-removable-chip, pf-reload-button, pf-search, pf-select, pf-list-selector, pf-time-range-picker) style themselves in shadow DOM; this is only what
  * they need before their scripts load. Imported in pages/_app.tsx.
  */
 
 /* Tabs render their own tab list (shadow DOM); before the script loads, show only the active panel. */
 pf-tabs:not(:defined) > pf-tab-panel:not([active]) {
+  display: none;
+}
+
+/* The stepper (the element; the static list is pf-stepper.css) likewise shows only the active step. */
+pf-stepper:not(:defined) {
+  display: block;
+  padding-top: 3rem;
+}
+pf-stepper:not(:defined) > pf-step:not([active]) {
   display: none;
 }
 
@@ -51,5 +60,27 @@ pf-select:not([hide-label]):not(:defined) {
 }
 pf-select > option,
 pf-select > optgroup {
+  display: none;
+}
+
+/* pf-list-selector: its <option>s are data too; keep the two lists' height. */
+pf-list-selector:not(:defined) {
+  display: block;
+  min-height: calc(var(--pf-list-selector-height, 14rem) + 3rem);
+}
+pf-list-selector > option,
+pf-list-selector > optgroup {
+  display: none;
+}
+
+/* pf-time-range-picker: its <option>s are its presets, shown in its panel; keep the button's height. */
+pf-time-range-picker:not(:defined) {
+  display: inline-block;
+  min-height: 2.125rem;
+}
+pf-time-range-picker:not([hide-label]):not(:defined) {
+  min-height: 3.5rem;
+}
+pf-time-range-picker > option {
   display: none;
 }
