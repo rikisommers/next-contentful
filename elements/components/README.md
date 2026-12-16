@@ -271,6 +271,23 @@ Where the page sits: a `nav` with an ordered list of links, the current page las
 |---|---|
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri` |
 
+### `pf-layout` (CSS only)
+
+Page templates: a master list beside its detail, a tab set over its content, a centred content column.
+
+```html
+<div class="pf-layout pf-layout--master-detail">
+  <nav class="pf-layout__master">…</nav>
+  <section class="pf-layout__detail">…</section>
+</div>
+```
+
+| | |
+|---|---|
+| Templates | `--master-detail` (`__master`, a fixed width, and `__detail`; each scrolls on its own; the master stacks over the detail below 40rem), `--tabset` (`__nav` over `__content`, which scrolls), `--content` (a centred `__content` column) |
+| Variants | `--clip` (the detail clips instead of scrolling) |
+| Reads | `--pf-layout-master-width` (16rem), `--pf-layout-content-width` (48rem), `--pf-layout-content-padding` (4rem), `--text-color` |
+
 ### `pf-stepper` (CSS only)
 
 The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too). For a stepper that keeps its own state (current step, completed steps, moving between them), use the `<pf-stepper>` element below.
@@ -819,6 +836,28 @@ A time range picker: a button showing the range, and a panel (a native popover b
 | Parts | `label`, `trigger`, `panel`, `presets`, `preset`, `custom`, `input`, `apply`, `summary` |
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--surface1`, `--pf-field-bg`, `--pf-time-range-error` |
 | Helpers | `time-range.ts`: `resolveRange()`, `presetLabel()`, `intervalValue()`, `formatRange()`, `rangeError()` |
+
+### `pf-icon`
+
+An icon from the registry, drawn as inline SVG in the text colour.
+
+```js
+import { registerIcons, BASE_ICONS } from './elements/components/icons';
+registerIcons(BASE_ICONS);
+registerIcons({ star: '<svg viewBox="0 0 24 24"><path d="…"/></svg>' });
+```
+
+```html
+<pf-icon name="search"></pf-icon>
+<pf-icon name="warning" size="1.5rem" label="Warning"></pf-icon>
+```
+
+| | |
+|---|---|
+| Attributes | `name`, `size` (a number in px, default 16; a CSS length; or `xs` 24, `sm` 48, `md` 64, `lg` 72), `label` |
+| Registry (`icons.ts`) | `registerIcon(name, svg)`, `registerIcons({ name: svg })` (SVG markup, or `{ viewBox, body }`), `getIcon`, `iconNames`, `BASE_ICONS` (chevrons, arrows, close, check, add, subtract, search, menu, overflow-menu, info, warning, error, settings, external-link, filter, refresh, download, edit, trash; not registered until the app asks). An icon registered after a `pf-icon` asked for it still arrives (`pf-icon-registered` on `window`). The markup is trusted: register only the app's own icons |
+| Accessibility | Hidden from screen readers unless it has a `label`, which makes it an image with that name |
+| Parts | `svg` |
 
 ### `pf-tree`
 

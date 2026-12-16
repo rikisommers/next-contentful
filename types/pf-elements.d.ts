@@ -223,6 +223,7 @@ declare module 'react' {
         'onpf-select-point'?: Handler<{ index: number; label: string; values: { series: string; value: number | null }[] }>;
         'onpf-toggle-series'?: Handler<{ series: string; visible: boolean }>;
       }>;
+      'pf-icon': ElementProps<{ name?: string; size?: number | string; label?: string }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';

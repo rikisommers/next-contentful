@@ -2,10 +2,12 @@
  * The example app's shell, shared by every page: registers the library, loads its CSS, applies a
  * theme, draws the group navigation and logs the components' `pf-*` events.
  */
-import '../../../elements/components/index';
+import { registerIcons, BASE_ICONS } from '../../../elements/components/index';
 import { themes } from '../../../utils/themes/registry';
 import { getThemeCssText } from '../../../utils/styleUtils';
 import './app.css';
+
+registerIcons(BASE_ICONS);
 
 // The CSS-only components and the elements' pre-upgrade styles, as a page would link them.
 import.meta.glob('../../../elements/components/*.css', { eager: true });
