@@ -83,6 +83,22 @@
         </table>
       </pf-chart>
     </section>
+    <section id="status">
+      <h2>Health dot <code>&lt;pf-health-dot&gt;</code>, signal strength <code>&lt;pf-signal-strength&gt;</code> and status bar <code>&lt;pf-status-bar&gt;</code></h2>
+      <p>Small status displays: a state by shape and colour, an RSSI as bars, and shares as a segmented bar.</p>
+      <div class="row">
+        <span><pf-health-dot></pf-health-dot> Gateway</span>
+        <span><pf-health-dot status="warning"></pf-health-dot> Switch 2</span>
+        <span><pf-health-dot status="bad"></pf-health-dot> AP 4</span>
+        <pf-signal-strength rssi="-62" show-value></pf-signal-strength>
+        <pf-signal-strength rssi="-80" show-value></pf-signal-strength>
+      </div>
+      <pf-status-bar label="Devices" size="md" style="max-width:30rem;margin-top:1rem">
+        <data value="62" data-color="#16a34a">Online</data>
+        <data value="23" data-color="#f59e0b">Degraded</data>
+        <data value="15" data-color="#dc2626">Offline</data>
+      </pf-status-bar>
+    </section>
     </main>
   </body>
 </html>

@@ -820,6 +820,60 @@ A time range picker: a button showing the range, and a panel (a native popover b
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--surface1`, `--pf-field-bg`, `--pf-time-range-error` |
 | Helpers | `time-range.ts`: `resolveRange()`, `presetLabel()`, `intervalValue()`, `formatRange()`, `rangeError()` |
 
+### `pf-health-dot`
+
+A health state as a small glyph: a circle for good, a triangle for a warning, a diamond for bad, so the shape carries the state as well as the colour.
+
+```html
+<pf-health-dot status="warning"></pf-health-dot> Switch 2
+```
+
+| | |
+|---|---|
+| Attributes | `status` (`good`, the default; `warning`, or `warn`; `bad`), `size` (`sm` 10px, `md` 16px, `lg` 24px), `label` (its name instead of the state's) |
+| Accessibility | An image named "Healthy", "Warning" or "Critical" (or `label`) |
+| Parts | `glyph` |
+| Reads | `--pf-health-good`, `--pf-health-warning`, `--pf-health-bad` (green, amber, red) |
+
+### `pf-signal-strength`
+
+An RSSI in dBm as one to four bars, coloured by level (or in the text colour), with the dBm after it if asked.
+
+```html
+<pf-signal-strength rssi="-62" show-value>Office AP</pf-signal-strength>
+```
+
+| | |
+|---|---|
+| Attributes | `rssi` (dBm: `-62` or `-62 dBm`; none is "No signal"), `thresholds` (the least dBm for one to four bars; default `-85, -75, -67, -60`), `variant` (`status`: green, amber or red by level; `mono`: the text colour), `size` (`sm` 12px, `md` 16px, `lg` 24px), `show-value` |
+| Slots | default (text after the bars) |
+| Properties | `level` (0 to 4, read-only) |
+| Accessibility | The bars are an image named "Signal strength: Good, -62 dBm" (levels: No signal, Poor, Fair, Good, Excellent) |
+| Parts | `bars`, `value` |
+| Reads | `--pf-signal-good`, `--pf-signal-fair`, `--pf-signal-poor`, `--pf-signal-empty` |
+| Helpers | `signalLevel(rssi, thresholds?)`, `SIGNAL_THRESHOLDS`, `SIGNAL_NAMES` |
+
+### `pf-status-bar`
+
+A bar split into coloured segments by share: devices by state, storage by type. The segments are the page's `<data>` elements, so they're in the server HTML.
+
+```html
+<pf-status-bar label="Devices">
+  <data value="62" data-color="#16a34a" data-value="124 devices">Online</data>
+  <data value="38" data-color="#dc2626">Offline</data>
+</pf-status-bar>
+```
+
+| | |
+|---|---|
+| Content | `<data>`s: `value` (the percentage), text (the label), `data-color`, `data-value` (shown instead of the percentage, e.g. a count). Read and watched; not rendered |
+| Attributes | `size` (`sm` 8px, the default; `md` 12px; `lg` 16px), `tooltip-mode` (`segment`: the hovered segment's; `summary`: one listing all), `no-tooltip`, `show-values` (each segment's label and share inside it, in dark or light text to suit its colour; the bar grows to fit), `segment-gap` (px), `label` |
+| Properties | `segments` (`{ percentage, label?, color?, value? }[]`; replaces the page's) |
+| Accessibility | A group named by `label`; each segment an image ("Online: 62%"). With tooltips the bar is a Tab stop whose focus shows the summary |
+| Parts | `bar`, `segment`, `tooltip` |
+| Reads | `--pf-chart-1` to `--pf-chart-8` (segments without a colour), `--surface1`, `--text-color`, `--accent-pri` |
+| Helpers | `inkFor(color)` (dark or light text for a hex or `rgb()` background) |
+
 ### `pf-tree`
 
 A tree: nodes that open and close, with one chosen node, cascading checkboxes or links. The page writes nested `<ul>`s, so the tree is in the server HTML (and shows as nested lists, closed nodes hidden, before the script loads: `pf-tree.css`); the element reads them (and watches for changes) and renders its own `role="tree"` in shadow DOM. Or set `items` from script.
