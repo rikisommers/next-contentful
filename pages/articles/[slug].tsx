@@ -29,11 +29,11 @@ type Blocks = unknown;
 const MIN_SECTIONS = 2;
 
 /**
- * The section nav, when the theme turns it on (`sectionNav`: the edge its rail sits on, or
- * "none"): a link to each section of the article, the current one marked as the page scrolls.
- * Wide screens only; narrower ones have no room beside the text.
+ * The section nav, when the theme turns it on (`sectionNav`: the side its rail sits on, or "none"):
+ * a link to each section of the article, the current one marked as the page scrolls. `PostBody`
+ * places it beside the content column, sticky, on wide screens.
  */
-function SectionNav({ blocks }: { blocks: BlockData[] }) {
+function useSectionNav(blocks: BlockData[]): { nav: ReactNode; side: "left" | "right" } {
   const { currentTheme } = useThemeContext();
   const side = currentTheme.data.sectionNav === "left" ? "left" : currentTheme.data.sectionNav === "right" ? "right" : null;
   const sections = side ? sectionList(blocks) : [];
@@ -43,33 +43,29 @@ function SectionNav({ blocks }: { blocks: BlockData[] }) {
     if (show) import("../../elements/components/pf-section-nav");
   }, [show]);
 
-  if (!show) return null;
-  return (
-    <pf-section-nav
-      side={side ?? "right"}
-      label="Sections"
-      className={`hidden xl:block fixed top-1/2 -translate-y-1/2 z-40 ${side === "left" ? "left-4" : "right-4"}`}
-    >
+  const nav = show ? (
+    <pf-section-nav side={side ?? "right"} label="Sections">
       {sections.map((s) => (
         <a key={s.id} href={`#${s.id}`}>
           {s.label}
         </a>
       ))}
     </pf-section-nav>
-  );
+  ) : null;
+  return { nav, side: side ?? "right" };
 }
 
 /** Article blocks, with a screen-reader h1 when no hero block provides one. */
 function ArticleContent({ title, blocks, after }: { title?: string; blocks: Blocks; after?: ReactNode }) {
   const plain = blocksFromContentful(blocks);
   const hasHero = plain.some((b) => b.type === "hero");
+  const sectionNav = useSectionNav(plain);
   return (
     <>
       {!hasHero && <h1 className="sr-only">{title}</h1>}
-      <SectionNav blocks={plain} />
       {plain.length > 0 && (
         <ClipContainer>
-          <PostBody blocks={plain} />
+          <PostBody blocks={plain} aside={sectionNav.nav} asideSide={sectionNav.side} />
           {after}
         </ClipContainer>
       )}

@@ -566,7 +566,7 @@ A date said relative to now ("3 days ago", "yesterday"), kept current while the 
 
 ### `pf-section-nav`
 
-A page's sections: a rail of markers, one per section, with the current one lit as the page scrolls, that opens into a panel of links on hover, keyboard focus or a tap on the rail. The links are the tag's content, so they are in the server HTML; the element marks the current one `aria-current="location"`. It isn't positioned: the page places it (the case studies fix it to the screen's edge).
+A page's sections: a rail of markers, one per section, with the current one lit as the page scrolls, that opens into a panel of links on hover, keyboard focus or a tap on the rail. Hover keeps it open for a moment after the pointer leaves (`PfSectionNav.closeDelay`, 300 ms), and the gap between the rail and the panel counts as the element, so moving across to the links doesn't close it. The links are the tag's content, so they are in the server HTML; the element marks the current one `aria-current="location"`. It isn't positioned: the page places it (the case studies fix it to the screen's edge).
 
 ```html
 <pf-section-nav side="right" label="Sections">
@@ -583,7 +583,7 @@ A page's sections: a rail of markers, one per section, with the current one lit 
 | Keyboard | Tab reaches the rail's button (Enter or Space opens the panel) and then the links, which open the panel while focused; Esc closes it back to the button |
 | Events | `pf-change` when the current section changes, `detail.id` (`''` before the first) |
 | Parts | `nav`, `toggle`, `marker`, `panel` |
-| Reads | `--pf-section-nav-bg` (default `--surface2`), `--pf-section-nav-fg` (`--text-color`), `--pf-section-nav-accent` (`--text-accent`), `--pf-section-nav-marker` (`--surface3`), `--pf-section-nav-gap`; `--duration-fast`, `--ease-out-cubic` |
+| Reads | `--pf-section-nav-bg` (default `--surface2`), `--pf-section-nav-fg` (`--text-color`), `--pf-section-nav-accent` (`--text-accent`), `--pf-section-nav-marker` (`--text-color` at 45%), `--pf-section-nav-rail` (the rail's background; default the panel's), `--pf-section-nav-gap`; `--duration-fast`, `--ease-out-cubic` |
 | Before the script | `pf-section-nav.css` keeps the tag's box but hides the links |
 
 ### `pf-menu` and `pf-menu-item`
