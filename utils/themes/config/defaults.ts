@@ -3,6 +3,7 @@
  * @module utils/themes/config/defaults
  */
 
+import { SYSTEM_SANS, SYSTEM_SERIF } from '../fonts';
 import {
   textHighlightThemes,
   textAnimationThemes,
@@ -64,10 +65,8 @@ export const sounds = {
 //   modalClose: 'modalClose',
 // }
 
-/** Always-available font stacks, so text is readable before (or without) any custom font. */
-export const SYSTEM_SANS =
-  "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
-export const SYSTEM_SERIF = "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif";
+// Always-available font stacks (from the font registry), so text is readable before any custom font.
+export { SYSTEM_SANS, SYSTEM_SERIF };
 
 export const themeContent = {
   audioEnabled:true,

@@ -15,6 +15,11 @@ import {
   resolveTheme,
   type Theme,
 } from "../../utils/themes/config/default-theme";
+import { FONTS, fontFaceCss, fontPreloads, themeFonts } from "../../utils/themes/fonts";
+
+// The theme editor previews every font, so development pages declare them all (a browser still
+// downloads only the ones in use).
+const ALL_FONTS = process.env.NODE_ENV === "development" ? Object.keys(FONTS) : [];
 
 const THEME_STORAGE_KEY = "theme";
 
@@ -86,6 +91,11 @@ export const ThemeProvider = ({ children, initialTheme }: ThemeProviderProps) =>
   }, []);
 
   const cssText = useMemo(() => getThemeCssText(currentTheme), [currentTheme]);
+  // Only the active theme's fonts: their @font-face rules, and their main files preloaded so text
+  // doesn't render in the fallback font first.
+  const fonts = useMemo(() => themeFonts(currentTheme.data), [currentTheme]);
+  const fontCss = useMemo(() => fontFaceCss([...fonts, ...ALL_FONTS]), [fonts]);
+  const preloads = useMemo(() => fontPreloads(fonts), [fonts]);
 
   const value = useMemo(
     () => ({ currentTheme, updateTheme, isThemeDialogOpen, setIsThemeDialogOpen }),
@@ -95,6 +105,10 @@ export const ThemeProvider = ({ children, initialTheme }: ThemeProviderProps) =>
   return (
     <ThemeContext.Provider value={value}>
       <Head>
+        {preloads.map((href) => (
+          <link key={href} rel="preload" href={href} as="font" type={href.endsWith(".woff2") ? "font/woff2" : "font/woff"} crossOrigin="anonymous" />
+        ))}
+        <style id="theme-fonts" dangerouslySetInnerHTML={{ __html: fontCss }} />
         <style id="theme-vars" dangerouslySetInnerHTML={{ __html: cssText }} />
       </Head>
       {children}
