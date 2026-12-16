@@ -1,5 +1,6 @@
 /** JSX types for the pf-* elements React renders on the server (React 19 sets their properties). */
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+import type { StepItem } from '../elements/components/pf-stepper';
 
 type ElementProps<P> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & P;
 
@@ -264,7 +265,9 @@ declare module 'react' {
         'back-label'?: string;
         'next-label'?: string;
         'finish-label'?: string;
-        'onpf-change'?: Handler<{ value: string; previous: string | undefined }>;
+        'next-disabled'?: boolean;
+        items?: StepItem[];
+        'onpf-change'?: Handler<{ value: string; previous: string | undefined; via: 'next' | 'back' | 'step' }>;
         'onpf-finish'?: Handler<{ values: string[] }>;
       }>;
       'pf-step': ElementProps<{
@@ -274,6 +277,8 @@ declare module 'react' {
         optional?: boolean;
         complete?: boolean;
         invalid?: boolean;
+        success?: boolean;
+        skipped?: boolean;
         disabled?: boolean;
         active?: boolean;
       }>;
