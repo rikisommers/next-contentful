@@ -50,6 +50,19 @@ export const themes = {
       ...themeContent,
     },
   },
+  // Pulp science fiction magazines: paper and ink, a bold condensed sans for titles, a book serif
+  // for reading, and grain on the hero.
+  analog: {
+    name: "analog",
+    data: {
+      key: "analog",
+      ...colorThemes.analog,
+      ...themeContent,
+      fontFamilyPrimary: "oswald",
+      fontFamilySecondary: "crimsonPro",
+      imageTexture: "noise",
+    },
+  },
 
 
     

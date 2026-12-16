@@ -93,6 +93,12 @@ export default function NavBarAwwwards({
           <motion.div
             className="flex relative items-center px-3 py-3 text-xs uppercase rounded-lg cursor-pointer"
             style={{
+              // On the solid accent pill, the derived text-on-accent colour. Set here, not on the link:
+              // links take color: inherit !important (styles/type.scss).
+              color:
+                activePage === page.id && currentTheme.data.navStyle === "solid"
+                  ? "var(--text-on-accent)"
+                  : undefined,
               writingMode:
                 currentTheme.data.navPosition === "leftCenter" ||
                 currentTheme.data.navPosition === "rightCenter"

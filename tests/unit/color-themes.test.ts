@@ -10,7 +10,7 @@ describe('colorThemes', () => {
 
   it('palette names are unique across groups', async () => {
     const groups = await Promise.all(
-      ['core', 'retro-computers', 'custom', 'consoles', 'cars', 'anime', 'pixel-art', 'moods', 'named'].map(
+      ['core', 'retro-computers', 'custom', 'consoles', 'cars', 'anime', 'pixel-art', 'moods', 'named', 'print'].map(
         (g) => import(`../../utils/themes/colors/${g}.ts`)
       )
     );
