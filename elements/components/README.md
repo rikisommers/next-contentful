@@ -539,6 +539,28 @@ A date said relative to now ("3 days ago", "yesterday"), kept current while the 
 | Parts | `time` |
 | Helpers | `relative-time.ts` (Lit-free): `formatDate(date, locale, timeZone)` for the server's fallback (pass `'UTC'` so it hydrates the same everywhere), `formatRelative`, `formatTime`, `relativeParts` |
 
+### `pf-section-nav`
+
+A page's sections: a rail of markers, one per section, with the current one lit as the page scrolls, that opens into a panel of links on hover, keyboard focus or a tap on the rail. The links are the tag's content, so they are in the server HTML; the element marks the current one `aria-current="location"`. It isn't positioned: the page places it (the case studies fix it to the screen's edge).
+
+```html
+<pf-section-nav side="right" label="Sections">
+  <a href="#process">Process</a>
+  <a href="#results">Results</a>
+</pf-section-nav>
+```
+
+| | |
+|---|---|
+| Slots | default: the links, one `<a href="#id">` per section, in page order (links added later are picked up) |
+| Attributes | `label` (names the `nav` and the rail's button; default "Sections"), `side` (`right`, the default, or `left`: the edge the rail sits on; the panel opens away from it), `open`, `offset` (where a section becomes current, as a fraction of the screen's height from the top; default 0.35) |
+| Current section | The last one whose top has passed the `offset` line; at the end of the page, the last one in view. None before the first |
+| Keyboard | Tab reaches the rail's button (Enter or Space opens the panel) and then the links, which open the panel while focused; Esc closes it back to the button |
+| Events | `pf-change` when the current section changes, `detail.id` (`''` before the first) |
+| Parts | `nav`, `toggle`, `marker`, `panel` |
+| Reads | `--pf-section-nav-bg` (default `--surface2`), `--pf-section-nav-fg` (`--text-color`), `--pf-section-nav-accent` (`--text-accent`), `--pf-section-nav-marker` (`--surface3`), `--pf-section-nav-gap`; `--duration-fast`, `--ease-out-cubic` |
+| Before the script | `pf-section-nav.css` keeps the tag's box but hides the links |
+
 ### `pf-menu` and `pf-menu-item`
 
 A menu button: a button that opens a list of actions. The button and the `role="menu"` popover are in shadow DOM; the trigger's content and the items are the page's (in the server HTML). The popover sits in the top layer beside the button and closes on a click outside.

@@ -14,6 +14,7 @@ import {
   textHighlightThemes,
   bodyTextAlign,
   footerOptions,
+  sectionNavOptions,
   navigationPositionThemes,
   navigationStyleThemes,
   navigationThemes,
@@ -388,6 +389,7 @@ export const themeControlConfig: Record<string, ControlGroup> = {
     navShadowSize: { type: "select", label: "Shadow Size", options: navigationOptions.shadowSize },
     logoBackground: { type: "select", label: "Logo Background", options: logoBackground },
     logoStyle: { type: "select", label: "Logo Style", options: logoStyle },
+    sectionNav: { type: "select", label: "Section nav", options: sectionNavOptions },
   },
   Footer: {
     footerPosition: { type: "select", label: "Position", options: footerOptions.position },

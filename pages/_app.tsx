@@ -21,6 +21,7 @@ import "../elements/components/pf-overlays.css";
 import { loadToaster } from "../lib/toast";
 import "../elements/components/pf-ticker.css";
 import "../elements/components/pf-tile.css";
+import "../elements/components/pf-section-nav.css";
 import "../elements/components/pf-resizable.css";
 import "../elements/components/pf-message.css";
 import "../elements/components/pf-badge.css";

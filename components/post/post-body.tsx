@@ -14,6 +14,7 @@ import BlockHero from "../blocks/block-hero";
 import BlockIntro from "../blocks/block-intro";
 import { useThemeContext } from "../context/themeContext";
 import type { BlockData } from "../../lib/blocks/types";
+import { blockSections } from "../../lib/blocks/sections";
 
 // Heavy, rarely-used blocks (Prism, generated component previews) load in their own chunks.
 const BlockCode = dynamic(() => import("../blocks/block-code"));
@@ -48,6 +49,8 @@ interface PostBodyProps {
   tags?: string[];
   /** Heading level of a hero in first place. Use "h2" when the blocks sit inside another page (previews). */
   firstHeading?: "h1" | "h2";
+  /** Put anchor ids on the blocks that start a section (default true). Off for blocks added after the content. */
+  anchors?: boolean;
 }
 
 /**
@@ -56,11 +59,14 @@ interface PostBodyProps {
  * @param {BlockData[]} props.blocks - The blocks to render, in order
  * @param {string[]} [props.tags] - Case study tags, for blocks that filter by tag
  * @param {"h1"|"h2"} [props.firstHeading] - Heading level of a hero in first place (default "h1")
+ * @param {boolean} [props.anchors] - Anchor ids on the blocks that start a section (default true)
  */
-export default function PostBody({ blocks, tags, firstHeading = "h1" }: PostBodyProps) {
+export default function PostBody({ blocks, tags, firstHeading = "h1", anchors = true }: PostBodyProps) {
   const { currentTheme } = useThemeContext();
   // Tailwind v4 max-width classes, defaulting to 'medium'
   const width = String(currentTheme.data.pageWidth || "medium");
+  // Anchors for the section nav (and links to a section), on the blocks that start one.
+  const sections = anchors ? blockSections(blocks) : [];
 
   return (
     <div className={`o-edit-outline flex flex-col gap-8 self-center scanlines
@@ -71,7 +77,7 @@ export default function PostBody({ blocks, tags, firstHeading = "h1" }: PostBody
       {/* max-w-6xl gap-32 mx-auto */}
       {blocks.map((item, index) => {
           return (
-            <section key={index} className="w-full">
+            <section key={index} id={sections[index]?.id} className={`w-full ${sections[index] ? "scroll-mt-24" : ""}`}>
               {item.type === "hero" && (
                 
                 <BlockHero

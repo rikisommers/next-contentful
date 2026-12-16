@@ -28,6 +28,7 @@ import {
   logoStyle,
   logoBackground,
   footerOptions,
+  sectionNavOptions,
   heroBackgroundThemes,
   heroShaderEffectThemes,
   heroCssGradientThemes,
@@ -291,6 +292,7 @@ heroBgBorderRadius:borderRadiusThemes.none,
   logoStyle:logoStyle.image,
 
   footerPosition: footerOptions.position.none,
+  sectionNav: sectionNavOptions.none,
   bodyTextDropCap: bodyTextThemes.dropCap,
 
   // shaderMesh: false,
