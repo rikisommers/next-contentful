@@ -1,5 +1,5 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
-import { PfComponent } from './base';
+import { PfComponent } from './component';
 
 /**
  * The look of a sidebar row, shared by items and submenu summaries. On the icon rail (`rail`,

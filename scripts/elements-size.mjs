@@ -1,35 +1,91 @@
 /**
- * Builds the Lit elements as one standalone ES module (what a page outside the site, such as an
- * MCP view, would load) and reports its size. Fails above the budget in KB gzip.
+ * Builds the Lit elements as standalone ES modules, one entry per component (what a page outside
+ * the site, such as an MCP view, loads), with Lit and the shared helpers split into chunks they
+ * share. Reports what each entry costs to load (the entry plus every chunk it imports, gzip) and
+ * fails when one is over its budget. `pf-elements.js` (everything) is built too, for pages that
+ * want one file; it is reported, not budgeted.
  * Usage: node scripts/elements-size.mjs [--out dir]
  */
 import { build } from 'vite';
-import { readFileSync, mkdtempSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-const BUDGET_KB = 30;
+/**
+ * KB gzip a page pays to load one entry, including the shared chunks. Enhancers need only Lit's
+ * reactive base; self-contained components (and pf-page) load its template renderer too.
+ */
+const BUDGET_KB = { enhancer: 8, component: 20, 'pf-page': 30 };
+
+const COMPONENTS = [
+  'pf-button', 'pf-slider', 'pf-tabs', 'pf-grid-picker', 'pf-joystick', 'pf-dialog', 'pf-toast',
+  'pf-ticker', 'pf-popover', 'pf-tile', 'pf-sidebar', 'pf-resizable',
+];
+const entries = {
+  ...Object.fromEntries(COMPONENTS.map((name) => [name, `elements/components/${name}.ts`])),
+  'pf-page': 'elements/site/pf-page.ts',
+  'pf-elements': 'elements/index.ts',
+};
+
 const outIndex = process.argv.indexOf('--out');
 const outDir = outIndex > 0 ? process.argv[outIndex + 1] : mkdtempSync(join(tmpdir(), 'pf-elements-'));
 
-await build({
+const result = await build({
   configFile: false,
   logLevel: 'warn',
+  mode: 'production',
+  // Lit's production files (its exports otherwise resolve to the larger development build here).
+  resolve: { conditions: ['module', 'browser', 'production'] },
   build: {
     outDir,
     emptyOutDir: true,
-    lib: { entry: 'elements/index.ts', formats: ['es'], fileName: () => 'pf-elements.js' },
+    lib: { entry: entries, formats: ['es'] },
+    rolldownOptions: {
+      output: {
+        entryFileNames: '[name].js',
+        chunkFileNames: 'chunks/[name]-[hash].js',
+        // Lit in two parts: every element needs ReactiveElement; only self-contained components
+        // (and the site's blocks) need the template renderer, so enhancers don't load it.
+        codeSplitting: {
+          groups: [
+            { name: 'reactive-element', test: /node_modules[\\/]@lit[\\/]reactive-element/, priority: 2 },
+            { name: 'lit-html', test: /node_modules[\\/](lit-html|lit-element|lit)[\\/]/, priority: 1 },
+          ],
+        },
+      },
+    },
     minify: true,
   },
 });
 
-const file = join(outDir, 'pf-elements.js');
-const bytes = readFileSync(file);
+const output = (Array.isArray(result) ? result[0] : result).output.filter((file) => file.type === 'chunk');
+const byName = new Map(output.map((chunk) => [chunk.fileName, chunk]));
+const gzip = new Map(output.map((chunk) => [chunk.fileName, gzipSync(chunk.code).length]));
 const kb = (n) => (n / 1024).toFixed(1);
-const gzip = gzipSync(bytes).length;
-process.stdout.write(`pf-elements.js: ${kb(bytes.length)} KB, ${kb(gzip)} KB gzip (budget ${BUDGET_KB} KB) -> ${file}\n`);
-if (gzip / 1024 > BUDGET_KB) {
-  process.stderr.write(`Over budget by ${kb(gzip - BUDGET_KB * 1024)} KB\n`);
+
+/** The entry and every chunk it imports, directly or not (dynamic imports load later, so not counted). */
+function closure(fileName, seen = new Set()) {
+  if (seen.has(fileName)) return seen;
+  seen.add(fileName);
+  for (const dep of byName.get(fileName)?.imports ?? []) closure(dep, seen);
+  return seen;
+}
+
+let failed = false;
+const rows = [];
+for (const name of Object.keys(entries)) {
+  const files = closure(`${name}.js`);
+  const total = [...files].reduce((sum, file) => sum + gzip.get(file), 0);
+  const renders = [...files].some((file) => file.startsWith('chunks/lit-html-'));
+  const tier = BUDGET_KB[name] !== undefined ? name : renders ? 'component' : 'enhancer';
+  const budget = name === 'pf-elements' ? undefined : BUDGET_KB[tier];
+  const over = budget !== undefined && total / 1024 > budget;
+  failed ||= over;
+  rows.push(`${over ? 'OVER' : 'ok  '}  ${name.padEnd(16)} ${kb(total).padStart(5)} KB gzip  ${budget === undefined ? '(everything; no budget)' : `(${tier} budget ${budget} KB)`}  ${files.size} file${files.size === 1 ? '' : 's'}`);
+}
+process.stdout.write(`${rows.join('\n')}\n-> ${outDir}\n`);
+if (failed) {
+  process.stderr.write('An entry is over its budget.\n');
   process.exit(1);
 }

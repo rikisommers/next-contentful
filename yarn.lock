@@ -7630,6 +7630,7 @@ __metadata:
     "@axe-core/playwright": "npm:^4.11.1"
     "@contentful/rich-text-react-renderer": "npm:^16"
     "@contentful/rich-text-types": "npm:^17.2"
+    "@lit/reactive-element": "npm:^2.1.0"
     "@phosphor-icons/react": "npm:^2.0.8"
     "@playwright/test": "npm:^1.58.2"
     "@react-three/drei": "npm:^10.7"

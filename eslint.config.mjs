@@ -40,7 +40,7 @@ export default defineConfig([
         'error',
         {
           patterns: [
-            { regex: '^(?!lit(/|$)|\\./)', message: 'elements/components imports only lit and its own files (./).' },
+            { regex: '^(?!lit(/|$)|@lit/reactive-element$|\\./)', message: 'elements/components imports only lit (and @lit/reactive-element, its base) and its own files (./).' },
           ],
         },
       ],

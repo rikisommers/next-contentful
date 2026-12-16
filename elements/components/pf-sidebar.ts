@@ -1,5 +1,6 @@
 import { css, html, nothing, svg, type PropertyValues } from 'lit';
-import { PfComponent, RESIZING_CSS, composedContains, deepActiveElement, installGlobalStyles } from './base';
+import { RESIZING_CSS, composedContains, deepActiveElement, installGlobalStyles } from './base';
+import { PfComponent } from './component';
 import { PfSidebarSubmenu } from './pf-sidebar-menu';
 
 export type SidebarSide = 'left' | 'right';
