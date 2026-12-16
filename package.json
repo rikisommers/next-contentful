@@ -8,6 +8,7 @@
     "size": "node scripts/check-bundle-size.mjs",
     "size:elements": "node scripts/elements-size.mjs",
     "fonts:metrics": "node --no-warnings scripts/font-metrics.mjs",
+    "fonts:add": "node --no-warnings scripts/fonts-add.mjs",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

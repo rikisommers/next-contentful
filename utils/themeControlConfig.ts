@@ -77,8 +77,8 @@ export const themeControlConfig: Record<string, ControlGroup> = {
     footerTheme: { type: "select", label: "Footer Theme", options: footerThemes },
   },
   Typography: {
-    fontFamilyPrimary: { type: "select", label: "Font Family Primary", options: fontOptions() },
-    fontFamilySecondary: { type: "select", label: "Font Family Secondary", options: fontOptions() },
+    fontFamilyPrimary: { type: "font", label: "Font Family Primary", options: fontOptions() },
+    fontFamilySecondary: { type: "font", label: "Font Family Secondary", options: fontOptions() },
     fontScale: { type: "select", label: "Scale", options: fontScaleThemes },
     fluidFontRatioMax: { type: "slider", label: "Fluid Max", min: 0, max: 1.3, step: 0.01 },
     fluidFontRatioMin: { type: "slider", label: "Fluid Min", min: 0, max: 1.3, step: 0.01 },
@@ -327,12 +327,15 @@ export const themeControlConfig: Record<string, ControlGroup> = {
 
     },
   CanvasCamera: {
-    _description: "Control the 3D camera position and field of view. Use sliders to position the camera or enable orbit controls below.",
+    _description: "Control the 3D camera position and field of view. Use sliders to position the camera or enable orbit controls below; the locks turn off single gestures (rotate, zoom, pan).",
     canvasCameraPositionX: { type: "slider", label: "Camera X", min: -20, max: 20, step: 0.1 },
     canvasCameraPositionY: { type: "slider", label: "Camera Y", min: -20, max: 20, step: 0.1 },
     canvasCameraPositionZ: { type: "slider", label: "Camera Z", min: 0.1, max: 30, step: 0.1 },
     canvasCameraFov: { type: "slider", label: "Field of View", min: 10, max: 120, step: 1 },
     canvasOrbitControlsEnabled: { type: "boolean", label: "Enable Orbit Controls" },
+    canvasOrbitLockRotate: { type: "boolean", label: "Lock Rotation" },
+    canvasOrbitLockZoom: { type: "boolean", label: "Lock Zoom" },
+    canvasOrbitLockPan: { type: "boolean", label: "Lock Pan" },
   },
   CanvasGeometry: {
     _description: "Control the size and quality of 3D geometries. Higher segment counts create smoother surfaces but use more resources.",
