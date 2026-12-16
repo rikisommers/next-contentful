@@ -103,6 +103,8 @@ declare module 'react' {
         delay?: number;
         disabled?: boolean;
         open?: boolean;
+        offset?: number;
+        'persist-on-click'?: boolean;
         'onpf-toggle'?: Handler<{ open: boolean }>;
       }>;
       'pf-relative-time': ElementProps<{ datetime?: string; format?: 'auto' | 'relative' | 'date'; threshold?: number }>;

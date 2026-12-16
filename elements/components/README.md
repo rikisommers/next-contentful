@@ -539,9 +539,9 @@ A tooltip, self-contained: a short description of the element in its `trigger` s
 
 | | |
 |---|---|
-| Attributes | `position` (`top`, the default, `right`, `bottom`, `left`; flips when there is no room; reflected), `align` (`center`, the default, `start`, `end`; reflected), `delay` (ms before opening, default 0), `disabled`, `open` (reflected; hover and focus set it) |
+| Attributes | `position` (`top`, the default, `right`, `bottom`, `left`; flips when there is no room; reflected), `align` (`center`, the default, `start`, `end`; reflected), `delay` (ms before opening, default 0), `disabled`, `open` (reflected; hover and focus set it), `offset` (the gap to the trigger in px, default 8), `persist-on-click` (stays open when the trigger is pressed, e.g. to change to "Copied"; a manual popover, so a click doesn't close it; hovering away, blur and Esc still do), `id` (with it, elements anywhere with `data-tooltip="<id>"` are triggers too: each is described by it, and hovering or keyboard focus shows it beside that one) |
 | Methods | `show()`, `hide()` |
-| Slots | `trigger`: the element it describes, a native focusable element (not a `pf-button`: the description set on the tag wouldn't reach its shadow control); default: the content, wrapped in an element |
+| Slots | `trigger` (optional with `data-tooltip` triggers): the element it describes, a native focusable element (not a `pf-button`: the description set on the tag wouldn't reach its shadow control); default: the content, wrapped in an element |
 | Accessibility | The content stays in the page, so the element points the trigger's `aria-describedby` at it (giving it an id if it has none), or sets `aria-description` for bare text, from the start (so the first focus announces it), and takes both off again while it is `disabled` or gone. A tooltip describes; it never names: an icon-only trigger keeps its own `aria-label` |
 | Events | `pf-toggle` when it opens or closes, `detail.open` |
 | Parts | `trigger`, `tooltip` |
