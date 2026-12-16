@@ -1,5 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
+import './pf-tooltip';
 
 export type ReloadState = 'idle' | 'busy' | 'done' | 'error';
 
@@ -29,9 +30,14 @@ const ERROR_MS = 3000;
  * @prop doneLabel - Announced when it's done (`done-label`, default "Updated").
  * @prop errorLabel - Announced when it fails (`error-label`, default "Couldn't update").
  * @prop disabled - Can't be pressed.
+ * @prop hasUpdates - Shows a dot on the button: the data changed since it was loaded (`has-updates`).
+ *   The page sets it when it learns of an update and clears it after reloading.
+ * @prop updatesSeverity - The dot's colour: `info` (default), `warning` or `error` (`updates-severity`).
+ * @prop updatesLabel - Added to the name while there are updates (`updates-label`, default "Updates available").
+ * An icon-only button shows its name in a tooltip on hover and keyboard focus.
  * @event pf-reload - Pressed; `detail.waitUntil(promise)` makes the button wait for that work. Bubbles.
  * @event pf-reloaded - The work finished; `detail.error` holds the failure, if any. Bubbles.
- * @csspart button, icon
+ * @csspart button, icon, dot, tooltip
  */
 export class PfReloadButton extends PfComponent {
   static override properties = {
@@ -41,6 +47,9 @@ export class PfReloadButton extends PfComponent {
     doneLabel: { type: String, attribute: 'done-label' },
     errorLabel: { type: String, attribute: 'error-label' },
     disabled: { type: Boolean, reflect: true },
+    hasUpdates: { type: Boolean, attribute: 'has-updates', reflect: true },
+    updatesSeverity: { type: String, attribute: 'updates-severity', reflect: true },
+    updatesLabel: { type: String, attribute: 'updates-label' },
     _iconOnly: { state: true },
   };
   declare label: string | undefined;
@@ -49,6 +58,9 @@ export class PfReloadButton extends PfComponent {
   declare doneLabel: string;
   declare errorLabel: string;
   declare disabled: boolean;
+  declare hasUpdates: boolean;
+  declare updatesSeverity: 'info' | 'warning' | 'error';
+  declare updatesLabel: string;
   declare _iconOnly: boolean;
 
   /** The work a press runs (besides whatever `pf-reload` listeners hand over). */
@@ -87,7 +99,21 @@ export class PfReloadButton extends PfComponent {
     @media (prefers-reduced-motion: reduce) {
       :host([state='busy']) .icon { animation: pulse 1.6s ease-in-out infinite; }
     }
-    .status {
+    .wrap { display: inline-flex; position: relative; }
+    .dot {
+      background: var(--pf-reload-updates-info, var(--accent-pri, #2563eb));
+      border: 2px solid var(--body-background-color, #fff);
+      border-radius: 50%;
+      height: 0.625rem;
+      pointer-events: none;
+      position: absolute;
+      right: -0.1875rem;
+      top: -0.1875rem;
+      width: 0.625rem;
+    }
+    :host([updates-severity='warning']) .dot { background: var(--pf-reload-updates-warning, #d97706); }
+    :host([updates-severity='error']) .dot { background: var(--pf-reload-updates-error, #dc2626); }
+    .status, .sr {
       clip-path: inset(50%);
       height: 1px;
       overflow: hidden;
@@ -107,6 +133,9 @@ export class PfReloadButton extends PfComponent {
     this.doneLabel = 'Updated';
     this.errorLabel = "Couldn't update";
     this.disabled = false;
+    this.hasUpdates = false;
+    this.updatesSeverity = 'info';
+    this.updatesLabel = 'Updates available';
     this._iconOnly = false;
   }
 
@@ -167,13 +196,21 @@ export class PfReloadButton extends PfComponent {
 
   protected override render() {
     const busy = this.state === 'busy';
-    return html`
-      <button part="button" type="button" ?disabled=${this.disabled} aria-disabled=${busy ? 'true' : nothing}
-        aria-label=${this._iconOnly && this.label ? this.label : nothing} @click=${this.#onClick}>
+    const iconName = this._iconOnly && this.label ? (this.hasUpdates ? `${this.label}, ${this.updatesLabel}` : this.label) : '';
+    const button = html`<button part="button" type="button" slot="trigger" ?disabled=${this.disabled} aria-disabled=${busy ? 'true' : nothing}
+        aria-label=${iconName || nothing} @click=${this.#onClick}>
         <span class="icon" part="icon"><slot name="icon"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg></slot></span>
         <slot @slotchange=${this.#checkText}></slot>
-      </button>
+        ${this.hasUpdates && !iconName ? html`<span class="sr">, ${this.updatesLabel}</span>` : nothing}
+      </button>`;
+    return html`
+      <span class="wrap">
+        ${iconName
+          ? html`<pf-tooltip position="top" exportparts="tooltip">${button}<span aria-hidden="true">${iconName}</span></pf-tooltip>`
+          : button}
+        ${this.hasUpdates ? html`<span class="dot" part="dot"></span>` : nothing}
+      </span>
       <span class="status" role="status">${this.#status()}</span>
     `;
   }
