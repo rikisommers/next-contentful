@@ -14,6 +14,7 @@ import { setSoundPlayer } from "../elements/components/sound";
 import { playSound } from "../lib/audio";
 import { isEnabled } from "../lib/flags";
 import "../styles/index.scss";
+import { pageKey } from "../lib/split-view";
 import "../elements/components/pf-button.css";
 import "../elements/components/pf-field.css";
 import "../elements/components/pf-controls.css";
@@ -128,7 +129,7 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
               <Navigation title={globalData?.sitetitle} data={menuItems} logo={globalData?.logo} />
             )}
             <AnimatePresence mode="wait" initial={false}>
-              <Component {...pageProps} key={router.asPath} />
+              <Component {...pageProps} key={pageKey(router.pathname, router.query, router.asPath)} />
             </AnimatePresence>
           </ThemeEditorSidebar>
         </AppProviders>
