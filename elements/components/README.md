@@ -271,6 +271,29 @@ Where the page sits: a `nav` with an ordered list of links, the current page las
 |---|---|
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri` |
 
+### `pf-nav-list`
+
+A list of items with one current, self-contained: a master list beside its details (accounts, devices, saved views). Each row is a button with an optional icon, prefix, label, subtitle and badge; the current one has `aria-current="true"`. Arrow keys move along the list and select as they go (one Tab stop; Home and End go to the ends; it wraps; disabled rows are skipped); a click selects. An info button can sit after a row, beside it rather than inside it; Tab reaches the current row's badge tooltip and info button.
+
+```html
+<pf-nav-list label="Accounts" value="main">
+  <h2 slot="header">Accounts</h2>
+  <option value="main" data-prefix="01" data-subtitle="Everyday spending">Main</option>
+  <option value="savings" data-badge="2" data-badge-tooltip="Two new deposits" data-info>Savings</option>
+  <svg slot="icon-main">…</svg>
+</pf-nav-list>
+```
+
+| | |
+|---|---|
+| Attributes | `value` (the current item; reflected; set it to select one, no event), `label` (the list's name), `bordered` (a rule under each row), `info-label` (the info button's name before the row's label, default "More about") |
+| Properties | `options`: `{ value, label, subtitle?, prefix?, badge?, badgeTooltip?, tooltip?, info?, disabled? }[]`, instead of `<option>`s |
+| Items in markup | `<option>`s (not rendered): `value`, text, `disabled`, `data-subtitle`, `data-prefix`, `data-badge`, `data-badge-tooltip`, `data-tooltip` (a tooltip on the row), `data-info` (an info button). Added or changed options are followed. |
+| Slots | `header` (above the list), default (after the list), `icon-<value>` (an icon at the start of that row) |
+| Events | `pf-change` when the user chooses a row, `{ value, item }`; `pf-info` when an info button is pressed, `{ value, item }`. Both bubble. |
+| Parts | `list`, `row`, `item`, `icon`, `prefix`, `label`, `subtitle`, `badge`, `info` |
+| Reads | `--pf-nav-list-current-bg`, `--pf-nav-list-current-fg`; `--accent-pri`, `--surface3`, `--text-color`, `--text-color-inv`, `--subtext-color` |
+
 ### `pf-stepper` (CSS only)
 
 The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too). For a stepper that keeps its own state (current step, completed steps, moving between them), use the `<pf-stepper>` element below.

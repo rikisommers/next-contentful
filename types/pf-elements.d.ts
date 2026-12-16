@@ -1,5 +1,6 @@
 /** JSX types for the pf-* elements React renders on the server (React 19 sets their properties). */
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+import type { NavListItem } from '../elements/components/pf-nav-list';
 
 type ElementProps<P> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & P;
 
@@ -243,6 +244,15 @@ declare module 'react' {
         disabled?: boolean;
         required?: boolean;
         'onpf-change'?: Handler<{ values: string[] }>;
+      }>;
+      'pf-nav-list': ElementProps<{
+        options?: NavListItem[];
+        value?: string;
+        label?: string;
+        bordered?: boolean;
+        'info-label'?: string;
+        'onpf-change'?: Handler<{ value: string; item: NavListItem }>;
+        'onpf-info'?: Handler<{ value: string; item: NavListItem }>;
       }>;
       'pf-time-range-picker': ElementProps<{
         label?: string;

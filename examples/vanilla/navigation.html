@@ -80,6 +80,16 @@
         </pf-tree>
       </div>
     </section>
+    <section id="nav-list">
+      <h2>Nav list <code>&lt;pf-nav-list&gt;</code></h2>
+      <p>A list with one current item, beside its details; arrows move and select.</p>
+      <pf-nav-list label="Accounts" value="main" bordered style="max-width:22rem">
+        <option value="main" data-prefix="01" data-subtitle="Everyday spending">Main</option>
+        <option value="savings" data-badge="2" data-badge-tooltip="Two new deposits" data-info>Savings</option>
+        <option value="travel" data-tooltip="Used abroad">Travel</option>
+        <option value="closed" disabled>Closed</option>
+      </pf-nav-list>
+    </section>
     <section id="stepper">
       <h2>Stepper <code>&lt;pf-stepper&gt;</code></h2>
       <p>Steps with state; linear, with Back, Next and Finish.</p>

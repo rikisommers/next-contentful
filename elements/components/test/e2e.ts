@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test';
 const EVENT_TYPES = [
   'pf-change', 'pf-toggle', 'pf-close', 'pf-select', 'pf-search', 'pf-remove', 'pf-reload', 'pf-reloaded', 'pf-sort', 'pf-filter',
   'pf-page', 'pf-selection-change', 'pf-expand', 'pf-finish', 'pf-in-view', 'pf-resize', 'pf-collapse', 'pf-dismiss',
-  'pf-navigate', 'pf-select-point', 'pf-toggle-series',
+  'pf-navigate', 'pf-select-point', 'pf-toggle-series', 'pf-info',
 ];
 
 export interface RecordedEvent {
