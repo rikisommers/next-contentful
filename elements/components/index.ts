@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`, `pf-table`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-stepper`, `pf-time-range-picker`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -30,7 +30,18 @@ export { PfMenu, PfMenuItem } from './pf-menu';
 export { PfRemovableChip } from './pf-removable-chip';
 export { PfReloadButton, type ReloadState, type ReloadDetail } from './pf-reload-button';
 export { PfSearch } from './pf-search';
-export { PfSelect, readOptions, type SelectOption } from './pf-select';
+export { PfSelect } from './pf-select';
+export { readOptions, fold, type SelectOption } from './options';
+export { PfListSelector } from './pf-list-selector';
+export { PfTable, type TableSelection, type TableDensity } from './pf-table';
+export { PfTimeRangePicker } from './pf-time-range-picker';
+export { resolveRange, presetLabel, intervalValue, formatRange, isPreset, DEFAULT_PRESETS, type TimeRange, type TimePreset } from './time-range';
+export { PfStepper, PfStep, type StepperOrientation, type StepState } from './pf-stepper';
+export { PfTree, type TreeSelection } from './pf-tree';
+export { readTree, indexTree, visibleIds, cascade, checkState, type TreeNode, type TreeEntry } from './tree-data';
+export { PfChart, type ChartType, type ChartLegend } from './pf-chart';
+export { chartDataFromTable, niceScale, niceStep, stack, extent, arcPath, pieAngles, linePath, type ChartData, type ChartSeries, type Scale } from './chart-math';
+export { readTable, sortRows, filterRows, compareValues, formatValue, parseNumber, columnType, type TableColumn, type TableRow, type TableData, type ColumnType, type SortDirection } from './table-data';
 export { formatRelative, formatDate, formatDateTime, formatTime, relativeParts, type RelativeFormat } from './relative-time';
 export { placeBeside, placePanel, hasAnchorPositioning, type Side, type Align } from './place';
 export { PfSidebar, PfSidebarTrigger, type SidebarSide, type SidebarMode, type SidebarCollapsible, type SidebarSize } from './pf-sidebar';

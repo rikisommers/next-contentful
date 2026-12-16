@@ -68,7 +68,13 @@ export default function PostTileMonks({ post, aspect, layout }: PostTileProps) {
             </span>
             <div className="pf-tile__enter">
               <h2 className="inline-flex flow-root items-center text-xl leading-normal" style={{ color: "var(--text-color)" }}>
-                <span className="font-light">{post.subtitle}</span> •<span className="font-light">{post.client}</span>
+                <span className="font-light">{post.subtitle}</span>
+                {post.client && (
+                  <>
+                    {" "}
+                    •<span className="font-light">{post.client}</span>
+                  </>
+                )}
                 <span className="inline-block">
                   <span
                     className="tile-nudge flex overflow-hidden relative justify-center items-center ml-2 w-6 h-6 rounded-full opacity-50"
@@ -101,7 +107,8 @@ export default function PostTileMonks({ post, aspect, layout }: PostTileProps) {
               </div>
             )}
 
-            <span className="text-xs">DATE</span>
+            {/* The date only when the entry has one (case study queries don't fetch it yet). */}
+            {post.date && <span className="text-xs">{post.date}</span>}
           </div>
         </div>
       </Link>

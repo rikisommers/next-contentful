@@ -273,7 +273,7 @@ Where the page sits: a `nav` with an ordered list of links, the current page las
 
 ### `pf-stepper` (CSS only)
 
-The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too).
+The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too). For a stepper that keeps its own state (current step, completed steps, moving between them), use the `<pf-stepper>` element below.
 
 ```html
 <ol class="pf-stepper" aria-label="Checkout">
@@ -287,6 +287,31 @@ The steps of a process on an ordered list; the page marks the state. Numbers com
 |---|---|
 | Classes | `pf-stepper`, `--vertical`; `pf-stepper__step`, `--done`. The current step has `aria-current="step"` |
 | Reads | `--accent-pri`, `--text-color`, `--text-color-inv`, `--subtext-color` |
+
+### `pf-stepper` (element)
+
+A stepper with state: the steps of a process from its `<pf-step>` children, which one is current and which are complete. It renders the list of steps (numbers, ticks, errors, the line between), the current step's content and, with `controls`, Back, Next and Finish. Before the script loads only the step marked `active` shows (`pf-controls.css`).
+
+```html
+<pf-stepper label="Checkout" linear controls finish-label="Place order">
+  <pf-step value="cart" label="Cart" description="2 items" active>…</pf-step>
+  <pf-step value="details" label="Details">…</pf-step>
+  <pf-step value="extras" label="Extras" optional>…</pf-step>
+  <pf-step value="pay" label="Payment">…</pf-step>
+</pf-stepper>
+```
+
+| | |
+|---|---|
+| `pf-step` | `value` (default: its position), `label`, `description`, `optional` (can be skipped in a linear stepper), `complete` (reflected; set by Next or the page), `invalid` (has errors: an error marker, "has errors" for screen readers), `disabled`, `active` (set by the stepper; put it on the first step shown) |
+| Attributes | `label` (names the list of steps), `value` (the current step), `linear` (a step is reachable once every required step before it is complete), `orientation` (`horizontal`, default: steps across, content below; `vertical`: steps down the side, stacking when narrow), `controls`, `back-label`, `next-label`, `finish-label` |
+| Properties | `steps`, `current` (the current `pf-step`), `completed` (the complete steps' values) |
+| Methods | `goTo(value)`, `next()` (completes the current step, then moves on), `previous()`, `finish()` (completes the last step; fires `pf-finish` if every required step is complete, else goes to the first missing one), `reset()`, `reachable(step)`. Each returns whether it happened |
+| Events | `pf-change` (`{ value, previous }`): before moving; cancelable, so the page can keep someone on a step that isn't valid (Next then leaves the step not complete). `pf-finish` (`{ values }`). Both bubble |
+| Slots | default (`pf-step`s), `actions` (extra buttons beside Back and Next) |
+| Accessibility | An `ol` of buttons; the current one has `aria-current="step"`; each says "complete", "has errors" or "optional" in words; unreachable steps are disabled. The content is a group named "Step 2 of 4: Details"; moving focuses it and a status region announces it |
+| Parts | `steps`, `step`, `marker`, `label`, `description`, `panel`, `controls`, `button` |
+| Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--pf-stepper-error`, the motion tokens |
 
 ### `pf-progress` (CSS only)
 
@@ -577,12 +602,13 @@ A menu button: a button that opens a list of actions. The button and the `role="
 
 | | |
 |---|---|
-| Slots | `trigger` (the button's content; an icon alone takes its name from `label`), default (`pf-menu-item`s, `hr` between groups) |
-| Attributes | `label` (names the menu; and the button when it has no text), `placement` (`bottom` default, `top`, `right`, `left`; flips when there's no room), `open`. On items: `value` (default: the text), `disabled` (skipped) |
-| Keyboard | On the button: Enter, Space or Down open on the first item, Up on the last. In the menu: Up and Down (wrap), Home, End, letters (typeahead; a repeated letter cycles), Enter or Space choose, Esc closes back to the button, Tab closes and moves on |
+| Slots | `trigger` (the button's content; an icon alone takes its name from `label`), default (`pf-menu-item`s, `hr` between groups; any content with `menu-role="presentation"`). On items: default (after the label), `icon` (before it), `actions` (at the far end: a shortcut, a count) |
+| Attributes | `label` (names the menu; and the button when it has no text), `placement` (`bottom` default, `top`, `right`, `left`; flips when there's no room), `align` (`start` default, `end`: the edge of the button it lines up with), `offset-x`, `offset-y` (pixels across and away from the button), `width` (CSS; default the content's, at least the button's), `max-height` (CSS; less when the viewport is shorter; scrolls beyond), `trigger` (`click` default, `hover`: also opens while the pointer rests on it, closing shortly after it leaves), `trigger-id` (use the page's own trigger: every element with a matching `data-menu` opens it, including ones added later, and gets `aria-haspopup` and `aria-expanded`; the element's own button isn't shown), `menu-role` (`menu` default; `listbox`: items are `option`s, the `active` one selected; `presentation`: any content, a dialog), `keep-open` (stays open when an item is chosen, for choosing several), `persistent` (stays open while the page is used: clicks outside, focus leaving and choosing don't close it, and opening doesn't move focus; the trigger, Esc and `hide()` do), `disabled`, `open`. On items: `value` (default: the label or text, less the icon and actions), `label` (text from an attribute), `disabled` (skipped), `active` (the current item: highlighted, `aria-current`, or `aria-selected` in a listbox; the menu opens on it) |
+| Keyboard | On the button: Enter, Space or Down open on the first (or active) item, Up on the last. In the menu: Up and Down (wrap), Home, End, letters (typeahead; a repeated letter cycles), Enter or Space choose, Esc closes back to the button, Tab closes and moves on (not when `persistent`). The same on a `trigger-id` element |
 | Events | `pf-select` (`{ value, item }`; bubbles; cancel it to keep the menu open), `pf-toggle` (`{ open }`) |
-| Methods | `show('first' \| 'last')`, `hide()` |
-| Parts | `trigger`, `menu` |
+| Methods | `show('first' \| 'last' \| null)`, `hide()`, `toggle()`; `items`, `pageTriggers` |
+| Testing hooks | `data-name="menu-trigger"`, `"menu-panel"`, `"menu-item"`; `data-state` on the panel (`open`, `closed`) and items (`idle`, `active`, `disabled`) |
+| Parts | `trigger`, `menu`; on items `icon`, `label`, `actions` |
 | Reads | `--pf-menu-trigger-bg`, `--surface1`, `--text-color`, `--accent-pri`; `--duration-fast`, `--ease-out-cubic` |
 
 ### `pf-removable-chip`
@@ -646,27 +672,183 @@ A search field that reports what to search for once typing pauses: label, native
 
 ### `pf-select`
 
-A select you can type into to narrow the choices, one value or several: an editable combobox (ARIA's list-autocomplete pattern). The page writes plain `<option>`s and `<optgroup>`s, as for a native select, so the choices are in the server HTML; the element reads them (and watches for changes) and renders its own label, input, listbox and, for `multiple`, chips in shadow DOM. The listbox is a popover beside the field.
+A select, one value or several: a combobox. By default the field is read-only and opens a list (ARIA's select-only pattern; typed letters move to the option they start). With `typeahead` it is a text input that narrows the choices (the list-autocomplete pattern). The page writes plain `<option>`s and `<optgroup>`s, as for a native select, so the choices are in the server HTML; the element reads them (and watches for changes) and renders its own label, hint, field, listbox, error and, for `multiple`, chips or a count, in shadow DOM. The listbox is a popover beside the field.
 
 ```html
-<pf-select label="Fruit" name="fruit" placeholder="Choose a fruit">
+<pf-select label="Fruit" name="fruit" placeholder="Choose a fruit" hint-text="In season only" clearable>
   <option value="apple">Apple</option>
   <option value="banana" selected>Banana</option>
   <optgroup label="Citrus"><option value="lemon">Lemon</option></optgroup>
 </pf-select>
-<pf-select label="Skills" multiple>…</pf-select>
+<pf-select label="Skills" multiple typeahead allow-custom>…</pf-select>
+<pf-select label="Status" placeholder="Status" multiple selection-display="count">…</pf-select>
 ```
 
 | | |
 |---|---|
 | Content | `<option>` (`value`, `label`, `disabled`, `selected`) and `<optgroup>` (`label`, `disabled`); not rendered |
-| Attributes | `label`, `hide-label`, `placeholder`, `multiple`, `value` (the initial choice), `name`, `disabled`, `required`, `empty-label` ("No matches"), `remove-label` ("Remove"); `open` (reflected while the list shows) |
-| Properties | `value` (the first chosen), `values` (all, in the order chosen), `options` (`{ value, label, disabled?, group? }[]`; setting it replaces the markup's) |
-| Keyboard | Typing filters (case and accents ignored) and opens; Down/Up (Alt+Down) open and move, skipping disabled; Home/End while open; Enter chooses; Esc closes, then clears what was typed; Backspace in an empty field removes the last value (`multiple`); Tab closes |
-| Events | `pf-change` (`{ value, values }`; bubbles). The native `input` and `change` stay inside |
-| Form | Form-associated: `name` once per value; `required` sets `valueMissing`; reset restores the markup's choice |
-| Parts | `label`, `field`, `input`, `listbox`, `option`, `chip` |
-| Reads | `--pf-field-bg`, `--pf-chip-bg`, `--surface1`, `--surface2`, `--text-color`, `--subtext-color`, `--accent-pri`, `--body-background-color` |
+| Attributes | `label`, `hide-label` (label for screen readers only), `placeholder`, `typeahead`, `multiple`, `selection-display` (`chips`, the default, or `count`: a badge with how many; the label is then for screen readers only and the hint isn't shown), `value` (the initial choice), `name`, `disabled`, `required` (a mark by the label; not while `readonly`), `readonly` (shows the value, never opens or changes), `invalid` (with `error-text` below the field), `hint-text`, `info-text` (an info button by the label with a `pf-tooltip`), `clearable` (a clear button; all values with `multiple`), `keep-open` (a single select's list stays open after choosing), `allow-custom` (with `typeahead`: offers `Use "…"` for text no option has, and shows such a value as typed), `max-rendered-options` (shows that many matches, then "N more matches. Refine your search."), `menu-max-height` (a CSS length), `search-debounce-ms`; texts: `empty-label` ("No matches"), `no-options-label` ("No options available"), `more-label`, `custom-label` ("Use"), `remove-label` ("Remove"), `clear-label` ("Clear selection"), `info-label` ("More information"); `open` (reflected while the list shows) |
+| Properties | `value` (the first chosen), `values` (all, in the order chosen), `options` (`{ value, label?, disabled?, group?, children? }[]`: `children` make a group; setting it replaces the markup's; read back flat, each with its `group`), `visibleOptions` (the rows shown) |
+| Slots | `label` (after the label's text), `input-actions` (in the field, before the chevron) |
+| Keyboard | Down/Up (Alt+Down) open and move, skipping disabled; Home/End while open; Enter chooses; Esc closes; Tab closes. Without `typeahead`: Enter and Space open, Space chooses, letters move to the next option starting with them (the same letter cycles). With `typeahead`: typing filters (case and accents ignored) and opens, Enter applies a pending debounce first. Backspace in an empty field removes the last value (`multiple`) |
+| Events | `pf-change` (`{ value, values }`; bubbles, composed; only for the user's choices), `pf-search-change` (`{ query }`; bubbles, composed; after `search-debounce-ms`: the hook for fetching options). The native `input` and `change` stay inside |
+| Form | Form-associated: `name` once per value; `required` sets `valueMissing` (a `readonly` field is barred, as natively); reset restores the markup's choice; state restore after navigation |
+| Accessibility | The input is the combobox: `aria-expanded`, `aria-activedescendant`, `aria-describedby` (hint, error, the count chosen), `aria-invalid`, `aria-required`, `aria-readonly`; the result count is announced while filtering |
+| Testing hooks | `data-name`: `select-input-container`, `select-input`, `select-hint`, `select-info`, `select-error`, `select-clear-main`, `select-chip`, `select-count-badge`, `select-menu-option`, `select-custom-option`, `select-more-matches`, `no-results-found`, `no-options-available` |
+| Parts | `head`, `label`, `info`, `hint`, `field`, `input`, `clear`, `badge`, `listbox`, `option`, `chip`, `error` |
+| Reads | `--pf-select-menu-max-height`, `--pf-error-color` (default #b91c1c), `--pf-field-bg`, `--pf-field-readonly-bg`, `--pf-chip-bg`, `--surface1`, `--surface2`, `--text-color`, `--subtext-color`, `--accent-pri`, `--body-background-color` |
+
+### `pf-table`
+
+A data table: sorting, a filter field, row selection and pages. The page writes a native `<table>`, so the data is in the server HTML and shows as a plain table before the script loads (`pf-table.css`); the element reads it (and watches for changes) and draws its own table in shadow DOM. Each cell shows a copy of the page's cell content (links, badges, any markup), kept in the element's own light DOM and slotted into the cell, so the page's styles still apply and the reading order follows the sorted rows; the page's nodes are never moved. Or set `columns` and `rows` from script. With `manual` the page sorts, filters and pages the data (from the events) and the element only shows it, for data that lives on a server.
+
+```html
+<pf-table searchable selection="multiple" page-size="10">
+  <table>
+    <caption>Releases</caption>
+    <thead><tr><th>Name</th><th data-type="number">Users</th><th data-type="date">Released</th><th data-sortable="false">Notes</th></tr></thead>
+    <tbody>
+      <tr data-id="atlas"><td><a href="/atlas">Atlas</a></td><td>12,840</td><td data-value="2026-03-14">Mar 14</td><td>…</td></tr>
+    </tbody>
+  </table>
+</pf-table>
+```
+
+| | |
+|---|---|
+| Content | A `<table>`: headings from the `<thead>`'s first row (or the first row), rows from the `<tbody>`s; not rendered. `th` `data-key` (default: the label, slugged), `data-type` (`text`, `number`, `date`; numbers are inferred), `data-sortable="false"`, `data-align` (`start`, `center`, `end`; numbers default to `end`); `tr` `data-id` (default: its index); `td` `data-value` (what it sorts and filters by, instead of its text) |
+| Attributes | `caption` (default: the `<caption>`), `hide-caption`, `selection` (`none`, `single`, `multiple`), `sort-key`, `sort-direction` (`ascending`, `descending`; both reflected), `searchable`, `search-label` ("Filter rows"), `page-size` (0: every row), `page` (1-based, reflected), `manual`, `total` (with `manual`), `density` (`comfortable`, `compact`), `striped`, `empty-label` ("No rows to show") |
+| Properties | `columns` (`{ key, label, type?, sortable?, align? }[]`), `rows` (`{ id, [key]: value }[]`; setting either replaces the markup's), `selected` (ids), `filter`, `visibleRows` (read only: filtered and sorted) |
+| Sorting | A button in each sortable heading: ascending, descending, then as written; `aria-sort` on the column. Numbers and dates by value, text by the reader's language (`item 2` before `item 10`), empty cells last. Sorting and filtering go back to page 1 |
+| Selection | A checkbox per row and one in the heading for all the filtered rows (indeterminate when some are), or a radio per row (`single`); each named by the row's first cell. Selected rows get `aria-selected` |
+| Events | `pf-sort` (`{ key, direction }`, direction `null` when back to as written), `pf-filter` (`{ filter }`), `pf-page` (`{ page }`), `pf-selection-change` (`{ selected }`); all bubble |
+| Slots | `actions` (in the toolbar, beside the filter), `empty` (when no row matches) |
+| Accessibility | A real table; the scroll box is a focusable region named by the caption; `aria-rowcount` and `aria-rowindex` when paged; sorting and filtering are announced in a status region |
+| Parts | `toolbar`, `search`, `scroll`, `table`, `header`, `sort`, `row`, `cell`, `footer`, `pager` |
+| Reads | `--pf-table-max-height` (the body scrolls under a sticky header), `--pf-field-bg`, `--surface1`, `--text-color`, `--subtext-color`, `--accent-pri` |
+| Helpers | `table-data.ts`: `readTable()`, `sortRows()`, `filterRows()`, `compareValues()`, `parseNumber()`, `formatValue()` (shared with charts) |
+
+### `pf-chart`
+
+A chart drawn in SVG with no dependency: line, area, bar (grouped, stacked or horizontal), pie and donut, or a sparkline. The page writes a native `<table>`, so the numbers are in the server HTML; the first column holds the labels and each other column is a series. Or set `data` from script. Before the script loads the element already takes its height and the table is visually hidden (`pf-chart.css`), so nothing shifts.
+
+```html
+<pf-chart type="line">
+  <table>
+    <caption>Visits by source</caption>
+    <thead><tr><th>Month</th><th>Organic</th><th data-color="#ec4899">Social</th></tr></thead>
+    <tbody>
+      <tr><td>Jan</td><td>420</td><td>80</td></tr>
+      <tr><td>Feb</td><td>480</td><td></td></tr>
+    </tbody>
+  </table>
+</pf-chart>
+<pf-chart type="donut" currency="USD">…</pf-chart>
+<pf-chart type="line" sparkline style="width: 6rem"></pf-chart> <!-- data set from script -->
+```
+
+| | |
+|---|---|
+| Content | A `<table>` read as by `pf-table` (`table-data.ts`): labels as written in the first column, numbers in the others (separators, currency signs and units ignored; an empty cell is a gap); `th` `data-color` sets a series' colour; not rendered |
+| Attributes | `type` (`line`, `area`, `bar` (default), `pie`, `donut`), `label` (default: the caption), `stacked` (bar, area), `horizontal` (bar), `legend` (`auto`: shown for more than one series and for pies; `top`, `bottom`, `none`), `sparkline` (no axes, legend, tooltip or Tab stop), `hide-grid`, `y-min`, `y-max` (default: from the data, from zero), `currency` (ISO code), `unit` (after values: `%`, `ms`), `decimals` |
+| Properties | `data` (`{ labels, series: [{ name, values: (number \| null)[], color? }] }`; setting it replaces the markup's), `format(value, short?)` |
+| Pies | Slices are the labels, from the first series; a donut shows the total in its middle; the tooltip and announcement give each slice's share |
+| Interaction | Pointing shows a tooltip with every series' value at that label (or the slice); the chart is one Tab stop: arrow keys move label to label (or slice to slice) and announce the values, Home and End jump, Enter or Space selects, Esc clears. The legend's buttons (`aria-pressed`) show and hide series (pie: slices); one always stays |
+| Events | `pf-select-point` (`{ index, label, values: [{ series, value }] }`), `pf-toggle-series` (`{ series, visible }`); both bubble |
+| Accessibility | The plot is `role="img"` (`aria-roledescription="chart"`), named by the label and a summary (type, labels, series); the data is also a visually hidden table in shadow DOM; key moves are announced in a status region |
+| Motion | Lines draw in, bars and slices grow in; none with reduced motion |
+| Parts | `plot`, `legend`, `tooltip` |
+| Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-8` (default: `--accent-pri`, then fixed distinct hues), `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`, the motion tokens |
+| Helpers | `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
+
+### `pf-list-selector`
+
+A list selector (dual list box): two lists side by side, and buttons that move the marked items from one to the other. The page writes plain `<option>`s (in `<optgroup>`s if it likes), as for a native select, so the choices are in the server HTML; `selected` ones start in the chosen list. Before the script loads the options are hidden and the height kept (`pf-controls.css`).
+
+```html
+<pf-list-selector label="Project team" available-label="People" chosen-label="On the team" name="team" searchable reorder max="6">
+  <optgroup label="Design">
+    <option value="ana" selected>Ana Silva</option>
+    <option value="ben">Ben Okafor</option>
+  </optgroup>
+  <option value="fin" disabled>Finn Moore (away)</option>
+</pf-list-selector>
+```
+
+| | |
+|---|---|
+| Content | `<option>`s and `<optgroup>`s (`value`, `label`, `selected`, `disabled`). Not rendered; changes are read again |
+| Attributes | `label` (names the control), `available-label`, `chosen-label` (the lists' headings; default "Available", "Chosen"), `searchable` (a filter field above each list), `reorder` (move up and down buttons, Alt+arrows), `max`, `name`, `disabled`, `required` |
+| Properties | `values` (the chosen values, in the order chosen), `options` (`{ value, label, disabled?, group? }[]`; setting it replaces the markup's) |
+| Keyboard | Each list is one Tab stop. As in a native multiple select: Down, Up, Home and End move and mark the item reached; with Shift they extend the marking; with Ctrl (⌘) they move without marking, and Space marks or unmarks. Ctrl+A (⌘A) marks all; Enter moves the marked items (or the one at the cursor) across; Delete removes from the chosen list; with `reorder`, Alt+Up and Alt+Down move chosen items |
+| Pointer | Click marks; Ctrl or ⌘ click adds to the marking; Shift click marks a range; a double click moves an item across |
+| Buttons | Add marked, Add all, Remove marked, Remove all (disabled when there's nothing to move, or at `max`); Move up, Move down with `reorder`. Moved items stay marked in their new list |
+| Form | Form-associated: submits `name` once per chosen value; `required` is invalid with nothing chosen; resets to the `selected` options |
+| Events | `pf-change` (`{ values }`), bubbles |
+| Accessibility | Two `role="listbox"`es with `aria-multiselectable`, named by the control's label and their heading; `aria-activedescendant` follows the cursor; group headings in the available list. A status region announces each move ("Ana Silva added to On the team", "2 items removed from On the team") |
+| Parts | `label`, `pane`, `heading`, `search`, `listbox`, `option`, `actions`, `button` |
+| Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--pf-field-bg`, `--pf-list-selector-height` (default `14rem`) |
+| Helpers | `options.ts`: `readOptions()`, shared with `pf-select` |
+
+### `pf-time-range-picker`
+
+A time range picker: a button showing the range, and a panel (a native popover beside it) with relative presets and a custom range. The page writes the presets as `<option>`s, so they are in the server HTML; without any, the common ones are offered (`15m`, `1h`, `24h`, `7d`, `30d`, `today`, `yesterday`). The custom range uses the browser's own date and time fields. Before the script loads the options are hidden and the button's height kept (`pf-controls.css`).
+
+```html
+<form>
+  <pf-time-range-picker label="Traffic for" name="period" max="2026-12-31T23:59">
+    <option value="1h">Last hour</option>
+    <option value="24h" selected>Last 24 hours</option>
+    <option value="7d">Last 7 days</option>
+    <option value="today">Today</option>
+  </pf-time-range-picker>
+</form>
+```
+
+| | |
+|---|---|
+| Content | `<option>`s: `value` a duration (`<n>m`, `h`, `d` or `w`) or `today`, `yesterday`; the text is the label (default "Last 7 days"); `selected` marks the initial one. Not rendered |
+| Attributes | `label` (visible; names the button), `hide-label`, `value` (a preset, or an absolute range as an ISO 8601 interval of local times: `2026-12-01T09:00/2026-12-02T17:00`), `min`, `max` (the earliest start and latest end of a custom range, `datetime-local` values), `no-custom` (presets only), `name`, `disabled` |
+| Properties | `range` (`{ start, end }` as `Date`s, resolved now: a preset ends at this moment), `presets` |
+| Methods | `show()`, `hide()` |
+| Keyboard | The button opens the panel, focusing the chosen preset (or From for a custom range); Up/Down, Home/End move through the presets; Enter or Space chooses one; Enter in the custom fields or Apply applies them; Esc (or a click outside) closes. Focus returns to the button |
+| Custom range | Checked on Apply: both ends, the end after the start, within `min` and `max`. The error shows under the fields and the wrong field gets `aria-invalid` and focus |
+| Events | `pf-change` (`{ value, start, end, label }`; `start` and `end` ISO strings resolved now), bubbles |
+| Form | Form-associated: submits `name` with the value (the preset, or the interval); resets to the `value` attribute or the `selected` option |
+| Accessibility | The button is named by the label and the range ("Traffic for Last 24 hours"), with `aria-haspopup="dialog"` and `aria-expanded`; the panel is a dialog; presets are buttons with `aria-pressed`; the panel ends with the resolved range in words |
+| Parts | `label`, `trigger`, `panel`, `presets`, `preset`, `custom`, `input`, `apply`, `summary` |
+| Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--surface1`, `--pf-field-bg`, `--pf-time-range-error` |
+| Helpers | `time-range.ts`: `resolveRange()`, `presetLabel()`, `intervalValue()`, `formatRange()`, `rangeError()` |
+
+### `pf-tree`
+
+A tree: nodes that open and close, with one chosen node, cascading checkboxes or links. The page writes nested `<ul>`s, so the tree is in the server HTML (and shows as nested lists, closed nodes hidden, before the script loads: `pf-tree.css`); the element reads them (and watches for changes) and renders its own `role="tree"` in shadow DOM. Or set `items` from script.
+
+```html
+<pf-tree label="Project files">
+  <ul>
+    <li data-expanded>Design system
+      <ul><li data-selected>Tokens</li><li data-value="components">Components<ul><li>Button</li></ul></li></ul>
+    </li>
+    <li><a href="/research">Research</a></li>
+  </ul>
+</pf-tree>
+<pf-tree label="Files to export" selection="multiple">…</pf-tree>
+```
+
+| | |
+|---|---|
+| Content | A `<ul>` or `<ol>`: each `<li>` is a node, its text (less its own list) the label; `data-value` (default: the label), `data-expanded`, `data-selected`, `data-disabled`; an `<a href>` makes it a link; its own `<ul>` holds the children. Not rendered |
+| Attributes | `label` (names the tree), `selection` (`single` (default), `multiple`: checkboxes that cascade, `none`: navigation only) |
+| Properties | `items` (`{ value, label, children?, expanded?, selected?, disabled?, href? }[]`; setting it replaces the markup's), `value` (the chosen node's; setting it chooses and reveals the first node with that value), `values` (every checked node's, in tree order) |
+| Methods | `expandAll()`, `collapseAll()` |
+| Keyboard | One Tab stop (the chosen node, else the first): Down/Up move through visible nodes; Right opens, then moves to the first child; Left closes, then moves to the parent; Home/End; `*` opens the siblings; typing jumps to the next node starting with the letters; Enter and Space choose or check (Enter follows a link) |
+| Checks | `multiple`: checking a node checks everything under it (disabled nodes keep theirs); a parent is checked when all its enabled children are, `mixed` when some are (`aria-checked`) |
+| Events | `pf-change` (`{ value, values }`), `pf-expand` (`{ value, expanded }`); both bubble |
+| Accessibility | `role="tree"` (`aria-multiselectable` for checks), `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded`, `aria-selected` or `aria-checked`, `aria-disabled`. Changes to the lists keep what's open and chosen |
+| Parts | `tree`, `item`, `toggle`, `checkbox`, `label` |
+| Reads | `--text-color`, `--accent-pri`, `--text-on-accent`, the motion tokens |
+| Helpers | `tree-data.ts`: `readTree()`, `indexTree()`, `visibleIds()`, `cascade()`, `checkState()` |
 
 ### `pf-tile`
 
