@@ -89,6 +89,7 @@ export const setStyleProperties = (rawTheme?: ThemeInput, root: StyleTarget = do
     set("--nav-label-display", theme.data.navLabelDisplay || "icons");
     // Hero properties
     set("--hero-height", theme.data.heroHeight || 80);
+    set("--hero-text-gutter", heroGutter(theme.data.heroGutter)); // not --hero-gutter: the editor writes raw values there
     set("--hero-background", theme.data.heroBackground || heroBackgroundThemes.cssgradient);
     set("--hero-css-gradient", theme.data.heroCssGradient || heroCssGradientThemes.linear);
     set("--hero-css-gradient-angle", theme.data.heroCssGradientAngle ?? 180);
@@ -240,6 +241,14 @@ export const setStyleProperties = (rawTheme?: ThemeInput, root: StyleTarget = do
  * @param {any} [theme]
  * @returns {Record<string, string>}
  */
+
+/** The hero's inline gutter: the theme's vw value clamped to 1rem-6rem, or none for 0. */
+export const heroGutter = (value: unknown): string => {
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : 5;
+  if (!Number.isFinite(n)) return "clamp(1rem, 5vw, 6rem)";
+  return n <= 0 ? "0px" : `clamp(1rem, ${n}vw, 6rem)`;
+};
+
 export const getThemeCssVars = (theme?: ThemeInput): Record<string, string> => {
   const vars: Record<string, string> = {};
   setStyleProperties(theme, {
