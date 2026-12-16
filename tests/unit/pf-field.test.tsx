@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { afterEach, describe, it, expect } from 'vitest';
-import { renderToString } from 'react-dom/server';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { render, screen, act } from '@testing-library/react';
 import '../../elements/components/pf-slider';
 import { rangeProgress } from '../../elements/components/pf-slider-progress';
-import SliderInput from '../../components/base/form/slider-input';
+import type { PfSlider } from '../../elements/components/pf-slider';
 import TextInput from '../../components/base/form/TextInput';
 import CheckboxInput from '../../components/base/form/checkbox-input';
 import ColorInput from '../../components/base/form/color-input';
@@ -34,41 +33,91 @@ describe('form inputs', () => {
       expect(control.closest('label')).toHaveClass('pf-field');
     }
   });
-
-  it('server-renders the slider with its fill and value, before any JavaScript', () => {
-    const html = renderToString(<SliderInput label="Volume" value={30} min={0} max={60} onChange={() => {}} />);
-    expect(html).toContain('<pf-slider><label class="pf-field pf-field--range">');
-    expect(html).toContain('--pf-progress:50%');
-    expect(html).toContain('<span class="pf-field__value" aria-hidden="true">30</span>');
-  });
 });
 
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 2; i++) {
+      await Promise.all([...document.querySelectorAll<PfSlider>('pf-slider')].map((el) => el.updateComplete));
+    }
+  });
+const inputOf = (host: Element) => host.shadowRoot!.querySelector('input')!;
+
 describe('pf-slider', () => {
-  it('keeps the fill and readout in step in plain HTML', async () => {
-    document.body.innerHTML = `<pf-slider><label class="pf-field pf-field--range"><span>V</span><span class="pf-field__value">10</span><input type="range" min="0" max="20" value="10"></label></pf-slider>`;
-    await (document.querySelector('pf-slider') as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
-    const input = document.querySelector('input')!;
+  it('renders a named native range input with its fill and value', async () => {
+    document.body.innerHTML = `<pf-slider label="Volume" min="0" max="60" value="30" suffix="px"></pf-slider>`;
+    await settle();
+    const host = document.querySelector<PfSlider>('pf-slider')!;
+    const input = inputOf(host);
+    expect(input.type).toBe('range');
+    expect(input.closest('label')!.textContent).toContain('Volume');
+    expect(input.value).toBe('30');
     expect(input.style.getPropertyValue('--pf-progress')).toBe('50%');
-    input.value = '15';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(input.style.getPropertyValue('--pf-progress')).toBe('75%');
-    expect(document.querySelector('.pf-field__value')!.textContent).toBe('15');
+    expect(host.shadowRoot!.querySelector('[part="value"]')!.textContent).toBe('30px');
+    expect(input.getAttribute('aria-valuetext')).toBe('30px');
   });
 
-  it('leaves React in charge of the readout: later updates still show', () => {
+  it('fires pf-change while it moves, not the native input event', async () => {
+    document.body.innerHTML = `<pf-slider label="V" min="0" max="20" value="10"></pf-slider>`;
+    await settle();
+    const host = document.querySelector<PfSlider>('pf-slider')!;
+    const changes: number[] = [];
+    const native = vi.fn();
+    host.addEventListener('pf-change', (e) => changes.push((e as CustomEvent<{ value: number }>).detail.value));
+    host.addEventListener('input', native);
+    const input = inputOf(host);
+    input.value = '15';
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    await settle();
+    expect(changes).toEqual([15]);
+    expect(native).not.toHaveBeenCalled();
+    expect(host.value).toBe(15);
+    expect(input.style.getPropertyValue('--pf-progress')).toBe('75%');
+    expect(host.shadowRoot!.querySelector('[part="value"]')!.textContent).toBe('15');
+  });
+
+  it('follows the page: value set by React shows, clamped, without firing pf-change', async () => {
     let set: (n: number) => void = () => {};
+    const onChange = vi.fn();
     function Harness() {
       const [v, setV] = useState(10);
       set = setV;
-      return <SliderInput label="Volume" value={v} min={0} max={20} onChange={setV} />;
+      return <pf-slider label="Volume" value={v} min={0} max={20} onpf-change={(e: CustomEvent<{ value: number }>) => { onChange(); setV(e.detail.value); }} />;
     }
     render(<Harness />);
-    // Named by its label: the readout must not be a labellable element such as <output>.
-    const slider = screen.getByRole('slider', { name: 'Volume' });
-    fireEvent.input(slider, { target: { value: '12' } });
-    fireEvent.change(slider, { target: { value: '12' } });
+    await settle();
+    const host = document.querySelector<PfSlider>('pf-slider')!;
+    const input = inputOf(host);
+    input.value = '12';
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    await settle();
+    expect(onChange).toHaveBeenCalledTimes(1);
     act(() => set(4)); // e.g. switching theme
-    expect(document.querySelector('.pf-field__value')!.textContent).toBe('4');
-    expect(slider.style.getPropertyValue('--pf-progress')).toBe('20%');
+    await settle();
+    expect(input.value).toBe('4');
+    expect(input.style.getPropertyValue('--pf-progress')).toBe('20%');
+    act(() => set(99));
+    await settle();
+    expect(host.value).toBe(20);
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables the input and hides the label visually but keeps it', async () => {
+    document.body.innerHTML = `<pf-slider label="Hidden" hide-label disabled value="5"></pf-slider>`;
+    await settle();
+    const host = document.querySelector<PfSlider>('pf-slider')!;
+    expect(inputOf(host).disabled).toBe(true);
+    expect(inputOf(host).closest('label')!.textContent).toContain('Hidden');
+  });
+});
+
+describe('pf-slider steps', () => {
+  it('snaps a value set by the page to the step, as the native input does', async () => {
+    document.body.innerHTML = `<pf-slider label="S" min="0" max="2" step="0.1" value="1.04"></pf-slider><pf-slider label="T" step="5" value="42"></pf-slider>`;
+    await settle();
+    const [a, b] = [...document.querySelectorAll<PfSlider>('pf-slider')];
+    expect(a.value).toBe(1);
+    expect(b.value).toBe(40);
+    expect(b.shadowRoot!.querySelector('[part="value"]')!.textContent).toBe('40');
   });
 });

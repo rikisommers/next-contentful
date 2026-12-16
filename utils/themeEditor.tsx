@@ -29,6 +29,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
   useEffect(() => {
     import("../elements/components/pf-dialog");
     import("../elements/components/pf-tabs");
+    import("../elements/components/pf-slider");
   }, []);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
