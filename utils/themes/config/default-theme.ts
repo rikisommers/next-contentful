@@ -9,7 +9,7 @@
 
 import { themes } from '../registry';
 
-export type ThemeValue = string | number | boolean | null | undefined | Record<string, unknown>;
+export type ThemeValue = string | number | boolean | null | undefined | Record<string, unknown> | Record<string, unknown>[];
 
 export interface ThemeData {
   key?: string;

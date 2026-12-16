@@ -63,16 +63,14 @@ export const shouldDisplayField = (key: string, data: Record<string, unknown> = 
       return effectType === 'halftone';
 
     case 'heroCssGradient':
+    case 'heroCssGradientSpread':
+    case 'heroCssGradientStops':
       // Only show if background type is cssgradient
       return bgType === 'cssgradient';
 
     case 'heroCssGradientRadialPosition':
       // Only show if background type is cssgradient and gradient type is radial
       return bgType === 'cssgradient' && gradientType === 'radial';
-
-    case 'heroGradMidPoint':
-      // Only show if background type is cssgradient and gradient type is linear
-      return bgType === 'cssgradient' && gradientType === 'linear';
 
     // Canvas Camera controls - only show if background type is any canvas type
     case 'canvasCameraPositionX':
