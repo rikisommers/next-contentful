@@ -20,4 +20,13 @@ test.describe('pf-message', () => {
     await page.locator('#kept').getByRole('button', { name: 'Dismiss message' }).click();
     await expect(page.locator('#kept')).toBeVisible();
   });
+
+  test('content shows before the slotted text, with its heading and actions', async ({ page }) => {
+    const msg = page.locator('#scripted');
+    await expect(msg).toContainText('Set as an attribute.');
+    await expect(msg.locator('[part="content"]')).toHaveText('Set as an attribute.');
+    await page.locator('#scripted').evaluate((el) => { (el as HTMLElement & { content: string }).content = 'Changed'; });
+    await expect(msg.locator('[part="content"]')).toHaveText('Changed');
+    await expect(page.getByRole('link', { name: 'More' })).toBeVisible();
+  });
 });

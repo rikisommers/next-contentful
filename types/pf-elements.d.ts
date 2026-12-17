@@ -124,6 +124,7 @@ declare module 'react' {
         type?: 'default' | 'info' | 'success' | 'warning' | 'error';
         impact?: 'low' | 'high';
         heading?: string;
+        content?: string;
         dismissible?: boolean;
         'close-label'?: string;
         'onpf-close'?: Handler<null>;

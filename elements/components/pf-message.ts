@@ -29,17 +29,19 @@ const CLOSE =
  * @prop type - `default`, `info`, `success`, `warning` or `error`. Reflected.
  * @prop impact - `high` (tinted box, the default) or `low` (no box). Reflected.
  * @prop heading - The title.
+ * @prop content - Text before the slotted content, for pages that set it from script (the slot keeps it in the server HTML).
  * @prop dismissible - Shows a close button.
  * @prop closeLabel - The close button's accessible name (default "Dismiss message").
  * @event pf-close - The close button was pressed; cancelable (cancel it to keep the message). Not cancelled, the tag gets `hidden`.
  * @cssprop --pf-message-bg, --pf-message-fg, --pf-message-icon - The box's colours (by default from the type).
- * @csspart box, icon, body, heading, close
+ * @csspart box, icon, body, heading, content, close
  */
 export class PfMessage extends PfComponent {
   static override properties = {
     type: { reflect: true },
     impact: { reflect: true },
     heading: {},
+    content: {},
     dismissible: { type: Boolean },
     closeLabel: { attribute: 'close-label' },
     _slottedHeading: { state: true },
@@ -47,6 +49,7 @@ export class PfMessage extends PfComponent {
   declare type: MessageType;
   declare impact: MessageImpact;
   declare heading: string;
+  declare content: string;
   declare dismissible: boolean;
   declare closeLabel: string;
   declare _slottedHeading: boolean;
@@ -105,6 +108,7 @@ export class PfMessage extends PfComponent {
     this.type = 'default';
     this.impact = 'high';
     this.heading = '';
+    this.content = '';
     this.dismissible = false;
     this.closeLabel = 'Dismiss message';
     this._slottedHeading = false;
@@ -131,7 +135,7 @@ export class PfMessage extends PfComponent {
           <div class="row">
             <div>
               <div class="heading ${this.heading || this._slottedHeading ? 'filled' : ''}" part="heading"><slot name="heading" @slotchange=${this.#headingChange}>${this.heading}</slot></div>
-              <slot></slot>
+              ${this.content ? html`<div class="content" part="content">${this.content}</div>` : nothing}<slot></slot>
             </div>
             <slot name="actions"></slot>
           </div>

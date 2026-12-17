@@ -500,10 +500,10 @@ A message, self-contained: an inline note in the page (for a passing notice, use
 
 | | |
 |---|---|
-| Attributes | `type` (`default`, `info`, `success`, `warning`, `error`; reflected), `impact` (`high`, the default: a tinted box; `low`: no box; reflected), `heading` (the title; or use the `heading` slot to keep it in the server HTML), `dismissible`, `close-label` (default "Dismiss message") |
+| Attributes | `type` (`default`, `info`, `success`, `warning`, `error`; reflected), `impact` (`high`, the default: a tinted box; `low`: no box; reflected), `heading` (the title; or use the `heading` slot to keep it in the server HTML), `content` (text before the slotted content, for pages that set the message from script), `dismissible`, `close-label` (default "Dismiss message") |
 | Slots | default: the text; `heading`; `icon` (instead of the type's icon); `actions` (after the text) |
 | Events | `pf-close` when the close button is pressed, cancelable: cancel it to keep the message (or to animate it out yourself); otherwise the tag gets `hidden` |
-| Parts | `box`, `icon`, `body`, `heading`, `close` |
+| Parts | `box`, `icon`, `body`, `heading`, `content`, `close` |
 | Reads | `--pf-message-bg`, `--pf-message-fg`, `--pf-message-icon` (override the type's colours); `--body-background-color` and `--text-color` (the default type), `--accent-pri` (focus ring) |
 | Before the script | `pf-message.css` gives the text the box's padding and background; the heading slot shows in bold; icon and actions wait |
 
