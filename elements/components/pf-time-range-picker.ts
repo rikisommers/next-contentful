@@ -4,18 +4,31 @@ import { PfComponent } from './component';
 import { hasAnchorPositioning, placePanel, safeMatches } from './place';
 import {
   DEFAULT_PRESETS,
+  formatDate,
   formatRange,
+  formatSeconds,
   fromLocalInput,
   intervalValue,
+  isDateOnly,
   isPreset,
+  parseDuration,
   presetLabel,
   rangeError,
   resolveRange,
+  subtract,
+  TIME_UNITS,
   toLocalInput,
+  unitName,
   valueLabel,
   type TimePreset,
   type TimeRange,
+  type TimeUnit,
 } from './time-range';
+
+/** Before a shortest range was set: relative ranges were at least 5 minutes, custom ones 1 minute. */
+const RELATIVE_MIN_SECONDS = 300;
+const CUSTOM_MIN_SECONDS = 60;
+const DAY_MS = 86_400_000;
 
 const GAP = 4;
 
@@ -28,14 +41,27 @@ const GAP = 4;
  * offered. The value is the preset (`24h`) or the absolute range as an ISO 8601 interval of local
  * times (`2026-12-01T09:00/2026-12-02T17:00`). Form-associated.
  *
+ * The panel also takes a relative range typed in ("Last 3 months"), and a custom range can end now
+ * ("End is now": the value ends in `/now`) or be whole days (`date-only`). `range-limit` keeps ranges
+ * within the last so many days and `min-seconds` sets the shortest; presets outside them aren't
+ * offered. `variant="buttons"` shows the presets as a row of buttons beside a button for the custom
+ * range. Hovering the button shows the range resolved now.
+ *
  * Keyboard: the button opens the panel; Up and Down move through the presets; Enter or a click
- * chooses one; the custom range is applied with Apply (or Enter in its fields); Esc closes and focus
- * returns to the button.
+ * chooses one; the relative and custom ranges are applied with their buttons (or Enter in their
+ * fields); Esc closes and focus returns to the button.
  * @slot - `<option>`s, the presets (`selected` marks the initial one). Not rendered.
  * @prop label - The visible label (names the button); `hide-label` keeps it for screen readers only.
  * @prop value - A preset (`24h`) or `start/end` local times.
  * @prop min, max - The earliest start and the latest end of a custom range (`datetime-local` values).
  * @prop no-custom - Presets only.
+ * @prop no-relative-input - No typed relative range.
+ * @prop range-limit - Ranges reach back at most this many days (presets longer aren't offered, `all` starts there).
+ * @prop min-seconds - The shortest range (default 300 for relative ranges, 60 for custom ones).
+ * @prop show-all-time - Adds "All time" (`all`) to the presets.
+ * @prop error-message - Replaces the message for a typed relative range that can't be used.
+ * @prop date-only - The custom range is whole days: date fields, the end day included.
+ * @prop variant - `menu` (default: one button opening the panel) or `buttons` (the presets in a row, and a button for the custom range).
  * @prop name, disabled - As on a form field.
  * @event pf-change - A range was chosen: `{ value, start, end, label }` (start and end as ISO strings, resolved now). Bubbles.
  * @csspart label, trigger, panel, presets, preset, custom, input, apply, summary
@@ -50,6 +76,18 @@ export class PfTimeRangePicker extends PfComponent {
     min: { type: String },
     max: { type: String },
     noCustom: { type: Boolean, attribute: 'no-custom', reflect: true },
+    noRelativeInput: { type: Boolean, attribute: 'no-relative-input' },
+    rangeLimit: { type: Number, attribute: 'range-limit' },
+    minSeconds: { type: Number, attribute: 'min-seconds' },
+    showAllTime: { type: Boolean, attribute: 'show-all-time' },
+    errorMessage: { type: String, attribute: 'error-message' },
+    dateOnly: { type: Boolean, attribute: 'date-only', reflect: true },
+    variant: { type: String, reflect: true },
+    _amount: { state: true },
+    _unit: { state: true },
+    _relTried: { state: true },
+    _lockEnd: { state: true },
+    _customOnly: { state: true },
     name: { type: String, reflect: true },
     disabled: { type: Boolean, reflect: true },
     _open: { state: true },
@@ -63,6 +101,21 @@ export class PfTimeRangePicker extends PfComponent {
   declare min: string | undefined;
   declare max: string | undefined;
   declare noCustom: boolean;
+  declare noRelativeInput: boolean;
+  declare rangeLimit: number | undefined;
+  declare minSeconds: number | undefined;
+  declare showAllTime: boolean;
+  declare errorMessage: string | undefined;
+  declare dateOnly: boolean;
+  declare variant: 'menu' | 'buttons';
+  /** The typed relative range while editing. */
+  declare _amount: string;
+  declare _unit: TimeUnit;
+  declare _relTried: boolean;
+  /** "End is now" is ticked. */
+  declare _lockEnd: boolean;
+  /** The panel shows only the custom range (the buttons variant's custom button). */
+  declare _customOnly: boolean;
   declare name: string | undefined;
   declare disabled: boolean;
   declare _open: boolean;
@@ -179,6 +232,40 @@ export class PfTimeRangePicker extends PfComponent {
       margin: 0;
       padding: 0.5rem 0.75rem;
     }
+    .relative { border-top: 1px solid color-mix(in srgb, var(--text-color, currentColor) 12%, transparent); display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.375rem; padding-top: 0.25rem; }
+    .row { align-items: center; display: flex; gap: 0.375rem; padding: 0 0.5rem 0.375rem; }
+    #amount { width: 4rem; }
+    select {
+      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, transparent));
+      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+      border-radius: 0.375rem;
+      color: inherit;
+      font: inherit;
+      padding: 0.3125rem 0.375rem;
+    }
+    .relative .apply { align-self: auto; padding-inline: 0.625rem; }
+    .relative .error { padding: 0 0.5rem 0.375rem; }
+    .check { align-items: center; display: flex; gap: 0.375rem; }
+    input:disabled { opacity: 0.5; }
+    .segments { display: inline-flex; flex-wrap: wrap; }
+    .segment {
+      align-items: center;
+      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
+      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+      border-radius: 0;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      font: inherit;
+      gap: 0.375rem;
+      margin-inline-start: -1px;
+      min-height: 2.125rem;
+      padding: 0.25rem 0.625rem;
+    }
+    .segment:first-child { border-radius: 0.375rem 0 0 0.375rem; margin-inline-start: 0; }
+    .segment:last-child { border-radius: 0 0.375rem 0.375rem 0; }
+    .segment[aria-pressed='true'] { background: color-mix(in srgb, var(--accent-pri, currentColor) 20%, transparent); font-weight: 600; position: relative; }
+    .segment:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: -2px; position: relative; z-index: 1; }
     /* Narrow screens: the custom range under the presets, the presets in two columns. */
     @media (max-width: 34rem) {
       .body { flex-direction: column; }
@@ -201,6 +288,15 @@ export class PfTimeRangePicker extends PfComponent {
     this.hideLabel = false;
     this.value = '';
     this.noCustom = false;
+    this.noRelativeInput = false;
+    this.showAllTime = false;
+    this.dateOnly = false;
+    this.variant = 'menu';
+    this._amount = '1';
+    this._unit = 'h';
+    this._relTried = false;
+    this._lockEnd = false;
+    this._customOnly = false;
     this.disabled = false;
     this._open = false;
     this._from = '';
@@ -209,14 +305,34 @@ export class PfTimeRangePicker extends PfComponent {
     this.#internals = typeof this.attachInternals === 'function' ? this.attachInternals() : undefined;
   }
 
-  /** The presets, from the page's `<option>`s or the defaults. */
+  /** The presets offered: the page's `<option>`s or the defaults, within the range limit and shortest range, and "All time" if asked. */
   get presets(): TimePreset[] {
-    return this.#presets;
+    const now = new Date();
+    const earliest = this.#earliest(now);
+    const shortest = this.minSeconds ?? RELATIVE_MIN_SECONDS;
+    const shown = this.#presets.filter((p) => {
+      const duration = parseDuration(p.value);
+      if (!duration) return true;
+      const start = subtract(now, duration.amount, duration.unit);
+      return (now.getTime() - start.getTime()) / 1000 >= shortest && (!earliest || start >= earliest);
+    });
+    if (this.showAllTime && !shown.some((p) => p.value === 'all')) {
+      shown.push({ value: 'all', label: this.rangeLimit ? `All time (since ${formatDate(earliest!)})` : 'All time' });
+    }
+    return shown;
+  }
+
+  /** The earliest start allowed: `range-limit` days ago or `min`, whichever is later. */
+  #earliest(now = new Date()): Date | null {
+    const limit = this.rangeLimit && this.rangeLimit > 0 ? new Date(now.getTime() - this.rangeLimit * DAY_MS) : null;
+    const min = this.min ? fromLocalInput(this.min) : null;
+    if (limit && min) return limit > min ? limit : min;
+    return limit ?? min;
   }
 
   /** The chosen range, resolved now (a preset ends at this moment). */
   get range(): TimeRange | null {
-    return resolveRange(this.value);
+    return resolveRange(this.value, new Date(), this.#earliest());
   }
 
   override connectedCallback(): void {
@@ -279,19 +395,33 @@ export class PfTimeRangePicker extends PfComponent {
   }
 
   /** Opens the panel, with the custom fields set to the current range. */
-  show(): void {
+  show(customOnly = false): void {
     if (this.disabled || this._open) return;
     const range = this.range;
-    this._from = range ? toLocalInput(range.start) : '';
-    this._to = range ? toLocalInput(range.end) : '';
+    const custom = !!range && !isPreset(this.value);
+    this._lockEnd = custom && this.value.endsWith('/now');
+    if (this.dateOnly) {
+      const lastDay = range ? new Date(range.end.getFullYear(), range.end.getMonth(), range.end.getDate() - (custom && isDateOnly(this.value) ? 1 : 0)) : null;
+      this._from = range ? toLocalInput(range.start).slice(0, 10) : '';
+      this._to = lastDay ? toLocalInput(lastDay).slice(0, 10) : '';
+    } else {
+      this._from = range ? toLocalInput(range.start) : '';
+      this._to = range ? toLocalInput(range.end) : '';
+    }
+    const duration = parseDuration(this.value);
+    this._amount = String(duration?.amount ?? 1);
+    this._unit = duration?.unit ?? 'h';
     this._tried = false;
+    this._relTried = false;
+    this._customOnly = customOnly;
     this._open = true;
     void this.updateComplete.then(() => {
       const panel = this.#panel;
       if (!panel) return;
       if (!safeMatches(panel, ':popover-open')) panel.showPopover?.();
       if (!hasAnchorPositioning()) this.#follow();
-      const focus = panel.querySelector<HTMLElement>('.preset[aria-pressed="true"]') ?? panel.querySelector<HTMLElement>(isPreset(this.value) ? '.preset' : '#from');
+      const focus = this._customOnly ? panel.querySelector<HTMLElement>('#from')
+        : panel.querySelector<HTMLElement>('.preset[aria-pressed="true"]') ?? panel.querySelector<HTMLElement>(isPreset(this.value) ? '.preset' : '#from');
       focus?.focus();
     });
   }
@@ -332,37 +462,73 @@ export class PfTimeRangePicker extends PfComponent {
   };
 
   #choose(value: string): void {
-    const range = resolveRange(value);
+    const range = resolveRange(value, new Date(), this.#earliest());
     if (!range) return;
     const changed = value !== this.value;
     this.value = value;
     this.hide();
     if (changed || !isPreset(value)) {
       this.dispatchEvent(new CustomEvent('pf-change', {
-        detail: { value, start: range.start.toISOString(), end: range.end.toISOString(), label: valueLabel(value, this.#presets) },
+        detail: { value, start: range.start.toISOString(), end: range.end.toISOString(), label: valueLabel(value, this.presets) },
         bubbles: true,
       }));
     }
   }
 
+  /** The custom range's start and end as entered (a date-only end is the next midnight; "End is now" is now). */
+  #custom(now = new Date()): { start: Date | null; end: Date | null } {
+    const start = fromLocalInput(this._from);
+    if (this._lockEnd) return { start, end: now };
+    const to = fromLocalInput(this._to);
+    const end = to && this.dateOnly ? new Date(to.getFullYear(), to.getMonth(), to.getDate() + 1) : to;
+    return { start, end };
+  }
+
   get #error(): string | null {
-    return rangeError(fromLocalInput(this._from), fromLocalInput(this._to), this.min ? fromLocalInput(this.min) : null, this.max ? fromLocalInput(this.max) : null);
+    const { start, end } = this.#custom();
+    return rangeError(start, end, this.#earliest(), this.max ? fromLocalInput(this.max) : null, this.minSeconds ?? CUSTOM_MIN_SECONDS);
   }
 
   #apply(): void {
     this._tried = true;
-    const start = fromLocalInput(this._from);
-    const end = fromLocalInput(this._to);
+    const { start, end } = this.#custom();
     if (this.#error || !start || !end) {
       void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
-    this.#choose(intervalValue({ start, end }));
+    const from = this.dateOnly ? this._from.slice(0, 10) : toLocalInput(start);
+    if (this._lockEnd) this.#choose(`${from}/now`);
+    else if (this.dateOnly) this.#choose(`${from}/${this._to.slice(0, 10)}`);
+    else this.#choose(intervalValue({ start, end }));
+  }
+
+  /** Why the typed relative range can't be used, or null. */
+  get #relError(): string | null {
+    const amount = Number(this._amount);
+    if (!Number.isInteger(amount) || amount < 1) return this.errorMessage || 'Enter a whole number of at least 1.';
+    const now = new Date();
+    const seconds = (now.getTime() - subtract(now, amount, this._unit).getTime()) / 1000;
+    const shortest = this.minSeconds ?? RELATIVE_MIN_SECONDS;
+    if (seconds < shortest) return this.errorMessage || `The range must be at least ${formatSeconds(shortest)}.`;
+    const earliest = this.#earliest(now);
+    if (earliest && subtract(now, amount, this._unit) < earliest) {
+      return this.errorMessage || (this.rangeLimit ? `The range can't be longer than ${this.rangeLimit} ${this.rangeLimit === 1 ? 'day' : 'days'}.` : `The start can't be before ${formatDate(earliest)}.`);
+    }
+    return null;
+  }
+
+  #applyRelative(): void {
+    this._relTried = true;
+    if (this.#relError) {
+      void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>('#amount')?.focus());
+      return;
+    }
+    this.#choose(`${Number(this._amount)}${this._unit}`);
   }
 
   #onPresetKey = (event: KeyboardEvent): void => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
-    const buttons = [...this.renderRoot.querySelectorAll<HTMLButtonElement>('.preset')];
+    const buttons = [...this.renderRoot.querySelectorAll<HTMLButtonElement>('.presets .preset')];
     const at = buttons.indexOf(event.target as HTMLButtonElement);
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
       : (at + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
@@ -370,49 +536,98 @@ export class PfTimeRangePicker extends PfComponent {
     event.preventDefault();
   };
 
-  protected override render() {
-    const label = valueLabel(this.value, this.#presets);
-    const range = this.range;
+  /** The range resolved now, for the button's hover text. */
+  #resolved(range: TimeRange | null): string {
+    if (!range) return '';
+    return isPreset(this.value) || this.value.endsWith('/now') ? `${formatDate(range.start)} – Now` : formatRange(range, undefined, isDateOnly(this.value));
+  }
+
+  #stop = (e: Event) => e.stopPropagation();
+
+  #relative() {
+    const error = this._relTried ? this.#relError : null;
+    return html`<form class="relative" part="relative" aria-labelledby="relative-heading" novalidate
+      @submit=${(e: Event) => { e.preventDefault(); this.#applyRelative(); }}>
+      <p class="heading" id="relative-heading">Last</p>
+      <div class="row">
+        <input id="amount" part="input" type="number" min="1" step="1" inputmode="numeric" aria-label="Amount" .value=${live(this._amount)}
+          aria-invalid=${error ? 'true' : nothing} aria-describedby=${error ? 'relative-error' : nothing}
+          @input=${(e: Event) => { this.#stop(e); this._amount = (e.target as HTMLInputElement).value; }} @change=${this.#stop} />
+        <select id="unit" part="input" aria-label="Unit" @change=${(e: Event) => { this.#stop(e); this._unit = (e.target as HTMLSelectElement).value as TimeUnit; }} @input=${this.#stop}>
+          ${TIME_UNITS.map((unit) => html`<option value=${unit} ?selected=${unit === this._unit}>${unitName(unit, Number(this._amount))}</option>`)}
+        </select>
+        <button class="apply" part="apply" type="submit">Apply</button>
+      </div>
+      ${error ? html`<p class="error" id="relative-error">${error}</p>` : nothing}
+    </form>`;
+  }
+
+  #customForm() {
     const error = this._tried ? this.#error : null;
     // Which field the error is about: a missing or too early start is the From field's, the rest the To field's.
     const fromBad = !!error && (error === 'Enter a start.' || error.startsWith("The start can't"));
     const toBad = !!error && !fromBad;
+    const type = this.dateOnly ? 'date' : 'datetime-local';
+    const min = this.#earliest();
+    const minText = min ? (this.dateOnly ? toLocalInput(min).slice(0, 10) : toLocalInput(min)) : undefined;
+    const maxText = this.max ? (this.dateOnly ? this.max.slice(0, 10) : this.max) : undefined;
+    return html`<form class="custom" part="custom" aria-labelledby="custom-heading" novalidate
+      @submit=${(e: Event) => { e.preventDefault(); this.#apply(); }}>
+      <p class="heading" id="custom-heading">Custom range</p>
+      <label class="field"><span>From</span>
+        <input id="from" part="input" type=${type} .value=${live(this._from)} min=${minText ?? nothing} max=${maxText ?? nothing}
+          aria-invalid=${fromBad ? 'true' : nothing} aria-describedby=${fromBad ? 'error' : nothing}
+          @input=${(e: Event) => { this.#stop(e); this._from = (e.target as HTMLInputElement).value; }} @change=${this.#stop} /></label>
+      <label class="field"><span>To</span>
+        <input id="to" part="input" type=${type} .value=${live(this._to)} min=${minText ?? nothing} max=${maxText ?? nothing} ?disabled=${this._lockEnd}
+          aria-invalid=${toBad ? 'true' : nothing} aria-describedby=${toBad ? 'error' : nothing}
+          @input=${(e: Event) => { this.#stop(e); this._to = (e.target as HTMLInputElement).value; }} @change=${this.#stop} /></label>
+      <label class="check"><input id="now" part="now" type="checkbox" .checked=${live(this._lockEnd)}
+        @change=${(e: Event) => { this.#stop(e); this._lockEnd = (e.target as HTMLInputElement).checked; }} @input=${this.#stop} /> End is now</label>
+      ${error ? html`<p class="error" id="error">${error}</p>` : nothing}
+      <button class="apply" part="apply" type="submit">Apply</button>
+    </form>`;
+  }
+
+  protected override render() {
+    const presets = this.presets;
+    const label = valueLabel(this.value, presets);
+    const range = this.range;
+    const buttons = this.variant === 'buttons';
+    const custom = !!range && !isPreset(this.value);
+    const showPresets = !this._customOnly;
+    const showCustom = !this.noCustom;
+    const clock = html`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.25 1.5"/></svg>`;
+    const trigger = buttons
+      ? html`<div class="segments" part="segments" role="group" aria-labelledby=${this.label ? 'label' : nothing} aria-label=${this.label ? nothing : 'Time range'}>
+          ${presets.map((p) => html`<button class="segment preset" part="preset" type="button" aria-pressed=${String(p.value === this.value)}
+            title=${p.value === this.value ? this.#resolved(range) : nothing} ?disabled=${this.disabled} @click=${() => this.#choose(p.value)}>${p.label}</button>`)}
+          ${this.noCustom ? nothing : html`<button class="segment trigger" part="trigger" type="button" aria-haspopup="dialog" aria-expanded=${String(this._open)}
+            aria-pressed=${String(custom)} aria-label=${custom ? `Custom range: ${label}` : 'Custom range'} title=${custom ? this.#resolved(range) : nothing}
+            ?disabled=${this.disabled} @click=${() => (this._open ? this.hide() : this.show(true))}>${clock}${custom ? html`<span class="text">${label}</span>` : nothing}</button>`}
+        </div>`
+      : html`<button class="trigger" part="trigger" type="button" aria-haspopup="dialog" aria-expanded=${String(this._open)}
+          aria-labelledby=${this.label ? 'label value' : 'value'} ?disabled=${this.disabled} title=${this.#resolved(range) || nothing}
+          @pointerenter=${() => this.requestUpdate()} @focus=${() => this.requestUpdate()}
+          @click=${() => (this._open ? this.hide() : this.show())}>
+          ${clock}
+          <span class="text" id="value">${label || 'Choose a time range'}</span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
+        </button>`;
     return html`
       ${this.label ? html`<span class="label" part="label" id="label">${this.label}</span>` : nothing}
-      <button class="trigger" part="trigger" type="button" aria-haspopup="dialog" aria-expanded=${String(this._open)}
-        aria-labelledby=${this.label ? 'label value' : 'value'} ?disabled=${this.disabled}
-        @click=${() => (this._open ? this.hide() : this.show())}>
-        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.25 1.5"/></svg>
-        <span class="text" id="value">${label || 'Choose a time range'}</span>
-        <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
-      </button>
+      ${trigger}
       <div class="panel" part="panel" popover="auto" role="dialog" aria-label=${this.label || 'Time range'} @toggle=${this.#onToggle}>
         <div class="body">
-          <div class="presets" part="presets" role="group" aria-labelledby="presets-heading" @keydown=${this.#onPresetKey}>
+          ${showPresets ? html`<div class="presets" part="presets" role="group" aria-labelledby="presets-heading" @keydown=${this.#onPresetKey}>
             <p class="heading" id="presets-heading">Relative</p>
-            ${this.#presets.map((p) => html`<button class="preset" part="preset" type="button"
+            ${presets.map((p) => html`<button class="preset" part="preset" type="button"
               aria-pressed=${String(p.value === this.value)} @click=${() => this.#choose(p.value)}>${p.label}</button>`)}
-          </div>
-          ${this.noCustom
-            ? nothing
-            : html`<form class="custom" part="custom" aria-labelledby="custom-heading" novalidate
-                @submit=${(e: Event) => { e.preventDefault(); this.#apply(); }}>
-                <p class="heading" id="custom-heading">Custom range</p>
-                <label class="field"><span>From</span>
-                  <input id="from" part="input" type="datetime-local" .value=${live(this._from)} min=${this.min ?? nothing} max=${this.max ?? nothing}
-                    aria-invalid=${fromBad ? 'true' : nothing} aria-describedby=${fromBad ? 'error' : nothing}
-                    @input=${(e: Event) => { e.stopPropagation(); this._from = (e.target as HTMLInputElement).value; }}
-                    @change=${(e: Event) => e.stopPropagation()} /></label>
-                <label class="field"><span>To</span>
-                  <input id="to" part="input" type="datetime-local" .value=${live(this._to)} min=${this.min ?? nothing} max=${this.max ?? nothing}
-                    aria-invalid=${toBad ? 'true' : nothing} aria-describedby=${toBad ? 'error' : nothing}
-                    @input=${(e: Event) => { e.stopPropagation(); this._to = (e.target as HTMLInputElement).value; }}
-                    @change=${(e: Event) => e.stopPropagation()} /></label>
-                ${error ? html`<p class="error" id="error">${error}</p>` : nothing}
-                <button class="apply" part="apply" type="submit">Apply</button>
-              </form>`}
+            ${this.noRelativeInput ? nothing : this.#relative()}
+          </div>` : nothing}
+          ${showCustom ? this.#customForm() : nothing}
         </div>
-        ${range ? html`<p class="summary" part="summary">${isPreset(this.value) ? `${label}: ` : ''}${formatRange(range)}</p>` : nothing}
+        ${range ? html`<p class="summary" part="summary">${isPreset(this.value) ? `${label}: ` : ''}${this.#resolved(range)}</p>` : nothing}
       </div>`;
   }
 }

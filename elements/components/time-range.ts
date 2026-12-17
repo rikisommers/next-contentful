@@ -1,11 +1,12 @@
 /**
- * Time ranges for `pf-time-range-picker`: relative presets (`15m`, `24h`, `7d`, `today`), absolute
- * ranges written as an ISO 8601 interval of local times (`2026-12-01T09:00/2026-12-02T17:00`), and
- * their labels. Pure: every function that depends on the time takes `now`.
+ * Time ranges for `pf-time-range-picker`: relative presets (`15m`, `24h`, `7d`, `3mo`, `1y`, `today`,
+ * `all`), absolute ranges written as an ISO 8601 interval of local times
+ * (`2026-12-01T09:00/2026-12-02T17:00`; dates alone include the end day; an end of `now` stays now),
+ * and their labels. Pure: every function that depends on the time takes `now`.
  * @module elements/components/time-range
  */
 
-export type TimeUnit = 'm' | 'h' | 'd' | 'w';
+export type TimeUnit = 'm' | 'h' | 'd' | 'w' | 'mo' | 'y';
 
 export interface TimeRange {
   start: Date;
@@ -17,32 +18,56 @@ export interface TimePreset {
   label: string;
 }
 
-const UNIT_MS: Record<TimeUnit, number> = { m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 };
+const UNIT_MS: Record<'m' | 'h' | 'd' | 'w', number> = { m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 };
 const UNIT_WORD: Record<TimeUnit, [string, string]> = {
   m: ['minute', 'minutes'],
   h: ['hour', 'hours'],
   d: ['day', 'days'],
   w: ['week', 'weeks'],
+  mo: ['month', 'months'],
+  y: ['year', 'years'],
 };
+
+/** The units a relative range can be written in, shortest first. */
+export const TIME_UNITS: TimeUnit[] = ['m', 'h', 'd', 'w', 'mo', 'y'];
+export const unitName = (unit: TimeUnit, amount = 2): string => UNIT_WORD[unit][amount === 1 ? 0 : 1];
+
+/** Where "All time" starts when nothing limits it. */
+export const ALL_TIME_START = new Date(1985, 0, 1);
+
+/** `now` less a duration; months and years by the calendar. */
+export function subtract(now: Date, amount: number, unit: TimeUnit): Date {
+  if (unit === 'mo' || unit === 'y') {
+    const date = new Date(now);
+    const months = unit === 'y' ? amount * 12 : amount;
+    const day = date.getDate();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - months);
+    date.setDate(Math.min(day, new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()));
+    return date;
+  }
+  return new Date(now.getTime() - amount * UNIT_MS[unit]);
+}
 
 /** The presets offered when the page writes none. */
 export const DEFAULT_PRESETS = ['15m', '1h', '24h', '7d', '30d', 'today', 'yesterday'];
 
 /** `15m` → `{ amount: 15, unit: 'm' }`; anything else → null. */
 export function parseDuration(value: string): { amount: number; unit: TimeUnit } | null {
-  const match = /^(\d+)\s*([mhdw])$/.exec(value.trim());
+  const match = /^(\d+)\s*(mo|y|m|h|d|w)$/.exec(value.trim());
   if (!match) return null;
   const amount = Number(match[1]);
   return amount > 0 ? { amount, unit: match[2] as TimeUnit } : null;
 }
 
 /** Whether a value is a relative preset (a duration, `today` or `yesterday`). */
-export const isPreset = (value: string): boolean => value === 'today' || value === 'yesterday' || parseDuration(value) !== null;
+export const isPreset = (value: string): boolean => value === 'today' || value === 'yesterday' || value === 'all' || parseDuration(value) !== null;
 
 /** The English label for a preset: "Last 15 minutes", "Today". */
 export function presetLabel(value: string): string {
   if (value === 'today') return 'Today';
   if (value === 'yesterday') return 'Yesterday';
+  if (value === 'all') return 'All time';
   const duration = parseDuration(value);
   if (!duration) return value;
   const [one, many] = UNIT_WORD[duration.unit];
@@ -70,29 +95,50 @@ export function fromLocalInput(value: string): Date | null {
 /** An absolute range as the value: `start/end` in local time. */
 export const intervalValue = (range: TimeRange): string => `${toLocalInput(range.start)}/${toLocalInput(range.end)}`;
 
-/** The range a value stands for at `now`: a preset ends now (today and yesterday are whole days). Null if invalid. */
-export function resolveRange(value: string, now: Date = new Date()): TimeRange | null {
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Whether a custom value is dates alone (`2026-12-01/2026-12-03`). */
+export const isDateOnly = (value: string): boolean => value.split('/').every((part) => DATE_ONLY.test(part) || part === 'now') && DATE_ONLY.test(value.split('/')[0] ?? '');
+
+/**
+ * The range a value stands for at `now`: a preset ends now (today and yesterday are whole days; `all`
+ * starts at `earliest`, or 1985). An end of `now` is now; an end date alone includes that day. Null if
+ * invalid.
+ */
+export function resolveRange(value: string, now: Date = new Date(), earliest?: Date | null): TimeRange | null {
+  if (value === 'all') return { start: earliest ?? ALL_TIME_START, end: now };
   if (value === 'today') return { start: startOfDay(now), end: now };
   if (value === 'yesterday') {
     const end = startOfDay(now);
     return { start: new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1), end };
   }
   const duration = parseDuration(value);
-  if (duration) return { start: new Date(now.getTime() - duration.amount * UNIT_MS[duration.unit]), end: now };
+  if (duration) return { start: subtract(now, duration.amount, duration.unit), end: now };
   const [from, to, extra] = value.split('/');
   if (extra !== undefined || !from || !to) return null;
   const start = fromLocalInput(from);
-  const end = fromLocalInput(to);
+  const day = DATE_ONLY.test(to) ? fromLocalInput(to) : null;
+  const end = to === 'now' ? now : day ? new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1) : fromLocalInput(to);
   return start && end && start < end ? { start, end } : null;
 }
 
-/** Why a custom range can't be used, or null when it can. */
-export function rangeError(start: Date | null, end: Date | null, min?: Date | null, max?: Date | null): string | null {
+/** "5 minutes", "2 hours", "7 days": a length of time in its largest whole unit. */
+export function formatSeconds(seconds: number): string {
+  const units: [number, TimeUnit][] = [[86_400, 'd'], [3_600, 'h'], [60, 'm']];
+  for (const [size, unit] of units) {
+    if (seconds >= size && seconds % size === 0) return `${seconds / size} ${unitName(unit, seconds / size)}`;
+  }
+  return `${seconds} seconds`;
+}
+
+/** Why a custom range can't be used, or null when it can. `minSeconds` is the shortest it may be. */
+export function rangeError(start: Date | null, end: Date | null, min?: Date | null, max?: Date | null, minSeconds = 0): string | null {
   if (!start) return 'Enter a start.';
   if (!end) return 'Enter an end.';
   if (end <= start) return 'The end must be after the start.';
   if (min && start < min) return `The start can't be before ${formatDate(min)}.`;
   if (max && end > max) return `The end can't be after ${formatDate(max)}.`;
+  if (minSeconds > 0 && (end.getTime() - start.getTime()) / 1000 < minSeconds) return `The range must be at least ${formatSeconds(minSeconds)}.`;
   return null;
 }
 
@@ -100,8 +146,14 @@ const dateTime = (locale?: string) => new Intl.DateTimeFormat(locale, { dateStyl
 
 export const formatDate = (date: Date, locale?: string): string => dateTime(locale).format(date);
 
-/** "Dec 1, 2026, 9:00 AM – 5:00 PM": the shared parts said once. */
-export function formatRange(range: TimeRange, locale?: string): string {
+/** "Dec 1, 2026, 9:00 AM – 5:00 PM": the shared parts said once. `dateOnly` leaves out the times (the end is exclusive, so the day before it is shown). */
+export function formatRange(range: TimeRange, locale?: string, dateOnly = false): string {
+  if (dateOnly) {
+    const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
+    const last = new Date(range.end.getFullYear(), range.end.getMonth(), range.end.getDate() - 1);
+    if (last <= range.start) return format.format(range.start);
+    return typeof format.formatRange === 'function' ? format.formatRange(range.start, last) : `${format.format(range.start)} – ${format.format(last)}`;
+  }
   const format = dateTime(locale);
   return typeof format.formatRange === 'function'
     ? format.formatRange(range.start, range.end)
@@ -114,5 +166,10 @@ export function valueLabel(value: string, presets: TimePreset[], locale?: string
   if (preset) return preset.label;
   if (isPreset(value)) return presetLabel(value);
   const range = resolveRange(value);
-  return range ? formatRange(range, locale) : '';
+  if (!range) return '';
+  if (value.endsWith('/now')) {
+    const start = fromLocalInput(value.split('/')[0])!;
+    return `${isDateOnly(value) ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(start) : formatDate(start, locale)} – Now`;
+  }
+  return formatRange(range, locale, isDateOnly(value));
 }
