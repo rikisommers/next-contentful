@@ -718,7 +718,7 @@ A data table: sorting, a filter field, row selection and pages. The page writes 
 |---|---|
 | Content | A `<table>`: headings from the `<thead>`'s first row (or the first row), rows from the `<tbody>`s; not rendered. `th` `data-key` (default: the label, slugged), `data-type` (`text`, `number`, `date`; numbers are inferred), `data-sortable="false"`, `data-align` (`start`, `center`, `end`; numbers default to `end`); `tr` `data-id` (default: its index); `td` `data-value` (what it sorts and filters by, instead of its text) |
 | Attributes | `caption` (default: the `<caption>`), `hide-caption`, `selection` (`none`, `single`, `multiple`), `sort-key`, `sort-direction` (`ascending`, `descending`; both reflected), `searchable`, `search-label` ("Filter rows"), `page-size` (0: every row), `page` (1-based, reflected), `manual`, `total` (with `manual`), `density` (`comfortable`, `compact`), `striped`, `empty-label` ("No rows to show") |
-| Properties | `columns` (`{ key, label, type?, sortable?, align? }[]`), `rows` (`{ id, [key]: value }[]`; setting either replaces the markup's), `selected` (ids), `filter`, `visibleRows` (read only: filtered and sorted) |
+| Properties | `columns` (`{ key, label, type?, sortable?, align? }[]`), `rows` (`{ id, [key]: value }[]`; setting either replaces the markup's), `selected` (ids), `filter`, `filters` (a `FilterGroup` from `pf-filter-form`; field keys are column keys, values compare as shown), `visibleRows` (read only: filtered and sorted) |
 | Sorting | A button in each sortable heading: ascending, descending, then as written; `aria-sort` on the column. Numbers and dates by value, text by the reader's language (`item 2` before `item 10`), empty cells last. Sorting and filtering go back to page 1 |
 | Selection | A checkbox per row and one in the heading for all the filtered rows (indeterminate when some are), or a radio per row (`single`); each named by the row's first cell. Selected rows get `aria-selected` |
 | Events | `pf-sort` (`{ key, direction }`, direction `null` when back to as written), `pf-filter` (`{ filter }`), `pf-page` (`{ page }`), `pf-selection-change` (`{ selected }`); all bubble |
@@ -727,6 +727,32 @@ A data table: sorting, a filter field, row selection and pages. The page writes 
 | Parts | `toolbar`, `search`, `scroll`, `table`, `header`, `sort`, `row`, `cell`, `footer`, `pager` |
 | Reads | `--pf-table-max-height` (the body scrolls under a sticky header), `--pf-field-bg`, `--surface1`, `--text-color`, `--subtext-color`, `--accent-pri` |
 | Helpers | `table-data.ts`: `readTable()`, `sortRows()`, `filterRows()`, `compareValues()`, `parseNumber()`, `formatValue()` (shared with charts) |
+
+### `pf-filter-form`
+
+A filter builder: conditions (a field, an operator, a value) joined by "all" or "any", in groups nested up to `max-depth` levels. Apply fires `pf-submit` with the filters as a `FilterGroup` (`filter-tree.ts`): give it to `pf-table`'s `filters`, or send it to a server and show the rows with `manual`.
+
+```html
+<pf-filter-form>
+  <option value="name">Name</option>
+  <optgroup label="Status" data-key="status">
+    <option value="live">Live</option>
+    <option value="beta">Beta</option>
+  </optgroup>
+</pf-filter-form>
+```
+
+| | |
+|---|---|
+| Content | The fields, not rendered: an `<option>` is a field whose value is typed (key: its `value`, or `data-key`); an `<optgroup label>` of `<option>`s is a field whose value is picked from them (key: `data-key`, or the label). Picked fields offer "is" and "is not"; typed ones also "contains" |
+| Attributes | `label` ("Filters", names the form), `max-depth` (3: the top group and two inside), `submit-label` ("Apply"), `cancel-label` ("Cancel"), `clear-label` ("Clear all"), `no-cancel` |
+| Properties | `value` (a `FilterGroup`: `{ id, logic: 'and' \| 'or', children }`, the children conditions `{ id, field, operator: 'is' \| 'is-not' \| 'contains', value }` or groups; set it to start from the active filters), `fields` (`{ key, label, options? }[]`; setting it replaces the markup's) |
+| Behaviour | Add condition and Add group buttons per group (Add group while under `max-depth`); a Remove button per condition and group; with two or more children a group shows "Match all/any of these". Apply stays disabled while a condition lacks a field or value (once focus has left a control they're marked `aria-invalid`); applying tidies the filters (empty groups removed, a group of one replaced by its condition). Clear all removes every condition |
+| Events | `pf-submit` (`{ filters }`), `pf-change` (`{ filters }`, as edited, unfinished ones included), `pf-cancel`; all bubble |
+| Helpers | `filter-tree.ts`: `matchesFilters(row, group, text?)` (case- and accent-insensitive), `describeFilter(condition, fields)` ("Status is Live", for chips), `normalizeFilters`, `removeFilter`, `allComplete`, `conditionsOf`, `emptyFilters` |
+| Accessibility | A form named by `label`; each group a fieldset with a legend ("Group 2"); each condition a named group whose controls are named "Condition 1 field", "… operator", "… value"; focus goes to the new condition's field when one is added, and to the next condition (or the Add button) when one is removed; additions, removals and applying are announced |
+| Parts | `form`, `group`, `logic`, `condition`, `field`, `operator`, `value`, `remove`, `add`, `footer`, `button`, `submit` |
+| Reads | `--pf-field-bg`, `--pf-filter-error` (unfinished controls' border), `--pf-filter-submit-text`, `--text-color`, `--subtext-color`, `--accent-pri` |
 
 ### `pf-chart`
 

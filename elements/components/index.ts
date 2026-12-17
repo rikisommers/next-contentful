@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`, `pf-table`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-stepper`, `pf-time-range-picker`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`, `pf-table`, `pf-filter-form`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-stepper`, `pf-time-range-picker`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -34,6 +34,8 @@ export { PfSelect } from './pf-select';
 export { readOptions, fold, type SelectOption } from './options';
 export { PfListSelector } from './pf-list-selector';
 export { PfTable, type TableSelection, type TableDensity } from './pf-table';
+export { PfFilterForm, readFilterFields } from './pf-filter-form';
+export * from './filter-tree';
 export { PfTimeRangePicker } from './pf-time-range-picker';
 export { resolveRange, presetLabel, intervalValue, formatRange, isPreset, DEFAULT_PRESETS, type TimeRange, type TimePreset } from './time-range';
 export { PfStepper, PfStep, type StepperOrientation, type StepState } from './pf-stepper';

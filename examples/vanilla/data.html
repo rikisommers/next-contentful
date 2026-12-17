@@ -29,6 +29,20 @@
         </table>
       </pf-table>
     </section>
+    <section id="filters">
+      <h2>Filter form <code>&lt;pf-filter-form&gt;</code></h2>
+      <p>Conditions in groups, applied to the table above with its <code>filters</code>.</p>
+      <pf-filter-form id="project-filters" no-cancel>
+        <option value="name">Name</option>
+        <option value="area">Area</option>
+        <optgroup label="Status" data-key="status"><option>Live</option><option>Beta</option><option>Planned</option></optgroup>
+      </pf-filter-form>
+      <script type="module">
+        document.getElementById('project-filters').addEventListener('pf-submit', (e) => {
+          document.getElementById('projects').filters = e.detail.filters;
+        });
+      </script>
+    </section>
     <section id="chart-bar">
       <h2>Bar chart <code>&lt;pf-chart&gt;</code></h2>
       <p>Grouped bars; the legend toggles a series.</p>

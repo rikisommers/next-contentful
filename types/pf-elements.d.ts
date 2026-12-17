@@ -192,6 +192,7 @@ declare module 'react' {
         'sort-key'?: string;
         'sort-direction'?: 'ascending' | 'descending';
         filter?: string;
+        filters?: import('../elements/components/filter-tree').FilterGroup | null;
         searchable?: boolean;
         'search-label'?: string;
         'page-size'?: number;
@@ -205,6 +206,19 @@ declare module 'react' {
         'onpf-filter'?: Handler<{ filter: string }>;
         'onpf-page'?: Handler<{ page: number }>;
         'onpf-selection-change'?: Handler<{ selected: string[] }>;
+      }>;
+      'pf-filter-form': ElementProps<{
+        value?: import('../elements/components/filter-tree').FilterGroup;
+        fields?: import('../elements/components/filter-tree').FilterField[];
+        label?: string;
+        'max-depth'?: number;
+        'submit-label'?: string;
+        'cancel-label'?: string;
+        'clear-label'?: string;
+        'no-cancel'?: boolean;
+        'onpf-submit'?: Handler<{ filters: import('../elements/components/filter-tree').FilterGroup }>;
+        'onpf-change'?: Handler<{ filters: import('../elements/components/filter-tree').FilterGroup }>;
+        'onpf-cancel'?: Handler<undefined>;
       }>;
       'pf-chart': ElementProps<{
         type?: 'line' | 'area' | 'bar' | 'pie' | 'donut';

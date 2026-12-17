@@ -69,7 +69,7 @@ function drawHeader(): void {
 const EVENTS = [
   'pf-change', 'pf-toggle', 'pf-close', 'pf-select', 'pf-search', 'pf-remove', 'pf-reload', 'pf-reloaded', 'pf-sort', 'pf-filter',
   'pf-page', 'pf-selection-change', 'pf-expand', 'pf-finish', 'pf-in-view', 'pf-resize', 'pf-collapse', 'pf-navigate',
-  'pf-dismiss', 'pf-select-point', 'pf-toggle-series',
+  'pf-dismiss', 'pf-select-point', 'pf-toggle-series', 'pf-submit', 'pf-cancel',
 ];
 
 /** A collapsible log of the latest events (the element, the event and its detail); closed, it shows a count. */
