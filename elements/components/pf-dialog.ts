@@ -33,9 +33,9 @@ const shared = css`
     padding: 0;
     overflow: hidden;
     border: 0;
-    background: var(--token-surface-1, var(--surface1, Canvas));
+    background: var(--token-surface-foreground, var(--surface1, Canvas));
     color: var(--token-text-foreground, var(--text-color, CanvasText));
-    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    box-shadow: var(--token-shadow-3, 0 25px 50px -12px rgb(0 0 0 / 0.25));
   }
   dialog:not([open]) { display: none; }
   dialog::backdrop { background: rgb(0 0 0 / 0.5); }

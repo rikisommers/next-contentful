@@ -123,9 +123,9 @@ export class PfSidebar extends PfComponent {
       box-sizing: border-box;
       width: var(--_current);
       height: var(--pf-sidebar-height, calc(100dvh - var(--pf-sidebar-top, 0px)));
-      background: var(--token-surface-1, var(--surface1, Canvas));
-      color: var(--token-text-foreground, var(--text-color, CanvasText));
-      border-right: 1px solid var(--token-surface-0, var(--surface2, rgb(0 0 0 / 0.1)));
+      background: var(--token-sidebar-background, var(--surface1, Canvas));
+      color: var(--token-sidebar-foreground, var(--text-color, CanvasText));
+      border-right: 1px solid var(--token-sidebar-border, var(--surface2, rgb(0 0 0 / 0.1)));
       transition:
         width var(--duration-base, 0.3s) var(--ease-out-cubic, ease),
         margin var(--duration-base, 0.3s) var(--ease-out-cubic, ease),
@@ -133,7 +133,7 @@ export class PfSidebar extends PfComponent {
     }
     :host([side='right']) .panel {
       border-right: 0;
-      border-left: 1px solid var(--token-surface-0, var(--surface2, rgb(0 0 0 / 0.1)));
+      border-left: 1px solid var(--token-sidebar-border, var(--surface2, rgb(0 0 0 / 0.1)));
     }
     :host(:is([collapsible='offcanvas'], [collapsible='none'])) .panel { --_flow: 0px; }
 

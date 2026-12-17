@@ -57,9 +57,9 @@ export class PfSearch extends PfComponent {
     }
     .field {
       align-items: center;
-      background: var(--pf-field-bg, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent))));
-      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
-      border-radius: 0.375rem;
+      background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
+      border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
+      border-radius: var(--token-input-radius, 0.375rem);
       color: var(--token-text-foreground, var(--text-color, inherit));
       display: flex;
       gap: 0.375rem;

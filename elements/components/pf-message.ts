@@ -53,22 +53,22 @@ export class PfMessage extends PfComponent {
 
   static override styles = css`
     :host {
-      --_bg: var(--pf-message-bg, color-mix(in srgb, var(--token-surface-background, var(--body-background-color, #fff)) 50%, transparent));
+      --_bg: var(--pf-message-bg, var(--token-feedback-background, color-mix(in srgb, var(--token-surface-background, var(--body-background-color, #fff)) 50%, transparent)));
       --_fg: var(--pf-message-fg, var(--token-text-foreground, var(--text-color, inherit)));
       --_icon: var(--pf-message-icon, currentColor);
       display: block;
     }
     :host([hidden]) { display: none; }
-    :host([type='info']) { --_bg: var(--pf-message-bg, #eff6ff); --_fg: var(--pf-message-fg, #1e40af); --_icon: var(--pf-message-icon, #60a5fa); }
-    :host([type='success']) { --_bg: var(--pf-message-bg, #f0fdf4); --_fg: var(--pf-message-fg, #166534); --_icon: var(--pf-message-icon, #4ade80); }
-    :host([type='warning']) { --_bg: var(--pf-message-bg, #fefce8); --_fg: var(--pf-message-fg, #854d0e); --_icon: var(--pf-message-icon, #ca8a04); }
-    :host([type='error']) { --_bg: var(--pf-message-bg, #fef2f2); --_fg: var(--pf-message-fg, #991b1b); --_icon: var(--pf-message-icon, #f87171); }
+    :host([type='info']) { --_bg: var(--pf-message-bg, var(--token-feedback-info-background, #eff6ff)); --_fg: var(--pf-message-fg, var(--token-feedback-info-foreground, #1e40af)); --_icon: var(--pf-message-icon, var(--token-feedback-info-accent, #60a5fa)); }
+    :host([type='success']) { --_bg: var(--pf-message-bg, var(--token-feedback-success-background, #f0fdf4)); --_fg: var(--pf-message-fg, var(--token-feedback-success-foreground, #166534)); --_icon: var(--pf-message-icon, var(--token-feedback-success-accent, #4ade80)); }
+    :host([type='warning']) { --_bg: var(--pf-message-bg, var(--token-feedback-warning-background, #fefce8)); --_fg: var(--pf-message-fg, var(--token-feedback-warning-foreground, #854d0e)); --_icon: var(--pf-message-icon, var(--token-feedback-warning-accent, #ca8a04)); }
+    :host([type='error']) { --_bg: var(--pf-message-bg, var(--token-feedback-error-background, #fef2f2)); --_fg: var(--pf-message-fg, var(--token-feedback-error-foreground, #991b1b)); --_icon: var(--pf-message-icon, var(--token-feedback-error-accent, #f87171)); }
     .box {
       display: flex;
       align-items: flex-start;
       gap: 0.5rem;
       padding: 0.5rem;
-      border-radius: 0.5rem;
+      border-radius: var(--token-message-radius, 0.5rem);
       background: var(--_bg);
       color: var(--_fg);
       backdrop-filter: blur(12px);

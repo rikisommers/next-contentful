@@ -16,10 +16,10 @@
  * card stay clickable above it. Variants: --outline (a border, no fill), --flat (no shadow).
  */
 .pf-card {
-  background: var(--pf-card-bg, var(--token-surface-1, var(--surface1, transparent)));
+  background: var(--pf-card-bg, var(--token-card-background, var(--surface1, transparent)));
   border: 1px solid transparent;
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  border-radius: var(--token-card-radius, 0.75rem);
+  box-shadow: var(--token-shadow-1, 0 1px 3px rgb(0 0 0 / 0.08));
   color: var(--token-text-foreground, var(--text-color, inherit));
   display: flex;
   flex-direction: column;
@@ -28,7 +28,7 @@
 }
 .pf-card--outline {
   background: transparent;
-  border-color: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
+  border-color: var(--token-card-border, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent));
   box-shadow: none;
 }
 .pf-card--flat {

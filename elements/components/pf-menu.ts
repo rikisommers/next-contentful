@@ -201,10 +201,10 @@ export class PfMenu extends PfComponent {
       overflow-y: auto;
       padding: 0.25rem;
       border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 15%, transparent);
-      border-radius: 0.5rem;
-      background: var(--token-surface-1, var(--surface1, #fff));
+      border-radius: var(--token-menu-radius, 0.5rem);
+      background: var(--token-menu-background, var(--surface1, #fff));
       color: var(--token-text-foreground, var(--text-color, #111));
-      box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
+      box-shadow: var(--token-shadow-lg, 0 0.5rem 1.5rem rgb(0 0 0 / 0.15));
       font: inherit;
       font-size: 0.875rem;
       text-align: start;
@@ -235,7 +235,7 @@ export class PfMenu extends PfComponent {
      */
     ::slotted(pf-menu-item) {
       align-items: center;
-      border-radius: 0.25rem;
+      border-radius: var(--token-menu-item-radius, 0.25rem);
       cursor: pointer;
       display: flex !important;
       gap: 0.5rem;

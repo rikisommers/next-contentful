@@ -82,9 +82,9 @@ export class PfButton extends PfComponent {
       gap: 0.5rem;
       box-sizing: border-box;
       width: 100%;
-      padding: 0.5rem 0.75rem;
+      padding: var(--token-button-py-md, 0.5rem) var(--token-button-px-md, 0.75rem);
       border: 0;
-      border-radius: 0.5rem;
+      border-radius: var(--token-button-radius, 0.5rem);
       background-color: var(--token-surface-foreground, var(--button-default-bg));
       color: var(--token-text-foreground, var(--button-default-text));
       font: inherit;
@@ -100,8 +100,8 @@ export class PfButton extends PfComponent {
     .icon[hidden], .icon-after[hidden] { display: none; }
     ::slotted(:is(svg, img)) { width: 1em; height: 1em; }
 
-    :host([size='sm']) .control { padding: 0.25rem 0.5rem; font-size: 0.75rem; line-height: 1rem; }
-    :host([size='lg']) .control { padding: 0.75rem 1rem; font-size: 1rem; line-height: 1.5rem; }
+    :host([size='sm']) .control { padding: var(--token-button-py-sm, 0.25rem) var(--token-button-px-sm, 0.5rem); font-size: 0.75rem; line-height: 1rem; }
+    :host([size='lg']) .control { padding: var(--token-button-py-lg, 0.75rem) var(--token-button-px-lg, 1rem); font-size: 1rem; line-height: 1.5rem; }
 
     :host([variant='primary']) .control { background-color: var(--token-button-primary-background, var(--button-primary-bg)); color: var(--token-button-foreground-inv, var(--button-primary-text)); }
     :host([variant='secondary']) .control { background-color: var(--token-surface-1, var(--button-secondary-bg)); color: var(--token-text-foreground, var(--button-secondary-text)); }

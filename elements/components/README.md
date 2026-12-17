@@ -991,6 +991,21 @@ The elements read a token first and the site's theme variable after it (`var(--t
 | `--button-secondary-bg`, `--button-secondary-text` | `--token-surface-1`, `--token-text-foreground` |
 | `--button-default-bg`, `--button-default-text` | `--token-surface-foreground`, `--token-text-foreground` |
 
+Component tokens, read with the current values as fallbacks:
+
+| Element | Tokens |
+|---|---|
+| Fields (`pf-field`, and the field box of `pf-select`, `pf-search`, `pf-time-range-picker`, `pf-list-selector`, `pf-table`'s filter) | `--token-input-background`, `-border-color`, `-radius`, `-color`, `-focus-border-color`, `-disabled-bg`, `-disabled-color`; `pf-field` also `--token-input-height` and `--token-input-py` (so `.density-sm` and `.density-md` resize it; textareas and multiple selects keep their own height), `--token-input-px-lg`, `--token-border-error` |
+| `pf-button` | `--token-button-radius`, `--token-button-py-<sm\|md\|lg>`, `--token-button-px-<sm\|md\|lg>`, `--token-button-primary-background`, `--token-button-foreground-inv` |
+| `pf-card` | `--token-card-background`, `--token-card-radius`, `--token-card-border` (outline), `--token-shadow-1` |
+| `pf-menu` | `--token-menu-background`, `--token-menu-radius`, `--token-menu-item-radius`, `--token-shadow-lg` |
+| `pf-sidebar` | `--token-sidebar-background`, `-foreground`, `-border`, `-active-background`, `-active-foreground`, `-item-padding` |
+| `pf-message` | `--token-feedback-<type>-background`, `-foreground`, `-accent` (the icon), `--token-message-radius` |
+| `pf-badge` | `--token-state-<type>-accent` (high), `-background` and `-foreground` (low), `--token-state-disabled-*`, `--token-badge-radius` |
+| `pf-table` | `--token-table-row-selected-background` |
+| `pf-dialog`, `pf-popover`, `pf-tooltip`, `pf-toaster`, `pf-time-range-picker` | `--token-surface-foreground`, `--token-surface-overlay` and `--token-text-inv` (tooltip), `--token-shadow-2`, `-3`, `-lg` |
+| `pf-chart` | the chart palettes and chrome (below) |
+
 ### `pf-token-editor`
 
 An editor for the tokens' values: every token from the catalogue, grouped by tier and group, with a control by type (a colour picker and the value for colours, a weight select, a text field for sizes, shadows and the rest; every value field suggests references to tokens of the same type). It changes values only: tokens are not added, renamed or moved.

@@ -15,9 +15,9 @@ const row = css`
     box-sizing: border-box;
     width: 100%;
     min-height: 2.375rem;
-    padding: 0.5rem;
+    padding: var(--token-sidebar-item-padding, 0.5rem);
     border: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--token-menu-item-radius, 0.5rem);
     background: none;
     color: inherit;
     font: inherit;
@@ -35,7 +35,8 @@ const row = css`
     outline-offset: -2px;
   }
   .item[data-active] {
-    background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 20%, transparent);
+    background: var(--token-sidebar-active-background, color-mix(in srgb, var(--accent-pri, currentColor) 20%, transparent));
+    color: var(--token-sidebar-active-foreground, inherit);
     font-weight: 600;
   }
   .icon {

@@ -64,10 +64,10 @@ export class PfPopover extends PfComponent {
       max-width: min(20rem, calc(100vw - 2rem));
       padding: 0.75rem 1rem;
       border: 1px solid var(--token-border-muted, var(--surface3, #ccc));
-      border-radius: 0.75rem;
-      background: var(--token-surface-1, var(--surface1, #fff));
+      border-radius: var(--token-border-radius-lg, 0.75rem);
+      background: var(--token-surface-foreground, var(--surface1, #fff));
       color: var(--token-text-foreground, var(--text-color, #111));
-      box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
+      box-shadow: var(--token-shadow-lg, 0 0.5rem 1.5rem rgb(0 0 0 / 0.15));
       font: inherit;
       opacity: 0;
       scale: 0.95;

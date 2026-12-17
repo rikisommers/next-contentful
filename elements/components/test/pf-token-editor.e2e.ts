@@ -74,9 +74,12 @@ test.describe('pf-token-editor', () => {
   test('changes the input density', async ({ page }) => {
     const height = () => page.locator('#field').evaluate((el) => el.getBoundingClientRect().height);
     const large = await height();
+    expect(Math.round(large)).toBe(32); // 2 × 8px + 16px
     await page.getByRole('group', { name: 'Density' }).getByRole('button', { name: 'SM' }).click();
     await expect(page.locator('html')).toHaveClass(/density-sm/);
-    // pf-field reads the input height token once it's migrated; until then the class is what's checked.
-    expect(await height()).toBeLessThanOrEqual(large);
+    await expect.poll(height).toBeLessThan(large);
+    expect(Math.round(await height())).toBe(24); // 2 × 4px + 16px
+    await page.getByRole('group', { name: 'Density' }).getByRole('button', { name: 'MD' }).click();
+    await expect.poll(async () => Math.round(await height())).toBe(28);
   });
 });

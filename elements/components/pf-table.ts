@@ -110,9 +110,9 @@ export class PfTable extends PfComponent {
     .search { display: flex; flex-direction: column; gap: 0.25rem; }
     .search span { font-weight: 500; }
     .search input {
-      background: var(--pf-field-bg, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent))));
-      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
-      border-radius: 0.375rem;
+      background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
+      border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
+      border-radius: var(--token-input-radius, 0.375rem);
       color: inherit;
       font: inherit;
       min-width: 14rem;
@@ -153,7 +153,7 @@ export class PfTable extends PfComponent {
     td[data-align='end'] { font-variant-numeric: tabular-nums; }
     :host([striped]) tbody tr:nth-child(even) { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 4%, transparent); }
     tbody tr:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, transparent); }
-    tbody tr[aria-selected='true'] { background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 14%, transparent); }
+    tbody tr[aria-selected='true'] { background: var(--token-table-row-selected-background, color-mix(in srgb, var(--accent-pri, currentColor) 14%, transparent)); }
     .select { width: 1px; }
     .select input { accent-color: var(--token-state-active-accent, var(--accent-pri, auto)); cursor: pointer; margin: 0; }
     .sort {

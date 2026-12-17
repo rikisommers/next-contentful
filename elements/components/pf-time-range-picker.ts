@@ -87,9 +87,9 @@ export class PfTimeRangePicker extends PfComponent {
     .trigger {
       anchor-name: --pf-time-range-trigger;
       align-items: center;
-      background: var(--pf-field-bg, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent))));
-      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
-      border-radius: 0.375rem;
+      background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
+      border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
+      border-radius: var(--token-input-radius, 0.375rem);
       color: inherit;
       cursor: pointer;
       display: inline-flex;
@@ -121,7 +121,7 @@ export class PfTimeRangePicker extends PfComponent {
       border-radius: 0.5rem;
       background: var(--token-surface-1, var(--surface1, #fff));
       color: var(--token-text-foreground, var(--text-color, #111));
-      box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
+      box-shadow: var(--token-shadow-lg, 0 0.5rem 1.5rem rgb(0 0 0 / 0.15));
       font: inherit;
       font-size: 0.875rem;
     }

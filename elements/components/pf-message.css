@@ -4,7 +4,7 @@
  */
 pf-message:not(:defined) {
   background: color-mix(in srgb, var(--token-surface-background, var(--body-background-color, #fff)) 50%, transparent);
-  border-radius: 0.5rem;
+  border-radius: var(--token-message-radius, 0.5rem);
   color: var(--pf-message-fg, var(--token-text-foreground, var(--text-color, inherit)));
   display: block;
   padding: 0.5rem;
