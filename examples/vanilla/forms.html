@@ -38,6 +38,12 @@
       <p>The form-associated controls in one form.</p>
       <form id="demo-form" class="stack">
         <search><pf-search name="q" label="Search" placeholder="Search projects"></pf-search></search>
+        <pf-input name="name" label="Name" required clearable info-text="As you'd like to be addressed"></pf-input>
+        <pf-input name="email" type="email" label="Email" hint-text="We never share it"></pf-input>
+        <pf-input-number name="seats" label="Seats" value="2" min="1" max="10"></pf-input-number>
+        <pf-input-date name="start" label="Start" min="2026-01-01" max="2026-12-31"></pf-input-date>
+        <pf-input-time name="opens" label="Opens" min="08:00" max="18:30" value="09:00"></pf-input-time>
+        <pf-textarea name="notes" label="Notes" min-rows="2" max-rows="6" placeholder="Anything else"></pf-textarea>
         <pf-select name="fruit" label="Fruit" placeholder="Choose a fruit">
           <option value="apple">Apple</option>
           <option value="banana" selected>Banana</option>

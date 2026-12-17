@@ -81,7 +81,7 @@ A button, self-contained. `mode` swaps the template in its shadow DOM: `button` 
 
 ### `pf-field` (CSS only)
 
-Text, number, date and time, select, checkbox, colour and textarea controls are native, styled by `pf-field.css`; there is no element. The same file styles the switch, option groups and form labels (below). A textarea grows with its text (`field-sizing: content`).
+Checkbox, radio, colour and native select controls are styled by `pf-field.css`; there is no element. Text, number, date, time and long text have elements (`pf-input` and the rest, above); the stylesheet still styles those controls for pages that keep them native. The same file styles the switch, option groups and form labels (below). A textarea grows with its text (`field-sizing: content`).
 
 ```html
 <label class="pf-field"><span>Name</span><input class="pf-field__control" type="text"></label>
@@ -654,6 +654,28 @@ button.addEventListener('pf-reload', (e) => e.detail.waitUntil(load())); // Reac
 | Parts | `button`, `icon` |
 | Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri` |
 
+### Inputs: `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-textarea`
+
+Self-contained text-like controls on one base (`input-base.ts`): a label (with a required marker, a `label` slot and an `info-text` tooltip), a hint, the field (with an `input-actions` slot at its end) and an error, around the browser's own input, so typing, autofill and the form's validation stay native. Each is form-associated: it submits under `name`, passes the native input's validity (required, type, pattern, length, range) to the form, takes part in reset, and follows a disabled fieldset. The native `input` and `change` stay inside; each fires `pf-change` for the user's edits only, not for values set from script. Each type has its own element because its behaviour is its own; `pf-field.css` still styles native controls (checkboxes, radios, the switch) and the site's form wrappers.
+
+```html
+<pf-input label="Email" type="email" name="email" required hint-text="We never share it" clearable></pf-input>
+<pf-input-number label="Seats" name="seats" min="1" max="10" value="2"></pf-input-number>
+<pf-input-date label="Start" name="start" min="2026-01-01"></pf-input-date>
+<pf-input-time label="Opens" name="opens" min="08:00" max="18:30"></pf-input-time>
+<pf-textarea label="Notes" name="notes" min-rows="3" max-rows="8"></pf-textarea>
+```
+
+| | |
+|---|---|
+| All | `label`, `hide-label` (screen readers only), `name`, `value`, `placeholder`, `required`, `readonly` (focusable, no buttons, no required marker), `disabled`, `invalid` with `error-text` (the page's own error), `hint-text`, `info-text` and `info-label` ("More information"). Methods `focus()`, `checkValidity()`, `reportValidity()`; `validity`, `validationMessage`. Parts `head`, `label`, `info`, `hint`, `field`, `input`, `error`. Slots `label`, `input-actions` |
+| `pf-input` | `type`: `text` (default), `email`, `password`, `url`, `tel` (any other falls back to `text`); `autocomplete`, `minlength`, `maxlength`, `pattern`; `clearable` with `clear-label` ("Clear"; part `clear`; focus stays in the field). `pf-change` `{ value }` on every edit |
+| `pf-input-number` | `min`, `max`, `step` (1), `decimal-places` (0; a fractional `step` raises it), `hide-buttons`, `decrease-label`, `increase-label`. Minus and plus buttons step within the range (disabled at the ends; parts `decrease`, `increase`); arrow keys step too. What the user commits is rounded and kept in range; a value set from script is shown as it is. `valueAsNumber`. `pf-change` `{ value: number \| null }` |
+| `pf-input-date` | `min`, `max` (`YYYY-MM-DD`; `minDate`, `maxDate` and `valueAsDate` take Dates, local midnight); `range-error-before`, `range-error-after` (`{date}` for the limit). A date outside the range shows its error once the field is left (`role="alert"`) and makes the form invalid until fixed. `pf-change` `{ value, date }` |
+| `pf-input-time` | `min`, `max` (`HH:MM`), `step` in seconds (60; 1 allows seconds); `range-error-before`, `range-error-after` (`{time}`). The value is normalised to `HH:MM` or `HH:MM:SS`; range errors as for dates. `pf-change` `{ value: string \| null }` |
+| `pf-textarea` | `min-rows` (1), `max-rows` (10): grows with its text between them, then scrolls; it can still be resized by hand. `autocomplete`, `minlength`, `maxlength`. `pf-change` `{ value }` |
+| Reads | `--pf-field-bg`, `--pf-field-readonly-bg`, the input tokens (`--token-input-*`, so densities resize them), `--token-text-error`, `--token-border-error`, then `--text-color`, `--accent-pri` |
+
 ### `pf-search`
 
 A search field that reports what to search for once typing pauses: label, native `input type="search"`, icon and clear button in shadow DOM. `pf-search` fires `delay` ms after the last keystroke, at once on Enter or when cleared, and never twice in a row for the same text. The first Esc clears; the next goes on to whatever is around it. Form-associated (submits as `name`). Wrap it in `<search>` to make it a landmark.
@@ -995,7 +1017,7 @@ Component tokens, read with the current values as fallbacks:
 
 | Element | Tokens |
 |---|---|
-| Fields (`pf-field`, and the field box of `pf-select`, `pf-search`, `pf-time-range-picker`, `pf-list-selector`, `pf-table`'s filter) | `--token-input-background`, `-border-color`, `-radius`, `-color`, `-focus-border-color`, `-disabled-bg`, `-disabled-color`; `pf-field` also `--token-input-height` and `--token-input-py` (so `.density-sm` and `.density-md` resize it; textareas and multiple selects keep their own height), `--token-input-px-lg`, `--token-border-error` |
+| Fields (`pf-field`, the inputs (`pf-input` and the rest), and the field box of `pf-select`, `pf-search`, `pf-time-range-picker`, `pf-list-selector`, `pf-table`'s filter) | `--token-input-background`, `-border-color`, `-radius`, `-color`, `-focus-border-color`, `-disabled-bg`, `-disabled-color`; `pf-field` also `--token-input-height` and `--token-input-py` (so `.density-sm` and `.density-md` resize it; textareas and multiple selects keep their own height), `--token-input-px-lg`, `--token-border-error` |
 | `pf-button` | `--token-button-radius`, `--token-button-py-<sm\|md\|lg>`, `--token-button-px-<sm\|md\|lg>`, `--token-button-primary-background`, `--token-button-foreground-inv` |
 | `pf-card` | `--token-card-background`, `--token-card-radius`, `--token-card-border` (outline), `--token-shadow-1` |
 | `pf-menu` | `--token-menu-background`, `--token-menu-radius`, `--token-menu-item-radius`, `--token-shadow-lg` |
