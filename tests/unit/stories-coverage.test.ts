@@ -33,7 +33,7 @@ function cssOnly(): { file: string; className: string }[] {
   return readdirSync(COMPONENTS)
     .filter((f) => f.endsWith('.css'))
     .filter((f) => /css only/i.test(readFileSync(join(COMPONENTS, f), 'utf8').split('\n').slice(0, 10).join('\n')))
-    .map((file) => ({ file, className: file.replace(/\.css$/, '').replace('pf-description-list', 'pf-dl').replace('pf-loading', 'pf-skeleton') }));
+    .map((file) => ({ file, className: file.replace(/\.css$/, '').replace('pf-description-list', 'pf-dl') }));
 }
 
 describe('Storybook coverage', () => {

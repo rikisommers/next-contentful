@@ -285,6 +285,25 @@ declare module 'react' {
         disabled?: boolean;
         active?: boolean;
       }>;
+      'pf-accordion': ElementProps<{
+        items?: import('../elements/components/pf-accordion').PfAccordionItemData[];
+        'default-open'?: boolean;
+        exclusive?: boolean;
+      }>;
+      'pf-accordion-item': ElementProps<{
+        'item-id'?: string;
+        label?: string;
+        content?: string;
+        open?: boolean;
+        disabled?: boolean;
+        'onpf-toggle'?: Handler<{ open: boolean }>;
+      }>;
+      'pf-loading': ElementProps<{
+        variant?: 'spinner' | 'dots' | 'typing' | 'wave';
+        type?: 'default' | 'error' | 'secondary' | 'current';
+        size?: 'sm' | 'md' | 'lg';
+        label?: string;
+      }>;
       'pf-breadcrumb': ElementProps<{
         label?: string;
         values?: string[];

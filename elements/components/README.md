@@ -109,6 +109,23 @@ A badge: a short label or status. Classes on any inline element; there is no ele
 | Classes | Type: `pf-badge--info`, `--success`, `--warning`, `--error`, `--disabled` (none: the accent). Impact: high (default, a solid fill) or `pf-badge--low` (a tint and a border). Size: sm (default) or `pf-badge--lg`. Shape: `pf-badge--rounded`. `pf-badge__icon` sizes an icon to 1em |
 | Reads | `--pf-badge-bg`, `--pf-badge-fg` (override the type's colours); `--accent-pri`, `--text-color-inv`, `--text-color`, `--surface2` |
 
+### `pf-accordion`, `pf-accordion-item`
+
+Collapsible sections as elements, each around a native `<details>` in its shadow root (click, Enter and Space toggle; find-in-page opens a closed one; the height animates where the browser supports `::details-content`). Items are the page's own `<pf-accordion-item>` tags or `items`. For markup that must work with no script (server-rendered answers), the CSS-only accordion below stays.
+
+```html
+<pf-accordion exclusive>
+  <pf-accordion-item item-id="what" label="What is this?" open>A component library.</pf-accordion-item>
+  <pf-accordion-item item-id="how"><span slot="accordion-trigger">How does it work?</span>Native details.</pf-accordion-item>
+</pf-accordion>
+```
+
+| | |
+|---|---|
+| `pf-accordion` | `items` (`{ itemId, label?, content?, open?, disabled? }[]`), `default-open` (opens every item once), `exclusive` (one open at a time). Methods `toggleById(id)`, `openAll()`, `closeAll()`, `toggleAll()` (disabled items are skipped); `accordionItems`. Part `list`; `--pf-accordion-gap` |
+| `pf-accordion-item` | `item-id` (also its `data-name`), `label`, `content`, `open`, `disabled`. Methods `show()`, `hide()`, `toggle(force?)`. Event `pf-toggle` (`{ open }`; bubbles, composed; on every change by the user, find-in-page or a method; not when `open` is set). Slots `accordion-trigger`, default. Parts `item`, `trigger`, `chevron`, `content`; `data-state` `expanded` or `collapsed`; `--pf-accordion-radius` |
+| Reads | `--token-border-muted`, `--token-state-active-accent`, `--token-state-disabled-foreground`, `--duration-base`, `--duration-fast`, `--ease-out-cubic` |
+
 ### `pf-accordion` (CSS only)
 
 An accordion on native `<details>` and `<summary>`: the browser opens and closes them (click, Enter, Space), finds text in closed ones, and a shared `name` keeps one open at a time. There is no element. Opening animates the height where `::details-content` and `interpolate-size` exist; elsewhere it opens at once.
@@ -331,7 +348,23 @@ How far along some work is: `value` (0–100, clamped), `indeterminate` (unknown
 | Parts | `track`, `fill`, `step` (with `data-state` `complete`, `current` or `pending`) |
 | Reads | `--pf-progress-color`, `--token-feedback-*-accent`, `--token-state-success-muted`, `--chart-alert-1`…`4`, `--duration-base`, `--ease-out-cubic` |
 
-### `pf-loading`: skeletons and spinner (CSS only)
+### `pf-loading`
+
+Something is happening: a spinner, bouncing dots, a typing indicator or a wave, with words beside it if the tag has content. The element is a `role="status"` named "Loading" ("Typing" for `typing`) unless `label` names it; it sets `role` and `aria-label` on itself, leaving ones the page sets. Placeholders shaped like the content are `pf-skeleton` (CSS).
+
+```html
+<pf-loading>Loading results</pf-loading>
+<pf-loading variant="typing" type="secondary"></pf-loading>
+```
+
+| | |
+|---|---|
+| Attributes | `variant` (`spinner`, `dots`, `typing`, `wave`), `type` (`default` accent, `error`, `secondary` text colour, `current` inherited), `size` (`sm`, `md`, `lg`), `label` |
+| Slots | default: words beside the indicator |
+| Parts | `indicator`, `shape`; `data-name` `loading-spinner`, `loading-dots`, `loading-typing`, `loading-wave`, `loading-shape` |
+| Reads | `--pf-loading-color`, `--token-state-active-accent`, `--token-feedback-error-accent`, `--token-text-foreground`, then `--accent-pri`, `--text-color` |
+
+### `pf-skeleton` (CSS only)
 
 Placeholders while content loads. Skeletons are decoration (`aria-hidden`), inside a region with `aria-busy="true"`; the spinner is a `role="status"` with words in it. Under reduced motion the shimmer stops and the spinner slows.
 
@@ -339,13 +372,12 @@ Placeholders while content loads. Skeletons are decoration (`aria-hidden`), insi
 <div aria-busy="true">
   <div class="pf-skeleton pf-skeleton--text" aria-hidden="true"></div>
 </div>
-<span class="pf-spinner" role="status"><span class="pf-visually-hidden">Loading</span></span>
 ```
 
 | | |
 |---|---|
-| Classes | `pf-skeleton`, `--text`, `--heading`, `--circle`, `--block`; `pf-spinner`, `--sm`, `--lg`; `pf-visually-hidden` (text for screen readers only) |
-| Reads | `--pf-skeleton-width`, `--pf-skeleton-height`, `--pf-skeleton-ratio`, `--pf-spinner-size`, `--pf-spinner-color`; `--text-color`, `--accent-pri` |
+| Classes | `pf-skeleton`, `--text`, `--heading`, `--circle`, `--block`; `pf-visually-hidden` (text for screen readers only) |
+| Reads | `--pf-skeleton-width`, `--pf-skeleton-height`, `--pf-skeleton-ratio`; `--text-color`, `--accent-pri` |
 
 ### `pf-slider`
 

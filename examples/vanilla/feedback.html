@@ -34,6 +34,18 @@
         <li>Founded <pf-relative-time threshold="30"><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
       </ul>
     </section>
+    <section id="loading">
+      <h2>Loading <code>&lt;pf-loading&gt;</code></h2>
+      <p>A spinner, dots, a typing indicator and a wave, in three sizes and four colours.</p>
+      <div class="row">
+        <pf-loading size="sm"></pf-loading>
+        <pf-loading>Loading results</pf-loading>
+        <pf-loading size="lg"></pf-loading>
+        <pf-loading variant="dots"></pf-loading>
+        <pf-loading variant="typing" type="secondary"></pf-loading>
+        <pf-loading variant="wave" type="error" label="Retrying"></pf-loading>
+      </div>
+    </section>
     </main>
     <script type="module">
       // Dates relative to the moment the page opens: two minutes, three days and three months ago.
