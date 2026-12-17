@@ -285,6 +285,28 @@ declare module 'react' {
         disabled?: boolean;
         active?: boolean;
       }>;
+      'pf-card': ElementProps<{
+        'card-title'?: string;
+        subtitle?: string;
+        content?: string;
+        'title-size'?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+        href?: string;
+        'overflow-content'?: boolean;
+        'header-scrolls'?: boolean;
+        'footer-scrolls'?: boolean;
+        flush?: boolean;
+        shadow?: 'none' | 'sm' | 'lg';
+        variant?: 'filled' | 'outline';
+      }>;
+      'pf-header': ElementProps<{
+        'header-title'?: string;
+        subtitle?: string;
+        eyebrow?: string;
+        size?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+        level?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+        border?: boolean;
+        flush?: boolean;
+      }>;
       'pf-accordion': ElementProps<{
         items?: import('../elements/components/pf-accordion').PfAccordionItemData[];
         'default-open'?: boolean;

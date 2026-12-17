@@ -871,6 +871,8 @@ function CssDisplaySection() {
     import("../elements/components/pf-progress-bar");
     import("../elements/components/pf-loading");
     import("../elements/components/pf-accordion");
+    import("../elements/components/pf-card");
+    import("../elements/components/pf-header");
   }, []);
   return (
     <section aria-labelledby="css-display" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -883,23 +885,17 @@ function CssDisplaySection() {
         <pf-breadcrumb-item href="/work">Work</pf-breadcrumb-item>
         <pf-breadcrumb-item current>This page</pf-breadcrumb-item>
       </pf-breadcrumb>
-      <header className="pf-header">
-        <div className="pf-header__text">
-          <p className="pf-header__eyebrow">Library</p>
-          <h3 className="pf-header__title">A page header</h3>
-          <p className="pf-header__description">An eyebrow, the heading, a description and actions that wrap below on narrow screens.</p>
-        </div>
-        <div className="pf-header__actions">
-          <pf-button>Share</pf-button>
-        </div>
-      </header>
-      <header className="pf-header pf-header--section">
-        <div className="pf-header__text">
-          <h3 className="pf-header__title">A section header</h3>
-          <p className="pf-header__description">Smaller, without the rule.</p>
-        </div>
-      </header>
+      <pf-header size="h3" eyebrow="Library" header-title="A page header" subtitle="An eyebrow, the heading, a subtitle and actions that wrap below on narrow screens." border flush>
+        <pf-button slot="actions" variant="secondary">Share</pf-button>
+        <pf-button slot="actions">New</pf-button>
+      </pf-header>
+      <pf-header size="h4" header-title="A section header" subtitle="Smaller, without the rule." flush />
       <div className="grid gap-4 sm:grid-cols-2">
+        <pf-card card-title="An element card" subtitle="Title, subtitle, content and footer" href="#css-display" shadow="sm">
+          <div slot="media" className="bg-[var(--accent-sec)]" aria-hidden="true" />
+          <p>With <code>href</code>, the title's link covers the card.</p>
+          <span slot="card-footer" className="pf-badge pf-badge--low">Element</span>
+        </pf-card>
         <article className="pf-card">
           <div className="pf-card__media bg-[var(--accent-sec)]" aria-hidden="true" />
           <div className="pf-card__body">

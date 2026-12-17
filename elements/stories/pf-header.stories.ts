@@ -1,15 +1,33 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import { html } from 'lit';
+import { html, nothing } from 'lit';
+import '../components/pf-header';
 
-/** CSS only: classes on native elements (`elements/components/pf-header.css`, loaded by the preview). */
-const meta: Meta = { title: 'CSS/Header' };
-export default meta;
-type Story = StoryObj;
+interface HeaderArgs { headerTitle: string; subtitle: string; eyebrow: string; size: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'; border: boolean; flush: boolean }
 
-export const Page: Story = {
-  render: () => html`<header class="pf-header"><div class="pf-header__text"><p class="pf-header__eyebrow">Work</p><h1 class="pf-header__title">Case studies</h1><p class="pf-header__description">Selected projects from the last few years.</p></div><div class="pf-header__actions"><button type="button">Filter</button></div></header>`,
+const meta: Meta<HeaderArgs> = {
+  title: 'Layout/Header',
+  component: 'pf-header',
+  args: { headerTitle: 'Case studies', subtitle: 'Selected projects, newest first.', eyebrow: 'Work', size: 'h1', border: true, flush: false },
+  argTypes: { size: { control: 'inline-radio', options: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] } },
+  render: (a) => html`<pf-header header-title=${a.headerTitle} subtitle=${a.subtitle || nothing} eyebrow=${a.eyebrow || nothing} size=${a.size}
+    ?border=${a.border} ?flush=${a.flush}>
+    <button slot="actions" type="button">Filter</button>
+    <button slot="actions" type="button">New</button>
+  </pf-header>`,
 };
+export default meta;
+type Story = StoryObj<HeaderArgs>;
 
-export const Section: Story = {
-  render: () => html`<header class="pf-header pf-header--section"><div class="pf-header__text"><h2 class="pf-header__title">Related work</h2><p class="pf-header__description">More like this.</p></div></header>`,
+export const Default: Story = {};
+export const Section: Story = { args: { size: 'h3', eyebrow: '', border: false, headerTitle: 'Related work', subtitle: 'More like this.' } };
+export const WithSlots: Story = {
+  render: () => html`<pf-header header-title="Core switch" subtitle="Online for 12 days" size="h2" border>
+    <span slot="title-prefix" style="width:2.5rem;height:2.5rem;border-radius:50%;background:var(--surface2, #ddd);display:block"></span>
+    <svg slot="icon" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" /></svg>
+    <span slot="title-suffix" class="pf-badge pf-badge--low">Online</span>
+    <button slot="actions" type="button">Restart</button>
+  </pf-header>`,
+};
+export const CustomTitle: Story = {
+  render: () => html`<pf-header><h2 slot="custom-title" style="margin:0">A title of my own</h2><span slot="subtitle-content">And a subtitle with <a href="#x">a link</a>.</span></pf-header>`,
 };

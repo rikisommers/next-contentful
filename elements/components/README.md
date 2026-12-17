@@ -216,7 +216,26 @@ A person's picture, or their initials.
 | Classes | `pf-avatar`, `--sm`, `--lg`, `--square`; `pf-avatar-group` (overlapping, ringed in the page colour) |
 | Reads | `--pf-avatar-bg`, `--pf-avatar-fg`; `--accent-pri`, `--text-color-inv`, `--body-background-color` |
 
-### `pf-card` (CSS only)
+### `pf-card` (element)
+
+A card with a header (title, subtitle, icon, actions), content, a footer and optional media; parts that are empty aren't shown. With `href` the title is a link, and a click anywhere else on the card follows it (unless it's on something interactive or ends a text selection): one link, named by its title, and the page's links and buttons anywhere in the card keep working. In a card of bounded height the header and footer stay pinned while the rest scrolls; `overflow-content` scrolls only the content. The CSS-only card below stays for cards that are markup only (a link styled as a card in a tile grid, server HTML).
+
+```html
+<pf-card card-title="Project" subtitle="2025" href="/work/project" shadow="sm">
+  <img slot="media" src="…" alt="">
+  <p>What it was.</p>
+  <span slot="card-footer" class="pf-badge">Case study</span>
+</pf-card>
+```
+
+| | |
+|---|---|
+| Attributes | `card-title`, `subtitle`, `content`, `title-size` (`h1`…`h6`, default `h4`: level and size), `href`, `overflow-content`, `header-scrolls`, `footer-scrolls` (not pinned), `flush` (no content padding), `shadow` (`none`, `sm`, `lg`), `variant` (`filled`, `outline`) |
+| Slots | `media`, `card-header`, `card-header-actions`, default, `card-footer` |
+| Parts | `card`, `media`, `header`, `title`, `subtitle`, `content`, `footer`, `link`; `data-name` `card-header`, `card-title`, `card-subtitle`, `card-content`, `card-footer` |
+| Reads | `--pf-card-bg`, `--pf-card-media-ratio`, `--token-card-background`, `--token-card-border`, `--token-card-radius`, `--token-shadow-1`, `--token-shadow-3`, then `--surface1`, `--text-color` |
+
+### `pf-card` classes (CSS only)
 
 A surface with media, a heading, text and actions. `pf-card__link` on the heading's link stretches its click area over the card, so the card is one link named by its heading; other links and buttons in it stay clickable.
 
@@ -236,25 +255,22 @@ A surface with media, a heading, text and actions. `pf-card__link` on the headin
 | Classes | `pf-card`, `--outline`, `--flat`; `pf-card__media`, `__body`, `__title`, `__link`, `__footer` |
 | Reads | `--pf-card-bg`, `--pf-card-media-ratio` (default 16 / 9); `--surface1`, `--text-color`, `--accent-pri` |
 
-### `pf-header` (CSS only)
+### `pf-header`
 
-A page or section header: eyebrow, heading, description and actions (which wrap below on narrow screens). The heading level is the page's; the size follows the variant.
+A page or section header: an eyebrow, the title (an icon in it, things before and after it), a subtitle, and actions at the end of the title row that wrap below on narrow screens.
 
 ```html
-<header class="pf-header">
-  <div class="pf-header__text">
-    <p class="pf-header__eyebrow">Work</p>
-    <h1 class="pf-header__title">Case studies</h1>
-    <p class="pf-header__description">…</p>
-  </div>
-  <div class="pf-header__actions">…</div>
-</header>
+<pf-header eyebrow="Work" header-title="Case studies" subtitle="Selected projects." border>
+  <pf-button slot="actions">New</pf-button>
+</pf-header>
 ```
 
 | | |
 |---|---|
-| Classes | `pf-header`, `--section` (smaller, no rule); `pf-header__text`, `__eyebrow`, `__title`, `__description`, `__actions` |
-| Reads | `--text-color`, `--subtext-color`, `--accent-pri` |
+| Attributes | `header-title`, `subtitle`, `eyebrow`, `size` (`h1` default … `h6`: the title's heading level and text size), `level` (the heading level alone, over `size`), `border`, `flush` (no padding) |
+| Slots | `title-prefix`, `icon`, `title-suffix`, `custom-title`, `subtitle-content`, `actions` |
+| Parts | `header`, `eyebrow`, `title`, `subtitle`, `actions`; `data-name` `header-title`, `header-title-wrapper`, `header-subtitle`, `header-eyebrow` |
+| Reads | `--token-text-foreground`, `--token-text-muted`, `--token-state-active-accent`, `--token-border-muted`, then `--text-color`, `--subtext-color`, `--accent-pri` |
 
 ### `pf-description-list` (CSS only)
 

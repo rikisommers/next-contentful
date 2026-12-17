@@ -31,7 +31,6 @@ import "../elements/components/pf-accordion.css";
 import "../elements/components/pf-chip.css";
 import "../elements/components/pf-avatar.css";
 import "../elements/components/pf-card.css";
-import "../elements/components/pf-header.css";
 import "../elements/components/pf-control-group.css";
 import "../elements/components/pf-skeleton.css";
 import "../elements/components/pf-description-list.css";
