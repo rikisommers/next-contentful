@@ -223,6 +223,18 @@ declare module 'react' {
         'onpf-select-point'?: Handler<{ index: number; label: string; values: { series: string; value: number | null }[] }>;
         'onpf-toggle-series'?: Handler<{ series: string; visible: boolean }>;
       }>;
+      'pf-chip-list': ElementProps<{
+        chips?: string[];
+        size?: 'sm' | 'lg';
+        overflow?: boolean;
+        'no-clear-all'?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        label?: string;
+        'remove-label'?: string;
+        'clear-label'?: string;
+        'onpf-remove'?: (event: CustomEvent<{ values: string[] }>) => void;
+      }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';
