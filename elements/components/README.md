@@ -90,7 +90,7 @@ Text, number, date and time, select, checkbox, colour and textarea controls are 
 | | |
 |---|---|
 | Markup | `label.pf-field` holding a text `span` and a `.pf-field__control`. Readouts are a `span`, never `output` (a label names the first labellable element inside it, and `output` is one). |
-| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--color`, `--stack` (label above: textareas, progress bars); `pf-field__value` (readout). `pf-field__control` on `input` (text, email, url, tel, search, password, number, date, time, datetime-local, month, week), `select` or `textarea` |
+| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--color`, `--stack` (label above: textareas, progress bars); `pf-field__value` (readout). A `readonly` control looks set (a dashed border, a faint fill: `--pf-field-readonly-bg`). A textarea grows with its text between `--pf-textarea-min-rows` (3) and `--pf-textarea-max-rows` lines (at most half the screen). Option groups: `pf-fieldset`, `--row`, `--grid` (columns `--pf-fieldset-column` wide, default 12rem); `pf-fieldset__hint` for the group (after the legend; point the fieldset's `aria-describedby` at it) or an option (inside `pf-fieldset__option-text`, after the text). `pf-field__control` on `input` (text, email, url, tel, search, password, number, date, time, datetime-local, month, week), `select` or `textarea` |
 | Attributes | None |
 | Events | None: the input's own `input` and `change` |
 | Reads | `--pf-field-bg` (the controls' fill; default: the page colour tinted by the text colour), `--accent-pri`, `--text-color`, `--body-background-color` |

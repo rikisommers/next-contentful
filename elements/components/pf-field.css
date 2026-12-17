@@ -49,6 +49,11 @@
 .pf-field__control:disabled {
   cursor: not-allowed;
 }
+/* Read-only: the text stays clear, the field looks set rather than editable. */
+.pf-field__control[readonly] {
+  background: var(--pf-field-readonly-bg, color-mix(in srgb, var(--text-color, currentColor) 3%, transparent));
+  border-style: dashed;
+}
 
 /* Text-like inputs, select and textarea */
 .pf-field__control:is(
@@ -104,12 +109,13 @@
   color-scheme: light dark;
 }
 
-/* Textarea: grows with its text (field-sizing), between three lines and a screen's half. */
+/* Textarea: grows with its text (field-sizing), between three lines and a screen's half; or between
+   --pf-textarea-min-rows and --pf-textarea-max-rows lines when set. */
 textarea.pf-field__control {
   field-sizing: content;
   line-height: 1.4;
-  max-height: 50vh;
-  min-height: calc(3lh + 0.5rem);
+  max-height: min(50vh, calc(var(--pf-textarea-max-rows, 999) * 1lh + 0.5rem));
+  min-height: calc(var(--pf-textarea-min-rows, 3) * 1lh + 0.5rem);
   resize: vertical;
 }
 
@@ -170,10 +176,14 @@ textarea.pf-field__control {
 
 /*
  * Option groups: radios or checkboxes in a <fieldset>, named by its <legend>.
- *   <fieldset class="pf-fieldset">
+ *   <fieldset class="pf-fieldset" aria-describedby="size-hint">
  *     <legend class="pf-fieldset__legend">Size</legend>
+ *     <p class="pf-fieldset__hint" id="size-hint">Pick one.</p>
  *     <label class="pf-fieldset__option"><input type="radio" name="size" value="s"> Small</label>
+ *     <label class="pf-fieldset__option"><input type="radio" name="size" value="m" aria-describedby="m-hint">
+ *       <span class="pf-fieldset__option-text">Medium <span class="pf-fieldset__hint" id="m-hint">Most popular</span></span></label>
  *   </fieldset>
+ * Layouts: a column (default), --row, --grid (columns that fit, --pf-fieldset-column wide).
  */
 .pf-fieldset {
   border: 0;
@@ -222,6 +232,22 @@ textarea.pf-field__control {
 .pf-fieldset:disabled {
   opacity: 0.5;
 }
+/* Options in columns that fit the width. */
+.pf-fieldset--grid {
+  display: grid;
+  gap: 0.5rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--pf-fieldset-column, 12rem)), 1fr));
+}
+.pf-fieldset--grid > :is(.pf-fieldset__legend, .pf-fieldset__hint) { grid-column: 1 / -1; }
+/* A hint for the group (after the legend) or for one option (inside its label, after the text). */
+.pf-fieldset__hint {
+  color: var(--subtext-color, color-mix(in srgb, currentColor 70%, transparent));
+  font-size: 0.75rem;
+  margin: 0;
+}
+.pf-fieldset__option:has(.pf-fieldset__hint) { align-items: flex-start; }
+.pf-fieldset__option:has(.pf-fieldset__hint) > input { margin-top: 0.125rem; }
+.pf-fieldset__option-text { display: flex; flex-direction: column; gap: 0.125rem; }
 
 /*
  * Form labels: the label's text, a hint below it and a required mark.
