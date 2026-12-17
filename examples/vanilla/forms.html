@@ -91,12 +91,12 @@
     <section id="removable-chip">
       <h2>Removable chip <code>&lt;pf-removable-chip&gt;</code></h2>
       <p>A chip with a remove button; focus moves to the next chip.</p>
-      <ul class="pf-chips" aria-label="Filters" id="chips">
-        <li><pf-removable-chip value="ts">TypeScript</pf-removable-chip></li>
-        <li><pf-removable-chip value="lit">Lit</pf-removable-chip></li>
-        <li><pf-removable-chip value="css">CSS</pf-removable-chip></li>
-        <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
-      </ul>
+      <pf-chip-group label="Filters" id="chips">
+        <pf-removable-chip value="ts">TypeScript</pf-removable-chip>
+        <pf-removable-chip value="lit">Lit</pf-removable-chip>
+        <pf-removable-chip value="css">CSS</pf-removable-chip>
+        <pf-removable-chip disabled>Locked</pf-removable-chip>
+      </pf-chip-group>
     </section>
     <section id="control-group">
       <h2>Control group <code>&lt;pf-control-group&gt;</code></h2>

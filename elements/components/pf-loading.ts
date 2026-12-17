@@ -15,7 +15,7 @@ const SHAPES: Record<Exclude<PfLoadingVariant, 'spinner'>, number[]> = {
  * @description Something is happening: a spinner, bouncing dots, a typing indicator or a wave, with
  * optional words beside it (the tag's content). A `role="status"` named "Loading" ("Typing" for the
  * typing indicator) unless `label` says otherwise. Under reduced motion it moves slowly. Placeholders
- * in the shape of the content are the CSS skeletons (`pf-skeleton.css`).
+ * in the shape of the content are `pf-skeleton` elements.
  * @prop variant - `spinner` (default), `dots`, `typing` or `wave`.
  * @prop type - The colour: `default` (the accent), `error`, `secondary` (the text colour) or `current` (inherited).
  * @prop size - `sm`, `md` (default) or `lg`.

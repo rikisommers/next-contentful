@@ -60,6 +60,15 @@
         <pf-badge rounded type="success" label="Live"><svg slot="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="currentColor"/></svg></pf-badge>
       </div>
     </section>
+    <section id="skeleton">
+      <h2>Skeleton <code>&lt;pf-skeleton&gt;</code></h2>
+      <p>Placeholders in the shape of content while it loads; the region around them is busy.</p>
+      <div aria-busy="true" aria-label="Loading a profile" style="display:flex;gap:1rem;max-width:24rem">
+        <pf-skeleton shape="circle"></pf-skeleton>
+        <div style="flex:1;display:grid;gap:.75rem"><pf-skeleton shape="heading"></pf-skeleton><pf-skeleton lines="3"></pf-skeleton></div>
+      </div>
+      <div aria-busy="true" style="max-width:24rem;margin-top:1rem"><pf-skeleton shape="block"></pf-skeleton></div>
+    </section>
     </main>
     <script type="module">
       // Dates relative to the moment the page opens: two minutes, three days and three months ago.

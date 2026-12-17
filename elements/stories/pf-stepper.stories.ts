@@ -31,3 +31,17 @@ export const States: Story = {
     <pf-step label="Billing" disabled><p>Coming soon.</p></pf-step>
   </pf-stepper>`,
 };
+export const Readonly: Story = {
+  render: () => html`<div style="display:grid;gap:2rem">
+    <pf-stepper label="Checkout" readonly value="details">
+      <pf-step value="cart" label="Cart" complete></pf-step>
+      <pf-step value="details" label="Details"></pf-step>
+      <pf-step value="payment" label="Payment"></pf-step>
+    </pf-stepper>
+    <pf-stepper label="Onboarding" readonly orientation="vertical" value="invite">
+      <pf-step value="account" label="Account" complete></pf-step>
+      <pf-step value="profile" label="Profile" complete></pf-step>
+      <pf-step value="invite" label="Invite"></pf-step>
+    </pf-stepper>
+  </div>`,
+};

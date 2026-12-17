@@ -756,6 +756,7 @@ function SmallElementsSection() {
   useEffect(() => {
     import("../elements/components/pf-menu");
     import("../elements/components/pf-removable-chip");
+    import("../elements/components/pf-chip");
     import("../elements/components/pf-reload-button");
     import("../elements/components/pf-search");
   }, []);
@@ -813,21 +814,20 @@ function SmallElementsSection() {
         </pf-menu>
         <span className="text-sm" aria-live="polite">Chosen: {chosen}</span>
       </div>
-      <ul className="pf-chips" aria-label="Filters (demo)">
+      <pf-chip-group label="Filters (demo)">
         {chips.map((chip) => (
-          <li key={chip}>
-            <pf-removable-chip
-              onpf-remove={(e: CustomEvent<{ value: string }>) => {
-                e.preventDefault();
-                setChips((list) => list.filter((c) => c !== e.detail.value));
-              }}
-            >
-              {chip}
-            </pf-removable-chip>
-          </li>
+          <pf-removable-chip
+            key={chip}
+            onpf-remove={(e: CustomEvent<{ value: string }>) => {
+              e.preventDefault();
+              setChips((list) => list.filter((c) => c !== e.detail.value));
+            }}
+          >
+            {chip}
+          </pf-removable-chip>
         ))}
-        <li className="pf-chip">Static</li>
-      </ul>
+        <pf-chip>Static</pf-chip>
+      </pf-chip-group>
       <div className="flex flex-wrap gap-3 items-center">
         <pf-reload-button
           onpf-reload={(e: CustomEvent<{ waitUntil(work: Promise<unknown>): void }>) =>
@@ -918,6 +918,10 @@ function CssDisplaySection() {
     import("../elements/components/pf-badge");
     import("../elements/components/pf-control-group");
     import("../elements/components/pf-header");
+    import("../elements/components/pf-chip");
+    import("../elements/components/pf-description-list");
+    import("../elements/components/pf-skeleton");
+    import("../elements/components/pf-stepper");
   }, []);
   return (
     <section aria-labelledby="css-display" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -946,10 +950,10 @@ function CssDisplaySection() {
           <div className="pf-card__body">
             <h3 className="pf-card__title"><a className="pf-card__link" href="#css-display">A whole-card link</a></h3>
             <p className="text-sm">The heading&apos;s link covers the card; the chip below stays clickable.</p>
-            <ul className="pf-chips" aria-label="Topics">
-              <li className="pf-chip"><a href="#css-display">Lit</a></li>
-              <li className="pf-chip">CSS</li>
-            </ul>
+            <pf-chip-group label="Topics">
+              <pf-chip href="#css-display">Lit</pf-chip>
+              <pf-chip>CSS</pf-chip>
+            </pf-chip-group>
           </div>
         </article>
         <article className="pf-card pf-card--outline">
@@ -966,11 +970,11 @@ function CssDisplaySection() {
           </div>
         </article>
       </div>
-      <ul className="pf-chips" aria-label="Chips (demo)">
-        <li className="pf-chip">Static</li>
-        <li className="pf-chip pf-chip--selected">Selected</li>
-        <li className="pf-chip"><button type="button">A button chip</button></li>
-      </ul>
+      <pf-chip-group label="Chips (demo)">
+        <pf-chip>Static</pf-chip>
+        <pf-chip selected>Selected</pf-chip>
+        <pf-chip toggle>A toggle chip</pf-chip>
+      </pf-chip-group>
       <div className="flex gap-3 items-center">
         <span className="pf-avatar pf-avatar--sm" role="img" aria-label="Small avatar">S</span>
         <span className="pf-avatar" role="img" aria-label="Medium avatar">MD</span>
@@ -979,26 +983,26 @@ function CssDisplaySection() {
         <pf-avatar initials="BI" variant="primary" alt="Ben Ito" />
         <pf-avatar size="lg" shape="square" initials="ST" variant="muted" alt="Studio" />
       </div>
-      <dl className="pf-dl">
-        <div className="pf-dl__item"><dt>Client</dt><dd>A studio</dd></div>
-        <div className="pf-dl__item"><dt>Role</dt><dd>Design and front end</dd></div>
-        <div className="pf-dl__item"><dt>Stack</dt><dd>Next.js, Lit, Contentful</dd></div>
-      </dl>
-      <dl className="pf-dl pf-dl--grid">
-        <div className="pf-dl__item"><dt>Year</dt><dd>2026</dd></div>
-        <div className="pf-dl__item"><dt>Duration</dt><dd>6 weeks</dd></div>
-        <div className="pf-dl__item"><dt>Team</dt><dd>3</dd></div>
-      </dl>
-      <ol className="pf-stepper" aria-label="Checkout (demo)">
-        <li className="pf-stepper__step pf-stepper__step--done">Cart <span className="pf-visually-hidden">(done)</span></li>
-        <li className="pf-stepper__step" aria-current="step">Details</li>
-        <li className="pf-stepper__step">Payment</li>
-      </ol>
-      <ol className="pf-stepper pf-stepper--vertical" aria-label="Onboarding (demo)">
-        <li className="pf-stepper__step pf-stepper__step--done">Account <span className="pf-visually-hidden">(done)</span></li>
-        <li className="pf-stepper__step pf-stepper__step--done">Profile <span className="pf-visually-hidden">(done)</span></li>
-        <li className="pf-stepper__step" aria-current="step">Invite</li>
-      </ol>
+      <pf-description-list label="Project">
+        <pf-description-item term="Client">A studio</pf-description-item>
+        <pf-description-item term="Role">Design and front end</pf-description-item>
+        <pf-description-item term="Stack">Next.js, Lit, Contentful</pf-description-item>
+      </pf-description-list>
+      <pf-description-list layout="grid" label="Facts">
+        <pf-description-item term="Year">2026</pf-description-item>
+        <pf-description-item term="Duration">6 weeks</pf-description-item>
+        <pf-description-item term="Team">3</pf-description-item>
+      </pf-description-list>
+      <pf-stepper label="Checkout (demo)" readonly value="details">
+        <pf-step value="cart" label="Cart" complete />
+        <pf-step value="details" label="Details" />
+        <pf-step value="payment" label="Payment" />
+      </pf-stepper>
+      <pf-stepper label="Onboarding (demo)" readonly orientation="vertical" value="invite">
+        <pf-step value="account" label="Account" complete />
+        <pf-step value="profile" label="Profile" complete />
+        <pf-step value="invite" label="Invite" />
+      </pf-stepper>
       <div className="flex flex-col gap-3">
         <pf-progress-bar value={40}><span slot="label-before">Upload</span><span slot="label-after">40%</span></pf-progress-bar>
         <pf-progress-bar value={100} type="success" size="lg"><span slot="label-before">Done</span></pf-progress-bar>
@@ -1006,11 +1010,10 @@ function CssDisplaySection() {
         <pf-progress-bar steps={3} current-step={2} label="Firmware update" />
       </div>
       <div className="flex gap-4 items-start" aria-busy="true">
-        <div className="pf-skeleton pf-skeleton--circle" aria-hidden="true" />
-        <div className="flex flex-col flex-1 gap-2" aria-hidden="true">
-          <div className="pf-skeleton pf-skeleton--heading" />
-          <div className="pf-skeleton pf-skeleton--text" />
-          <div className="pf-skeleton pf-skeleton--text" />
+        <pf-skeleton shape="circle" />
+        <div className="flex flex-col flex-1 gap-2">
+          <pf-skeleton shape="heading" />
+          <pf-skeleton lines={2} />
         </div>
         <pf-loading size="sm">Loading</pf-loading>
       </div>

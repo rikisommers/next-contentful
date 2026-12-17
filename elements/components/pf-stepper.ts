@@ -83,6 +83,8 @@ export class PfStep extends PfComponent {
  * @prop linear - Steps open in order: a step is reachable when every required step before it is complete.
  * @prop orientation - `horizontal` (default: steps across, content below) or `vertical` (steps down the side).
  * @prop controls - Render Back, Next and Finish buttons; `back-label`, `next-label`, `finish-label` name them.
+ * @prop readonly - Shows where a process is at, with nothing to press: the steps aren't buttons and
+ *   there is no content panel (steps marked `complete` and the current `value` set by the page).
  * @event pf-change - The person is moving to another step: `{ value, previous }`. Cancelable (to
  *   keep them on a step that isn't valid yet); bubbles.
  * @event pf-finish - Finish was pressed on the last step and every required step is complete:
@@ -96,6 +98,7 @@ export class PfStepper extends PfComponent {
     linear: { type: Boolean, reflect: true },
     orientation: { type: String, reflect: true },
     controls: { type: Boolean, reflect: true },
+    readonly: { type: Boolean, reflect: true },
     backLabel: { type: String, attribute: 'back-label' },
     nextLabel: { type: String, attribute: 'next-label' },
     finishLabel: { type: String, attribute: 'finish-label' },
@@ -107,6 +110,7 @@ export class PfStepper extends PfComponent {
   declare linear: boolean;
   declare orientation: StepperOrientation;
   declare controls: boolean;
+  declare readonly: boolean;
   declare backLabel: string;
   declare nextLabel: string;
   declare finishLabel: string;
@@ -150,7 +154,7 @@ export class PfStepper extends PfComponent {
       text-align: start;
     }
     .step:disabled { cursor: default; }
-    .step:not(:disabled):hover .name { text-decoration: underline; }
+    button.step:not(:disabled):hover .name { text-decoration: underline; }
     .step:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     li[data-state='current'] .step, li[data-state='complete'] .step, li[data-state='invalid'] .step { color: var(--token-text-foreground, var(--text-color, inherit)); }
     li[data-disabled] .step { opacity: 0.5; }
@@ -204,6 +208,7 @@ export class PfStepper extends PfComponent {
     this.linear = false;
     this.orientation = 'horizontal';
     this.controls = false;
+    this.readonly = false;
     this.backLabel = 'Back';
     this.nextLabel = 'Next';
     this.finishLabel = 'Finish';
@@ -379,23 +384,24 @@ export class PfStepper extends PfComponent {
             step.invalid ? 'has errors' : '',
             step.optional ? 'optional' : '',
           ].filter(Boolean).join(', ');
+          const content = html`<span class="marker" part="marker" aria-hidden="true">${this.#marker(step, i)}</span>
+            <span class="text">
+              <span class="name" part="label">${step.label ?? this.#valueOf(step)}${words ? html`<span class="sr"> (${words})</span>` : nothing}</span>
+              ${step.description
+                ? html`<span class="description" part="description">${step.description}</span>`
+                : step.optional
+                  ? html`<span class="description" part="description" aria-hidden="true">Optional</span>`
+                  : nothing}
+            </span>`;
           return html`<li part="step" data-state=${state} ?data-disabled=${step.disabled}>
-            <button class="step" type="button" id=${`step-${i}`} aria-current=${step === current ? 'step' : nothing}
-              ?disabled=${!this.reachable(step)} @click=${() => this.goTo(step)}>
-              <span class="marker" part="marker" aria-hidden="true">${this.#marker(step, i)}</span>
-              <span class="text">
-                <span class="name" part="label">${step.label ?? this.#valueOf(step)}${words ? html`<span class="sr"> (${words})</span>` : nothing}</span>
-                ${step.description
-                  ? html`<span class="description" part="description">${step.description}</span>`
-                  : step.optional
-                    ? html`<span class="description" part="description" aria-hidden="true">Optional</span>`
-                    : nothing}
-              </span>
-            </button>
+            ${this.readonly
+              ? html`<span class="step" id=${`step-${i}`} aria-current=${step === current ? 'step' : nothing}>${content}</span>`
+              : html`<button class="step" type="button" id=${`step-${i}`} aria-current=${step === current ? 'step' : nothing}
+                  ?disabled=${!this.reachable(step)} @click=${() => this.goTo(step)}>${content}</button>`}
           </li>`;
         })}
       </ol>
-      <div class="body">
+      ${this.readonly ? html`<slot hidden @slotchange=${this.#sync}></slot>` : html`<div class="body">
         <div class="panel" part="panel" role="group" tabindex="-1"
           aria-label=${current ? `Step ${index + 1} of ${steps.length}: ${current.label ?? this.#valueOf(current)}` : nothing}>
           <slot @slotchange=${this.#sync}></slot>
@@ -410,7 +416,7 @@ export class PfStepper extends PfComponent {
                 : html`<button class="primary" type="button" part="button" @click=${() => this.next()}>${this.nextLabel}</button>`}
             </div>`
           : nothing}
-      </div>
+      </div>`}
     </div>
     <span class="sr" role="status">${this._announcement}</span></div>`;
   }

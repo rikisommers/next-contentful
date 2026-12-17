@@ -114,6 +114,15 @@
         document.getElementById('crumbs-values').values = ['Network', 'Site A', 'Core switch'];
       </script>
     </section>
+    <section id="stepper-readonly">
+      <h2>Progress steps <code>&lt;pf-stepper readonly&gt;</code></h2>
+      <p>Where a process is at, with nothing to press.</p>
+      <pf-stepper label="Checkout" readonly value="details">
+        <pf-step value="cart" label="Cart" complete></pf-step>
+        <pf-step value="details" label="Details"></pf-step>
+        <pf-step value="payment" label="Payment"></pf-step>
+      </pf-stepper>
+    </section>
     </main>
     <script type="module">
       // A listbox menu marks the chosen option: the page keeps that state.

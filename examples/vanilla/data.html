@@ -95,6 +95,18 @@
         <pf-progress-bar steps="4" current-step="3" label="Firmware update"></pf-progress-bar>
       </div>
     </section>
+    <section id="chip">
+      <h2>Chip <code>&lt;pf-chip&gt;</code> and <code>&lt;pf-chip-group&gt;</code></h2>
+      <p>Plain, linked, selected and toggle chips in a named group, beside a removable chip.</p>
+      <pf-chip-group label="Skills">
+        <pf-chip>TypeScript</pf-chip>
+        <pf-chip href="#chip">Lit</pf-chip>
+        <pf-chip selected>CSS</pf-chip>
+        <pf-chip toggle>Accessibility</pf-chip>
+        <pf-chip size="sm">Small</pf-chip>
+        <pf-removable-chip>Design systems</pf-removable-chip>
+      </pf-chip-group>
+    </section>
     </main>
   </body>
 </html>

@@ -1,6 +1,6 @@
 # Component library (`elements/components`)
 
-Components follow one principle: an element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. Every element works this way; `pf-resizable` owns all its markup in light DOM (panel and handle elements, on `PfEnhancer`, the light-DOM base). The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
+Components follow one principle: every component is a tag, and the element owns its markup and all its behaviour (`PfComponent`: shadow DOM, styles inside, the page's content in named slots), and pages only place the tags. Every element works this way; `pf-resizable` owns all its markup in light DOM (panel and handle elements, on `PfEnhancer`, the light-DOM base). The library depends only on `lit` (ESLint refuses any other import here, including the app's `lib/` and `elements/site/`), so it can move to its own package without changes.
 
 This file is the contract: for each component, the markup it expects, its attributes, the events it fires and the CSS variables it reads. A host (the site's React components, a plain HTML page, an MCP view) only has to meet it.
 
@@ -204,21 +204,22 @@ Joins adjacent controls into one bar: the library's buttons, inputs, selects, se
 | Parts | `group` |
 | Reads | `--pf-field-bg`, `--token-input-border-color`, `--token-input-radius`, `--token-state-active-accent` (native children) |
 
-### `pf-chip` (CSS only)
+### `pf-chip`, `pf-chip-group`
 
-A static list of chips: tags, skills, applied filters. On a native list, so screen readers count them.
+A chip: a short label for a tag, a skill or a filter. Plain by default; `href` makes it a link, `toggle` a button that switches `selected`. `pf-chip-group` names a set of chips and makes it a list, so screen readers count them; `pf-removable-chip` fits in it too.
 
 ```html
-<ul class="pf-chips" aria-label="Skills">
-  <li class="pf-chip">TypeScript</li>
-  <li class="pf-chip"><a href="/tags/lit">Lit</a></li>
-</ul>
+<pf-chip-group label="Skills">
+  <pf-chip>TypeScript</pf-chip>
+  <pf-chip href="/tags/lit">Lit</pf-chip>
+  <pf-chip toggle selected>Open issues</pf-chip>
+</pf-chip-group>
 ```
 
 | | |
 |---|---|
-| Classes | `pf-chips` (the list), `pf-chip`, `--selected`. A chip that links or acts holds its own `a` or `button` |
-| Reads | `--pf-chip-bg`, `--pf-chip-fg`; `--surface2`, `--text-color`, `--accent-pri`, `--text-color-inv` |
+| `pf-chip` | `href` (+ `target`, `rel`; `selected` then marks the current page), `toggle` (`aria-pressed`; `pf-change {selected}`), `selected` (reflected), `size` (`md` default, `sm`), `disabled`. Slots: default (the text), `icon`. Part `chip`. Reads `--pf-chip-bg`, `--pf-chip-fg` |
+| `pf-chip-group` | `label` (names the list). Sets `role="list"` on itself and `role="listitem"` on its chips. Reads `--pf-chip-gap` |
 
 ### `pf-avatar`
 
@@ -308,20 +309,21 @@ A page or section header: an eyebrow, the title (an icon in it, things before an
 | Parts | `header`, `eyebrow`, `title`, `subtitle`, `actions`; `data-name` `header-title`, `header-title-wrapper`, `header-subtitle`, `header-eyebrow` |
 | Reads | `--token-text-foreground`, `--token-text-muted`, `--token-state-active-accent`, `--token-border-muted`, then `--text-color`, `--subtext-color`, `--accent-pri` |
 
-### `pf-description-list` (CSS only)
+### `pf-description-list`, `pf-description-item`
 
-Terms and details on a native `dl`: project facts, settings, metadata. Each pair sits in a `div`.
+Terms and their details: project facts, settings, metadata.
 
 ```html
-<dl class="pf-dl">
-  <div class="pf-dl__item"><dt>Client</dt><dd>Studio</dd></div>
-</dl>
+<pf-description-list label="Project" layout="rows">
+  <pf-description-item term="Client">Studio</pf-description-item>
+  <pf-description-item><a slot="term" href="/links">Links</a>The case study</pf-description-item>
+</pf-description-list>
 ```
 
 | | |
 |---|---|
-| Classes | `pf-dl` (rows: term beside details, stacked on narrow screens), `--stacked`, `--grid` (pairs in columns); `pf-dl__item` |
-| Reads | `--text-color`, `--subtext-color` |
+| `pf-description-list` | `layout` (`rows` default: the term beside its details, stacked on narrow screens; `stacked`; `grid`: pairs in columns), `label`. A `role="list"` of items. Reads `--pf-description-term-width` (rows), `--pf-description-min` (grid) |
+| `pf-description-item` | `term` (or the `term` slot); the details are its content. Term and details have the `term` and `definition` roles. Parts `term`, `details` |
 
 ### `pf-breadcrumb`, `pf-breadcrumb-item`
 
@@ -341,24 +343,9 @@ Where the page sits: a labelled `nav` with a list of items, the current page las
 | `pf-breadcrumb-item` | Content or `label` (casing kept), `href` (a link; without it a link-like control that Enter or a click follows through `pf-select`), `current`. Parts `link`, `current`, `separator` (hidden on the first item, which the breadcrumb marks `data-first`). `data-name` `breadcrumb-link`, `breadcrumb-current` |
 | Reads | `--token-text-muted`, `--token-text-foreground`, `--token-state-active-accent`, then `--subtext-color`, `--text-color`, `--accent-pri` |
 
-### `pf-stepper` (CSS only)
 
-The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too). For a stepper that keeps its own state (current step, completed steps, moving between them), use the `<pf-stepper>` element below.
 
-```html
-<ol class="pf-stepper" aria-label="Checkout">
-  <li class="pf-stepper__step pf-stepper__step--done">Cart <span class="pf-visually-hidden">(done)</span></li>
-  <li class="pf-stepper__step" aria-current="step">Details</li>
-  <li class="pf-stepper__step">Payment</li>
-</ol>
-```
-
-| | |
-|---|---|
-| Classes | `pf-stepper`, `--vertical`; `pf-stepper__step`, `--done`. The current step has `aria-current="step"` |
-| Reads | `--accent-pri`, `--text-color`, `--text-color-inv`, `--subtext-color` |
-
-### `pf-stepper` (element)
+### `pf-stepper`
 
 A stepper with state: the steps of a process from its `<pf-step>` children, which one is current and which are complete. It renders the list of steps (numbers, ticks, errors, the line between), the current step's content and, with `controls`, Back, Next and Finish. Before the script loads only the step marked `active` shows (`pf-controls.css`).
 
@@ -374,7 +361,7 @@ A stepper with state: the steps of a process from its `<pf-step>` children, whic
 | | |
 |---|---|
 | `pf-step` | `value` (default: its position), `label`, `description`, `optional` (can be skipped in a linear stepper), `complete` (reflected; set by Next or the page), `invalid` (has errors: an error marker, "has errors" for screen readers), `disabled`, `active` (set by the stepper; put it on the first step shown) |
-| Attributes | `label` (names the list of steps), `value` (the current step), `linear` (a step is reachable once every required step before it is complete), `orientation` (`horizontal`, default: steps across, content below; `vertical`: steps down the side, stacking when narrow), `controls`, `back-label`, `next-label`, `finish-label` |
+| Attributes | `label` (names the list of steps), `value` (the current step), `linear` (a step is reachable once every required step before it is complete), `orientation` (`horizontal`, default: steps across, content below; `vertical`: steps down the side, stacking when narrow), `controls`, `back-label`, `next-label`, `finish-label`, `readonly` (where a process is at, with nothing to press: the steps aren't buttons and there's no content panel; the page marks `complete` steps and sets `value`) |
 | Properties | `steps`, `current` (the current `pf-step`), `completed` (the complete steps' values) |
 | Methods | `goTo(value)`, `next()` (completes the current step, then moves on), `previous()`, `finish()` (completes the last step; fires `pf-finish` if every required step is complete, else goes to the first missing one), `reset()`, `reachable(step)`. Each returns whether it happened |
 | Events | `pf-change` (`{ value, previous }`): before moving; cancelable, so the page can keep someone on a step that isn't valid (Next then leaves the step not complete). `pf-finish` (`{ values }`). Both bubble |
@@ -402,7 +389,7 @@ How far along some work is: `value` (0–100, clamped), `indeterminate` (unknown
 
 ### `pf-loading`
 
-Something is happening: a spinner, bouncing dots, a typing indicator or a wave, with words beside it if the tag has content. The element is a `role="status"` named "Loading" ("Typing" for `typing`) unless `label` names it; it sets `role` and `aria-label` on itself, leaving ones the page sets. Placeholders shaped like the content are `pf-skeleton` (CSS).
+Something is happening: a spinner, bouncing dots, a typing indicator or a wave, with words beside it if the tag has content. The element is a `role="status"` named "Loading" ("Typing" for `typing`) unless `label` names it; it sets `role` and `aria-label` on itself, leaving ones the page sets. Placeholders shaped like the content are `pf-skeleton`.
 
 ```html
 <pf-loading>Loading results</pf-loading>
@@ -416,20 +403,19 @@ Something is happening: a spinner, bouncing dots, a typing indicator or a wave, 
 | Parts | `indicator`, `shape`; `data-name` `loading-spinner`, `loading-dots`, `loading-typing`, `loading-wave`, `loading-shape` |
 | Reads | `--pf-loading-color`, `--token-state-active-accent`, `--token-feedback-error-accent`, `--token-text-foreground`, then `--accent-pri`, `--text-color` |
 
-### `pf-skeleton` (CSS only)
+### `pf-skeleton`
 
-Placeholders while content loads. Skeletons are decoration (`aria-hidden`), inside a region with `aria-busy="true"`; the spinner is a `role="status"` with words in it. Under reduced motion the shimmer stops and the spinner slows.
+A placeholder in the shape of content while it loads. Decoration: hidden from screen readers, so mark the region around it `aria-busy="true"` (or use `pf-loading` for an announced status). The shimmer stops under reduced motion.
 
 ```html
-<div aria-busy="true">
-  <div class="pf-skeleton pf-skeleton--text" aria-hidden="true"></div>
-</div>
+<div aria-busy="true"><pf-skeleton shape="circle"></pf-skeleton><pf-skeleton lines="3"></pf-skeleton></div>
 ```
 
 | | |
 |---|---|
-| Classes | `pf-skeleton`, `--text`, `--heading`, `--circle`, `--block`; `pf-visually-hidden` (text for screen readers only) |
-| Reads | `--pf-skeleton-width`, `--pf-skeleton-height`, `--pf-skeleton-ratio`; `--text-color`, `--accent-pri` |
+| Attributes | `shape` (`text` default, `heading`, `circle`, `block`), `lines` (text; the last of several is shorter), `width`, `height`, `ratio` (block; default `16 / 9`) |
+| Parts | `bone` |
+| Reads | `--pf-skeleton-color` |
 
 ### `pf-slider`
 
@@ -702,7 +688,7 @@ A menu button: a button that opens a list of actions. The button and the `role="
 
 ### `pf-removable-chip`
 
-A chip with a remove button: an applied filter, a picked tag. It looks like the CSS-only `.pf-chip`, so the two share a `ul.pf-chips`. The button is named after the chip ("Remove TypeScript").
+A chip with a remove button: an applied filter, a picked tag. It looks like `pf-chip`, so the two share a `pf-chip-group`. The button is named after the chip ("Remove TypeScript").
 
 ```html
 <ul class="pf-chips" aria-label="Filters">

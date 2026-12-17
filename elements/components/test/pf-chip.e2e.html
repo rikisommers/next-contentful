@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-chip</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-chip.ts"></script>
+    <script type="module" src="../pf-removable-chip.ts"></script>
+  </head>
+  <body>
+    <pf-chip-group label="Skills">
+      <pf-chip>TypeScript</pf-chip>
+      <pf-chip href="#lit">Lit</pf-chip>
+      <pf-chip toggle>Open issues</pf-chip>
+      <pf-chip toggle disabled>Archived</pf-chip>
+      <pf-removable-chip>Design</pf-removable-chip>
+    </pf-chip-group>
+  </body>
+</html>

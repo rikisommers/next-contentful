@@ -17,8 +17,22 @@ describe('CSS components', () => {
     expect(readFileSync(join(dir, file), 'utf8').trimStart().startsWith('/*')).toBe(true);
   });
 
-  const documented = ['pf-field', 'pf-badge', 'pf-accordion', 'pf-chip', 'pf-avatar', 'pf-card', 'pf-description-list', 'pf-stepper', 'pf-skeleton', 'pf-switch', 'pf-fieldset', 'pf-label'];
+  const documented = ['pf-field', 'pf-badge', 'pf-accordion', 'pf-avatar', 'pf-card', 'pf-switch', 'pf-fieldset', 'pf-label'];
   it.each(documented)('%s has a README section', (name) => {
     expect(readme).toContain(name);
+  });
+});
+
+/**
+ * Components are tags: a stylesheet styles an element's own content, never a second way to build a
+ * component from classes. These class versions remain while the site moves to their elements; the
+ * list only shrinks.
+ */
+const CLASS_COMPONENTS_BEING_RETIRED = ['pf-accordion.css', 'pf-avatar.css', 'pf-badge.css', 'pf-card.css', 'pf-field.css'];
+
+describe('no new class-only components', () => {
+  it('every CSS-only stylesheet is one being retired', () => {
+    const cssOnly = cssFiles.filter((f) => /css only/i.test(readFileSync(join(dir, f), 'utf8').split('\n').slice(0, 12).join('\n')));
+    expect(cssOnly.filter((f) => !CLASS_COMPONENTS_BEING_RETIRED.includes(f))).toEqual([]);
   });
 });
