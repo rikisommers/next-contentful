@@ -40,6 +40,7 @@ export const Searchable: Story = { args: { searchable: true } };
 export const MultipleSelection: Story = { args: { selection: 'multiple' } };
 export const SingleSelection: Story = { args: { selection: 'single' } };
 export const Paged: Story = { args: { pageSize: 3 } };
+export const PagedSelection: Story = { name: 'Selecting every match', args: { pageSize: 3, selection: 'multiple' } };
 export const CompactStriped: Story = { args: { density: 'compact', striped: true } };
 export const Toolbar: Story = {
   name: 'Columns, export and page sizes',

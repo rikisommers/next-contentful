@@ -33,7 +33,7 @@ export { PfSearch } from './pf-search';
 export { PfSelect } from './pf-select';
 export { readOptions, fold, type SelectOption } from './options';
 export { PfListSelector } from './pf-list-selector';
-export { PfTable, type TableSelection, type TableDensity } from './pf-table';
+export { PfTable, type TableSelection, type TableDensity, type SelectionScope, type TableSelectionState } from './pf-table';
 export { PfTimeRangePicker } from './pf-time-range-picker';
 export { resolveRange, presetLabel, intervalValue, formatRange, isPreset, DEFAULT_PRESETS, type TimeRange, type TimePreset } from './time-range';
 export { PfStepper, PfStep, type StepperOrientation, type StepState } from './pf-stepper';

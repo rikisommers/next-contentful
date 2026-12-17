@@ -40,12 +40,21 @@ test.describe('pf-table', () => {
   test('selects rows one by one and all at once', async ({ page }) => {
     await page.getByRole('checkbox', { name: 'Select Beacon' }).check();
     expect((await lastEvent(page, 'pf-selection-change')).detail).toMatchObject({ selected: ['b'] });
-    const all = page.locator('#projects').getByRole('checkbox', { name: 'Select all rows' });
+    const projects = page.locator('#projects');
+    const all = projects.getByRole('checkbox', { name: 'Select all rows on this page' });
     expect(await all.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true);
     await all.check();
-    expect(((await lastEvent(page, 'pf-selection-change')).detail as { selected: string[] }).selected.length).toBeGreaterThanOrEqual(3);
-    await all.uncheck();
-    expect((await lastEvent(page, 'pf-selection-change')).detail).toMatchObject({ selected: [] });
+    const picked = (await lastEvent(page, 'pf-selection-change')).detail as { selected: string[]; scope: string; count: number };
+    expect([...picked.selected].sort()).toEqual(['a', 'b', 'c']);
+    expect(picked).toMatchObject({ scope: 'explicit', count: 3 });
+    // The whole page is selected and more rows match: the bar offers them all.
+    await expect(projects.locator('.bar')).toContainText('3 rows selected');
+    await projects.getByRole('button', { name: 'Select all 5 rows' }).click();
+    expect((await lastEvent(page, 'pf-selection-change')).detail).toMatchObject({ scope: 'all-matching', count: 5 });
+    await expect(projects.locator('.bar')).toContainText('All 5 rows selected');
+    await projects.getByRole('button', { name: 'Clear selection' }).click();
+    expect((await lastEvent(page, 'pf-selection-change')).detail).toMatchObject({ selected: [], scope: 'none' });
+    await expect(all).not.toBeChecked();
   });
 
   test('hides and moves columns from the Columns panel', async ({ page }) => {

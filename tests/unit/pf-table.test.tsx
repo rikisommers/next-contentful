@@ -155,7 +155,7 @@ describe('pf-table', () => {
     expect(root.querySelector('tbody .empty')!.textContent).toContain('No rows to show');
   });
 
-  it('selects rows with checkboxes, and all the filtered rows at once', async () => {
+  it('selects rows with checkboxes, and the page at once', async () => {
     const { el, root } = await mount('selection="multiple"');
     const onChange = vi.fn();
     el.addEventListener('pf-selection-change', (e) => onChange((e as CustomEvent).detail));
@@ -163,7 +163,7 @@ describe('pf-table', () => {
     expect(boxes()[0].getAttribute('aria-label')).toBe('Select Atlas');
     boxes()[1].click();
     await el.updateComplete;
-    expect(onChange).toHaveBeenLastCalledWith({ selected: ['b'] });
+    expect(onChange).toHaveBeenLastCalledWith({ selected: ['b'], scope: 'explicit', excluded: [], count: 1, countIsEstimate: false });
     expect(root.querySelector('tr[data-id="b"]')!.getAttribute('aria-selected')).toBe('true');
     const all = root.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!;
     expect(all.indeterminate).toBe(true);
@@ -388,5 +388,74 @@ describe('pf-table column widths and pinning', () => {
     expect(header[1].classList.contains('edge')).toBe(true);
     const cells = [...el.shadowRoot!.querySelectorAll('tbody tr:first-child > td')];
     expect(cells.filter((td) => td.classList.contains('pinned'))).toHaveLength(2);
+  });
+});
+
+describe('pf-table selecting every match', () => {
+  const settle = async (el: PfTable) => {
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+  };
+  const bar = (el: PfTable) => el.shadowRoot!.querySelector<HTMLElement>('.bar')!;
+  const barButton = (el: PfTable, name: RegExp) => [...bar(el).querySelectorAll('button')].find((b) => name.test(b.textContent!))!;
+  const pageBox = (el: PfTable) => el.shadowRoot!.querySelector<HTMLInputElement>('thead input')!;
+
+  it('offers every match once the page is selected, client-side', async () => {
+    document.body.innerHTML = `<pf-table selection="multiple" page-size="2" row-noun="release" row-noun-plural="releases">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    expect(bar(el).hidden).toBe(true);
+    pageBox(el).click();
+    await el.updateComplete;
+    expect(el.selected).toEqual(['a', 'b']);
+    expect(bar(el).textContent).toContain('2 releases selected');
+    barButton(el, /Select all 4 releases/).click();
+    await el.updateComplete;
+    expect(el.getSelection()).toMatchObject({ scope: 'all-matching', selected: ['a', 'b', 'c', 'd'], count: 4 });
+    expect(bar(el).textContent).toContain('All 4 releases selected');
+    barButton(el, /Clear selection/).click();
+    await el.updateComplete;
+    expect(el.getSelection()).toMatchObject({ scope: 'none', selected: [], count: 0 });
+  });
+
+  it('selects the query itself with manual data, tracking rows unticked since', async () => {
+    document.body.innerHTML = `<pf-table selection="multiple" manual page-size="2">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    el.total = 40;
+    await settle(el);
+    const states: unknown[] = [];
+    el.addEventListener('pf-selection-change', (e) => states.push((e as CustomEvent).detail));
+    // The page holds 4 rows (manual shows what it is given).
+    pageBox(el).click();
+    await el.updateComplete;
+    barButton(el, /Select all 40 rows/).click();
+    await el.updateComplete;
+    expect(el.getSelection()).toEqual({ scope: 'all-matching', selected: [], excluded: [], count: 40, countIsEstimate: true });
+    const rowBox = el.shadowRoot!.querySelector<HTMLInputElement>('tr[data-id="c"] input')!;
+    expect(rowBox.checked).toBe(true);
+    rowBox.click();
+    await el.updateComplete;
+    expect(states.at(-1)).toEqual({ scope: 'all-matching', selected: [], excluded: ['c'], count: 39, countIsEstimate: true });
+    expect(bar(el).textContent).toContain('39 rows selected');
+    // A new query ends it.
+    el.searchable = true;
+    await el.updateComplete;
+    const search = el.shadowRoot!.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'x';
+    search.dispatchEvent(new Event('input'));
+    await el.updateComplete;
+    expect(el.getSelection().scope).toBe('none');
+  });
+
+  it('skips rows that cannot be selected', async () => {
+    document.body.innerHTML = `<pf-table selection="multiple">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    el.rowSelectable = (row) => row.owner !== 'Platform';
+    await settle(el);
+    expect(el.shadowRoot!.querySelector<HTMLInputElement>('tr[data-id="b"] input')!.disabled).toBe(true);
+    pageBox(el).click();
+    await el.updateComplete;
+    expect(el.selected).toEqual(['a', 'c']);
+    expect(pageBox(el).checked).toBe(true);
   });
 });
