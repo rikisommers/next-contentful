@@ -80,6 +80,12 @@
         <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
       </ul>
     </section>
+    <section id="inline-edit">
+      <h2>Inline edit <code>&lt;pf-inline-edit&gt;</code></h2>
+      <p>Text edited in place: Enter or leaving the field saves, Esc cancels.</p>
+      <p>Project: <pf-inline-edit label="Project name" required maxlength="40">Atlas</pf-inline-edit></p>
+      <p>Owner: <pf-inline-edit label="Owner" readonly>Design</pf-inline-edit></p>
+    </section>
     </main>
     <script type="module">
       const wait = (ms, fail) => new Promise((ok, no) => setTimeout(() => (fail ? no(new Error('failed')) : ok()), ms));

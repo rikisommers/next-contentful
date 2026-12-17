@@ -277,6 +277,17 @@ declare module 'react' {
         disabled?: boolean;
         active?: boolean;
       }>;
+      'pf-inline-edit': ElementProps<{
+        value?: string;
+        label?: string;
+        readonly?: boolean;
+        required?: boolean;
+        maxlength?: number;
+        placeholder?: string;
+        'edit-label'?: string;
+        validator?: import('../elements/components/pf-inline-edit').InlineEditValidator;
+        'onpf-change'?: Handler<{ value: string; previous: string }>;
+      }>;
       'pf-search': ElementProps<{
         value?: string;
         label?: string;
