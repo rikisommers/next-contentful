@@ -5,7 +5,7 @@ import '../components/pf-time-range-picker';
 interface TimeArgs { label: string; hideLabel: boolean; value: string; min: string; max: string; noCustom: boolean; disabled: boolean }
 
 const meta: Meta<TimeArgs> = {
-  title: 'Forms/Time range picker',
+  title: 'Form Controls/Time range picker',
   component: 'pf-time-range-picker',
   args: { label: 'Traffic for', hideLabel: false, value: '', min: '', max: '', noCustom: false, disabled: false },
   parameters: { actions: { handles: ['pf-change'] } },

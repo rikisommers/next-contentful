@@ -3,7 +3,7 @@ import { html } from 'lit';
 import '../components/pf-removable-chip';
 
 const meta: Meta = {
-  title: 'Forms/Removable chip',
+  title: 'Utilities/Removable chip',
   component: 'pf-removable-chip',
   parameters: { actions: { handles: ['pf-remove'] } },
 };

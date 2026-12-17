@@ -3,7 +3,7 @@ import { PfComponent } from './component';
 import { formatDateTime, formatTime, refreshAfter, type RelativeFormat } from './relative-time';
 
 /**
- * @category Display
+ * @category Feedback
  * @description A date said relative to now ("3 days ago"), self-contained, kept current while the
  * page is open. The tag's content is the fallback the server renders (an absolute date, ideally in
  * a `<time>`), so crawlers and pages without JavaScript read a real date; the element shows its

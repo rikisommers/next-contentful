@@ -19,7 +19,7 @@ const table = (series = SERIES) => html`<table>
 </table>`;
 
 const meta: Meta<ChartArgs> = {
-  title: 'Data/Chart',
+  title: 'Data Visualization/Chart',
   component: 'pf-chart',
   args: { type: 'bar', label: 'Visits by source', stacked: false, horizontal: false, legend: 'auto', palette: 'categorical', hideGrid: false, unit: '' },
   argTypes: {

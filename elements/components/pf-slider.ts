@@ -6,7 +6,7 @@ import { rangeProgress } from './pf-slider-progress';
 export { rangeProgress };
 
 /**
- * @category Form
+ * @category Form Controls
  * @description A labelled range slider: a native `input[type=range]` in
  * shadow DOM with its label, a filled track and the value beside it. Fires `pf-change` while it
  * moves; set `value` to move it from the page. Takes part in forms (`name`), like a native input.

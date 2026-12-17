@@ -21,7 +21,7 @@ const table = html`<table>
 </table>`;
 
 const meta: Meta<TableArgs> = {
-  title: 'Data/Table',
+  title: 'Data Tables/Table',
   component: 'pf-table',
   args: { caption: 'Projects', selection: 'none', searchable: false, pageSize: 0, density: '', striped: false },
   argTypes: {

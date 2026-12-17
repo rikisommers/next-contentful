@@ -2,7 +2,7 @@ import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 
 /**
- * @category Display
+ * @category Utilities
  * @description A chip with a remove button (an applied filter, a picked tag), self-contained:
  * the chip and its button are in shadow DOM, the text is the tag's content (in the server HTML). It
  * looks like the CSS-only `.pf-chip`, so the two sit together in a `ul.pf-chips`.

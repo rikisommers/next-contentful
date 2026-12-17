@@ -32,7 +32,7 @@ interface Item {
 }
 
 /**
- * @category Data
+ * @category Data Visualization
  * @description A chart, self-contained and drawn in SVG with no dependency: line, area, bar (grouped,
  * stacked or horizontal), pie and donut, or a sparkline. The page writes a native `<table>` as its
  * content, so the numbers are in the server HTML (and stay readable without the script); the first

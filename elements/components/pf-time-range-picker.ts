@@ -20,7 +20,7 @@ import {
 const GAP = 4;
 
 /**
- * @category Forms
+ * @category Form Controls
  * @description A time range picker, self-contained: a button showing the range, and a panel with
  * relative presets ("Last 24 hours", "Today") and a custom range (From and To, native date and time
  * fields). The page writes the presets as `<option>`s (value a duration such as `15m`, `24h`, `7d`,

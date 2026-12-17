@@ -17,7 +17,7 @@ export const GROUPS = [
   ['data', 'Data'],
   ['feedback', 'Feedback'],
   ['layout', 'Layout'],
-  ['css', 'CSS only'],
+  ['decoration', 'Decoration and utilities'],
 ] as const;
 
 /**

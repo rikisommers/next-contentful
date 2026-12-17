@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
 /** CSS only: classes on native elements (`elements/components/pf-field.css`, loaded by the preview). */
-const meta: Meta = { title: 'CSS/Field' };
+const meta: Meta = { title: 'Form Controls/Field' };
 export default meta;
 type Story = StoryObj;
 

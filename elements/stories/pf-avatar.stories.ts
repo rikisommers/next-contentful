@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
 /** CSS only: classes on native elements (`elements/components/pf-avatar.css`, loaded by the preview). */
-const meta: Meta = { title: 'CSS/Avatar' };
+const meta: Meta = { title: 'Decoration/Avatar' };
 export default meta;
 type Story = StoryObj;
 

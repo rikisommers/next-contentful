@@ -3,7 +3,7 @@ import { live } from 'lit/directives/live.js';
 import { PfComponent } from './component';
 
 /**
- * @category Forms
+ * @category Form Controls
  * @description A search field that tells the page what to search for, once typing pauses:
  * self-contained, with its label, a native `input type="search"`, an icon and a clear button in
  * shadow DOM. `pf-search` fires `delay` ms after the last keystroke, at once on Enter or when
