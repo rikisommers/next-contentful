@@ -21,6 +21,7 @@ import { isEnabled } from "../../lib/flags";
 import { formatDate } from "../../elements/components/relative-time";
 import { sectionList } from "../../lib/blocks/sections";
 import { useThemeContext } from "../../components/context/themeContext";
+import SectionNav from "../../components/post/section-nav";
 
 /** Contentful's `csblocksCollection`, as fetched (from the page props or /api/protected-post). */
 type Blocks = unknown;
@@ -28,45 +29,18 @@ type Blocks = unknown;
 /** A case study needs this many sections before the section nav is worth showing. */
 const MIN_SECTIONS = 2;
 
-/**
- * The section nav, when the theme turns it on (`sectionNav`: the edge its rail sits on, or
- * "none"): a link to each section of the article, the current one marked as the page scrolls.
- * Wide screens only; narrower ones have no room beside the text.
- */
-function SectionNav({ blocks }: { blocks: BlockData[] }) {
-  const { currentTheme } = useThemeContext();
-  const side = currentTheme.data.sectionNav === "left" ? "left" : currentTheme.data.sectionNav === "right" ? "right" : null;
-  const sections = side ? sectionList(blocks) : [];
-  const show = sections.length >= MIN_SECTIONS;
-
-  useEffect(() => {
-    if (show) import("../../elements/components/pf-section-nav");
-  }, [show]);
-
-  if (!show) return null;
-  return (
-    <pf-section-nav
-      side={side ?? "right"}
-      label="Sections"
-      className={`hidden xl:block fixed top-1/2 -translate-y-1/2 z-40 ${side === "left" ? "left-4" : "right-4"}`}
-    >
-      {sections.map((s) => (
-        <a key={s.id} href={`#${s.id}`}>
-          {s.label}
-        </a>
-      ))}
-    </pf-section-nav>
-  );
-}
-
 /** Article blocks, with a screen-reader h1 when no hero block provides one. */
 function ArticleContent({ title, blocks, after }: { title?: string; blocks: Blocks; after?: ReactNode }) {
   const plain = blocksFromContentful(blocks);
   const hasHero = plain.some((b) => b.type === "hero");
+  // The section nav, when the theme turns it on (`sectionNav`: the side its rail sits on, or "none").
+  const { currentTheme } = useThemeContext();
+  const side = currentTheme.data.sectionNav === "left" ? "left" : currentTheme.data.sectionNav === "right" ? "right" : null;
+  const sections = side ? sectionList(plain) : [];
   return (
     <>
       {!hasHero && <h1 className="sr-only">{title}</h1>}
-      <SectionNav blocks={plain} />
+      {side && sections.length >= MIN_SECTIONS && <SectionNav sections={sections} side={side} />}
       {plain.length > 0 && (
         <ClipContainer>
           <PostBody blocks={plain} />
