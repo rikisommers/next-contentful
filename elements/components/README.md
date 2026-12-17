@@ -90,7 +90,7 @@ Text, number, date and time, select, checkbox, colour and textarea controls are 
 | | |
 |---|---|
 | Markup | `label.pf-field` holding a text `span` and a `.pf-field__control`. Readouts are a `span`, never `output` (a label names the first labellable element inside it, and `output` is one). |
-| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--color`, `--stack` (label above: textareas, progress bars); `pf-field__value` (readout). `pf-field__control` on `input` (text, email, url, tel, search, password, number, date, time, datetime-local, month, week), `select` or `textarea` |
+| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--color`, `--stack` (label above: textareas, progress bars); `pf-field__value` (readout); `pf-field__error` (error text after the control: point its `aria-describedby` at it and set `aria-invalid`); `pf-label-row` (a label and, beside it, `pf-label__info` holding a `<pf-tooltip>` info button). `pf-field__control` on `input` (text, email, url, tel, search, password, number, date, time, datetime-local, month, week), `select` or `textarea` |
 | Attributes | None |
 | Events | None: the input's own `input` and `change` |
 | Reads | `--pf-field-bg` (the controls' fill; default: the page colour tinted by the text colour), `--accent-pri`, `--text-color`, `--body-background-color` |
@@ -165,7 +165,7 @@ Controls joined into one bar: an input and its button, a unit after a number, a 
 | | |
 |---|---|
 | Markup | A `div` with `role="group"` and a name, holding `input`, `select`, `button`, `a` or `.pf-control-group__addon` |
-| Classes | `pf-control-group__grow` (takes the free width; without one the group is as wide as its controls), `pf-control-group__addon` (a unit or prefix). Buttons with `aria-pressed="true"` show as selected |
+| Classes | `pf-control-group--vertical` (stacked), `pf-control-group__grow` (takes the free width; without one the group is as wide as its controls), `pf-control-group__addon` (a unit or prefix). Buttons with `aria-pressed="true"` show as selected |
 | Reads | `--pf-field-bg`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--subtext-color`, `--body-background-color` |
 
 ### `pf-chip` (CSS only)
@@ -196,7 +196,7 @@ A person's picture, or their initials.
 
 | | |
 |---|---|
-| Classes | `pf-avatar`, `--sm`, `--lg`, `--square`; `pf-avatar-group` (overlapping, ringed in the page colour) |
+| Classes | `pf-avatar`, `--sm`, `--lg`, `--square`; colours: the accent (default), `--secondary` (a tint of the text colour), `--muted`; `pf-avatar-group` (overlapping, ringed in the page colour) |
 | Reads | `--pf-avatar-bg`, `--pf-avatar-fg`; `--accent-pri`, `--text-color-inv`, `--body-background-color` |
 
 ### `pf-card` (CSS only)
@@ -216,7 +216,7 @@ A surface with media, a heading, text and actions. `pf-card__link` on the headin
 
 | | |
 |---|---|
-| Classes | `pf-card`, `--outline`, `--flat`; `pf-card__media`, `__body`, `__title`, `__link`, `__footer` |
+| Classes | `pf-card`, `--outline`, `--flat` (no shadow), `--shadow-lg`, `--flush` (no body padding), `--scroll` (the body scrolls between a header and footer that stay); `pf-card__header` (holding `__heading`, with an icon and a `div` of `__title` and `__subtitle`, and `__actions`), `__media`, `__body`, `__title`, `__subtitle`, `__link`, `__footer` |
 | Reads | `--pf-card-bg`, `--pf-card-media-ratio` (default 16 / 9); `--surface1`, `--text-color`, `--accent-pri` |
 
 ### `pf-header` (CSS only)
@@ -236,7 +236,7 @@ A page or section header: eyebrow, heading, description and actions (which wrap 
 
 | | |
 |---|---|
-| Classes | `pf-header`, `--section` (smaller, no rule); `pf-header__text`, `__eyebrow`, `__title`, `__description`, `__actions` |
+| Classes | `pf-header`, `--section` (smaller, no rule), `--h1` to `--h6` (title sizes), `--bordered` (a rule under a section header), `--flush` (no space under it); `pf-header__text`, `__row` (a title row: `__icon`, `__prefix`, the title, `__suffix`), `__eyebrow`, `__title`, `__description`, `__actions` |
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri` |
 
 ### `pf-description-list` (CSS only)
@@ -269,7 +269,8 @@ Where the page sits: a `nav` with an ordered list of links, the current page las
 
 | | |
 |---|---|
-| Reads | `--text-color`, `--subtext-color`, `--accent-pri` |
+| Classes | `pf-breadcrumb__prefix` (a quiet lead-in inside a link: a type or number) |
+| Reads | `--pf-breadcrumb-separator` (default `'/'`), `--text-color`, `--subtext-color`, `--accent-pri` |
 
 ### `pf-stepper` (CSS only)
 
@@ -323,7 +324,7 @@ A progress bar on native `progress`: value, max and role from the browser; no va
 
 | | |
 |---|---|
-| Classes | `pf-progress`, `--lg`; `--success`, `--warning`, `--error` |
+| Classes | `pf-progress`, `--lg`; `--info` (default), `--success`, `--warning`, `--error`, `--unreachable` (grey); `--steps` with `style="--steps: 5"` and `max="5"`: the track in segments, filled to `value`. No `value`: indeterminate |
 | Reads | `--pf-progress-color`; `--accent-pri`, `--text-color`; `--duration-base`, `--ease-out-cubic` |
 
 ### `pf-loading`: skeletons and spinner (CSS only)
@@ -339,7 +340,7 @@ Placeholders while content loads. Skeletons are decoration (`aria-hidden`), insi
 
 | | |
 |---|---|
-| Classes | `pf-skeleton`, `--text`, `--heading`, `--circle`, `--block`; `pf-spinner`, `--sm`, `--lg`; `pf-visually-hidden` (text for screen readers only) |
+| Classes | `pf-skeleton`, `--text`, `--heading`, `--circle`, `--block`; `pf-spinner`; `pf-dots` (three `<i>` that pulse; `--typing` bounces them); `pf-wave` (four `<i>` bars). Each loader: `--sm`, `--lg`, `--secondary`, `--current` (the text colour), `--error`. `pf-loading` (a loader and words in a row); `pf-visually-hidden` (text for screen readers only) |
 | Reads | `--pf-skeleton-width`, `--pf-skeleton-height`, `--pf-skeleton-ratio`, `--pf-spinner-size`, `--pf-spinner-color`; `--text-color`, `--accent-pri` |
 
 ### `pf-slider`

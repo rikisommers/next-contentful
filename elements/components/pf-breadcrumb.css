@@ -10,7 +10,9 @@
  *     </ol>
  *   </nav>
  *
- * The separators are drawn by CSS and hidden from screen readers. A long trail wraps.
+ * The separators are drawn by CSS and hidden from screen readers; `--pf-breadcrumb-separator` changes
+ * them (`'›'`). A long trail wraps. An item can lead with a quiet prefix (a type, a number):
+ * `<a href="…"><span class="pf-breadcrumb__prefix">Site</span> Office</a>`.
  */
 .pf-breadcrumb {
   color: var(--subtext-color, inherit);
@@ -33,7 +35,7 @@
 }
 .pf-breadcrumb li + li::before {
   color: color-mix(in srgb, var(--text-color, currentColor) 40%, transparent);
-  content: '/' / '';
+  content: var(--pf-breadcrumb-separator, '/') / '';
 }
 .pf-breadcrumb a {
   color: inherit;
@@ -52,4 +54,10 @@
 .pf-breadcrumb [aria-current='page'] {
   color: var(--text-color, inherit);
   font-weight: 500;
+}
+
+.pf-breadcrumb__prefix {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font-weight: 400;
+  margin-inline-end: 0.25rem;
 }
