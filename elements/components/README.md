@@ -95,9 +95,26 @@ Checkbox, radio, colour and native select controls are styled by `pf-field.css`;
 | Events | None: the input's own `input` and `change` |
 | Reads | `--pf-field-bg` (the controls' fill; default: the page colour tinted by the text colour), `--accent-pri`, `--text-color`, `--body-background-color` |
 
-### `pf-badge` (CSS only)
+### `pf-badge`
 
-A badge: a short label or status. Classes on any inline element; there is no element, and the text is in the server HTML.
+A short label or status. Low impact (a tint and a border) by default, or high (a solid fill); an icon before the label.
+
+```html
+<pf-badge type="success" label="Live"></pf-badge>
+<pf-badge impact="high" rounded label="Case study"><svg slot="icon">…</svg></pf-badge>
+```
+
+| | |
+|---|---|
+| Attributes | `label`, `type` (`default`, `info`, `success`, `warning`, `error`, `disabled`), `impact` (`low` default, `high`), `size` (`sm` default, `lg`), `rounded` |
+| Slots | `icon`, default (after the label) |
+| Parts | `badge`, `label` (`data-name` `badge-label`) |
+| Reads | `--pf-badge-bg`, `--pf-badge-fg`, `--token-badge-radius`, the `--token-state-*` colours, `--token-surface-0`, `--token-surface-inv` |
+
+### `pf-badge` classes (CSS only)
+
+
+The badge's look as classes on any inline element, for markup only (server HTML, table cells). The default impact here is high; the element's is low.
 
 ```html
 <span class="pf-badge pf-badge--rounded">Case study</span>
@@ -168,22 +185,24 @@ An accordion on native `<details>` and `<summary>`: the browser opens and closes
 | Events | The native `change` |
 | Reads | `--accent-pri`, `--text-color`, `--subtext-color`, `--body-background-color`; `--duration-fast`, `--ease-out-cubic` |
 
-### `pf-control-group` (CSS only)
+### `pf-control-group`
 
-Controls joined into one bar: an input and its button, a unit after a number, a set of toggle buttons. The group draws one border and rounds its ends.
+Joins adjacent controls into one bar: the library's buttons, inputs, selects, search fields, time range pickers and menus (their trigger button), and native `input`, `select`, `button` and `a`. The touching corners are squared and the borders overlap; the hovered or focused control comes to the front.
 
 ```html
-<div class="pf-control-group" role="group" aria-label="Search">
-  <input class="pf-control-group__grow" type="search" aria-label="Search">
-  <button type="submit">Go</button>
-</div>
+<pf-control-group label="Search">
+  <pf-search data-grow label="Search" hide-label></pf-search>
+  <pf-button>Go</pf-button>
+</pf-control-group>
 ```
 
 | | |
 |---|---|
-| Markup | A `div` with `role="group"` and a name, holding `input`, `select`, `button`, `a` or `.pf-control-group__addon` |
-| Classes | `pf-control-group__grow` (takes the free width; without one the group is as wide as its controls), `pf-control-group__addon` (a unit or prefix). Buttons with `aria-pressed="true"` show as selected |
-| Reads | `--pf-field-bg`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--subtext-color`, `--body-background-color` |
+| Attributes | `direction` (`horizontal` default, `vertical`), `label` (names the group: `role="group"`) |
+| Children | `data-grow` takes the free space; `data-addon` marks text labelling a side (a unit, a prefix). Native buttons with `aria-pressed="true"` show as selected |
+| How | The group sets `--pf-group-ss`, `--pf-group-se`, `--pf-group-es`, `--pf-group-ee` (logical corners) to `0` on each child where it touches a neighbour. Controls read them where they draw their border (`group-corners.ts`) and clear them for their own slotted content. Buttons draw `--pf-group-outline` (an inset ring in the inputs' border colour) so the bar reads as one. Fields fill their host's height, so the bar's controls are as tall as the tallest. A control of your own joins in by reading them |
+| Parts | `group` |
+| Reads | `--pf-field-bg`, `--token-input-border-color`, `--token-input-radius`, `--token-state-active-accent` (native children) |
 
 ### `pf-chip` (CSS only)
 
@@ -201,7 +220,24 @@ A static list of chips: tags, skills, applied filters. On a native list, so scre
 | Classes | `pf-chips` (the list), `pf-chip`, `--selected`. A chip that links or acts holds its own `a` or `button` |
 | Reads | `--pf-chip-bg`, `--pf-chip-fg`; `--surface2`, `--text-color`, `--accent-pri`, `--text-color-inv` |
 
-### `pf-avatar` (CSS only)
+### `pf-avatar`
+
+A person's picture, or their initials when there's none or it fails to load. Decorative unless `alt` names it; then the element is an image with that name.
+
+```html
+<pf-avatar src="/people/ana.jpg" initials="AL" alt="Ana Lima"></pf-avatar>
+<div class="pf-avatar-group"><pf-avatar initials="AL"></pf-avatar><pf-avatar initials="BI" variant="primary"></pf-avatar></div>
+```
+
+| | |
+|---|---|
+| Attributes | `src`, `alt`, `initials`, `size` (`sm` 24px, `md` 32px default, `lg` 40px), `variant` (`primary`, `secondary` default, `muted`), `shape` (`round` default, `square`) |
+| Slots | default (after the picture or initials) |
+| Parts | `avatar`, `image`, `initials` (`data-name` `avatar-container`, `avatar-image`, `avatar-initials`) |
+| Reads | `--pf-avatar-bg`, `--pf-avatar-fg`, `--pf-avatar-size` (set by `size`), `--token-surface-1`, `--token-state-active-accent` |
+
+### `pf-avatar` classes (CSS only)
+
 
 A person's picture, or their initials.
 
@@ -213,7 +249,7 @@ A person's picture, or their initials.
 
 | | |
 |---|---|
-| Classes | `pf-avatar`, `--sm`, `--lg`, `--square`; `pf-avatar-group` (overlapping, ringed in the page colour) |
+| Classes | `pf-avatar`, `--sm`, `--lg`, `--square`; `pf-avatar-group` (overlapping, ringed in the page colour; it takes `<pf-avatar>` too) |
 | Reads | `--pf-avatar-bg`, `--pf-avatar-fg`; `--accent-pri`, `--text-color-inv`, `--body-background-color` |
 
 ### `pf-card` (element)

@@ -818,7 +818,7 @@ function CssFormSection() {
     <section aria-labelledby="css-forms" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="css-forms" className="text-2xl font-bold">More form controls</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        All CSS on native controls (<code>pf-field.css</code> and <code>pf-control-group</code>): no element, no script.
+        CSS on native controls (<code>pf-field.css</code>), and <code>&lt;pf-control-group&gt;</code> joining controls into a bar.
       </p>
       <form className="flex flex-col gap-4 max-w-sm" onSubmit={(e) => e.preventDefault()}>
         <label className="pf-field"><span>Number</span><input className="pf-field__control" type="number" defaultValue={12} min={0} /></label>
@@ -846,19 +846,23 @@ function CssFormSection() {
             <label key={item} className="pf-fieldset__option"><input type="checkbox" defaultChecked={i !== 1} /> {item}</label>
           ))}
         </fieldset>
-        <div className="pf-control-group" role="group" aria-label="Search the demo">
-          <input className="pf-control-group__grow" type="search" aria-label="Search" placeholder="Search" />
+        <pf-control-group label="Search the demo">
+          <input data-grow type="search" aria-label="Search" placeholder="Search" />
           <button type="submit">Go</button>
-        </div>
-        <div className="pf-control-group" role="group" aria-label="Width">
-          <input type="number" aria-label="Width" defaultValue={1280} className="pf-control-group__grow" />
-          <span className="pf-control-group__addon">px</span>
-        </div>
-        <div className="pf-control-group" role="group" aria-label="View">
+        </pf-control-group>
+        <pf-control-group label="Width">
+          <input type="number" aria-label="Width" defaultValue={1280} data-grow />
+          <span data-addon>px</span>
+        </pf-control-group>
+        <pf-control-group label="View">
           <button type="button" aria-pressed="true">Grid</button>
           <button type="button" aria-pressed="false">List</button>
           <button type="button" aria-pressed="false">Map</button>
-        </div>
+        </pf-control-group>
+        <pf-control-group label="Find a project">
+          <pf-input data-grow label="Project" hide-label placeholder="Project name" />
+          <pf-button variant="secondary">Find</pf-button>
+        </pf-control-group>
       </form>
     </section>
   );
@@ -872,6 +876,9 @@ function CssDisplaySection() {
     import("../elements/components/pf-loading");
     import("../elements/components/pf-accordion");
     import("../elements/components/pf-card");
+    import("../elements/components/pf-avatar");
+    import("../elements/components/pf-badge");
+    import("../elements/components/pf-control-group");
     import("../elements/components/pf-header");
   }, []);
   return (
@@ -930,6 +937,9 @@ function CssDisplaySection() {
         <span className="pf-avatar pf-avatar--sm" role="img" aria-label="Small avatar">S</span>
         <span className="pf-avatar" role="img" aria-label="Medium avatar">MD</span>
         <span className="pf-avatar pf-avatar--lg pf-avatar--square" role="img" aria-label="Large square avatar">LG</span>
+        <pf-avatar size="sm" initials="AL" alt="Ana Lima" />
+        <pf-avatar initials="BI" variant="primary" alt="Ben Ito" />
+        <pf-avatar size="lg" shape="square" initials="ST" variant="muted" alt="Studio" />
       </div>
       <dl className="pf-dl">
         <div className="pf-dl__item"><dt>Client</dt><dd>A studio</dd></div>
@@ -981,7 +991,7 @@ function FeedbackSection() {
       <h2 id="feedback" className="text-2xl font-bold">Messages, badges and accordion</h2>
       <p className="text-sm text-[var(--subtext-color)]">
         <code>&lt;pf-message&gt;</code> draws the box, the type&apos;s icon and the close button around its text (the tag&apos;s content, in the server HTML).
-        Badges are <code>pf-badge</code> classes, no element. Dismissed: {closed}.
+        Badges are <code>&lt;pf-badge&gt;</code>, or <code>pf-badge</code> classes in server HTML. Dismissed: {closed}.
       </p>
       {types.map((type) => (
         <pf-message key={type} type={type} dismissible onpf-close={() => setClosed((n) => n + 1)}>
@@ -1009,6 +1019,12 @@ function FeedbackSection() {
       <div className="flex flex-wrap gap-2 items-center">
         <span className="pf-badge pf-badge--rounded font-medium uppercase">Case study</span>
         <span className="pf-badge pf-badge--lg pf-badge--low pf-badge--success">Large</span>
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        {types.map((type) => (
+          <pf-badge key={type} type={type} label={type} />
+        ))}
+        <pf-badge impact="high" type="success" rounded label="Element, high impact" />
       </div>
       <h3 className="mt-4 text-lg font-bold">Accordion</h3>
       <p className="text-sm text-[var(--subtext-color)]">

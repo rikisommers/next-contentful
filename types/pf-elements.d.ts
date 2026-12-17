@@ -285,6 +285,25 @@ declare module 'react' {
         disabled?: boolean;
         active?: boolean;
       }>;
+      'pf-badge': ElementProps<{
+        label?: string;
+        type?: 'default' | 'info' | 'success' | 'warning' | 'error' | 'disabled';
+        impact?: 'low' | 'high';
+        size?: 'sm' | 'lg';
+        rounded?: boolean;
+      }>;
+      'pf-avatar': ElementProps<{
+        src?: string;
+        alt?: string;
+        initials?: string;
+        size?: 'sm' | 'md' | 'lg';
+        variant?: 'primary' | 'secondary' | 'muted';
+        shape?: 'round' | 'square';
+      }>;
+      'pf-control-group': ElementProps<{
+        direction?: 'horizontal' | 'vertical';
+        label?: string;
+      }>;
       'pf-card': ElementProps<{
         'card-title'?: string;
         subtitle?: string;

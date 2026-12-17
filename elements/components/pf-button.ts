@@ -1,6 +1,7 @@
 import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 import { playThemeSound } from './sound';
+import { groupCorners, groupCornersReset } from './group-corners';
 
 export type ButtonMode = 'button' | 'link';
 export type ButtonNavigation = 'browser' | 'router';
@@ -73,7 +74,7 @@ export class PfButton extends PfComponent {
   declare label: string | undefined;
   declare sound: string | undefined;
 
-  static override styles = css`
+  static override styles = [css`
     :host { display: inline-flex; vertical-align: middle; }
     .control {
       position: relative;
@@ -84,7 +85,8 @@ export class PfButton extends PfComponent {
       width: 100%;
       padding: var(--token-button-py-md, 0.5rem) var(--token-button-px-md, 0.75rem);
       border: 0;
-      border-radius: var(--token-button-radius, 0.5rem);
+      ${groupCorners('var(--token-button-radius, 0.5rem)')}
+      box-shadow: var(--pf-group-outline, none);
       background-color: var(--token-surface-foreground, var(--button-default-bg));
       color: var(--token-text-foreground, var(--button-default-text));
       font: inherit;
@@ -163,7 +165,7 @@ export class PfButton extends PfComponent {
       33% { scale: 0.95; }
       66% { scale: 1.05; }
     }
-  `;
+  `, groupCornersReset];
 
   #internals: ElementInternals | undefined;
 

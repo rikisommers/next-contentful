@@ -1,6 +1,7 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { PfComponent } from './component';
 import { hasAnchorPositioning, placePanel, safeMatches, type Align, type Side } from './place';
+import { groupCorners, groupCornersReset } from './group-corners';
 
 const GAP = 4;
 /** How long typed letters keep adding to one typeahead search. */
@@ -166,7 +167,7 @@ export class PfMenu extends PfComponent {
   declare open: boolean;
   declare _iconOnly: boolean;
 
-  static override styles = css`
+  static override styles = [css`
     :host { display: inline-block; }
     :host([trigger-id]) { display: contents; }
     :host([trigger-id]) .trigger { display: none; }
@@ -175,7 +176,7 @@ export class PfMenu extends PfComponent {
       align-items: center;
       background: var(--pf-menu-trigger-bg, transparent);
       border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
-      border-radius: 0.375rem;
+      ${groupCorners('0.375rem')}
       color: inherit;
       cursor: pointer;
       display: inline-flex;
@@ -270,7 +271,7 @@ export class PfMenu extends PfComponent {
     @media (prefers-reduced-motion: reduce) {
       .menu { transition: none; }
     }
-  `;
+  `, groupCornersReset];
 
   #typed = '';
   #typedTimer: ReturnType<typeof setTimeout> | null = null;
