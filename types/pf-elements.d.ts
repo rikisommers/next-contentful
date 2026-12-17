@@ -57,9 +57,21 @@ declare module 'react' {
         layout?: 'horizontal' | 'vertical';
         size?: 'sm' | 'md' | 'lg';
         fill?: boolean;
+        variant?: 'segmented' | 'line';
+        'hide-nav'?: boolean;
+        /** The tabs as data instead of from the panels (a property; React 19 sets it). */
+        tabs?: { value: string; label: string; disabled?: boolean }[];
         'onpf-change'?: Handler<{ value: string }>;
+        'onpf-activate'?: Handler<{ value: string }>;
       }>;
-      'pf-tab-panel': ElementProps<{ value?: string; label?: string; disabled?: boolean; active?: boolean }>;
+      'pf-tab-panel': ElementProps<{
+        value?: string;
+        label?: string;
+        disabled?: boolean;
+        active?: boolean;
+        activated?: boolean;
+        'onpf-activate'?: Handler<{ value: string }>;
+      }>;
       'pf-grid-picker': ElementProps<{
         label?: string;
         'hide-label'?: boolean;
