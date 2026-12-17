@@ -11,6 +11,7 @@ export { setSoundPlayer, playThemeSound, type SoundPlayer } from './sound';
 export { nextIndex } from './keys';
 export * from './motion';
 export * from './tokens';
+export * from './chart-palette';
 export * from './token-overrides';
 export { PfTokenEditor } from './pf-token-editor';
 export { PfButton } from './pf-button';

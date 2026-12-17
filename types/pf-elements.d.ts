@@ -220,6 +220,7 @@ declare module 'react' {
         stacked?: boolean;
         horizontal?: boolean;
         legend?: 'auto' | 'top' | 'bottom' | 'none';
+        palette?: import('../elements/components/chart-palette').ChartPalette;
         sparkline?: boolean;
         'hide-grid'?: boolean;
         'y-min'?: number;

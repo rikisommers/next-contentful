@@ -13,16 +13,11 @@ import {
   type ChartData,
   type ChartSeries,
 } from './chart-math';
+import { chartColor, type ChartPalette } from './chart-palette';
 
 export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'donut';
 export type ChartLegend = 'auto' | 'top' | 'bottom' | 'none';
 
-/**
- * Default series colours: the theme's main accent, then a fixed set of distinct hues (a theme's two
- * accents are often alike, so only the first follows it). Override with `--pf-chart-1` to `--pf-chart-8`.
- */
-const PALETTE = ['var(--token-state-active-accent, var(--accent-pri, #2563eb))', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
-const colorAt = (index: number): string => `var(--pf-chart-${(index % 8) + 1}, ${PALETTE[index % 8]})`;
 
 /** Approximate width of a 12px label, for laying out the axes before anything is drawn. */
 const textWidth = (text: string): number => text.length * 6.6 + 4;
@@ -46,8 +41,10 @@ interface Item {
  * Pointing at the chart shows a tooltip with the values at that label (or slice). The chart is one
  * Tab stop: arrow keys move from label to label and the values are announced; Home and End jump;
  * Enter selects (`pf-select-point`). The legend's buttons show and hide series. Screen readers also get the
- * data as a table. Colours come from `--pf-chart-1` to `--pf-chart-8` (default: the theme's main accent,
- * then a fixed set of distinct hues), or a series' `color` (`data-color` on its `<th>`).
+ * data as a table. Colours come from the chart palette tokens (`palette`: `--chart-categorical-1` …),
+ * overridden one by one with `--pf-chart-1` …, or a series' `color` (`data-color` on its `<th>`). The
+ * axes, labels and tooltip read the chart tokens too (`--chart-axis-line`, `--chart-label`,
+ * `--chart-title`, `--chart-tooltip-bg`, `-title`, `-body`).
  * @slot - A `<table>`: labels in the first column, one series per other column (not rendered).
  * @prop type - `line`, `area`, `bar` (default), `pie` or `donut`.
  * @prop data - `{ labels, series: [{ name, values, color? }] }`. Read from the table; set it to replace it.
@@ -56,6 +53,9 @@ interface Item {
  * @prop horizontal - Bars run across, labels down the side.
  * @prop legend - `auto` (default: shown for more than one series, and for pies), `top`, `bottom` or `none`.
  * @prop sparkline - A small line with no axes, legend or tooltip.
+ * @prop palette - The series colours: `categorical` (default; distinct hues, toned past ten), `sequential`
+ * (one hue, light to dark), `events` (critical, warning, healthy), `alert` (healthy, warning, critical,
+ * unknown) or `status` (online, warning, offline, unknown, provisioning). Reflected.
  * @prop hideGrid - No grid lines (`hide-grid`).
  * @prop yMin, yMax - Fix the value axis (`y-min`, `y-max`); default from the data, from zero.
  * @prop currency - An ISO code: values shown as money. `unit` is written after values (`%`, `ms`). `decimals` caps the decimals.
@@ -63,7 +63,7 @@ interface Item {
  * @event pf-toggle-series - A series was shown or hidden: `{ series, visible }`. Bubbles.
  * @csspart plot, legend, tooltip
  * @cssprop --pf-chart-height - Its height (default 16rem; 2.5rem for a sparkline).
- * @cssprop --pf-chart-1 - … `--pf-chart-8`: the series colours.
+ * @cssprop --pf-chart-1 - … `--pf-chart-10`: override the palette's colours one by one.
  */
 export class PfChart extends PfComponent {
   static override properties = {
@@ -73,6 +73,7 @@ export class PfChart extends PfComponent {
     horizontal: { type: Boolean, reflect: true },
     legend: { type: String, reflect: true },
     sparkline: { type: Boolean, reflect: true },
+    palette: { type: String, reflect: true },
     hideGrid: { type: Boolean, attribute: 'hide-grid' },
     yMin: { type: Number, attribute: 'y-min' },
     yMax: { type: Number, attribute: 'y-max' },
@@ -92,6 +93,7 @@ export class PfChart extends PfComponent {
   declare horizontal: boolean;
   declare legend: ChartLegend;
   declare sparkline: boolean;
+  declare palette: ChartPalette;
   declare hideGrid: boolean;
   declare yMin: number | undefined;
   declare yMax: number | undefined;
@@ -130,9 +132,9 @@ export class PfChart extends PfComponent {
     .plot { flex: 1 1 auto; min-height: 0; position: relative; }
     .plot:focus-visible { border-radius: 0.25rem; outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     svg { display: block; height: 100%; overflow: visible; width: 100%; }
-    .grid line { stroke: color-mix(in srgb, currentColor 12%, transparent); }
-    .axis line { stroke: color-mix(in srgb, currentColor 35%, transparent); }
-    text { fill: var(--token-text-muted, var(--subtext-color, currentColor)); font: inherit; }
+    .grid line { stroke: color-mix(in srgb, var(--chart-axis-line, color-mix(in srgb, currentColor 24%, transparent)) 50%, transparent); }
+    .axis line { stroke: var(--chart-axis-line, color-mix(in srgb, currentColor 35%, transparent)); }
+    text { fill: var(--chart-label, var(--token-text-muted, var(--subtext-color, currentColor))); font: inherit; }
     .guide { stroke: color-mix(in srgb, currentColor 40%, transparent); stroke-dasharray: 3 3; }
     .line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
     :host([sparkline]) .line { stroke-width: 1.5; }
@@ -142,7 +144,7 @@ export class PfChart extends PfComponent {
     .bar, .slice { transition: opacity var(--duration-fast, 0.2s); }
     .dim { opacity: 0.35; }
     .slice { stroke: var(--token-surface-background, var(--body-background-color, Canvas)); stroke-width: 2; }
-    .center-value { fill: var(--token-text-foreground, var(--text-color, currentColor)); font-size: 1.25rem; font-weight: 600; }
+    .center-value { fill: var(--chart-title, var(--token-text-foreground, var(--text-color, currentColor))); font-size: 1.25rem; font-weight: 600; }
     .draw { animation: draw var(--duration-slow, 0.8s) var(--ease-out-cubic, ease-out) both; stroke-dasharray: 1; }
     .grow { animation: grow var(--duration-normal, 0.5s) var(--ease-out-cubic, ease-out) both; transform-box: fill-box; }
     @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -165,11 +167,11 @@ export class PfChart extends PfComponent {
     .legend button[aria-pressed='false'] { opacity: 0.45; text-decoration: line-through; }
     .swatch { border-radius: 2px; display: inline-block; height: 0.625rem; width: 0.625rem; }
     .tooltip {
-      background: var(--token-surface-1, var(--surface1, Canvas));
-      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
+      background: var(--chart-tooltip-bg, var(--token-surface-1, var(--surface1, Canvas)));
+      border: 1px solid color-mix(in srgb, var(--chart-tooltip-body, var(--token-text-foreground, var(--text-color, currentColor))) 15%, transparent);
       border-radius: 0.375rem;
       box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.15);
-      color: var(--token-text-foreground, var(--text-color, inherit));
+      color: var(--chart-tooltip-body, var(--token-text-foreground, var(--text-color, inherit)));
       left: 0;
       min-width: 7rem;
       padding: 0.375rem 0.5rem;
@@ -179,7 +181,7 @@ export class PfChart extends PfComponent {
       white-space: nowrap;
       z-index: 2;
     }
-    .tooltip strong { display: block; margin-bottom: 0.25rem; }
+    .tooltip strong { color: var(--chart-tooltip-title, inherit); display: block; margin-bottom: 0.25rem; }
     .tooltip div { align-items: center; display: flex; gap: 0.375rem; }
     .tooltip .value { font-variant-numeric: tabular-nums; font-weight: 600; margin-left: auto; padding-left: 0.75rem; }
     @media (prefers-reduced-motion: reduce) {
@@ -197,6 +199,7 @@ export class PfChart extends PfComponent {
   constructor() {
     super();
     this.type = 'bar';
+    this.palette = 'categorical';
     this.stacked = false;
     this.horizontal = false;
     this.legend = 'auto';
@@ -264,19 +267,24 @@ export class PfChart extends PfComponent {
     this.#setData(data);
   }
 
+  /** Colour `index` of `count` from the palette. */
+  #colorAt(index: number, count: number): string {
+    return chartColor(this.palette, index, count);
+  }
+
   get #isPie(): boolean {
     return this.type === 'pie' || this.type === 'donut';
   }
 
   /** The legend's entries: the series, or for pies the labels. */
   get #items(): Item[] {
-    if (this.#isPie) return this.#data.labels.map((name, index) => ({ name, index, color: colorAt(index) }));
-    return this.#data.series.map((s, index) => ({ name: s.name, index, color: s.color ?? colorAt(index) }));
+    if (this.#isPie) return this.#data.labels.map((name, index) => ({ name, index, color: this.#colorAt(index, this.#data.labels.length) }));
+    return this.#data.series.map((s, index) => ({ name: s.name, index, color: s.color ?? this.#colorAt(index, this.#data.series.length) }));
   }
 
   get #visibleSeries(): (ChartSeries & { color: string; index: number })[] {
     return this.#data.series
-      .map((s, index) => ({ ...s, color: s.color ?? colorAt(index), index }))
+      .map((s, index) => ({ ...s, color: s.color ?? this.#colorAt(index, this.#data.series.length), index }))
       .filter((s) => this.#isPie || !this._hidden.has(s.name));
   }
 
@@ -318,7 +326,7 @@ export class PfChart extends PfComponent {
   #valuesAt(index: number): { series: string; value: number | null; color: string }[] {
     if (this.#isPie) {
       const first = this.#data.series[0];
-      return first ? [{ series: first.name, value: first.values[index] ?? null, color: colorAt(index) }] : [];
+      return first ? [{ series: first.name, value: first.values[index] ?? null, color: this.#colorAt(index, this.#data.labels.length) }] : [];
     }
     return this.#visibleSeries.map((s) => ({ series: s.name, value: s.values[index] ?? null, color: s.color }));
   }
@@ -529,7 +537,7 @@ export class PfChart extends PfComponent {
         const active = i === this._active;
         const mid = (a0 + a1) / 2;
         const shift = active ? 4 : 0;
-        return svg`<path class="slice grow ${this._active >= 0 && !active ? 'dim' : ''}" fill=${colorAt(i)}
+        return svg`<path class="slice grow ${this._active >= 0 && !active ? 'dim' : ''}" fill=${this.#colorAt(i, this.#data.labels.length)}
           style="--_from: 0.9; transform-origin: center; translate: ${(Math.sin(mid) * shift).toFixed(2)}px ${(-Math.cos(mid) * shift).toFixed(2)}px"
           d=${arcPath(cx, cy, outer, inner, a0, a1)}></path>`;
       })}

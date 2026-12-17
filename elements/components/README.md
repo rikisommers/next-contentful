@@ -750,16 +750,17 @@ A chart drawn in SVG with no dependency: line, area, bar (grouped, stacked or ho
 | | |
 |---|---|
 | Content | A `<table>` read as by `pf-table` (`table-data.ts`): labels as written in the first column, numbers in the others (separators, currency signs and units ignored; an empty cell is a gap); `th` `data-color` sets a series' colour; not rendered |
-| Attributes | `type` (`line`, `area`, `bar` (default), `pie`, `donut`), `label` (default: the caption), `stacked` (bar, area), `horizontal` (bar), `legend` (`auto`: shown for more than one series and for pies; `top`, `bottom`, `none`), `sparkline` (no axes, legend, tooltip or Tab stop), `hide-grid`, `y-min`, `y-max` (default: from the data, from zero), `currency` (ISO code), `unit` (after values: `%`, `ms`), `decimals` |
+| Attributes | `type` (`line`, `area`, `bar` (default), `pie`, `donut`), `label` (default: the caption), `stacked` (bar, area), `horizontal` (bar), `legend` (`auto`: shown for more than one series and for pies; `top`, `bottom`, `none`), `palette` (below), `sparkline` (no axes, legend, tooltip or Tab stop), `hide-grid`, `y-min`, `y-max` (default: from the data, from zero), `currency` (ISO code), `unit` (after values: `%`, `ms`), `decimals` |
 | Properties | `data` (`{ labels, series: [{ name, values: (number \| null)[], color? }] }`; setting it replaces the markup's), `format(value, short?)` |
 | Pies | Slices are the labels, from the first series; a donut shows the total in its middle; the tooltip and announcement give each slice's share |
 | Interaction | Pointing shows a tooltip with every series' value at that label (or the slice); the chart is one Tab stop: arrow keys move label to label (or slice to slice) and announce the values, Home and End jump, Enter or Space selects, Esc clears. The legend's buttons (`aria-pressed`) show and hide series (pie: slices); one always stays |
 | Events | `pf-select-point` (`{ index, label, values: [{ series, value }] }`), `pf-toggle-series` (`{ series, visible }`); both bubble |
 | Accessibility | The plot is `role="img"` (`aria-roledescription="chart"`), named by the label and a summary (type, labels, series); the data is also a visually hidden table in shadow DOM; key moves are announced in a status region |
 | Motion | Lines draw in, bars and slices grow in; none with reduced motion |
+| Palettes | `palette` picks the series colours from the chart tokens (`--chart-<palette>-<n>`): `categorical` (default; ten distinct hues, then each hue deeper and paler, so thirty before a repeat), `sequential` (nine steps of one hue, light to dark; fewer series spread over the range), `events` (critical, warning, healthy), `alert` (healthy, warning, critical, unknown), `status` (online, warning, offline, unknown, provisioning). The fixed-meaning palettes repeat past their length; order the series to match. Without `tokens.css` each falls back to literal colours (categorical: the theme's accent first) |
 | Parts | `plot`, `legend`, `tooltip` |
-| Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-8` (default: `--accent-pri`, then fixed distinct hues), `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`, the motion tokens |
-| Helpers | `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
+| Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-10` (override the palette one by one), `--chart-<palette>-<n>`, `--chart-axis-line`, `--chart-label`, `--chart-title`, `--chart-tooltip-bg`, `--chart-tooltip-title`, `--chart-tooltip-body`; then `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`; the motion tokens |
+| Helpers | `chart-palette.ts`: `chartColor(palette, index, count)`, `CHART_PALETTES`, `paletteSize()`; `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
 
 ### `pf-list-selector`
 
