@@ -101,6 +101,19 @@
         <a href="#section-nav">Section nav</a>
       </pf-section-nav>
     </section>
+    <section id="breadcrumb">
+      <h2>Breadcrumb <code>&lt;pf-breadcrumb&gt;</code></h2>
+      <p>Links to where the page sits, the current page last; one from <code>values</code>.</p>
+      <pf-breadcrumb>
+        <pf-breadcrumb-item href="#home">Home</pf-breadcrumb-item>
+        <pf-breadcrumb-item href="#work">Work</pf-breadcrumb-item>
+        <pf-breadcrumb-item current>This project</pf-breadcrumb-item>
+      </pf-breadcrumb>
+      <pf-breadcrumb id="crumbs-values" label="Device path"></pf-breadcrumb>
+      <script type="module">
+        document.getElementById('crumbs-values').values = ['Network', 'Site A', 'Core switch'];
+      </script>
+    </section>
     </main>
     <script type="module">
       // A listbox menu marks the chosen option: the page keeps that state.
