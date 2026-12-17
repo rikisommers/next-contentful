@@ -334,3 +334,59 @@ describe('pf-table columns, export and page sizes', () => {
     expect(el.shadowRoot!.querySelectorAll('tbody tr')).toHaveLength(4);
   });
 });
+
+describe('pf-table column widths and pinning', () => {
+  const settle = async (el: PfTable) => {
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+  };
+
+  it('reads widths from the markup and lays out by them', async () => {
+    document.body.innerHTML = `<pf-table resizable><table><thead><tr><th data-width="200" data-min-width="80">Name</th><th>Owner</th></tr></thead>
+      <tbody><tr><td>Atlas</td><td>Design</td></tr></tbody></table></pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    const root = el.shadowRoot!;
+    expect(root.querySelector('table')!.classList.contains('fixed')).toBe(true);
+    expect(root.querySelector<HTMLElement>('col')!.style.width).toBe('200px');
+    const handle = root.querySelector<HTMLElement>('[role="separator"][aria-label="Resize Name"]')!;
+    expect(handle.getAttribute('aria-valuenow')).toBe('200');
+    expect(handle.getAttribute('aria-valuemin')).toBe('80');
+  });
+
+  it('resizes with the keys, never below the minimum, and back to auto', async () => {
+    document.body.innerHTML = `<pf-table resizable>${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    const widths: unknown[] = [];
+    el.addEventListener('pf-column-resize', (e) => widths.push((e as CustomEvent).detail));
+    const handle = () => el.shadowRoot!.querySelector<HTMLElement>('[aria-label="Resize Name"]')!;
+    el.columnWidths = { name: 120 };
+    await el.updateComplete;
+    handle().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await el.updateComplete;
+    expect(el.columnWidths.name).toBe(136);
+    handle().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true }));
+    await el.updateComplete;
+    expect(el.columnWidths.name).toBe(72);
+    handle().dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    await el.updateComplete;
+    expect(el.columnWidths.name).toBe(48);
+    handle().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await el.updateComplete;
+    expect(el.columnWidths.name).toBeUndefined();
+    expect(widths).toEqual([{ key: 'name', width: 136 }, { key: 'name', width: 72 }, { key: 'name', width: 48 }, { key: 'name', width: null }]);
+    expect(el.shadowRoot!.querySelector('[role="status"]')!.textContent).toBe('Name fits its content');
+  });
+
+  it('pins the selection column and the leading columns', async () => {
+    document.body.innerHTML = `<pf-table selection="multiple" pinned-columns="1">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    const header = [...el.shadowRoot!.querySelectorAll('thead th')];
+    expect(header.map((th) => th.classList.contains('pinned'))).toEqual([true, true, false, false, false, false]);
+    expect(header[1].classList.contains('edge')).toBe(true);
+    const cells = [...el.shadowRoot!.querySelectorAll('tbody tr:first-child > td')];
+    expect(cells.filter((td) => td.classList.contains('pinned'))).toHaveLength(2);
+  });
+});

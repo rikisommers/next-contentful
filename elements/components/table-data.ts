@@ -20,6 +20,10 @@ export interface TableColumn {
   sortable?: boolean;
   /** Default: `end` for numbers, `start` otherwise. */
   align?: 'start' | 'center' | 'end';
+  /** Its width in pixels (default: from its content). */
+  width?: number;
+  /** The narrowest it can be resized to, in pixels (default 48). */
+  minWidth?: number;
 }
 
 /** A row: its `id` and a value per column key. */
@@ -77,6 +81,10 @@ export function readTable(table: HTMLTableElement): TableData {
     if (th.dataset.sortable === 'false') column.sortable = false;
     const align = th.dataset.align;
     if (align === 'start' || align === 'center' || align === 'end') column.align = align;
+    const width = Number(th.dataset.width);
+    if (width > 0) column.width = width;
+    const minWidth = Number(th.dataset.minWidth);
+    if (minWidth > 0) column.minWidth = minWidth;
     return column;
   });
   const bodyCells = bodyRows.map(cellsOf);

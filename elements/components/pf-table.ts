@@ -19,6 +19,9 @@ export type TableSelection = 'none' | 'single' | 'multiple';
 export type TableDensity = 'comfortable' | 'compact';
 export type TableExportFormat = 'csv' | 'pdf';
 
+/** The selection column's width once the table lays out by widths. */
+const SELECT_WIDTH = 44;
+
 /** Reads `a, b` or `["a", "b"]` as a list of strings. */
 const toList = (value: string | null): string[] => {
   if (!value) return [];
@@ -72,14 +75,23 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @prop pageSizes - Page sizes offered in the footer (`page-sizes`); choosing one fires `pf-page-size`.
  * @prop export - Export formats offered in the toolbar: `csv`, `pdf` or both.
  * @prop exportFilename - The CSV's file name (`export-filename`; default from the caption).
+ * @prop resizable - A handle at each heading's end edge resizes its column: drag it, or focus it and
+ * press the arrow keys (Shift for bigger steps), Home for the narrowest, Enter (or double-click) to go
+ * back to fitting the content. Fires `pf-column-resize`.
+ * @prop columnWidths - Widths in pixels by column key (from `<th data-width>` too). Once a column has a
+ * width the table lays out by widths, and long cell text wraps.
+ * @prop pinnedColumns - How many leading columns stay in place when the table scrolls sideways
+ * (`pinned-columns`; the selection column is pinned with them).
  * @event pf-sort - `{ key, direction }` (direction `null` when back to as written). Bubbles.
  * @event pf-filter - `{ filter }`, as typed. Bubbles.
  * @event pf-page - `{ page }`. Bubbles.
  * @event pf-selection-change - `{ selected }`, the ids. Bubbles.
  * @event pf-columns-change - `{ hidden, order }`: columns were shown, hidden or moved. Bubbles.
  * @event pf-page-size - `{ pageSize }`. Bubbles.
+ * @event pf-column-resize - `{ key, width }` (width `null` when back to fitting the content). Bubbles.
  * @event pf-export - `{ format, columns, rows }`: the columns shown and the rows that match. Bubbles and is cancelable: cancel it to export yourself (CSV is downloaded otherwise).
- * @csspart toolbar, search, tool, panel, columns, scroll, table, header, sort, row, cell, footer, pager, page-size
+ * @csspart toolbar, search, tool, panel, columns, resize, scroll, table, header, sort, row, cell, footer, pager, page-size
+ * @cssprop --pf-table-bg - Behind pinned cells, which cover the cells scrolling under them (default: the page's background).
  * @cssprop --pf-table-max-height - Height before the body scrolls under a sticky header (default none).
  */
 export class PfTable extends PfComponent {
@@ -106,6 +118,10 @@ export class PfTable extends PfComponent {
     pageSizes: { attribute: 'page-sizes', converter: sizesConverter },
     export: { attribute: 'export', converter: { fromAttribute: (v: string | null) => toList(v).filter((f) => f === 'csv' || f === 'pdf') } },
     exportFilename: { type: String, attribute: 'export-filename' },
+    resizable: { type: Boolean, reflect: true },
+    columnWidths: { attribute: false },
+    pinnedColumns: { type: Number, attribute: 'pinned-columns' },
+    _pinOffsets: { state: true },
     _announcement: { state: true },
   };
   declare caption: string | undefined;
@@ -130,6 +146,11 @@ export class PfTable extends PfComponent {
   declare pageSizes: number[];
   declare export: TableExportFormat[];
   declare exportFilename: string | undefined;
+  declare resizable: boolean;
+  declare columnWidths: Record<string, number>;
+  declare pinnedColumns: number;
+  /** The pinned cells' inline-start offsets, in pixels, measured from the header. */
+  declare _pinOffsets: number[];
   declare _announcement: string;
 
   static override styles = css`
@@ -190,14 +211,11 @@ export class PfTable extends PfComponent {
       position: sticky;
       top: 0;
       white-space: nowrap;
-      z-index: 1;
+      z-index: 2;
     }
     [data-align='end'] { text-align: end; }
     [data-align='center'] { text-align: center; }
     td[data-align='end'] { font-variant-numeric: tabular-nums; }
-    :host([striped]) tbody tr:nth-child(even) { background: color-mix(in srgb, var(--text-color, currentColor) 4%, transparent); }
-    tbody tr:hover { background: color-mix(in srgb, var(--text-color, currentColor) 6%, transparent); }
-    tbody tr[aria-selected='true'] { background: color-mix(in srgb, var(--accent-pri, currentColor) 14%, transparent); }
     .select { width: 1px; }
     .select input { accent-color: var(--accent-pri, auto); cursor: pointer; margin: 0; }
     .sort {
@@ -299,6 +317,45 @@ export class PfTable extends PfComponent {
       font: inherit;
       padding: 0.25rem 0.375rem;
     }
+    table.fixed { table-layout: fixed; }
+    table.fixed td { overflow-wrap: anywhere; }
+    table.fixed thead th { overflow: hidden; text-overflow: ellipsis; }
+    .resize {
+      cursor: col-resize;
+      inset-block: 0;
+      inset-inline-end: 0;
+      position: absolute;
+      touch-action: none;
+      width: 0.5rem;
+      z-index: 1;
+    }
+    .resize::after {
+      background: var(--_line);
+      content: '';
+      inset-block: 25%;
+      inset-inline-end: 0;
+      position: absolute;
+      width: 1px;
+    }
+    .resize:hover::after, .resize:focus-visible::after, .resize[data-dragging]::after {
+      background: var(--accent-pri, currentColor);
+      inset-block: 0;
+      width: 3px;
+    }
+    .resize:focus-visible { outline: none; }
+    tbody tr { --_tint: transparent; background: var(--_tint); }
+    :host([striped]) tbody tr:nth-child(even) { --_tint: color-mix(in srgb, var(--text-color, currentColor) 4%, transparent); }
+    tbody tr:hover { --_tint: color-mix(in srgb, var(--text-color, currentColor) 6%, transparent); }
+    tbody tr[aria-selected='true'] { --_tint: color-mix(in srgb, var(--accent-pri, currentColor) 14%, transparent); }
+    .pinned {
+      inset-inline-start: var(--_pin, 0);
+      position: sticky;
+      z-index: 1;
+    }
+    tbody .pinned { background: linear-gradient(var(--_tint), var(--_tint)), var(--pf-table-bg, var(--body-background-color, Canvas)); }
+    thead .pinned { z-index: 3; }
+    .pinned.edge { box-shadow: inset -1px 0 var(--_line), 4px 0 6px -4px rgb(0 0 0 / 0.18); }
+    :host(:dir(rtl)) .pinned.edge { box-shadow: inset 1px 0 var(--_line), -4px 0 6px -4px rgb(0 0 0 / 0.18); }
     @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
   `;
 
@@ -329,6 +386,10 @@ export class PfTable extends PfComponent {
     this.columnManager = false;
     this.pageSizes = [];
     this.export = [];
+    this.resizable = false;
+    this.columnWidths = {};
+    this.pinnedColumns = 0;
+    this._pinOffsets = [];
     this._announcement = '';
   }
 
@@ -369,8 +430,14 @@ export class PfTable extends PfComponent {
     for (const copy of this.querySelectorAll(':scope > [data-pf-table-cell]')) copy.remove();
   }
 
+  #resizeObserver: ResizeObserver | null = null;
+  #measureFrame = 0;
+
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.#resizeObserver?.disconnect();
+    this.#resizeObserver = null;
+    cancelAnimationFrame(this.#measureFrame);
     this.#observer?.disconnect();
   }
 
@@ -603,6 +670,124 @@ export class PfTable extends PfComponent {
       </div>`;
   }
 
+  /** A column's width: set by the page or a resize, else from `data-width`. */
+  #width(column: TableColumn): number | undefined {
+    return this.columnWidths[column.key] ?? column.width;
+  }
+
+  #minWidth(column: TableColumn): number {
+    return column.minWidth ?? 48;
+  }
+
+  #setWidth(column: TableColumn, width: number | null, announce = true): void {
+    const widths = { ...this.columnWidths };
+    if (width === null) delete widths[column.key];
+    else widths[column.key] = Math.max(this.#minWidth(column), Math.round(width));
+    // The first width fixes the others at their current size, so only this column changes.
+    if (width !== null && !this.#hasWidths()) {
+      for (const th of this.renderRoot.querySelectorAll<HTMLElement>('thead th[data-key]')) {
+        const key = th.dataset.key!;
+        if (key !== column.key && widths[key] === undefined) widths[key] = Math.round(th.getBoundingClientRect().width);
+      }
+    }
+    this.columnWidths = widths;
+    if (announce) this._announcement = width === null ? `${column.label} fits its content` : `${column.label} ${widths[column.key]} pixels wide`;
+    this.#emit('pf-column-resize', { key: column.key, width: width === null ? null : widths[column.key] });
+  }
+
+  /** A fixed layout needs the table's own width: the columns' sum, or the full width while some have none. */
+  #tableWidth(columns: TableColumn[], selectable: boolean): string {
+    if (!this.#hasWidths()) return '';
+    const widths = columns.map((column) => this.#width(column));
+    if (widths.some((w) => w === undefined)) return 'width:100%';
+    return `width:${widths.reduce<number>((sum, w) => sum + (w ?? 0), selectable ? SELECT_WIDTH : 0)}px`;
+  }
+
+  #hasWidths(): boolean {
+    return this.shownColumns.some((column) => this.#width(column) !== undefined);
+  }
+
+  #onResizeKey(event: KeyboardEvent, column: TableColumn): void {
+    const th = (event.currentTarget as HTMLElement).closest('th')!;
+    const current = this.#width(column) ?? th.getBoundingClientRect().width;
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const step = event.shiftKey ? 64 : 16;
+    let next: number | null | undefined;
+    if (event.key === 'ArrowRight') next = current + (rtl ? -step : step);
+    else if (event.key === 'ArrowLeft') next = current + (rtl ? step : -step);
+    else if (event.key === 'Home') next = this.#minWidth(column);
+    else if (event.key === 'Enter') next = null;
+    if (next === undefined) return;
+    event.preventDefault();
+    this.#setWidth(column, next);
+  }
+
+  #onResizeStart(event: PointerEvent, column: TableColumn): void {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    const th = handle.closest('th')!;
+    const start = th.getBoundingClientRect().width;
+    const x = event.clientX;
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    handle.setPointerCapture(event.pointerId);
+    handle.toggleAttribute('data-dragging', true);
+    const move = (e: PointerEvent) => this.#setWidth(column, start + (rtl ? x - e.clientX : e.clientX - x), false);
+    const end = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', end);
+      handle.removeEventListener('pointercancel', end);
+      handle.toggleAttribute('data-dragging', false);
+      const width = this.columnWidths[column.key];
+      if (width !== undefined) this._announcement = `${column.label} ${width} pixels wide`;
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  }
+
+  /** How many leading cells per row are pinned: the selection cell and `pinned-columns` columns. */
+  #pinnedCount(selectable: boolean): number {
+    const n = Math.max(0, Math.min(this.pinnedColumns || 0, this.shownColumns.length));
+    return n ? n + (selectable ? 1 : 0) : 0;
+  }
+
+  /** Measures the pinned header cells' offsets after layout (on the next frame, so a resize doesn't loop). */
+  #measurePins = (): void => {
+    cancelAnimationFrame(this.#measureFrame);
+    this.#measureFrame = requestAnimationFrame(() => {
+      const cells = [...this.renderRoot.querySelectorAll<HTMLElement>('thead tr > th')];
+      const count = this.#pinnedCount(this.selection === 'single' || this.selection === 'multiple');
+      const offsets: number[] = [];
+      let left = 0;
+      for (const cell of cells.slice(0, count)) {
+        offsets.push(left);
+        left += cell.getBoundingClientRect().width;
+      }
+      if (offsets.join() !== this._pinOffsets.join()) this._pinOffsets = offsets;
+    });
+  };
+
+  protected override updated(changed: PropertyValues<this>): void {
+    super.updated?.(changed);
+    const pinning = this.#pinnedCount(true) > 0;
+    const table = this.renderRoot.querySelector('table');
+    if (pinning && table && !this.#resizeObserver) {
+      this.#resizeObserver = new ResizeObserver(this.#measurePins);
+      this.#resizeObserver.observe(table);
+    } else if (!pinning && this.#resizeObserver) {
+      this.#resizeObserver.disconnect();
+      this.#resizeObserver = null;
+    }
+    if (pinning && changed.has('_pinOffsets' as keyof PfTable) === false) this.#measurePins();
+  }
+
+  /** Class and offset for a cell in position `index` of its row. */
+  #pin(index: number, count: number): { cls: string; style: string } {
+    if (index >= count) return { cls: '', style: '' };
+    return { cls: index === count - 1 ? 'pinned edge' : 'pinned', style: `--_pin:${this._pinOffsets[index] ?? 0}px` };
+  }
+
   #align(column: TableColumn): string {
     return column.align ?? (column.type === 'number' ? 'end' : 'start');
   }
@@ -621,6 +806,8 @@ export class PfTable extends PfComponent {
     const chosenHere = all.filter((row) => this.selected.includes(row.id)).length;
     const radioName = `pf-table-${this.id || 'rows'}`;
     const span = columns.length + (selectable ? 1 : 0);
+    const pins = this.#pinnedCount(selectable);
+    const lead = selectable ? 1 : 0;
 
     return html`
       <div class="toolbar" part="toolbar" ?hidden=${!this.searchable && !this.columnManager && !this.export?.length && !this.querySelector(':scope > [slot="actions"]')}>
@@ -631,26 +818,43 @@ export class PfTable extends PfComponent {
         <div class="tools"><slot name="actions"></slot>${this.#tools()}</div>
       </div>
       <div class="scroll" part="scroll" tabindex="0" role="region" aria-label=${caption || nothing}>
-        <table part="table" aria-rowcount=${size ? count + 1 : nothing}>
+        <table part="table" class=${this.#hasWidths() ? 'fixed' : ''} style=${this.#tableWidth(columns, selectable)}
+          aria-rowcount=${size ? count + 1 : nothing}>
           ${caption ? html`<caption>${caption}</caption>` : nothing}
+          ${this.#hasWidths()
+            ? html`<colgroup>${selectable ? html`<col style=${`width:${SELECT_WIDTH}px`} />` : nothing}${columns.map((column) => {
+                const width = this.#width(column);
+                return html`<col style=${width ? `width:${width}px` : ''} />`;
+              })}</colgroup>`
+            : nothing}
           <thead>
             <tr part="header">
               ${selectable
-                ? html`<th class="select" scope="col">${this.selection === 'multiple'
+                ? html`<th class=${`select ${this.#pin(0, pins).cls}`} style=${this.#pin(0, pins).style} scope="col">${this.selection === 'multiple'
                     ? html`<input type="checkbox" aria-label="Select all rows"
                         .checked=${live(all.length > 0 && chosenHere === all.length)}
                         .indeterminate=${chosenHere > 0 && chosenHere < all.length}
                         @change=${(e: Event) => this.#toggleAll((e.target as HTMLInputElement).checked)} />`
                     : html`<span class="sr">Select</span>`}</th>`
                 : nothing}
-              ${columns.map((column) => {
+              ${columns.map((column, i) => {
                 const sorted = this.sortKey === column.key && this.sortDirection ? this.sortDirection : undefined;
                 const align = this.#align(column);
-                return html`<th scope="col" data-align=${align} aria-sort=${sorted ?? nothing}>
+                const pin = this.#pin(i + lead, pins);
+                const width = this.#width(column);
+                return html`<th scope="col" data-key=${column.key} data-align=${align} aria-sort=${sorted ?? nothing} class=${pin.cls} style=${pin.style}>
                   ${column.sortable === false
                     ? column.label
                     : html`<button type="button" class="sort" part="sort" @click=${() => this.#sort(column)}>
                         ${column.label}<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>`}
+                  ${this.resizable
+                    ? html`<span class="resize" part="resize" role="separator" tabindex="0" aria-orientation="vertical"
+                        aria-label=${`Resize ${column.label}`} aria-valuemin=${this.#minWidth(column)} aria-valuenow=${width ?? nothing}
+                        aria-valuetext=${width ? `${width} pixels` : 'Fits its content'}
+                        @pointerdown=${(e: PointerEvent) => this.#onResizeStart(e, column)}
+                        @keydown=${(e: KeyboardEvent) => this.#onResizeKey(e, column)}
+                        @dblclick=${() => this.#setWidth(column, null)}></span>`
+                    : nothing}
                 </th>`;
               })}
             </tr>
@@ -662,11 +866,14 @@ export class PfTable extends PfComponent {
                   return html`<tr part="row" data-id=${row.id} aria-rowindex=${size ? first + index + 2 : nothing}
                     aria-selected=${selectable ? String(on) : nothing}>
                     ${selectable
-                      ? html`<td class="select"><input type=${this.selection === 'single' ? 'radio' : 'checkbox'} name=${radioName}
+                      ? html`<td class=${`select ${this.#pin(0, pins).cls}`} style=${this.#pin(0, pins).style}><input type=${this.selection === 'single' ? 'radio' : 'checkbox'} name=${radioName}
                           aria-label=${`Select ${this.#rowName(row, columns) || `row ${first + index + 1}`}`} .checked=${live(on)}
                           @change=${(e: Event) => this.#toggleRow(row.id, (e.target as HTMLInputElement).checked)} /></td>`
                       : nothing}
-                    ${columns.map((column) => html`<td part="cell" data-align=${this.#align(column)}>${this.#content(row, column)}</td>`)}
+                    ${columns.map((column, i) => {
+                      const pin = this.#pin(i + lead, pins);
+                      return html`<td part="cell" data-align=${this.#align(column)} class=${pin.cls} style=${pin.style}>${this.#content(row, column)}</td>`;
+                    })}
                   </tr>`;
                 })
               : html`<tr class="empty"><td colspan=${span}><slot name="empty">${this.emptyLabel}</slot></td></tr>`}
