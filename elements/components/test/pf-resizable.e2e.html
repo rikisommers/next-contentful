@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-resizable</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <link rel="stylesheet" href="../pf-resizable.css" />
+    <script type="module" src="../pf-resizable.ts"></script>
+  </head>
+  <body>
+    <pf-resizable id="group" direction="horizontal" style="width:800px;height:200px">
+      <pf-resizable-panel id="files" default-size="25" min-size="15" max-size="40" collapsible><div>Files</div></pf-resizable-panel>
+      <pf-resizable-handle label="Resize files"></pf-resizable-handle>
+      <pf-resizable-panel id="editor"><div>Editor</div></pf-resizable-panel>
+    </pf-resizable>
+  </body>
+</html>

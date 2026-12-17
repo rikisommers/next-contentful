@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Feedback · pf elements</title>
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+    <h1>Feedback</h1>
+    <p>Messages, a ticker and relative times.</p>
+    <section id="message">
+      <h2>Message <code>&lt;pf-message&gt;</code></h2>
+      <p>An inline message by type and impact; dismissible.</p>
+      <div class="stack" style="max-width:40rem">
+        <pf-message type="info" heading="New release">This project was recently updated.</pf-message>
+        <pf-message type="success">Saved.</pf-message>
+        <pf-message type="warning" impact="low">Your trial ends in 3 days.</pf-message>
+        <pf-message type="error" heading="Couldn’t save" dismissible>Check your connection and try again.</pf-message>
+      </div>
+    </section>
+    <section id="ticker">
+      <h2>Ticker <code>&lt;pf-ticker&gt;</code></h2>
+      <p>Scrolling text with a pause button.</p>
+      <pf-ticker speed="20" repetitions="4">Let’s make something great</pf-ticker>
+    </section>
+    <section id="relative-time">
+      <h2>Relative time <code>&lt;pf-relative-time&gt;</code></h2>
+      <p>A date relative to now, kept current; the absolute time is the content.</p>
+      <ul id="times">
+        <li>Updated <pf-relative-time><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
+        <li>Published <pf-relative-time><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
+        <li>Founded <pf-relative-time threshold="30"><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
+      </ul>
+    </section>
+    </main>
+    <script type="module">
+      // Dates relative to the moment the page opens: two minutes, three days and three months ago.
+      const ago = [2 * 60e3, 3 * 864e5, 90 * 864e5];
+      document.querySelectorAll('#times pf-relative-time').forEach((el, i) => {
+        const date = new Date(Date.now() - ago[i]);
+        const time = el.querySelector('time');
+        time.dateTime = date.toISOString();
+        time.textContent = date.toLocaleString();
+        el.setAttribute('datetime', date.toISOString());
+      });
+    </script>
+  </body>
+</html>

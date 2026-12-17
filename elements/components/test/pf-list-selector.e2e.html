@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-list-selector</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <link rel="stylesheet" href="../pf-controls.css" />
+    <script type="module" src="../pf-list-selector.ts"></script>
+  </head>
+  <body>
+    <form id="form">
+      <pf-list-selector id="team" name="team" label="Team" available-label="People" chosen-label="Team" reorder max="3">
+        <option value="ana">Ana</option>
+        <option value="ben" selected>Ben</option>
+        <option value="cai">Cai</option>
+        <option value="dev">Dev</option>
+      </pf-list-selector>
+      <button type="submit">Submit</button>
+    </form>
+  </body>
+</html>

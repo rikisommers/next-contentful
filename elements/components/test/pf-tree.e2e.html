@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-tree</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <link rel="stylesheet" href="../pf-tree.css" />
+    <script type="module" src="../pf-tree.ts"></script>
+  </head>
+  <body>
+    <pf-tree id="files" label="Files">
+      <ul>
+        <li data-value="docs">Docs<ul><li data-value="intro">Intro</li><li data-value="guide">Guide</li></ul></li>
+        <li data-value="src">Source<ul><li data-value="app">App</li></ul></li>
+        <li data-value="readme" data-disabled>Readme</li>
+      </ul>
+    </pf-tree>
+    <pf-tree id="perms" label="Permissions" selection="multiple">
+      <ul>
+        <li data-value="content" data-expanded>Content<ul><li data-value="read">Read</li><li data-value="write">Write</li></ul></li>
+      </ul>
+    </pf-tree>
+  </body>
+</html>

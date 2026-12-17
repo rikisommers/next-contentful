@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-tooltip</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-tooltip.ts"></script>
+  </head>
+  <body>
+    <p style="height:4rem"></p>
+    <pf-tooltip id="tip"><button slot="trigger" type="button">Search</button><span>Search the site</span></pf-tooltip>
+    <pf-tooltip id="off" disabled><button slot="trigger" type="button">Off</button><span>Never shows</span></pf-tooltip>
+  </body>
+</html>

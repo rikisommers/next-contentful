@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-select</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <link rel="stylesheet" href="../pf-controls.css" />
+    <script type="module" src="../pf-select.ts"></script>
+  </head>
+  <body>
+    <form id="form">
+      <pf-select id="fruit" name="fruit" label="Fruit">
+        <option value="apple">Apple</option>
+        <option value="banana" selected>Banana</option>
+        <option value="cherry">Cherry</option>
+        <option value="durian" disabled>Durian</option>
+      </pf-select>
+      <pf-select id="tags" name="tags" label="Tags" multiple>
+        <option value="ts" selected>TypeScript</option>
+        <option value="lit">Lit</option>
+      </pf-select>
+    </form>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-relative-time</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-relative-time.ts"></script>
+  </head>
+  <body>
+    <p>Updated <pf-relative-time id="recent"><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></p>
+    <p>Founded <pf-relative-time id="old" threshold="30"><time datetime="2020-01-01T00:00:00Z">1 January 2020</time></pf-relative-time></p>
+    <script>
+      // Two minutes before the page opened.
+      document.querySelector("#recent time").setAttribute("datetime", new Date(Date.now() - 120000).toISOString());
+    </script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-button</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <link rel="stylesheet" href="../pf-button.css" />
+    <script type="module" src="../pf-button.ts"></script>
+  </head>
+  <body>
+    <pf-button id="save">Save</pf-button>
+    <pf-button id="off" disabled>Off</pf-button>
+    <pf-button id="link" mode="link" href="#done">Go</pf-button>
+    <pf-button id="router" mode="link" navigation="router" href="/elsewhere">Route</pf-button>
+    <form id="form"><pf-button id="submit" type="submit">Submit</pf-button></form>
+    <script type="module">
+      window.clicks = 0;
+      document.getElementById("save").addEventListener("click", () => window.clicks++);
+      document.getElementById("off").addEventListener("click", () => window.clicks++);
+      document.addEventListener("pf-navigate", (e) => { window.navigated = e.detail?.href ?? true; e.preventDefault(); });
+      document.getElementById("form").addEventListener("submit", (e) => { e.preventDefault(); window.submitted = true; });
+    </script>
+  </body>
+</html>

@@ -110,6 +110,12 @@ export class PfTooltip extends PfComponent {
     this.addEventListener('focusout', this.#onBlur);
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // Describe the trigger from the start, so it is announced with its description on first focus.
+    this.updateComplete.then(this.#syncDescription);
+  }
+
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.#clear();
@@ -126,8 +132,17 @@ export class PfTooltip extends PfComponent {
   }
 
   protected override updated(changed: Map<PropertyKey, unknown>): void {
-    if (changed.has('disabled') && this.disabled) this.hide();
+    if (changed.has('disabled')) {
+      if (this.disabled) this.hide();
+      this.#syncDescription();
+    }
   }
+
+  /** The trigger is described while the tooltip can show: connected and not disabled. */
+  #syncDescription = (): void => {
+    if (this.isConnected && !this.disabled) this.#describe();
+    else this.#undescribe();
+  };
 
   /** Shows it now (no delay). */
   show(): void {
@@ -266,8 +281,8 @@ export class PfTooltip extends PfComponent {
 
   protected override render() {
     return html`
-      <span class="anchor" part="trigger"><slot name="trigger"></slot></span>
-      <div class="tip" part="tooltip" popover="hint" role="tooltip" @toggle=${this.#onToggle}><slot></slot></div>
+      <span class="anchor" part="trigger"><slot name="trigger" @slotchange=${this.#syncDescription}></slot></span>
+      <div class="tip" part="tooltip" popover="hint" role="tooltip" @toggle=${this.#onToggle}><slot @slotchange=${this.#syncDescription}></slot></div>
     `;
   }
 }

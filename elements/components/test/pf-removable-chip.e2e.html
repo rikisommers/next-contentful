@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-removable-chip</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-removable-chip.ts"></script>
+  </head>
+  <body>
+    <ul id="chips" aria-label="Filters">
+      <li><pf-removable-chip value="ts">TypeScript</pf-removable-chip></li>
+      <li><pf-removable-chip value="lit">Lit</pf-removable-chip></li>
+      <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
+    </ul>
+    <script type="module">
+      document.getElementById("chips").addEventListener("pf-remove", (e) => {
+        if (e.detail.value === "lit" && window.keepLit) return e.preventDefault();
+        e.target.closest("li").remove();
+      });
+    </script>
+  </body>
+</html>

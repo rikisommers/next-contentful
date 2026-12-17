@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-reload-button</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-reload-button.ts"></script>
+  </head>
+  <body>
+    <pf-reload-button id="ok">Refresh</pf-reload-button>
+    <pf-reload-button id="fail">Refresh (fails)</pf-reload-button>
+    <script type="module">
+      const wait = (ms, fail) => new Promise((ok, no) => setTimeout(() => (fail ? no(new Error("failed")) : ok()), ms));
+      for (const b of document.querySelectorAll("pf-reload-button"))
+        b.addEventListener("pf-reload", (e) => e.detail.waitUntil(wait(400, b.id === "fail")));
+    </script>
+  </body>
+</html>

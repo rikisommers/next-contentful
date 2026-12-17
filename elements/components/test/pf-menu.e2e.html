@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-menu</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-menu.ts"></script>
+  </head>
+  <body>
+    <div id="outside" style="height:4rem"><input aria-label="Outside" /></div>
+    <pf-menu id="actions" label="Actions">
+      <span slot="trigger">Actions</span>
+      <pf-menu-item value="edit">Edit</pf-menu-item>
+      <pf-menu-item value="duplicate">Duplicate</pf-menu-item>
+      <pf-menu-item value="delete" disabled>Delete</pf-menu-item>
+      <pf-menu-item value="download">Download</pf-menu-item>
+    </pf-menu>
+    <pf-menu id="columns" label="Columns" persistent keep-open>
+      <span slot="trigger">Columns</span>
+      <pf-menu-item value="name">Name</pf-menu-item>
+      <pf-menu-item value="area">Area</pf-menu-item>
+    </pf-menu>
+    <pf-menu id="more" label="More" trigger="hover">
+      <span slot="trigger">More</span>
+      <pf-menu-item value="share">Share</pf-menu-item>
+    </pf-menu>
+    <pf-menu id="sort" label="Sort by" menu-role="listbox">
+      <span slot="trigger">Sort by</span>
+      <pf-menu-item value="name" active>Name</pf-menu-item>
+      <pf-menu-item value="date">Date</pf-menu-item>
+    </pf-menu>
+    <button type="button" data-menu="row">Row actions</button>
+    <pf-menu id="row" trigger-id="row" label="Row actions">
+      <pf-menu-item value="open">Open</pf-menu-item>
+      <pf-menu-item value="archive">Archive</pf-menu-item>
+    </pf-menu>
+  </body>
+</html>

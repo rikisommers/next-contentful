@@ -542,7 +542,7 @@ A tooltip, self-contained: a short description of the element in its `trigger` s
 | Attributes | `position` (`top`, the default, `right`, `bottom`, `left`; flips when there is no room; reflected), `align` (`center`, the default, `start`, `end`; reflected), `delay` (ms before opening, default 0), `disabled`, `open` (reflected; hover and focus set it) |
 | Methods | `show()`, `hide()` |
 | Slots | `trigger`: the element it describes, a native focusable element (not a `pf-button`: the description set on the tag wouldn't reach its shadow control); default: the content, wrapped in an element |
-| Accessibility | The content stays in the page, so the element points the trigger's `aria-describedby` at it (giving it an id if it has none), or sets `aria-description` for bare text, and takes both off again. A tooltip describes; it never names: an icon-only trigger keeps its own `aria-label` |
+| Accessibility | The content stays in the page, so the element points the trigger's `aria-describedby` at it (giving it an id if it has none), or sets `aria-description` for bare text, from the start (so the first focus announces it), and takes both off again while it is `disabled` or gone. A tooltip describes; it never names: an icon-only trigger keeps its own `aria-label` |
 | Events | `pf-toggle` when it opens or closes, `detail.open` |
 | Parts | `trigger`, `tooltip` |
 | Reads | `--pf-tooltip-max-width` (default 200px), `--pf-tooltip-bg`, `--pf-tooltip-fg` (default: `--text-color` and `--body-background-color`, the page colour on the text colour); `--duration-fast`, `--ease-out-cubic` |

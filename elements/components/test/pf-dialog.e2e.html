@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-dialog</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <link rel="stylesheet" href="../pf-overlays.css" />
+    <script type="module" src="../pf-dialog.ts"></script>
+  </head>
+  <body>
+    <button type="button" data-dialog="save">Open the dialog</button>
+    <button type="button" data-dialog="locked">Open the persistent dialog</button>
+    <button type="button" data-dialog="panel">Open the panel</button>
+    <pf-dialog id="save" heading="Save theme">
+      <label>Name <input /></label>
+      <div slot="footer"><button type="button" data-close>Cancel</button></div>
+    </pf-dialog>
+    <pf-dialog id="locked" heading="Locked" persistent>
+      <p>Esc does not close this one.</p>
+      <div slot="footer"><button type="button" data-close>Done</button></div>
+    </pf-dialog>
+    <pf-side-panel id="panel" heading="Filters" backdrop><p>Filters go here.</p></pf-side-panel>
+  </body>
+</html>
