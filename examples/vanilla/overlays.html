@@ -16,6 +16,7 @@
       <div class="row">
         <button type="button" data-dialog="save-dialog">Open a dialog</button>
         <button type="button" data-dialog="alert-dialog">Open an alert</button>
+        <button type="button" data-dialog="note-dialog">Toggle a note (click away closes it)</button>
       </div>
       <pf-dialog id="save-dialog" heading="Save theme" subheading="Saved as a draft" size="sm">
         <label class="pf-field"><span>Name</span><input class="pf-field__control" /></label>
@@ -24,12 +25,16 @@
       <pf-dialog id="alert-dialog" heading="Delete theme?" subheading="This can’t be undone." alert>
         <div slot="footer" class="row" style="justify-content:flex-end"><button type="button" data-close>Cancel</button><button type="button" data-close>Delete</button></div>
       </pf-dialog>
+      <pf-dialog id="note-dialog" heading="Note" modeless light-dismiss size="xs"><p>Modeless: the page stays usable. The event log shows why it closed.</p></pf-dialog>
     </section>
     <section id="side-panel">
       <h2>Side panel <code>&lt;pf-side-panel&gt;</code></h2>
       <p>A dialog fixed to an edge.</p>
       <button type="button" data-dialog="filters-panel">Open the panel</button>
-      <pf-side-panel id="filters-panel" heading="Filters" side="right" backdrop><p>Filters go here.</p></pf-side-panel>
+      <pf-side-panel id="filters-panel" heading="Filters" side="right" backdrop no-backdrop-close>
+        <p>Filters go here. The backdrop doesn't close this one; Esc and Apply do.</p>
+        <div slot="footer"><button type="button" data-close>Apply</button></div>
+      </pf-side-panel>
     </section>
     <section id="popover">
       <h2>Popover <code>&lt;pf-popover&gt;</code></h2>

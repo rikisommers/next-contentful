@@ -16,9 +16,15 @@ interface DialogProps {
   persistent?: boolean;
   'hide-close'?: boolean;
   flush?: boolean;
-  'onpf-toggle'?: Handler<{ open: boolean }>;
-  'onpf-close'?: Handler<{ reason: 'escape' | 'backdrop' | 'button' | 'method' | 'form' }>;
+  'no-scroll'?: boolean;
+  'no-escape-close'?: boolean;
+  'no-backdrop-close'?: boolean;
+  'light-dismiss'?: boolean;
+  contained?: boolean;
+  'onpf-toggle'?: Handler<{ open: boolean; reason?: DialogCloseReason }>;
+  'onpf-close'?: Handler<{ reason: DialogCloseReason }>;
 }
+type DialogCloseReason = 'escape' | 'backdrop' | 'outside' | 'button' | 'method' | 'form';
 
 declare module 'react' {
   namespace JSX {
@@ -110,7 +116,7 @@ declare module 'react' {
         'onpf-change'?: Handler<{ x: number; y: number }>;
       }>;
       'pf-dialog': ElementProps<DialogProps & { alert?: boolean; modeless?: boolean }>;
-      'pf-side-panel': ElementProps<DialogProps & { side?: 'left' | 'right'; backdrop?: boolean; contained?: boolean }>;
+      'pf-side-panel': ElementProps<DialogProps & { side?: 'left' | 'right'; backdrop?: boolean }>;
       'pf-toaster': ElementProps<{ position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' }>;
       'pf-ticker': ElementProps<{ speed?: number; repetitions?: number; paused?: boolean; 'onpf-toggle'?: Handler<{ paused: boolean }> }>;
       'pf-tile': ElementProps<{ threshold?: number; 'in-view'?: boolean; 'onpf-in-view'?: Handler<null> }>;
