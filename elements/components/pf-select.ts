@@ -149,14 +149,14 @@ export class PfSelect extends PfComponent {
   declare _active: number;
 
   static override styles = css`
-    :host { display: block; color: var(--text-color, inherit); font-size: 0.875rem; }
+    :host { display: block; color: var(--token-text-foreground, var(--text-color, inherit)); font-size: 0.875rem; }
     :host([hidden]) { display: none; }
     :host([disabled]) { opacity: 0.5; pointer-events: none; }
     .head { align-items: center; display: flex; gap: 0.25rem; margin-bottom: 0.25rem; }
     .head:empty { display: none; }
     .label { display: block; font-weight: 500; }
     .required { color: var(--pf-error-color, #b91c1c); margin-inline-start: 0.125rem; }
-    .hint { color: var(--subtext-color, inherit); display: block; font-size: 0.75rem; margin: -0.125rem 0 0.25rem; }
+    .hint { color: var(--token-text-muted, var(--subtext-color, inherit)); display: block; font-size: 0.75rem; margin: -0.125rem 0 0.25rem; }
     .error { color: var(--pf-error-color, #b91c1c); display: block; font-size: 0.75rem; margin-top: 0.25rem; }
     .info {
       align-items: center;
@@ -172,7 +172,7 @@ export class PfSelect extends PfComponent {
       padding: 0;
       width: 1.125rem;
     }
-    .info:focus-visible { outline: 2px solid var(--accent-pri, currentColor); }
+    .info:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .info svg { height: 0.875rem; width: 0.875rem; }
     .hidden-label, .sr {
       clip-path: inset(50%);
@@ -185,8 +185,8 @@ export class PfSelect extends PfComponent {
     .field {
       anchor-name: --pf-select-field;
       align-items: center;
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+      background: var(--pf-field-bg, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent))));
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
       border-radius: 0.375rem;
       cursor: pointer;
       display: flex;
@@ -197,12 +197,12 @@ export class PfSelect extends PfComponent {
       position: relative;
     }
     :host([typeahead]) .field { cursor: text; }
-    .field:focus-within { border-color: var(--accent-pri, currentColor); outline: 1px solid var(--accent-pri, currentColor); }
+    .field:focus-within { border-color: var(--token-state-active-accent, var(--accent-pri, currentColor)); outline: 1px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     :host([invalid]) .field { border-color: var(--pf-error-color, #b91c1c); }
     :host([invalid]) .field:focus-within { outline-color: var(--pf-error-color, #b91c1c); }
     :host([readonly]) .field {
       background: var(--pf-field-readonly-bg, transparent);
-      border-color: color-mix(in srgb, var(--text-color, currentColor) 10%, transparent);
+      border-color: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 10%, transparent);
       cursor: default;
     }
     input {
@@ -233,8 +233,8 @@ export class PfSelect extends PfComponent {
       padding: 0;
       width: 1.5rem;
     }
-    .clear:hover { background: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent); }
-    .clear:focus-visible { outline: 2px solid var(--accent-pri, currentColor); }
+    .clear:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent); }
+    .clear:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .clear svg { height: 0.75rem; width: 0.75rem; }
     .chevron {
       flex: none;
@@ -247,9 +247,9 @@ export class PfSelect extends PfComponent {
     }
     :host([open]) .chevron { rotate: 180deg; }
     .badge {
-      background: var(--accent-pri, currentColor);
+      background: var(--token-state-active-accent, var(--accent-pri, currentColor));
       border-radius: 9999px;
-      color: var(--body-background-color, #fff);
+      color: var(--token-surface-background, var(--body-background-color, #fff));
       font-size: 0.75rem;
       font-weight: 600;
       line-height: 1.25rem;
@@ -259,8 +259,8 @@ export class PfSelect extends PfComponent {
     }
     .chip {
       align-items: center;
-      background: var(--pf-chip-bg, var(--surface2, color-mix(in srgb, currentColor 8%, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+      background: var(--pf-chip-bg, var(--token-surface-0, var(--surface2, color-mix(in srgb, currentColor 8%, transparent))));
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
       border-radius: 9999px;
       display: inline-flex;
       font-size: 0.8125rem;
@@ -283,8 +283,8 @@ export class PfSelect extends PfComponent {
       padding: 0;
       width: 1.125rem;
     }
-    .chip button:hover { background: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent); }
-    .chip button:focus-visible { outline: 2px solid var(--accent-pri, currentColor); }
+    .chip button:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent); }
+    .chip button:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .chip svg { height: 0.625rem; width: 0.625rem; }
     .listbox {
       position-anchor: --pf-select-field;
@@ -297,16 +297,16 @@ export class PfSelect extends PfComponent {
       max-height: var(--pf-select-menu-max-height, min(16rem, calc(100vh - 2rem)));
       overflow-y: auto;
       padding: 0.25rem;
-      border: 1px solid color-mix(in srgb, var(--text-color, #111) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 15%, transparent);
       border-radius: 0.5rem;
-      background: var(--surface1, #fff);
-      color: var(--text-color, #111);
+      background: var(--token-surface-1, var(--surface1, #fff));
+      color: var(--token-text-foreground, var(--text-color, #111));
       box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
       font: inherit;
       font-size: 0.875rem;
     }
     .group-label {
-      color: var(--subtext-color, inherit);
+      color: var(--token-text-muted, var(--subtext-color, inherit));
       font-size: 0.75rem;
       padding: 0.5rem 0.75rem 0.25rem;
     }
@@ -319,15 +319,15 @@ export class PfSelect extends PfComponent {
       padding: 0.4375rem 0.75rem;
     }
     .option[data-active] {
-      background: color-mix(in srgb, var(--accent-pri, currentColor) 15%, transparent);
-      outline: 2px solid var(--accent-pri, currentColor);
+      background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 15%, transparent);
+      outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
       outline-offset: -2px;
     }
     .option[aria-disabled='true'] { cursor: not-allowed; opacity: 0.5; }
     .check { flex: none; height: 0.875rem; visibility: hidden; width: 0.875rem; }
     .option[aria-selected='true'] .check { visibility: visible; }
-    .empty, .more { color: var(--subtext-color, inherit); padding: 0.5rem 0.75rem; }
-    .more { border-top: 1px solid color-mix(in srgb, var(--text-color, #111) 10%, transparent); font-size: 0.75rem; }
+    .empty, .more { color: var(--token-text-muted, var(--subtext-color, inherit)); padding: 0.5rem 0.75rem; }
+    .more { border-top: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 10%, transparent); font-size: 0.75rem; }
     @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
   `;
 

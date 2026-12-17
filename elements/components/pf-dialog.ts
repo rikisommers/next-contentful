@@ -33,8 +33,8 @@ const shared = css`
     padding: 0;
     overflow: hidden;
     border: 0;
-    background: var(--surface1, Canvas);
-    color: var(--text-color, CanvasText);
+    background: var(--token-surface-1, var(--surface1, Canvas));
+    color: var(--token-text-foreground, var(--text-color, CanvasText));
     box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   }
   dialog:not([open]) { display: none; }
@@ -46,12 +46,12 @@ const shared = css`
     align-items: center;
     gap: 0.75rem;
     padding: 1rem;
-    background: var(--surface1, Canvas);
+    background: var(--token-surface-1, var(--surface1, Canvas));
   }
-  .header { border-bottom: 1px solid var(--surface3, #ddd); }
+  .header { border-bottom: 1px solid var(--token-border-muted, var(--surface3, #ddd)); }
   .footer {
     justify-content: flex-end;
-    border-top: 1px solid var(--surface3, #ddd);
+    border-top: 1px solid var(--token-border-muted, var(--surface3, #ddd));
   }
   [hidden] { display: none !important; }
   .titles {
@@ -62,7 +62,7 @@ const shared = css`
     min-width: 0;
   }
   .title { margin: 0; font-size: 1rem; font-weight: 600; }
-  .subtitle { margin: 0; color: var(--subtext-color, inherit); font-size: 0.875rem; }
+  .subtitle { margin: 0; color: var(--token-text-muted, var(--subtext-color, inherit)); font-size: 0.875rem; }
   .actions { display: flex; align-items: center; gap: 0.5rem; }
   .close {
     display: inline-flex;
@@ -78,9 +78,9 @@ const shared = css`
     color: inherit;
     cursor: pointer;
   }
-  .close:hover { background: var(--surface2, rgb(0 0 0 / 0.06)); }
+  .close:hover { background: var(--token-surface-0, var(--surface2, rgb(0 0 0 / 0.06))); }
   .close:focus-visible {
-    outline: 2px solid var(--accent-pri, currentColor);
+    outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
     outline-offset: 2px;
   }
   .close svg { width: 1rem; height: 1rem; }

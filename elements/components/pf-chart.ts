@@ -21,7 +21,7 @@ export type ChartLegend = 'auto' | 'top' | 'bottom' | 'none';
  * Default series colours: the theme's main accent, then a fixed set of distinct hues (a theme's two
  * accents are often alike, so only the first follows it). Override with `--pf-chart-1` to `--pf-chart-8`.
  */
-const PALETTE = ['var(--accent-pri, #2563eb)', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
+const PALETTE = ['var(--token-state-active-accent, var(--accent-pri, #2563eb))', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
 const colorAt = (index: number): string => `var(--pf-chart-${(index % 8) + 1}, ${PALETTE[index % 8]})`;
 
 /** Approximate width of a 12px label, for laying out the axes before anything is drawn. */
@@ -110,7 +110,7 @@ export class PfChart extends PfComponent {
 
   static override styles = css`
     :host {
-      color: var(--text-color, inherit);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       display: block;
       font-size: 0.75rem;
       height: var(--pf-chart-height, 16rem);
@@ -128,21 +128,21 @@ export class PfChart extends PfComponent {
       width: 1px;
     }
     .plot { flex: 1 1 auto; min-height: 0; position: relative; }
-    .plot:focus-visible { border-radius: 0.25rem; outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .plot:focus-visible { border-radius: 0.25rem; outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     svg { display: block; height: 100%; overflow: visible; width: 100%; }
     .grid line { stroke: color-mix(in srgb, currentColor 12%, transparent); }
     .axis line { stroke: color-mix(in srgb, currentColor 35%, transparent); }
-    text { fill: var(--subtext-color, currentColor); font: inherit; }
+    text { fill: var(--token-text-muted, var(--subtext-color, currentColor)); font: inherit; }
     .guide { stroke: color-mix(in srgb, currentColor 40%, transparent); stroke-dasharray: 3 3; }
     .line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
     :host([sparkline]) .line { stroke-width: 1.5; }
     .area { opacity: 0.18; }
     :host([stacked]) .area { opacity: 0.55; }
-    .dot { stroke: var(--body-background-color, Canvas); stroke-width: 2; }
+    .dot { stroke: var(--token-surface-background, var(--body-background-color, Canvas)); stroke-width: 2; }
     .bar, .slice { transition: opacity var(--duration-fast, 0.2s); }
     .dim { opacity: 0.35; }
-    .slice { stroke: var(--body-background-color, Canvas); stroke-width: 2; }
-    .center-value { fill: var(--text-color, currentColor); font-size: 1.25rem; font-weight: 600; }
+    .slice { stroke: var(--token-surface-background, var(--body-background-color, Canvas)); stroke-width: 2; }
+    .center-value { fill: var(--token-text-foreground, var(--text-color, currentColor)); font-size: 1.25rem; font-weight: 600; }
     .draw { animation: draw var(--duration-slow, 0.8s) var(--ease-out-cubic, ease-out) both; stroke-dasharray: 1; }
     .grow { animation: grow var(--duration-normal, 0.5s) var(--ease-out-cubic, ease-out) both; transform-box: fill-box; }
     @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -161,15 +161,15 @@ export class PfChart extends PfComponent {
       padding: 0.125rem 0.25rem;
     }
     .legend button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-    .legend button:focus-visible { outline: 2px solid var(--accent-pri, currentColor); }
+    .legend button:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .legend button[aria-pressed='false'] { opacity: 0.45; text-decoration: line-through; }
     .swatch { border-radius: 2px; display: inline-block; height: 0.625rem; width: 0.625rem; }
     .tooltip {
-      background: var(--surface1, Canvas);
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+      background: var(--token-surface-1, var(--surface1, Canvas));
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
       border-radius: 0.375rem;
       box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.15);
-      color: var(--text-color, inherit);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       left: 0;
       min-width: 7rem;
       padding: 0.375rem 0.5rem;

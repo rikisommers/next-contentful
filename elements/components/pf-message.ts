@@ -53,8 +53,8 @@ export class PfMessage extends PfComponent {
 
   static override styles = css`
     :host {
-      --_bg: var(--pf-message-bg, color-mix(in srgb, var(--body-background-color, #fff) 50%, transparent));
-      --_fg: var(--pf-message-fg, var(--text-color, inherit));
+      --_bg: var(--pf-message-bg, color-mix(in srgb, var(--token-surface-background, var(--body-background-color, #fff)) 50%, transparent));
+      --_fg: var(--pf-message-fg, var(--token-text-foreground, var(--text-color, inherit)));
       --_icon: var(--pf-message-icon, currentColor);
       display: block;
     }
@@ -96,7 +96,7 @@ export class PfMessage extends PfComponent {
       cursor: pointer;
     }
     .close:hover { opacity: 1; }
-    .close:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; opacity: 1; }
+    .close:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; opacity: 1; }
     .close svg { width: 1rem; height: 1rem; }
   `;
 

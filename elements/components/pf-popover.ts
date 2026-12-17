@@ -51,7 +51,7 @@ export class PfPopover extends PfComponent {
       cursor: pointer;
     }
     .trigger:focus-visible {
-      outline: 2px solid var(--accent-pri, currentColor);
+      outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
       outline-offset: 2px;
       border-radius: 999px;
     }
@@ -63,10 +63,10 @@ export class PfPopover extends PfComponent {
       margin: 0.5rem;
       max-width: min(20rem, calc(100vw - 2rem));
       padding: 0.75rem 1rem;
-      border: 1px solid var(--surface3, #ccc);
+      border: 1px solid var(--token-border-muted, var(--surface3, #ccc));
       border-radius: 0.75rem;
-      background: var(--surface1, #fff);
-      color: var(--text-color, #111);
+      background: var(--token-surface-1, var(--surface1, #fff));
+      color: var(--token-text-foreground, var(--text-color, #111));
       box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
       font: inherit;
       opacity: 0;

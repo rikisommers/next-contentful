@@ -68,7 +68,7 @@ export class PfListSelector extends PfComponent {
   declare _announcement: string;
 
   static override styles = css`
-    :host { color: var(--text-color, inherit); display: block; font-size: 0.875rem; }
+    :host { color: var(--token-text-foreground, var(--text-color, inherit)); display: block; font-size: 0.875rem; }
     :host([disabled]) { opacity: 0.5; pointer-events: none; }
     .sr {
       clip-path: inset(50%);
@@ -83,38 +83,38 @@ export class PfListSelector extends PfComponent {
     @container (max-width: 30rem) { .lists { grid-template-columns: minmax(0, 1fr); } .actions { flex-direction: row; justify-content: center; } .actions svg { rotate: 90deg; } }
     .wrap { container-type: inline-size; }
     .pane { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
-    .heading { color: var(--subtext-color, inherit); display: flex; font-size: 0.8125rem; justify-content: space-between; }
+    .heading { color: var(--token-text-muted, var(--subtext-color, inherit)); display: flex; font-size: 0.8125rem; justify-content: space-between; }
     .search {
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+      background: var(--pf-field-bg, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent))));
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
       border-radius: 0.375rem;
       color: inherit;
       font: inherit;
       padding: 0.375rem 0.5rem;
     }
     [role='listbox'] {
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 4%, var(--body-background-color, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+      background: var(--pf-field-bg, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 4%, var(--token-surface-background, var(--body-background-color, transparent))));
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
       border-radius: 0.5rem;
       flex: 1 1 auto;
       height: var(--pf-list-selector-height, 14rem);
       overflow-y: auto;
       padding: 0.25rem;
     }
-    [role='listbox']:focus-visible, .search:focus-visible, button:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 1px; }
-    .group { color: var(--subtext-color, inherit); font-size: 0.75rem; padding: 0.5rem 0.5rem 0.25rem; }
+    [role='listbox']:focus-visible, .search:focus-visible, button:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 1px; }
+    .group { color: var(--token-text-muted, var(--subtext-color, inherit)); font-size: 0.75rem; padding: 0.5rem 0.5rem 0.25rem; }
     .option { border-radius: 0.25rem; cursor: pointer; padding: 0.375rem 0.5rem; user-select: none; }
-    .option:hover { background: color-mix(in srgb, var(--text-color, currentColor) 6%, transparent); }
-    .option[aria-selected='true'] { background: color-mix(in srgb, var(--accent-pri, currentColor) 22%, transparent); }
-    .option[data-cursor] { outline: 2px solid var(--accent-pri, currentColor); outline-offset: -2px; }
+    .option:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, transparent); }
+    .option[aria-selected='true'] { background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 22%, transparent); }
+    .option[data-cursor] { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: -2px; }
     [role='listbox']:not(:focus) .option[data-cursor] { outline: none; }
     .option[aria-disabled='true'] { cursor: not-allowed; opacity: 0.5; }
-    .empty { color: var(--subtext-color, inherit); padding: 0.5rem; }
+    .empty { color: var(--token-text-muted, var(--subtext-color, inherit)); padding: 0.5rem; }
     .actions { display: flex; flex-direction: column; gap: 0.375rem; justify-content: center; }
     .actions button, .order button {
       align-items: center;
       background: none;
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
       border-radius: 0.375rem;
       color: inherit;
       cursor: pointer;
@@ -123,7 +123,7 @@ export class PfListSelector extends PfComponent {
       justify-content: center;
       width: 2.25rem;
     }
-    .actions button:not(:disabled):hover, .order button:not(:disabled):hover { background: color-mix(in srgb, var(--text-color, currentColor) 8%, transparent); }
+    .actions button:not(:disabled):hover, .order button:not(:disabled):hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 8%, transparent); }
     button:disabled { cursor: not-allowed; opacity: 0.35; }
     svg { height: 1rem; width: 1rem; }
     .order { display: flex; gap: 0.375rem; justify-content: flex-end; }

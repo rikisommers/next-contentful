@@ -73,7 +73,7 @@ export class PfTimeRangePicker extends PfComponent {
   declare _tried: boolean;
 
   static override styles = css`
-    :host { color: var(--text-color, inherit); display: inline-block; font-size: 0.875rem; max-width: 100%; }
+    :host { color: var(--token-text-foreground, var(--text-color, inherit)); display: inline-block; font-size: 0.875rem; max-width: 100%; }
     :host([disabled]) { opacity: 0.5; pointer-events: none; }
     .label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
     :host([hide-label]) .label, .sr {
@@ -87,8 +87,8 @@ export class PfTimeRangePicker extends PfComponent {
     .trigger {
       anchor-name: --pf-time-range-trigger;
       align-items: center;
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+      background: var(--pf-field-bg, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent))));
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
       border-radius: 0.375rem;
       color: inherit;
       cursor: pointer;
@@ -100,7 +100,7 @@ export class PfTimeRangePicker extends PfComponent {
       padding: 0.25rem 0.625rem;
       text-align: start;
     }
-    .trigger:focus-visible { border-color: var(--accent-pri, currentColor); outline: 1px solid var(--accent-pri, currentColor); }
+    .trigger:focus-visible { border-color: var(--token-state-active-accent, var(--accent-pri, currentColor)); outline: 1px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .trigger .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     svg { flex: none; height: 1rem; width: 1rem; }
     .chevron { margin-left: auto; transition: rotate var(--duration-fast, 0.2s); }
@@ -117,17 +117,17 @@ export class PfTimeRangePicker extends PfComponent {
       width: max-content;
       overflow: auto;
       padding: 0;
-      border: 1px solid color-mix(in srgb, var(--text-color, #111) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 15%, transparent);
       border-radius: 0.5rem;
-      background: var(--surface1, #fff);
-      color: var(--text-color, #111);
+      background: var(--token-surface-1, var(--surface1, #fff));
+      color: var(--token-text-foreground, var(--text-color, #111));
       box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
       font: inherit;
       font-size: 0.875rem;
     }
     .body { display: flex; }
     .presets { display: flex; flex-direction: column; min-width: 10rem; padding: 0.375rem; }
-    .heading { color: var(--subtext-color, inherit); font-size: 0.75rem; font-weight: 500; margin: 0; padding: 0.375rem 0.5rem; }
+    .heading { color: var(--token-text-muted, var(--subtext-color, inherit)); font-size: 0.75rem; font-weight: 500; margin: 0; padding: 0.375rem 0.5rem; }
     .preset {
       background: none;
       border: 0;
@@ -138,11 +138,11 @@ export class PfTimeRangePicker extends PfComponent {
       padding: 0.375rem 0.5rem;
       text-align: start;
     }
-    .preset:hover { background: color-mix(in srgb, var(--text-color, currentColor) 6%, transparent); }
-    .preset[aria-pressed='true'] { background: color-mix(in srgb, var(--accent-pri, currentColor) 20%, transparent); font-weight: 600; }
-    .preset:focus-visible, input:focus-visible, .apply:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: -2px; }
+    .preset:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, transparent); }
+    .preset[aria-pressed='true'] { background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 20%, transparent); font-weight: 600; }
+    .preset:focus-visible, input:focus-visible, .apply:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: -2px; }
     .custom {
-      border-left: 1px solid color-mix(in srgb, var(--text-color, currentColor) 12%, transparent);
+      border-left: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent);
       display: flex;
       flex: 0 0 15rem;
       flex-direction: column;
@@ -151,8 +151,8 @@ export class PfTimeRangePicker extends PfComponent {
     }
     .field { display: flex; flex-direction: column; gap: 0.25rem; }
     input {
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, transparent));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+      background: var(--pf-field-bg, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, transparent));
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
       border-radius: 0.375rem;
       color: inherit;
       color-scheme: inherit;
@@ -163,18 +163,18 @@ export class PfTimeRangePicker extends PfComponent {
     .error { color: var(--pf-time-range-error, #dc2626); font-size: 0.75rem; margin: 0; }
     .apply {
       align-self: flex-end;
-      background: var(--accent-pri, currentColor);
+      background: var(--token-state-active-accent, var(--accent-pri, currentColor));
       border: 0;
       border-radius: 0.375rem;
-      color: var(--text-on-accent, #fff);
+      color: var(--token-color-brand-primary-foreground, var(--text-on-accent, #fff));
       cursor: pointer;
       font: inherit;
       font-weight: 500;
       padding: 0.375rem 0.875rem;
     }
     .summary {
-      border-top: 1px solid color-mix(in srgb, var(--text-color, currentColor) 12%, transparent);
-      color: var(--subtext-color, inherit);
+      border-top: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent);
+      color: var(--token-text-muted, var(--subtext-color, inherit));
       font-size: 0.75rem;
       margin: 0;
       padding: 0.5rem 0.75rem;
@@ -184,7 +184,7 @@ export class PfTimeRangePicker extends PfComponent {
       .body { flex-direction: column; }
       .presets { display: grid; grid-template-columns: 1fr 1fr; }
       .presets .heading { grid-column: 1 / -1; }
-      .custom { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--text-color, currentColor) 12%, transparent); flex: none; }
+      .custom { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent); flex: none; }
     }
     @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
   `;
