@@ -709,6 +709,44 @@ function TimeRangeSection() {
   );
 }
 
+/** pf-prompt-container: a conversation with an assistant, answered here with a canned streamed reply. */
+function PromptSection() {
+  const ref = useRef<HTMLElement & {
+    loading: boolean;
+    addMessage: (role: "user" | "assistant", content: string) => Promise<void>;
+    appendToLastMessage: (content: string) => Promise<boolean>;
+  }>(null);
+  useEffect(() => {
+    import("../elements/components/pf-prompt-container");
+  }, []);
+  const answer = () => {
+    const chat = ref.current;
+    if (!chat) return;
+    const words = "Give the column **`type=\"date\"`** and its header sorts by date. Click again to reverse.".match(/\s*\S+/g) ?? [];
+    chat.loading = true;
+    setTimeout(async () => {
+      chat.loading = false;
+      await chat.addMessage("assistant", "");
+      const step = async () => {
+        const next = words.splice(0, 3).join("");
+        if (next && (await chat.appendToLastMessage(next))) setTimeout(step, 120);
+      };
+      step();
+    }, 800);
+  };
+  return (
+    <section aria-labelledby="prompt-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
+      <h2 id="prompt-element" className="text-2xl font-bold">Prompt</h2>
+      <p className="text-sm text-[var(--subtext-color)]">
+        A conversation: send a message and a canned answer streams in as Markdown. Vote, copy, edit, stop and start a new thread.
+      </p>
+      <pf-prompt-container ref={ref} assistant-name="Guide" editable style={{ height: "28rem" }} onpf-submit={answer}>
+        <p slot="empty" className="text-sm">Ask how a component works.</p>
+      </pf-prompt-container>
+    </section>
+  );
+}
+
 /** Small elements: a menu button, removable chips, a reload button and a search field. */
 function SmallElementsSection() {
   const [chosen, setChosen] = useState("none yet");
@@ -1309,6 +1347,7 @@ export default function ElementsPreview({ messages, articles, id }: ElementsPrev
           <ListSelectorSection />
           <StepperSection />
           <TimeRangeSection />
+          <PromptSection />
           <CssFormSection />
           <CssDisplaySection />
           <SidebarSection />

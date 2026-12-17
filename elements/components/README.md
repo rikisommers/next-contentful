@@ -1077,6 +1077,34 @@ The size math is `resize-controller.ts` (no DOM, no Lit), exported as `ResizeCon
 
 On purpose: a collapsed panel's space goes to its neighbour, rather than leaving a gap; panels shrink to make room for the handles, so a `flex: 0 0 <n>%` layout doesn't overflow by the handles' width; and a handle between panels side by side has `aria-orientation="vertical"`, which is what ARIA means by it (not the group's direction).
 
+### Prompt: `pf-prompt-container`, `pf-prompt-thread`, `pf-prompt-input`, `pf-prompt-message`
+
+A conversation with an assistant. The container is the whole thing (New thread button, thread, message box); the thread, box and message work on their own too. An assistant's text is Markdown, rendered by `markdown.ts` into Lit templates: nothing in the text becomes HTML, and links keep only `http(s)`, `mailto` and same-site addresses, so no sanitiser is needed.
+
+```html
+<pf-prompt-container assistant-name="Guide" editable>
+  <p slot="empty">Ask about the components.</p>
+</pf-prompt-container>
+<script type="module">
+  const chat = document.querySelector('pf-prompt-container');
+  chat.addEventListener('pf-submit', async ({ detail }) => {
+    chat.loading = true;
+    const stream = await ask(detail.value);           // the page's own call
+    chat.loading = false;
+    await chat.addMessage('assistant', '');
+    for await (const chunk of stream) await chat.appendToLastMessage(chunk);
+  });
+</script>
+```
+
+| | |
+|---|---|
+| Message | `PromptMessage`: `{ id, role: 'user' \| 'assistant', content, name?, timestamp?, loading?, error?, errorMessage?, score?: -1 \| 0 \| 1 }` |
+| `pf-prompt-container` | `messages` (property), `placeholder`, `assistant-name`, `error-text`, `loading` (the assistant types; the box's button stops), `disabled`, `no-new-thread`, `new-thread-label`, `max-message-length` (2000), `no-vote`, `no-copy`, `editable`, `animation`. Methods `addMessage(role, content)`, `appendToLastMessage(content)` (false unless the last message is the assistant's), `newThread()`, `setSendEnabled(enabled)`, `focusInput()`. Sending adds the user's message and holds the next send until the answer starts or `loading` ends (a held send keeps its text). Events `pf-submit {value}`, `pf-stop`, `pf-new-thread`, and the messages' events; an edit puts the text back in the box. Slots `header`, `footer`, `empty`. Parts `header`, `thread`, `input` |
+| `pf-prompt-thread` | `messages`, `loading`, `no-auto-scroll`, `assistant-name` ("Assistant"), `no-vote`, `no-copy`, `editable`, `animation` (`words` default, `fade`, `none`), `conversation-id` (change it with a different saved conversation, so its history doesn't animate). The first `messages` (and the first after `conversation-id` changes) is history and shows at once; later assistant messages use `animation`. Votes are kept in `messages`. Methods `scrollToBottom()`, `scrollLastMessageToTop()`. Messages are a `role="log"`. Slots `empty`, default (the page's own messages, after). Parts `scroller`, `messages`. Reads `--pf-prompt-thread-gap` |
+| `pf-prompt-input` | `label` (or the `label` slot), `accessible-label` (else the placeholder names it), `hint-text`, `info-text`, `error-text`, `placeholder`, `max-height` (240px; it grows to it), `max-length` (2000, `0` none; over it the box is invalid and won't send), `in-progress` (the button stops), `value`, `disabled`. Enter sends, Shift+Enter breaks the line. `send()`. Events `pf-change {value}`, `pf-submit {value}` (cancelable: cancelled, the text stays), `pf-stop`. Slots `label`, `actions-start`, `actions-end`, `footer`. Parts `box`, `textarea`, `send`, `error`. Reads `--pf-prompt-input-bg` |
+| `pf-prompt-message` | `sender` (`user` default, `assistant`), `content` (set it again with more text to stream: added words join the reveal, other text starts again), `name`, `loading` (typing), `error`, `error-message`, `score`, `votable`, `copyable` (assistant), `editable` (user), `message-id`, `animation` (`words`, `fade`, `none`; reduced motion shows text at once). Events, bubbling and composed: `pf-copy {messageId, content}` (before the clipboard write; "Copied" shows when it worked), `pf-vote {messageId, score}` (the new score; the current vote again clears it), `pf-retry {messageId}`, `pf-edit {messageId, content}`. Default slot: the page's own content, in the server HTML. Parts `message`, `name`, `bubble`, `content`, `actions`, `error`. Reads `--pf-prompt-bubble` (default `--token-surface-1`), `--pf-tooltip-bg`, `--pf-tooltip-fg` (the action labels) |
+
 ## Helpers
 
 | Export | File | |
@@ -1091,6 +1119,8 @@ On purpose: a collapsed panel's space goes to its neighbour, rather than leaving
 | `clampPosition({ x, y })` | `pf-joystick.ts` | |
 | `ResizeController` | `resize-controller.ts` | The size math of `pf-resizable` (drags, nudges, collapsing, localStorage), with no DOM |
 | `easing`, `duration`, `cssEasing`, `cssDuration`, `motionCssVars` | `motion.ts` | Motion tokens; the site re-exports them from `lib/tokens/motion.ts` |
+| `renderMarkdown(text)`, `renderInline(text)`, `safeHref(url)` | `markdown.ts` | Markdown to Lit templates with no HTML from the text (the assistant's messages) |
+| `copyText(text)` | `pf-prompt-message.ts` | Copies to the clipboard, with the hidden-textarea fallback |
 
 ## Adding a component
 
