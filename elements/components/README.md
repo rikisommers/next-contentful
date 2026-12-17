@@ -750,16 +750,17 @@ A chart drawn in SVG with no dependency: line, area, bar (grouped, stacked or ho
 | | |
 |---|---|
 | Content | A `<table>` read as by `pf-table` (`table-data.ts`): labels as written in the first column, numbers in the others (separators, currency signs and units ignored; an empty cell is a gap); `th` `data-color` sets a series' colour; not rendered |
-| Attributes | `type` (`line`, `area`, `bar` (default), `pie`, `donut`), `label` (default: the caption), `stacked` (bar, area), `horizontal` (bar), `legend` (`auto`: shown for more than one series and for pies; `top`, `bottom`, `none`), `sparkline` (no axes, legend, tooltip or Tab stop), `hide-grid`, `y-min`, `y-max` (default: from the data, from zero), `currency` (ISO code), `unit` (after values: `%`, `ms`), `decimals` |
+| Attributes | `type` (`line`, `area`, `bar` (default), `pie`, `donut`), `label` (default: the caption), `stacked` (bar, area), `horizontal` (bar), `legend` (`auto`: shown for more than one series and for pies; `top`, `bottom`, `none`), `palette` (below), `sparkline` (no axes, legend, tooltip or Tab stop), `hide-grid`, `y-min`, `y-max` (default: from the data, from zero), `currency` (ISO code), `unit` (after values: `%`, `ms`), `decimals` |
 | Properties | `data` (`{ labels, series: [{ name, values: (number \| null)[], color? }] }`; setting it replaces the markup's), `format(value, short?)` |
 | Pies | Slices are the labels, from the first series; a donut shows the total in its middle; the tooltip and announcement give each slice's share |
 | Interaction | Pointing shows a tooltip with every series' value at that label (or the slice); the chart is one Tab stop: arrow keys move label to label (or slice to slice) and announce the values, Home and End jump, Enter or Space selects, Esc clears. The legend's buttons (`aria-pressed`) show and hide series (pie: slices); one always stays |
 | Events | `pf-select-point` (`{ index, label, values: [{ series, value }] }`), `pf-toggle-series` (`{ series, visible }`); both bubble |
 | Accessibility | The plot is `role="img"` (`aria-roledescription="chart"`), named by the label and a summary (type, labels, series); the data is also a visually hidden table in shadow DOM; key moves are announced in a status region |
 | Motion | Lines draw in, bars and slices grow in; none with reduced motion |
+| Palettes | `palette` picks the series colours from the chart tokens (`--chart-<palette>-<n>`): `categorical` (default; ten distinct hues, then each hue deeper and paler, so thirty before a repeat), `sequential` (nine steps of one hue, light to dark; fewer series spread over the range), `events` (critical, warning, healthy), `alert` (healthy, warning, critical, unknown), `status` (online, warning, offline, unknown, provisioning). The fixed-meaning palettes repeat past their length; order the series to match. Without `tokens.css` each falls back to literal colours (categorical: the theme's accent first) |
 | Parts | `plot`, `legend`, `tooltip` |
-| Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-8` (default: `--accent-pri`, then fixed distinct hues), `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`, the motion tokens |
-| Helpers | `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
+| Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-10` (override the palette one by one), `--chart-<palette>-<n>`, `--chart-axis-line`, `--chart-label`, `--chart-title`, `--chart-tooltip-bg`, `--chart-tooltip-title`, `--chart-tooltip-body`; then `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`; the motion tokens |
+| Helpers | `chart-palette.ts`: `chartColor(palette, index, count)`, `CHART_PALETTES`, `paletteSize()`; `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
 
 ### `pf-list-selector`
 
@@ -960,3 +961,69 @@ On purpose: a collapsed panel's space goes to its neighbour, rather than leaving
 - Choosing between a theme's variants (which tile, which footer) is the app's job, not the library's.
 - Write its section above (markup, classes, attributes, events, variables) and add its JSX type to `types/pf-elements.d.ts` (the app's typing, not the library's).
 - Add an element only for behaviour HTML and CSS can't give.
+
+## Design tokens
+
+The elements read design tokens: CSS custom properties named `--token-*` (and `--chart-*` for chart colours), in three tiers.
+
+- **Primitives** are raw values with no usage context: the colour palette (`--token-color-base-<hue>-<step>`), the font families, the pixel space scale (`--token-space-<n>`). Elements never read them directly.
+- **Semantic** tokens say where a value is used: text (`--token-text-foreground`, `-muted`, `-error` …), surfaces (`--token-surface-background`, `-foreground`, `-0` to `-2`, `-overlay`), states (`--token-state-<success|warning|error|active|info|disabled>-<foreground|background|accent>`), borders, radii, shadows, type sizes, weights, transitions, z-index. Dark mode reassigns these.
+- **Component** tokens belong to one kind of element and refer to semantic ones: input, button, card, menu, sidebar, feedback, table, chart.
+
+`tokens.css` declares them: light values on `:root`, dark ones under `[data-theme='dark']` (on any element: everything referring to another token is declared again there, so it resolves against the dark values wherever the attribute sits), `.density-sm` and `.density-md` (input heights for every field inside), and `[data-theme-switching]` (no transitions while set, so a theme swap paints in one step). It is written from the catalogue in `tokens.ts` by `yarn tokens:css`; `tests/unit/element-tokens.test.ts` fails while it's stale, a reference points at a missing token, or a name repeats.
+
+The elements read a token first and the site's theme variable after it (`var(--token-text-foreground, var(--text-color, …))`). A page that loads `tokens.css` (the example app, Storybook) gets the tokens; the site doesn't load it, so it keeps its CMS theme.
+
+| Theme variable | Token |
+|---|---|
+| `--text-color` | `--token-text-foreground` |
+| `--subtext-color` | `--token-text-muted` |
+| `--accent-pri` | `--token-state-active-accent` |
+| `--accent-sec` | `--token-color-brand-primary` |
+| `--body-background-color` | `--token-surface-background` |
+| `--surface1` | `--token-surface-1` |
+| `--surface2` | `--token-surface-0` |
+| `--surface3` (lines) | `--token-border-muted` |
+| `--text-on-accent` | `--token-color-brand-primary-foreground` |
+| `--text-color-inv` | `--token-text-inv` |
+| `--text-accent` | `--token-text-active` |
+| `--button-primary-bg`, `--button-primary-text` | `--token-button-primary-background`, `--token-button-foreground-inv` |
+| `--button-secondary-bg`, `--button-secondary-text` | `--token-surface-1`, `--token-text-foreground` |
+| `--button-default-bg`, `--button-default-text` | `--token-surface-foreground`, `--token-text-foreground` |
+
+Component tokens, read with the current values as fallbacks:
+
+| Element | Tokens |
+|---|---|
+| Fields (`pf-field`, and the field box of `pf-select`, `pf-search`, `pf-time-range-picker`, `pf-list-selector`, `pf-table`'s filter) | `--token-input-background`, `-border-color`, `-radius`, `-color`, `-focus-border-color`, `-disabled-bg`, `-disabled-color`; `pf-field` also `--token-input-height` and `--token-input-py` (so `.density-sm` and `.density-md` resize it; textareas and multiple selects keep their own height), `--token-input-px-lg`, `--token-border-error` |
+| `pf-button` | `--token-button-radius`, `--token-button-py-<sm\|md\|lg>`, `--token-button-px-<sm\|md\|lg>`, `--token-button-primary-background`, `--token-button-foreground-inv` |
+| `pf-card` | `--token-card-background`, `--token-card-radius`, `--token-card-border` (outline), `--token-shadow-1` |
+| `pf-menu` | `--token-menu-background`, `--token-menu-radius`, `--token-menu-item-radius`, `--token-shadow-lg` |
+| `pf-sidebar` | `--token-sidebar-background`, `-foreground`, `-border`, `-active-background`, `-active-foreground`, `-item-padding` |
+| `pf-message` | `--token-feedback-<type>-background`, `-foreground`, `-accent` (the icon), `--token-message-radius` |
+| `pf-badge` | `--token-state-<type>-accent` (high), `-background` and `-foreground` (low), `--token-state-disabled-*`, `--token-badge-radius` |
+| `pf-table` | `--token-table-row-selected-background` |
+| `pf-dialog`, `pf-popover`, `pf-tooltip`, `pf-toaster`, `pf-time-range-picker` | `--token-surface-foreground`, `--token-surface-overlay` and `--token-text-inv` (tooltip), `--token-shadow-2`, `-3`, `-lg` |
+| `pf-chart` | the chart palettes and chrome (below) |
+
+### `pf-token-editor`
+
+An editor for the tokens' values: every token from the catalogue, grouped by tier and group, with a control by type (a colour picker and the value for colours, a weight select, a text field for sizes, shadows and the rest; every value field suggests references to tokens of the same type). It changes values only: tokens are not added, renamed or moved.
+
+```html
+<pf-token-editor></pf-token-editor>
+```
+
+| | |
+|---|---|
+| Attributes | `target` (a selector for the element the Light/Dark and density switches set; default `html`), `storage-key` (where changes persist; default "pf-token-overrides"; empty: not kept), `label` ("Design tokens") |
+| Properties | `overrides` (`{ light, dark }`: changed values by token name) |
+| Methods | `importJson(text)` |
+| Live | Changes go in a stylesheet after `tokens.css` (`:root` for light, `[data-theme='dark']` for dark), so every element on the page follows at once. Light and Dark edit their own values (dark falls back to light where dark mode leaves a token alone) and set `data-theme` on the target; LG, MD and SM set the density class |
+| Finding | A search over names and values (opening every group with a match), "Changed only", a reset button on each changed token and Reset all |
+| Contrast | The main text and background pairs (text on the background and on cards, inputs, buttons, brand, each message type, the active state), measured from the page's resolved colours against WCAG AA (4.5:1); failures are marked |
+| Export | Copy CSS, Copy JSON, Download JSON (W3C Design Tokens: a group per scheme, references as `{token-…}` aliases), Import JSON (the same, or `{ light, dark }`; unknown tokens are skipped and counted) |
+| Events | `pf-change` (`{ overrides }`; bubbles) |
+| Where | The example app's Tokens button opens it at the side; in Storybook, the toolbar's Token editor shows it beside any story, with Scheme and Density beside it |
+| Parts | `header`, `toolbar`, `contrast`, `group`, `row`, `name`, `value`, `swatch`, `reset`, `footer` |
+| Reads | `--pf-token-editor-bg`, `--pf-token-editor-fg` (default: the surface and text tokens) |

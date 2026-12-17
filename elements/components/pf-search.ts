@@ -57,15 +57,15 @@ export class PfSearch extends PfComponent {
     }
     .field {
       align-items: center;
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
-      border-radius: 0.375rem;
-      color: var(--text-color, inherit);
+      background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
+      border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
+      border-radius: var(--token-input-radius, 0.375rem);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       display: flex;
       gap: 0.375rem;
       padding: 0 0.25rem 0 0.625rem;
     }
-    .field:focus-within { border-color: var(--accent-pri, currentColor); outline: 1px solid var(--accent-pri, currentColor); }
+    .field:focus-within { border-color: var(--token-state-active-accent, var(--accent-pri, currentColor)); outline: 1px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     :host([disabled]) .field { opacity: 0.5; }
     .icon { flex: none; height: 1rem; opacity: 0.6; width: 1rem; }
     input {
@@ -95,8 +95,8 @@ export class PfSearch extends PfComponent {
       padding: 0;
       width: 1.5rem;
     }
-    .clear:hover { background: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent); }
-    .clear:focus-visible { outline: 2px solid var(--accent-pri, currentColor); }
+    .clear:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent); }
+    .clear:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .clear svg { height: 0.75rem; width: 0.75rem; }
   `;
 

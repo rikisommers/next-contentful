@@ -54,7 +54,7 @@ export class PfSlider extends PfComponent {
   static override styles = css`
     :host {
       display: block;
-      color: var(--text-color, inherit);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       font-size: 0.75rem;
       line-height: 1rem;
     }
@@ -91,19 +91,19 @@ export class PfSlider extends PfComponent {
       border-radius: 8px;
       background: linear-gradient(
         to right,
-        var(--accent-pri, currentColor) var(--pf-progress, 0%),
-        var(--surface3, #ccc) var(--pf-progress, 0%)
+        var(--token-state-active-accent, var(--accent-pri, currentColor)) var(--pf-progress, 0%),
+        var(--token-border-muted, var(--surface3, #ccc)) var(--pf-progress, 0%)
       );
       font: inherit;
     }
-    input:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    input:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     input:disabled { cursor: not-allowed; }
     input::-webkit-slider-thumb {
       appearance: none;
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: var(--accent-sec, transparent);
+      background: var(--token-color-brand-primary, var(--accent-sec, transparent));
       cursor: pointer;
     }
     input::-moz-range-thumb {
@@ -111,7 +111,7 @@ export class PfSlider extends PfComponent {
       height: 16px;
       border: 0;
       border-radius: 50%;
-      background: var(--accent-sec, transparent);
+      background: var(--token-color-brand-primary, var(--accent-sec, transparent));
       cursor: pointer;
     }
     @media (prefers-reduced-motion: no-preference) {

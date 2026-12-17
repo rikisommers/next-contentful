@@ -206,6 +206,13 @@ declare module 'react' {
         'onpf-page'?: Handler<{ page: number }>;
         'onpf-selection-change'?: Handler<{ selected: string[] }>;
       }>;
+      'pf-token-editor': ElementProps<{
+        target?: string;
+        'storage-key'?: string;
+        label?: string;
+        overrides?: import('../elements/components/token-overrides').TokenOverrides;
+        'onpf-change'?: Handler<{ overrides: import('../elements/components/token-overrides').TokenOverrides }>;
+      }>;
       'pf-chart': ElementProps<{
         type?: 'line' | 'area' | 'bar' | 'pie' | 'donut';
         data?: import('../elements/components/chart-math').ChartData;
@@ -213,6 +220,7 @@ declare module 'react' {
         stacked?: boolean;
         horizontal?: boolean;
         legend?: 'auto' | 'top' | 'bottom' | 'none';
+        palette?: import('../elements/components/chart-palette').ChartPalette;
         sparkline?: boolean;
         'hide-grid'?: boolean;
         'y-min'?: number;

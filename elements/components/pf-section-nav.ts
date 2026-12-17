@@ -39,9 +39,9 @@ export class PfSectionNav extends PfComponent {
   static override styles = css`
     :host {
       --_gap: var(--pf-section-nav-gap, 0.5rem);
-      --_bg: var(--pf-section-nav-bg, var(--surface2, Canvas));
-      --_fg: var(--pf-section-nav-fg, var(--text-color, CanvasText));
-      --_accent: var(--pf-section-nav-accent, var(--text-accent, currentColor));
+      --_bg: var(--pf-section-nav-bg, var(--token-surface-0, var(--surface2, Canvas)));
+      --_fg: var(--pf-section-nav-fg, var(--token-text-foreground, var(--text-color, CanvasText)));
+      --_accent: var(--pf-section-nav-accent, var(--token-text-active, var(--text-accent, currentColor)));
       /* Markers in the text colour, faded, so they read on any background. The rail has no background of its own. */
       --_marker: var(--pf-section-nav-marker, color-mix(in srgb, var(--_fg) 45%, transparent));
       --_rail: var(--pf-section-nav-rail, transparent);
@@ -155,7 +155,7 @@ export class PfSectionNav extends PfComponent {
     }
     ::slotted(a:hover),
     ::slotted(a:focus-visible) {
-      background: var(--body-background-color, transparent);
+      background: var(--token-surface-background, var(--body-background-color, transparent));
     }
     ::slotted(a:focus-visible) {
       outline: 2px solid var(--_accent);

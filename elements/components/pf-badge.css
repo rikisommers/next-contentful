@@ -10,12 +10,12 @@
  * Sizes: sm (default) or --lg. Colours: --pf-badge-bg and --pf-badge-fg override the type's.
  */
 .pf-badge {
-  --_bg: var(--accent-pri, #111);
-  --_fg: var(--text-on-accent, var(--text-color-inv, #fff));
+  --_bg: var(--token-state-active-accent, var(--accent-pri, #111));
+  --_fg: var(--token-color-brand-primary-foreground, var(--text-on-accent, var(--token-text-inv, var(--text-color-inv, #fff))));
   align-items: center;
   background: var(--pf-badge-bg, var(--_bg));
   border: 1px solid transparent;
-  border-radius: 0.25rem;
+  border-radius: var(--token-badge-radius, 0.25rem);
   color: var(--pf-badge-fg, var(--_fg));
   cursor: default;
   display: inline-flex;
@@ -41,20 +41,20 @@
 }
 
 /* High impact: a solid fill. */
-.pf-badge--info { --_bg: #1d4ed8; --_fg: #fff; }
-.pf-badge--success { --_bg: #15803d; --_fg: #fff; }
-.pf-badge--warning { --_bg: #a16207; --_fg: #fff; }
-.pf-badge--error { --_bg: #b91c1c; --_fg: #fff; }
-.pf-badge--disabled { --_bg: color-mix(in srgb, var(--text-color, #111) 40%, transparent); --_fg: var(--text-color-inv, #fff); }
+.pf-badge--info { --_bg: var(--token-state-info-accent, #1d4ed8); --_fg: var(--token-button-foreground-inv, #fff); }
+.pf-badge--success { --_bg: var(--token-state-success-accent, #15803d); --_fg: var(--token-button-foreground-inv, #fff); }
+.pf-badge--warning { --_bg: var(--token-state-warning-accent, #a16207); --_fg: var(--token-button-foreground-inv, #fff); }
+.pf-badge--error { --_bg: var(--token-state-error-accent, #b91c1c); --_fg: var(--token-button-foreground-inv, #fff); }
+.pf-badge--disabled { --_bg: var(--token-state-disabled-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 40%, transparent)); --_fg: var(--token-state-disabled-foreground, var(--token-text-inv, var(--text-color-inv, #fff))); }
 
 /* Low impact: a tint and a border in the type's colour. */
 .pf-badge--low {
-  --_bg: var(--surface2, #f4f4f5);
-  --_fg: var(--text-color, #111);
+  --_bg: var(--token-surface-0, var(--surface2, #f4f4f5));
+  --_fg: var(--token-text-foreground, var(--text-color, #111));
   border-color: color-mix(in srgb, var(--pf-badge-fg, var(--_fg)) 30%, transparent);
 }
-.pf-badge--low.pf-badge--info { --_bg: #eff6ff; --_fg: #1e40af; }
-.pf-badge--low.pf-badge--success { --_bg: #f0fdf4; --_fg: #166534; }
-.pf-badge--low.pf-badge--warning { --_bg: #fefce8; --_fg: #854d0e; }
-.pf-badge--low.pf-badge--error { --_bg: #fef2f2; --_fg: #991b1b; }
-.pf-badge--low.pf-badge--disabled { --_bg: transparent; --_fg: color-mix(in srgb, var(--text-color, #111) 50%, transparent); }
+.pf-badge--low.pf-badge--info { --_bg: var(--token-state-info-background, #eff6ff); --_fg: var(--token-state-info-foreground, #1e40af); }
+.pf-badge--low.pf-badge--success { --_bg: var(--token-state-success-background, #f0fdf4); --_fg: var(--token-state-success-foreground, #166534); }
+.pf-badge--low.pf-badge--warning { --_bg: var(--token-state-warning-background, #fefce8); --_fg: var(--token-state-warning-foreground, #854d0e); }
+.pf-badge--low.pf-badge--error { --_bg: var(--token-state-error-background, #fef2f2); --_fg: var(--token-state-error-foreground, #991b1b); }
+.pf-badge--low.pf-badge--disabled { --_bg: transparent; --_fg: color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 50%, transparent); }
