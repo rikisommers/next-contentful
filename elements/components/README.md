@@ -352,11 +352,11 @@ A range input, self-contained: a native `input[type=range]` in shadow DOM with i
 
 | | |
 |---|---|
-| Attributes | `label` (always names it), `hide-label` (screen readers only), `value` (clamped to min and max), `min` (0), `max` (100), `step` (1), `disabled`, `name`, `suffix` (after the value, and in `aria-valuetext`), `hide-value` |
+| Attributes | `label` (always names it), `hide-label` (screen readers only), `value` (clamped to min and max), `min` (0), `max` (100), `step` (1), `disabled`, `name`, `suffix` (after the value, and in `aria-valuetext`), `hide-value`, `decimal-places` (the most decimals the value keeps, default 0; a fractional `step` raises it to its own), `show-minmax` (min and max under the track's ends), `ticks` (a mark per step, up to 100 steps), `number-input` (a number field to type the value, instead of the readout; a whole number in range applies as you type, anything else is clamped when you leave it), `input-position` (`after`, the default, or `before` the track), `readonly` (focusable, but keys and drags don't change it), `required` (an asterisk by the label), `invalid` with `error-text`, `hint-text`, `warning-text` (under the field; they describe the inputs), `info-text` (a tooltip on an info button by the label; its name `info-label`, default "More information") |
 | Slots | `label` (a label with markup) |
 | Events | `pf-change` while the user moves it, `detail.value` (a number); bubbles. The native `input` stays inside. Setting `value` doesn't fire it |
-| Parts | `field`, `label`, `value`, `input` |
-| Reads | `--pf-slider-width` (100px), `--pf-slider-value-width` (30px); `--accent-pri`, `--accent-sec`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
+| Parts | `field`, `head`, `label`, `info`, `value`, `track`, `input`, `ticks`, `minmax`, `number`, `hint`, `warning`, `error` |
+| Reads | `--pf-slider-width` (100px), `--pf-slider-value-width` (30px), `--pf-slider-input-width` (4.5rem), `--pf-error-color`, `--pf-warning-color`, `--subtext-color`, `--surface1`; `--accent-pri`, `--accent-sec`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
 | Before the script | Nothing shows (the editor and demos are client-rendered) |
 
 ### `pf-tabs` and `pf-tab-panel`

@@ -49,6 +49,19 @@ declare module 'react' {
         name?: string;
         suffix?: string;
         'hide-value'?: boolean;
+        'decimal-places'?: number;
+        'show-minmax'?: boolean;
+        ticks?: boolean;
+        'number-input'?: boolean;
+        'input-position'?: 'before' | 'after';
+        readonly?: boolean;
+        required?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'warning-text'?: string;
+        'error-text'?: string;
+        'info-label'?: string;
         'onpf-change'?: Handler<{ value: number }>;
       }>;
       'pf-tabs': ElementProps<{
