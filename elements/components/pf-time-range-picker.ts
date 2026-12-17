@@ -56,7 +56,7 @@ const GAP = 4;
  * @prop min, max - The earliest start and the latest end of a custom range (`datetime-local` values).
  * @prop no-custom - Presets only.
  * @prop no-relative-input - No typed relative range.
- * @prop range-limit - Ranges reach back at most this many days (presets longer aren't offered, `all` starts there).
+ * @prop range-limit - Ranges reach back at most this many days (default 7; 0 for no limit) (presets longer aren't offered, `all` starts there).
  * @prop min-seconds - The shortest range (default 300 for relative ranges, 60 for custom ones).
  * @prop show-all-time - Adds "All time" (`all`) to the presets.
  * @prop error-message - Replaces the message for a typed relative range that can't be used.
@@ -290,6 +290,7 @@ export class PfTimeRangePicker extends PfComponent {
     this.noCustom = false;
     this.noRelativeInput = false;
     this.showAllTime = false;
+    this.rangeLimit = 7;
     this.dateOnly = false;
     this.variant = 'menu';
     this._amount = '1';

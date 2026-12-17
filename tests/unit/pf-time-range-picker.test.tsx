@@ -94,10 +94,14 @@ describe('pf-time-range-picker', () => {
     expect(root.querySelector('.summary')!.textContent).toMatch(/^Last day: /);
   });
 
-  it('offers the common presets when the page writes none', async () => {
+  it('offers the common presets within 7 days when the page writes none', async () => {
     const { presets, el } = await mount('', '');
-    expect(presets().map((b) => b.textContent)).toEqual(['Last 15 minutes', 'Last hour', 'Last 24 hours', 'Last 7 days', 'Last 30 days', 'Today', 'Yesterday']);
+    expect(el.rangeLimit).toBe(7);
+    expect(presets().map((b) => b.textContent)).toEqual(['Last 15 minutes', 'Last hour', 'Last 24 hours', 'Last 7 days', 'Today', 'Yesterday']);
     expect(el.value).toBe('15m');
+    el.rangeLimit = 0;
+    await el.updateComplete;
+    expect(presets().map((b) => b.textContent)).toContain('Last 30 days');
   });
 
   it('opens on the button, chooses a preset and closes, firing pf-change', async () => {
@@ -129,7 +133,7 @@ describe('pf-time-range-picker', () => {
   });
 
   it('applies a custom range, and explains an invalid one', async () => {
-    const { el, root, trigger, open } = await mount('max="2026-12-31T23:59"');
+    const { el, root, trigger, open } = await mount('max="2026-12-31T23:59" range-limit="0"');
     await open();
     const from = root.querySelector<HTMLInputElement>('#from')!;
     const to = root.querySelector<HTMLInputElement>('#to')!;
@@ -229,7 +233,7 @@ describe('pf-time-range-picker: limits, typed ranges and the buttons variant', (
   });
 
   it('a custom range can end now', async () => {
-    const { el, root, open } = await mount('', PRESETS);
+    const { el, root, open } = await mount('range-limit="0"', PRESETS);
     await open();
     const from = root.querySelector<HTMLInputElement>('#from')!;
     from.value = '2026-12-01T08:00';
@@ -246,7 +250,7 @@ describe('pf-time-range-picker: limits, typed ranges and the buttons variant', (
   });
 
   it('date-only: date fields, and the end day is included', async () => {
-    const { el, root, open } = await mount('date-only', PRESETS);
+    const { el, root, open } = await mount('date-only range-limit="0"', PRESETS);
     await open();
     const from = root.querySelector<HTMLInputElement>('#from')!;
     const to = root.querySelector<HTMLInputElement>('#to')!;
@@ -263,7 +267,7 @@ describe('pf-time-range-picker: limits, typed ranges and the buttons variant', (
   });
 
   it('variant="buttons": the presets in a row, and a button opening the custom range alone', async () => {
-    const { el, root } = await mount('variant="buttons"', PRESETS);
+    const { el, root } = await mount('variant="buttons" range-limit="0"', PRESETS);
     const segments = [...root.querySelectorAll<HTMLButtonElement>('.segment')];
     expect(segments.map((b) => b.textContent!.trim())).toEqual(['Last 5 minutes', 'Last hour', 'Last 7 days', 'Last 30 days', '']);
     expect(segments[1].getAttribute('aria-pressed')).toBe('true');

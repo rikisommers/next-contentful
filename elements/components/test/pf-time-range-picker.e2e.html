@@ -9,7 +9,7 @@
   </head>
   <body>
     <form id="form">
-      <pf-time-range-picker id="period" name="period" label="Period" min="2026-01-01T00:00" max="2026-12-31T23:59">
+      <pf-time-range-picker id="period" name="period" label="Period" range-limit="0" min="2026-01-01T00:00" max="2026-12-31T23:59">
         <option value="1h">Last hour</option>
         <option value="24h" selected>Last 24 hours</option>
         <option value="7d">Last 7 days</option>
@@ -18,7 +18,7 @@
       <button type="submit">Submit</button>
     </form>
     <p style="margin-top: 22rem">
-      <pf-time-range-picker id="buttons" label="Window" variant="buttons" date-only>
+      <pf-time-range-picker id="buttons" label="Window" variant="buttons" date-only range-limit="0">
         <option value="15m" selected></option>
         <option value="6h"></option>
         <option value="30d"></option>
