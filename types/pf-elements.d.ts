@@ -285,6 +285,70 @@ declare module 'react' {
         disabled?: boolean;
         active?: boolean;
       }>;
+      'pf-checkbox': ElementProps<{
+        label?: string;
+        'hint-text'?: string;
+        value?: string;
+        checked?: boolean;
+        indeterminate?: boolean;
+        disabled?: boolean;
+        required?: boolean;
+        name?: string;
+        'onpf-change'?: Handler<{ checked: boolean; value: string }>;
+      }>;
+      'pf-checkbox-group': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        'info-text'?: string;
+        'info-label'?: string;
+        'hint-text'?: string;
+        'error-text'?: string;
+        invalid?: boolean;
+        required?: boolean;
+        disabled?: boolean;
+        layout?: 'column' | 'row' | 'grid';
+        name?: string;
+        options?: import('../elements/components/choice-group-base').PfChoiceOption[];
+        value?: string | string[];
+        'onpf-change'?: Handler<{ value: string[] }>;
+      }>;
+      'pf-radio': ElementProps<{
+        label?: string;
+        'hint-text'?: string;
+        value?: string;
+        checked?: boolean;
+        disabled?: boolean;
+        readonly?: boolean;
+      }>;
+      'pf-radio-group': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        'info-text'?: string;
+        'info-label'?: string;
+        'hint-text'?: string;
+        'error-text'?: string;
+        invalid?: boolean;
+        required?: boolean;
+        disabled?: boolean;
+        layout?: 'column' | 'row' | 'grid';
+        name?: string;
+        options?: import('../elements/components/choice-group-base').PfChoiceOption[];
+        value?: string;
+        readonly?: boolean;
+        'onpf-change'?: Handler<{ value: string }>;
+      }>;
+      'pf-toggle-switch': ElementProps<{
+        checked?: boolean;
+        label?: string;
+        'hint-text'?: string;
+        'label-position'?: 'before' | 'after';
+        'hide-label'?: boolean;
+        disabled?: boolean;
+        required?: boolean;
+        name?: string;
+        value?: string;
+        'onpf-change'?: Handler<{ checked: boolean }>;
+      }>;
       'pf-input': ElementProps<{
         label?: string;
         'hide-label'?: boolean;

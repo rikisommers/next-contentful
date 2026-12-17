@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-radio-group</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-radio-group.ts"></script>
+  </head>
+  <body>
+    <form id="form">
+      <button type="button">Before</button>
+      <pf-radio-group id="plan" name="plan" label="Plan" value="team" required>
+        <pf-radio value="solo" label="Solo"></pf-radio>
+        <pf-radio value="team" label="Team" hint-text="Up to 10 people"></pf-radio>
+        <pf-radio value="legacy" label="Legacy" disabled></pf-radio>
+        <pf-radio value="business" label="Business"></pf-radio>
+      </pf-radio-group>
+      <pf-radio-group id="ro" name="size" label="Size" readonly value="m"></pf-radio-group>
+    </form>
+    <script type="module">
+      document.getElementById('ro').options = [{ value: 's', label: 'Small' }, { value: 'm', label: 'Medium' }];
+    </script>
+  </body>
+</html>
