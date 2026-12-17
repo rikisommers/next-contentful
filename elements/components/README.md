@@ -375,16 +375,16 @@ A range input, self-contained: a native `input[type=range]` in shadow DOM with i
 
 | | |
 |---|---|
-| Attributes | `label` (always names it), `hide-label` (screen readers only), `value` (clamped to min and max), `min` (0), `max` (100), `step` (1), `disabled`, `name`, `suffix` (after the value, and in `aria-valuetext`), `hide-value` |
+| Attributes | `label` (always names it), `hide-label` (screen readers only), `value` (clamped to min and max), `min` (0), `max` (100), `step` (1), `disabled`, `name`, `suffix` (after the value, and in `aria-valuetext`), `hide-value`, `decimal-places` (the most decimals the value keeps, default 0; a fractional `step` raises it to its own), `show-minmax` (min and max under the track's ends), `ticks` (a mark per step, up to 100 steps), `number-input` (a number field to type the value, instead of the readout; a whole number in range applies as you type, anything else is clamped when you leave it), `input-position` (`after`, the default, or `before` the track), `readonly` (focusable, but keys and drags don't change it), `required` (an asterisk by the label), `invalid` with `error-text`, `hint-text`, `warning-text` (under the field; they describe the inputs), `info-text` (a tooltip on an info button by the label; its name `info-label`, default "More information") |
 | Slots | `label` (a label with markup) |
 | Events | `pf-change` while the user moves it, `detail.value` (a number); bubbles. The native `input` stays inside. Setting `value` doesn't fire it |
-| Parts | `field`, `label`, `value`, `input` |
-| Reads | `--pf-slider-width` (100px), `--pf-slider-value-width` (30px); `--accent-pri`, `--accent-sec`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
+| Parts | `field`, `head`, `label`, `info`, `value`, `track`, `input`, `ticks`, `minmax`, `number`, `hint`, `warning`, `error` |
+| Reads | `--pf-slider-width` (100px), `--pf-slider-value-width` (30px), `--pf-slider-input-width` (4.5rem), `--pf-error-color`, `--pf-warning-color`, `--subtext-color`, `--surface1`; `--accent-pri`, `--accent-sec`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
 | Before the script | Nothing shows (the editor and demos are client-rendered) |
 
 ### `pf-tabs` and `pf-tab-panel`
 
-Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<pf-tab-panel>` children and shows the selected one. Arrow keys, Home and End move between tabs and select them (automatic activation, one Tab stop, disabled tabs skipped); selecting plays the secondary button sound and the new panel slides in (the motion tokens, not under reduced motion).
+Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<pf-tab-panel>` children and shows the selected one. Or the tabs come as data (`tabs`), and a tab needs no panel. Arrow keys, Home and End move between tabs and select them (automatic activation, one Tab stop, wrapping, disabled tabs skipped); Enter and Space select too; selecting plays the secondary button sound and the new panel slides in (the motion tokens, not under reduced motion).
 
 ```html
 <pf-tabs label="Breakpoint" value="sm">
@@ -395,12 +395,13 @@ Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<
 
 | | |
 |---|---|
-| `pf-tabs` attributes | `label` (the tab list's name), `value` (the selected panel's `value`; reflected), `layout` (`horizontal`, `vertical`), `size` (`sm`, `md`, `lg`), `fill` (tabs share the width) |
-| `pf-tab-panel` attributes | `value` (defaults to its position), `label` (the tab's text), `disabled`, `active` (set by the tabs; put it on the initial panel so the right one shows before the script loads), `activated` (shown at least once: defer heavy content until then) |
-| Slots | `pf-tabs`: default (`<pf-tab-panel>`s), `nav-content` (after the tabs, in the tab row). `pf-tab-panel`: default |
-| Events | `pf-change` on `pf-tabs` when the user selects a tab, `detail.value`; bubbles. Setting `value` doesn't fire it |
-| Parts | `nav`, `tablist`, `tab`, `panel` |
-| Reads | `--audio-enabled`, `--audio-volume`, `--audio-secondary-button`; `--surface2`, `--surface3`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--pf-tabs-gap`, `--pf-tabs-panel-padding` |
+| `pf-tabs` attributes | `label` (the tab list's name), `value` (the selected tab's `value`; reflected; set it to select a tab, read it for the selected one), `layout` (`horizontal`, `vertical`), `size` (`sm`, `md`, `lg`), `variant` (`segmented`, the default, joined buttons; `line`, plain tabs over a rule with an indicator that slides to the selected one and follows resizes), `fill` (tabs share the width), `hide-nav` (no tab list: the page drives `value` with its own controls) |
+| `pf-tabs` properties | `tabs`: `{ value, label, disabled? }[]`, the tab list as data instead of from the panels. Panels with those values show with their tabs; a tab with no panel shows none and controls nothing (tabs that filter one list). A `tabs` set after the panels connect starts on its own first tab |
+| `pf-tab-panel` attributes | `value` (defaults to its position), `label` (the tab's text), `disabled`, `active` (set by the tabs; put it on the initial panel so the right one shows before the script loads), `activated` (shown at least once: defer heavy content until then; set before `pf-change` fires; the panel that starts selected has it from the start) |
+| Slots | `pf-tabs`: default (`<pf-tab-panel>`s), `nav-content` (after the tabs, in the tab row), `tab-<value>` (inside that tab, after its label: a count, a badge, an icon; not controls). `pf-tab-panel`: default |
+| Events | `pf-change` on `pf-tabs` when the user selects a tab, `detail.value`; bubbles. Setting `value` doesn't fire it. `pf-activate` on a `pf-tab-panel` the first time a selection (by the user or by `value`) shows it, `detail.value`; bubbles; before `pf-change`; not for the panel that starts selected |
+| Parts | `nav`, `tablist`, `tab`, `indicator` (`line`), `panel` |
+| Reads | `--audio-enabled`, `--audio-volume`, `--audio-secondary-button`; `--surface2`, `--surface3`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--pf-tabs-gap`, `--pf-tabs-panel-padding`, `--pf-tabs-indicator-duration` (the indicator's slide, default 150ms; none under reduced motion) |
 | Before the script | `pf-controls.css` hides every panel but the one marked `active` |
 
 ### `pf-grid-picker`
@@ -589,7 +590,7 @@ A date said relative to now ("3 days ago", "yesterday"), kept current while the 
 
 ### `pf-section-nav`
 
-A page's sections: a rail of markers, one per section, with the current one lit as the page scrolls, that opens into a panel of links on hover, keyboard focus or a tap on the rail. The links are the tag's content, so they are in the server HTML; the element marks the current one `aria-current="location"`. It isn't positioned: the page places it (the case studies fix it to the screen's edge).
+A page's sections: a rail of markers, one per section, with the current one lit as the page scrolls, that opens into a panel of links on hover, keyboard focus or a tap on the rail. Hover keeps it open for a moment after the pointer leaves (`PfSectionNav.closeDelay`, 300 ms), and the gap between the rail and the panel counts as the element, so moving across to the links doesn't close it. The links are the tag's content, so they are in the server HTML; the element marks the current one `aria-current="location"`. It isn't positioned: the page places it (the case studies fix it to the screen's edge).
 
 ```html
 <pf-section-nav side="right" label="Sections">
@@ -606,7 +607,7 @@ A page's sections: a rail of markers, one per section, with the current one lit 
 | Keyboard | Tab reaches the rail's button (Enter or Space opens the panel) and then the links, which open the panel while focused; Esc closes it back to the button |
 | Events | `pf-change` when the current section changes, `detail.id` (`''` before the first) |
 | Parts | `nav`, `toggle`, `marker`, `panel` |
-| Reads | `--pf-section-nav-bg` (default `--surface2`), `--pf-section-nav-fg` (`--text-color`), `--pf-section-nav-accent` (`--text-accent`), `--pf-section-nav-marker` (`--surface3`), `--pf-section-nav-gap`; `--duration-fast`, `--ease-out-cubic` |
+| Reads | `--pf-section-nav-bg` (default `--surface2`), `--pf-section-nav-fg` (`--text-color`), `--pf-section-nav-accent` (`--text-accent`), `--pf-section-nav-marker` (`--text-color` at 45%), `--pf-section-nav-rail` (the rail's background; default none), `--pf-section-nav-gap`; `--duration-fast`, `--ease-out-cubic` |
 | Before the script | `pf-section-nav.css` keeps the tag's box but hides the links |
 
 ### `pf-menu` and `pf-menu-item`
