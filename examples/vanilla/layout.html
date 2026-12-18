@@ -89,14 +89,6 @@
       <h3>Grid</h3>
       <dl class="pf-dl pf-dl--grid"><div class="pf-dl__item"><dt>Client</dt><dd>Studio</dd></div><div class="pf-dl__item"><dt>Role</dt><dd>Design and build</dd></div><div class="pf-dl__item"><dt>Year</dt><dd>2026</dd></div></dl>
     </section>
-    <section id="header">
-      <h2>Header <code>pf-header.css</code></h2>
-      <p>Classes on native elements; no script.</p>
-      <h3>Page</h3>
-      <header class="pf-header"><div class="pf-header__text"><p class="pf-header__eyebrow">Work</p><h1 class="pf-header__title">Case studies</h1><p class="pf-header__description">Selected projects from the last few years.</p></div><div class="pf-header__actions"><button type="button">Filter</button></div></header>
-      <h3>Section</h3>
-      <header class="pf-header pf-header--section"><div class="pf-header__text"><h2 class="pf-header__title">Related work</h2><p class="pf-header__description">More like this.</p></div></header>
-    </section>
     <section id="list-item">
       <h2>List item <code>pf-list-item.css</code></h2>
       <ul class="pf-list" style="max-width:28rem">
@@ -147,6 +139,35 @@
           { itemId: 'c', label: 'Third', content: 'And so on.' },
         ];
       </script>
+    </section>
+    <section id="header-element">
+      <h2>Header <code>&lt;pf-header&gt;</code></h2>
+      <p>A page header with an eyebrow and actions, and a smaller section header.</p>
+      <pf-header eyebrow="Work" header-title="Case studies" subtitle="Selected projects, newest first." border>
+        <pf-button slot="actions" variant="secondary">Filter</pf-button>
+        <pf-button slot="actions">New</pf-button>
+      </pf-header>
+      <pf-header size="h3" header-title="Related work" subtitle="More like this."><span slot="title-suffix" class="pf-badge pf-badge--low">3</span></pf-header>
+    </section>
+    <section id="card-element">
+      <h2>Card <code>&lt;pf-card&gt;</code></h2>
+      <p>A linked card with media, one with header actions and a footer, and one of bounded height whose content scrolls between a pinned header and footer.</p>
+      <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));align-items:start">
+        <pf-card card-title="Design system" subtitle="2025" href="#card-element" shadow="sm">
+          <div slot="media" style="background:var(--surface2)"></div>
+          <p>Tokens, components and a token editor.</p>
+          <span slot="card-footer" class="pf-badge pf-badge--low">Case study</span>
+        </pf-card>
+        <pf-card card-title="Settings" variant="outline">
+          <pf-button slot="card-header-actions" variant="secondary">Edit</pf-button>
+          <p>An outline card with an action in its header.</p>
+          <pf-button slot="card-footer">Save</pf-button>
+        </pf-card>
+        <pf-card card-title="Release notes" overflow-content style="max-height: 14rem">
+          <p>Version 2.0 adds design tokens.</p><p>Version 1.9 adds the tree.</p><p>Version 1.8 adds the chart.</p><p>Version 1.7 adds the table.</p><p>Version 1.6 adds the select.</p>
+          <span slot="card-footer">Scroll for more</span>
+        </pf-card>
+      </div>
     </section>
     </main>
   </body>
