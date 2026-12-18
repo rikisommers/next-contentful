@@ -24,6 +24,12 @@ export interface TableColumn {
   width?: number;
   /** The narrowest it can be resized to, in pixels (default 48). */
   minWidth?: number;
+  /**
+   * What a cell shows, for rows set from script: given the value and its row, return text, a DOM
+   * node or a Lit template (a badge, a health dot, a menu). Sorting, filtering and export still use
+   * the value. Rows read from the page's table show the page's own cells instead.
+   */
+  render?: (value: unknown, row: TableRow) => unknown;
 }
 
 /** A row: its `id` and a value per column key. */

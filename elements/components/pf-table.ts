@@ -76,7 +76,8 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @slot - A `<table>` (not rendered: the element draws its own).
  * @slot actions - Controls shown in the toolbar, beside the filter field.
  * @slot empty - Shown when no row matches (default: `empty-label`).
- * @prop columns, rows - The data. Read from the `<table>`; set them to replace it from script.
+ * @prop columns, rows - The data. Read from the `<table>`; set them to replace it from script. A
+ *   column's `render(value, row)` draws its cells for script rows (a badge, a health dot, a menu).
  * @prop caption - Names the table (default: the `<caption>`'s text). `hide-caption` keeps it for screen readers only.
  * @prop selection - `none` (default), `single` or `multiple`: a radio or checkbox per row.
  * @prop selected - The selected rows' ids.
@@ -710,7 +711,8 @@ export class PfTable extends PfComponent {
 
   #content(row: TableRow, column: TableColumn): unknown {
     const slot = this.#cellSlots.get(row.id)?.get(column.key);
-    return slot ? html`<slot name=${slot}></slot>` : formatValue(row[column.key], column.type);
+    if (slot) return html`<slot name=${slot}></slot>`;
+    return column.render ? column.render(row[column.key], row) : formatValue(row[column.key], column.type);
   }
 
   /** A row's name for its selection control: its first column, as shown. */

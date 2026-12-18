@@ -143,4 +143,29 @@ test.describe('pf-table', () => {
     await page.waitForTimeout(300);
     await expect(statuses.locator('[data-pf-table-cell] pf-badge[data-marked]')).toHaveCount(1);
   });
+
+  test('a column\'s render draws script cells, and sorting still uses the value', async ({ page }) => {
+    await page.evaluate(() => {
+      const table = document.createElement('pf-table') as unknown as HTMLElement & Record<string, unknown>;
+      table.id = 'drawn';
+      table.setAttribute('caption', 'Storage');
+      table.columns = [
+        { key: 'name', label: 'Volume' },
+        { key: 'used', label: 'Used', type: 'number', render: (value: unknown) => {
+          const meter = document.createElement('progress');
+          meter.max = 100;
+          meter.value = value as number;
+          meter.setAttribute('aria-label', `${value}% used`);
+          return meter;
+        } },
+      ];
+      table.rows = [{ id: 'a', name: 'Archive', used: 92 }, { id: 'b', name: 'Media', used: 41 }];
+      document.body.append(table);
+    });
+    const drawn = page.locator('#drawn');
+    await expect(drawn.getByRole('progressbar', { name: '92% used' })).toBeVisible();
+    await drawn.getByRole('button', { name: 'Used' }).click();
+    await expect(drawn.getByRole('progressbar')).toHaveCount(2);
+    await expect(drawn.getByRole('progressbar').first()).toHaveAccessibleName('41% used');
+  });
 });

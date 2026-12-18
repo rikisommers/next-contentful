@@ -215,6 +215,25 @@ describe('pf-table', () => {
     expect(el.querySelector('[data-pf-table-cell]')).toBeNull();
   });
 
+  it('draws script cells with a column\'s render, and still sorts by the value', async () => {
+    const { el, root } = await mount();
+    const render = vi.fn((value: unknown) => {
+      const meter = document.createElement('progress');
+      meter.max = 100;
+      meter.value = value as number;
+      meter.textContent = `${value}%`;
+      return meter;
+    });
+    el.columns = [{ key: 'name', label: 'Name' }, { key: 'used', label: 'Used', render }];
+    el.rows = [{ id: 'x', name: 'Zed', used: 80 }, { id: 'y', name: 'Amy', used: 5 }];
+    el.sortKey = 'used';
+    el.sortDirection = 'ascending';
+    await el.updateComplete;
+    const meters = [...root.querySelectorAll('tbody progress')] as HTMLProgressElement[];
+    expect(meters.map((m) => m.value)).toEqual([5, 80]);
+    expect(render).toHaveBeenCalledWith(80, expect.objectContaining({ id: 'x' }));
+  });
+
   it('leaves sorting, filtering and paging to the page with manual', async () => {
     const { el, root, names, sortBy } = await mount('manual page-size="2" total="10"');
     await sortBy('Name');

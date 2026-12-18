@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit';
 import '../components/pf-table';
 import '../components/pf-badge';
+import '../components/pf-relative-time';
 
 interface TableArgs { caption: string; selection: 'none' | 'single' | 'multiple'; searchable: boolean; pageSize: number; density: '' | 'compact' | 'comfortable'; striped: boolean }
 
@@ -51,6 +52,22 @@ export const ResizableAndPinned: Story = {
   name: 'Resizable and pinned columns',
   render: () => html`<pf-table resizable pinned-columns="1" selection="multiple" style="max-width:28rem">${table}</pf-table>`,
 };
+/** Rows set from script, with a column's `render` drawing each cell (a meter, a relative date). */
+export const ScriptCells: Story = {
+  name: 'Cells drawn from script',
+  render: () => html`<pf-table caption="Storage" .columns=${[
+    { key: 'name', label: 'Volume' },
+    { key: 'used', label: 'Used', type: 'number', render: (value: unknown) =>
+      html`<span style="display:inline-flex;align-items:center;gap:.5rem"><progress max="100" .value=${value as number} aria-label="${value}% used"></progress><span style="min-width:4ch;text-align:end">${value}%</span></span>` },
+    { key: 'checked', label: 'Checked', type: 'date', render: (value: unknown) =>
+      html`<pf-relative-time><time datetime=${(value as Date).toISOString()}>${(value as Date).toLocaleDateString()}</time></pf-relative-time>` },
+  ]} .rows=${[
+    { id: 'a', name: 'Archive', used: 92, checked: new Date(Date.now() - 36e5 * 5) },
+    { id: 'b', name: 'Media', used: 41, checked: new Date(Date.now() - 864e5 * 3) },
+    { id: 'c', name: 'Scratch', used: 7, checked: new Date(Date.now() - 6e4 * 12) },
+  ]}></pf-table>`,
+};
+
 export const Empty: Story = {
   render: () => html`<pf-table searchable empty-label="No projects yet"><table><caption>Projects</caption>
     <thead><tr><th>Name</th><th>Status</th></tr></thead><tbody></tbody></table></pf-table>`,
