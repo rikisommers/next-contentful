@@ -16,7 +16,7 @@ const options = html`
   </optgroup>`;
 
 const meta: Meta<SelectArgs> = {
-  title: 'Forms/Select',
+  title: 'Form Controls/Select',
   component: 'pf-select',
   args: { label: 'Fruit', hideLabel: false, placeholder: 'Choose a fruit', multiple: false, disabled: false, required: false },
   parameters: { actions: { handles: ['pf-change'] } },

@@ -31,7 +31,7 @@ describe('pf-slider', () => {
     const host = document.querySelector<PfSlider>('pf-slider')!;
     const input = inputOf(host);
     expect(input.type).toBe('range');
-    expect(input.closest('label')!.textContent).toContain('Volume');
+    expect(input.labels![0].textContent).toContain('Volume');
     expect(input.value).toBe('30');
     expect(input.style.getPropertyValue('--pf-progress')).toBe('50%');
     expect(host.shadowRoot!.querySelector('[part="value"]')!.textContent).toBe('30px');
@@ -88,7 +88,7 @@ describe('pf-slider', () => {
     await settle();
     const host = document.querySelector<PfSlider>('pf-slider')!;
     expect(inputOf(host).disabled).toBe(true);
-    expect(inputOf(host).closest('label')!.textContent).toContain('Hidden');
+    expect(inputOf(host).labels![0].textContent).toContain('Hidden');
   });
 });
 
@@ -100,5 +100,104 @@ describe('pf-slider steps', () => {
     expect(a.value).toBe(1);
     expect(b.value).toBe(40);
     expect(b.shadowRoot!.querySelector('[part="value"]')!.textContent).toBe('40');
+  });
+});
+
+describe('pf-slider as a form field', () => {
+  const mount = async (markup: string) => {
+    document.body.innerHTML = markup;
+    await settle();
+    return document.querySelector<PfSlider>('pf-slider')!;
+  };
+  const part = (host: PfSlider, name: string) => host.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
+
+  it('shows hint, warning and error text, describes the input with them, and marks required', async () => {
+    const host = await mount(`<pf-slider label="Volume" required hint-text="Hint" warning-text="Loud" error-text="Too high" value="5"></pf-slider>`);
+    expect(part(host, 'hint')!.textContent).toBe('Hint');
+    expect(part(host, 'warning')!.textContent).toBe('Loud');
+    expect(part(host, 'error')).toBeNull();
+    expect(host.shadowRoot!.querySelector('.required')).not.toBeNull();
+    host.invalid = true;
+    await settle();
+    expect(part(host, 'error')!.textContent).toBe('Too high');
+    const input = inputOf(host);
+    expect(input.getAttribute('aria-describedby')).toBe('hint warning error');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('an info button with a tooltip sits by the label', async () => {
+    const host = await mount(`<pf-slider label="Volume" info-text="How loud"></pf-slider>`);
+    expect(part(host, 'info')!.getAttribute('aria-label')).toBe('More information');
+    expect(host.shadowRoot!.querySelector('pf-tooltip')!.textContent).toContain('How loud');
+  });
+
+  it('readonly keeps the value when the range is moved', async () => {
+    const host = await mount(`<pf-slider label="V" readonly value="5"></pf-slider>`);
+    const changes = vi.fn();
+    host.addEventListener('pf-change', changes);
+    const input = inputOf(host);
+    expect(input.getAttribute('aria-readonly')).toBe('true');
+    input.value = '9';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(host.value).toBe(5);
+    expect(input.value).toBe('5');
+    expect(changes).not.toHaveBeenCalled();
+  });
+
+  it('decimal-places rounds the value; a finer step keeps its own decimals', async () => {
+    const host = await mount(`<pf-slider label="V" step="0.001" decimal-places="1" value="1.2345"></pf-slider>`);
+    expect(host.value).toBe(1.235);
+    host.step = 0.01;
+    host.decimalPlaces = 1;
+    host.value = 1.26;
+    await settle();
+    expect(host.value).toBe(1.26);
+    host.step = 1;
+    host.decimalPlaces = 0;
+    host.value = 3.6;
+    await settle();
+    expect(host.value).toBe(4);
+  });
+
+  it('min and max labels and ticks, only when asked; ticks only up to 100 steps', async () => {
+    const host = await mount(`<pf-slider label="V" min="0" max="10" step="2"></pf-slider>`);
+    expect(part(host, 'minmax')).toBeNull();
+    expect(part(host, 'ticks')).toBeNull();
+    host.showMinmax = true;
+    host.ticks = true;
+    await settle();
+    expect(part(host, 'minmax')!.textContent).toBe('010');
+    expect(part(host, 'ticks')!.style.getPropertyValue('--_steps')).toBe('5');
+    host.max = 1000;
+    host.step = 1;
+    await settle();
+    expect(part(host, 'ticks')).toBeNull();
+  });
+
+  it('a number field types the value: whole numbers in range apply, others wait for change and are clamped', async () => {
+    const host = await mount(`<pf-slider label="V" min="0" max="50" value="10" number-input></pf-slider>`);
+    const changes: number[] = [];
+    host.addEventListener('pf-change', (e) => changes.push((e as CustomEvent).detail.value));
+    const number = part(host, 'number') as HTMLInputElement;
+    expect(part(host, 'value')).toBeNull();
+    expect(number.getAttribute('aria-labelledby')).toBe('label');
+    number.value = '20';
+    number.dispatchEvent(new Event('input'));
+    await settle();
+    expect(host.value).toBe(20);
+    number.value = '80';
+    number.dispatchEvent(new Event('input'));
+    await settle();
+    expect(host.value).toBe(20);
+    number.dispatchEvent(new Event('change'));
+    await settle();
+    expect(host.value).toBe(50);
+    expect(number.value).toBe('50');
+    number.value = '';
+    number.dispatchEvent(new Event('change'));
+    await settle();
+    expect(number.value).toBe('50');
+    expect(changes).toEqual([20, 50]);
   });
 });

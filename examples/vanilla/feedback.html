@@ -9,7 +9,7 @@
   <body>
     <main>
     <h1>Feedback</h1>
-    <p>Messages, a ticker and relative times.</p>
+    <p>Messages, badges, loading states, empty states, a ticker and relative times.</p>
     <section id="message">
       <h2>Message <code>&lt;pf-message&gt;</code></h2>
       <p>An inline message by type and impact; dismissible.</p>
@@ -33,6 +33,10 @@
         <li>Published <pf-relative-time><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
         <li>Founded <pf-relative-time threshold="30"><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
       </ul>
+    </section>
+    <section id="empty-state">
+      <h2>Empty state <code>pf-empty-state.css</code></h2>
+      <div class="pf-empty-state pf-empty-state--sm pf-empty-state--no-results"><p class="pf-empty-state__title">No matches</p><p class="pf-empty-state__text">Try fewer filters.</p></div>
     </section>
     <section id="loading">
       <h2>Loading <code>&lt;pf-loading&gt;</code></h2>
