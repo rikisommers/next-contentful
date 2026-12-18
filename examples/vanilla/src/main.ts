@@ -7,7 +7,7 @@ import './app.css';
 
 registerIcons(BASE_ICONS);
 
-// The CSS-only components and the elements' pre-upgrade styles, as a page would link them.
+// The elements' pre-upgrade styles, as a page would link them.
 import.meta.glob('../../../elements/components/*.css', { eager: true });
 
 const TOKENS_KEY = 'pf-examples-tokens';

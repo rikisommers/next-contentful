@@ -56,6 +56,7 @@
         <pf-input-number name="seats" label="Seats" value="2" min="1" max="10"></pf-input-number>
         <pf-input-date name="start" label="Start" min="2026-01-01" max="2026-12-31"></pf-input-date>
         <pf-input-time name="opens" label="Opens" min="08:00" max="18:30" value="09:00"></pf-input-time>
+        <pf-input-color name="accent" label="Accent" value="#3b82f6" contrast-against="#ffffff" contrast-label="accent on the page"></pf-input-color>
         <pf-checkbox-group name="toppings" label="Toppings" value="cheese" layout="row" hint-text="Pick any">
           <pf-checkbox value="cheese" label="Cheese"></pf-checkbox>
           <pf-checkbox value="olives" label="Olives"></pf-checkbox>
@@ -101,35 +102,6 @@
         <div class="row"><button type="submit">Submit</button><button type="reset">Reset</button></div>
         <output id="form-output" aria-live="polite"></output>
       </form>
-    </section>
-    <section id="field">
-      <h2>Field <code>pf-field.css</code></h2>
-      <p>Classes on native elements; no script.</p>
-      <h3>Controls</h3>
-      <div style="display:grid;gap:.75rem;max-width:24rem">
-        <label class="pf-field"><span>Name</span><input class="pf-field__control" type="text" value="Ana"></label>
-        <label class="pf-field"><span>Count</span><input class="pf-field__control" type="number" value="3"></label>
-        <label class="pf-field"><span>Date</span><input class="pf-field__control" type="date"></label>
-        <label class="pf-field"><span>Size</span><select class="pf-field__control"><option>Small</option><option>Large</option></select></label>
-        <label class="pf-field"><span>Agree</span><input class="pf-field__control" type="checkbox" checked></label>
-        <label class="pf-field pf-field--color"><span>Colour</span><input class="pf-field__control" type="color" value="#3b82f6"><span class="pf-field__value">#3b82f6</span></label>
-        <label class="pf-field pf-field--stack"><span>Notes</span><textarea class="pf-field__control">Grows with its text.</textarea></label>
-        <label class="pf-field"><span>Disabled</span><input class="pf-field__control" type="text" disabled value="Locked"></label>
-        <label class="pf-field"><span>Required</span><input class="pf-field__control" type="email" required value="not an email"></label>
-      </div>
-      <h3>Switch options and labels</h3>
-      <div style="display:grid;gap:1rem;max-width:24rem">
-        <label class="pf-field"><span>Sounds</span><input class="pf-switch" type="checkbox" role="switch" checked></label>
-        <label class="pf-field"><span>Disabled switch</span><input class="pf-switch" type="checkbox" role="switch" disabled></label>
-        <fieldset class="pf-fieldset"><legend class="pf-fieldset__legend">Size</legend>
-          <label class="pf-fieldset__option"><input type="radio" name="size" value="s" checked> Small</label>
-          <label class="pf-fieldset__option"><input type="radio" name="size" value="l"> Large</label></fieldset>
-        <fieldset class="pf-fieldset pf-fieldset--row"><legend class="pf-fieldset__legend">Toppings</legend>
-          <label class="pf-fieldset__option"><input type="checkbox"> Cheese</label>
-          <label class="pf-fieldset__option"><input type="checkbox"> Olives</label></fieldset>
-        <div><label class="pf-label pf-label--required" for="story-email"><span class="pf-label__text">Email</span><span class="pf-label__hint">For replies only</span></label>
-          <input id="story-email" class="pf-field__control" type="email" required></div>
-      </div>
     </section>
     <section id="chip-list">
       <h2>Chip list <code>&lt;pf-chip-list&gt;</code></h2>

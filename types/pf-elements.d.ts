@@ -506,6 +506,11 @@ declare module 'react' {
         size?: 'sm' | 'lg';
         rounded?: boolean;
       }>;
+      'pf-avatar-group': ElementProps<{
+        label?: string;
+        max?: number;
+        'more-label'?: string;
+      }>;
       'pf-avatar': ElementProps<{
         src?: string;
         alt?: string;
@@ -728,6 +733,24 @@ declare module 'react' {
         name?: string;
         value?: string;
         'onpf-change'?: Handler<{ checked: boolean }>;
+      }>;
+      'pf-input-color': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        name?: string;
+        value?: string;
+        placeholder?: string;
+        required?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'error-text'?: string;
+        'info-text'?: string;
+        'contrast-against'?: string;
+        'contrast-label'?: string;
+        'picker-label'?: string;
+        'onpf-change'?: Handler<{ value: string }>;
       }>;
       'pf-input': ElementProps<{
         label?: string;

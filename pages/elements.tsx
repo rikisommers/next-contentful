@@ -1,10 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import TextInput from "../components/base/form/TextInput";
-import CheckboxInput from "../components/base/form/checkbox-input";
-import SelectInput from "../components/base/form/select-input";
-import ColorInput from "../components/base/form/color-input";
-import ColorInputContrast from "../components/base/form/color-input-contrast";
 import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
 import { useToast } from "../lib/toast";
 import PostTileReone from "../components/tile/post-tile-reone";
@@ -102,7 +97,7 @@ function ButtonSection() {
   );
 }
 
-/** The form inputs: native controls in `pf-field` markup, and `<pf-slider>` (self-contained). */
+/** The form inputs: `pf-input`, `pf-checkbox`, `pf-select`, `pf-input-color` and `pf-slider`. */
 function FormSection() {
   const [text, setText] = useState("Hello");
   const [on, setOn] = useState(true);
@@ -111,20 +106,28 @@ function FormSection() {
   const [amount, setAmount] = useState(40);
   useEffect(() => {
     import("../elements/components/pf-slider");
+    import("../elements/components/pf-input");
+    import("../elements/components/pf-checkbox");
+    import("../elements/components/pf-select");
+    import("../elements/components/pf-input-color");
   }, []);
   return (
     <section aria-labelledby="form-inputs" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="form-inputs" className="text-2xl font-bold">Form inputs</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        Native controls styled by <code>pf-field</code> CSS. <code>&lt;pf-slider&gt;</code> renders its own label, filled track and value
+        Each control is an element with its label, hint and error in shadow DOM around the browser&apos;s own control. <code>&lt;pf-slider&gt;</code> renders its own label, filled track and value
         (a native range input in shadow DOM) and fires <code>pf-change</code>.
       </p>
       <div className="flex flex-col gap-3 max-w-sm">
-        <TextInput label="Text" value={text} onChange={setText} />
-        <CheckboxInput label="Checkbox" checked={on} onChange={setOn} />
-        <SelectInput label="Select" value={choice} options={["small", "medium", "large"]} onChange={setChoice} />
-        <ColorInput label="Colour" value={color} onChange={setColor} />
-        <ColorInputContrast label="Colour with contrast" value={color} onChange={setColor} contrastAgainst="#000000" contrastLabel="body text" />
+        <pf-input label="Text" value={text} onpf-change={(e) => setText(e.detail.value)} />
+        <pf-checkbox label="Checkbox" checked={on} onpf-change={(e) => setOn(e.detail.checked)} />
+        <pf-select label="Select" value={choice} onpf-change={(e) => setChoice(e.detail.value)}>
+          <option>small</option>
+          <option>medium</option>
+          <option>large</option>
+        </pf-select>
+        <pf-input-color label="Colour" value={color} onpf-change={(e) => setColor(e.detail.value)} />
+        <pf-input-color label="Colour with contrast" value={color} onpf-change={(e) => setColor(e.detail.value)} contrast-against="#000000" contrast-label="body text" />
         <pf-slider label="Slider" value={amount} onpf-change={(e: CustomEvent<{ value: number }>) => setAmount(e.detail.value)} />
         <pf-slider label="With a suffix and step" value={amount} step={5} suffix="%" onpf-change={(e: CustomEvent<{ value: number }>) => setAmount(e.detail.value)} />
         <pf-slider label="Hidden label" hide-label value={amount} onpf-change={(e: CustomEvent<{ value: number }>) => setAmount(e.detail.value)} />
@@ -214,6 +217,7 @@ function OverlaysSection() {
   const toast = useToast();
   useEffect(() => {
     import("../elements/components/pf-dialog");
+    import("../elements/components/pf-input");
   }, []);
   return (
     <section aria-labelledby="overlays" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -248,7 +252,7 @@ function OverlaysSection() {
         subheading="Modal: the page behind is inert"
         onpf-toggle={(e: CustomEvent<{ open: boolean }>) => setDialog(e.detail.open)}
       >
-        <TextInput label="Name" value="" onChange={() => {}} />
+        <pf-input label="Name" />
         <div slot="footer" className="flex gap-3">
           <pf-button variant="secondary" onClick={() => setDialog(false)}>Cancel</pf-button>
           <pf-button variant="primary" onClick={() => setDialog(false)}>Done</pf-button>
@@ -449,7 +453,7 @@ function TableSection() {
               <tr key={r.id} data-id={r.id}>
                 <td><a className="underline" href={`#${r.id}`}>{r.name}</a></td>
                 <td>{r.owner}</td>
-                <td><span className="pf-badge">{r.status}</span></td>
+                <td><pf-badge>{r.status}</pf-badge></td>
                 <td>{r.users.toLocaleString("en")}</td>
                 <td data-value={r.date}>{new Date(r.date).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}</td>
               </tr>
@@ -660,17 +664,12 @@ function StepperSection() {
         </pf-step>
         <pf-step value="details" label="Details" description="Name and address" invalid={invalid}>
           <div className="flex flex-col gap-1 max-w-sm">
-            <label className="pf-field pf-field--stack">
-              <span>Name</span>
-              <input className="pf-field__control" value={name} aria-invalid={invalid || undefined}
-                aria-describedby={invalid ? "stepper-name-error" : undefined}
-                onChange={(e) => { setName(e.target.value); if (e.target.value.trim()) setInvalid(false); }} />
-            </label>
-            {invalid ? <span id="stepper-name-error" className="text-sm text-red-600">Enter a name to go on.</span> : null}
+            <pf-input label="Name" value={name} invalid={invalid} error-text="Enter a name to go on."
+              onpf-change={(e) => { setName(e.detail.value); if (e.detail.value.trim()) setInvalid(false); }} />
           </div>
         </pf-step>
         <pf-step value="extras" label="Extras" optional>
-          <label className="pf-field"><span>Gift wrap</span><input className="pf-field__control" type="checkbox" /></label>
+          <pf-checkbox label="Gift wrap" />
         </pf-step>
         <pf-step value="pay" label="Payment" description="Card or invoice">
           <p className="text-sm">Choose how to pay, then place the order.</p>
@@ -817,7 +816,7 @@ function SmallElementsSection() {
           <pf-menu-item value="updated">Updated</pf-menu-item>
           <pf-menu-item value="size">Size</pf-menu-item>
         </pf-menu>
-        <button type="button" className="pf-button" data-menu="row-actions">Row actions (page trigger)</button>
+        <button type="button" className="px-3 py-1 rounded border" data-menu="row-actions">Row actions (page trigger)</button>
         <pf-menu label="Row actions" trigger-id="row-actions" onpf-select={(e: CustomEvent<{ value: string }>) => setChosen(e.detail.value)}>
           <pf-menu-item>Open</pf-menu-item>
           <pf-menu-item>Move</pf-menu-item>
@@ -860,40 +859,37 @@ function SmallElementsSection() {
   );
 }
 
-/** Form controls styled by CSS alone: inputs, textarea, switch, option groups, labels, a joined bar. */
+/** More form controls: number, date, time, email, the switch, a textarea, option groups and a joined bar. */
 function CssFormSection() {
+  useEffect(() => {
+    import("../elements/components/pf-input-number");
+    import("../elements/components/pf-input-date");
+    import("../elements/components/pf-input-time");
+    import("../elements/components/pf-toggle-switch");
+    import("../elements/components/pf-textarea");
+    import("../elements/components/pf-radio-group");
+    import("../elements/components/pf-checkbox-group");
+  }, []);
   return (
     <section aria-labelledby="css-forms" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="css-forms" className="text-2xl font-bold">More form controls</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        CSS on native controls (<code>pf-field.css</code>), and <code>&lt;pf-control-group&gt;</code> joining controls into a bar.
+        Number, date, time, email, the switch, a textarea and option groups as elements, and <code>&lt;pf-control-group&gt;</code> joining controls into a bar.
       </p>
       <form className="flex flex-col gap-4 max-w-sm" onSubmit={(e) => e.preventDefault()}>
-        <label className="pf-field"><span>Number</span><input className="pf-field__control" type="number" defaultValue={12} min={0} /></label>
-        <label className="pf-field"><span>Date</span><input className="pf-field__control" type="date" defaultValue="2026-12-12" /></label>
-        <label className="pf-field"><span>Time</span><input className="pf-field__control" type="time" defaultValue="09:30" /></label>
-        <label className="pf-field"><span>Email</span><input className="pf-field__control" type="email" placeholder="name@example.com" /></label>
-        <label className="pf-field"><span>Sounds</span><input className="pf-switch" type="checkbox" role="switch" defaultChecked /></label>
-        <label className="pf-field"><span>Disabled switch</span><input className="pf-switch" type="checkbox" role="switch" disabled /></label>
-        <div className="flex flex-col gap-1">
-          <label className="pf-label pf-label--required" htmlFor="css-message">
-            <span className="pf-label__text">Message</span>
-            <span className="pf-label__hint">Grows with its text.</span>
-          </label>
-          <textarea id="css-message" className="pf-field__control" required defaultValue="A textarea sized by field-sizing: content." />
-        </div>
-        <fieldset className="pf-fieldset">
-          <legend className="pf-fieldset__legend">Size</legend>
-          {["Small", "Medium", "Large"].map((size, i) => (
-            <label key={size} className="pf-fieldset__option"><input type="radio" name="css-size" value={size} defaultChecked={i === 1} /> {size}</label>
-          ))}
-        </fieldset>
-        <fieldset className="pf-fieldset pf-fieldset--row">
-          <legend className="pf-fieldset__legend">Show</legend>
-          {["Tags", "Dates", "Images"].map((item, i) => (
-            <label key={item} className="pf-fieldset__option"><input type="checkbox" defaultChecked={i !== 1} /> {item}</label>
-          ))}
-        </fieldset>
+        <pf-input-number label="Number" value="12" min={0} />
+        <pf-input-date label="Date" value="2026-12-12" />
+        <pf-input-time label="Time" value="09:30" />
+        <pf-input type="email" label="Email" placeholder="name@example.com" />
+        <pf-toggle-switch label="Sounds" checked />
+        <pf-toggle-switch label="Disabled switch" disabled />
+        <pf-textarea label="Message" hint-text="Grows with its text." required value="A textarea that grows with its text." />
+        <pf-radio-group label="Size" name="css-size" value="Medium">
+          {["Small", "Medium", "Large"].map((size) => <pf-radio key={size} value={size} label={size} />)}
+        </pf-radio-group>
+        <pf-checkbox-group label="Show" layout="row" value={["Tags", "Images"]}>
+          {["Tags", "Dates", "Images"].map((item) => <pf-checkbox key={item} value={item} label={item} />)}
+        </pf-checkbox-group>
         <pf-control-group label="Search the demo">
           <input data-grow type="search" aria-label="Search" placeholder="Search" />
           <button type="submit">Go</button>
@@ -916,7 +912,7 @@ function CssFormSection() {
   );
 }
 
-/** Display components styled by CSS alone. */
+/** Layout and status: header, cards, chips, avatars, description list, stepper, skeletons, breadcrumb and progress. */
 function CssDisplaySection() {
   useEffect(() => {
     import("../elements/components/pf-breadcrumb");
@@ -937,7 +933,7 @@ function CssDisplaySection() {
     <section aria-labelledby="css-display" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="css-display" className="text-2xl font-bold">Layout and status</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        Header, card, chips, avatars, description list, stepper, skeletons and a spinner (classes on native elements), with the breadcrumb and progress bar elements.
+        Header, cards, chips, avatars, description list, a read-only stepper, skeletons, a spinner, the breadcrumb and the progress bar.
       </p>
       <pf-breadcrumb label="Breadcrumb (demo)">
         <pf-breadcrumb-item href="/">Home</pf-breadcrumb-item>
@@ -953,32 +949,22 @@ function CssDisplaySection() {
         <pf-card card-title="An element card" subtitle="Title, subtitle, content and footer" href="#css-display" shadow="sm">
           <div slot="media" className="bg-[var(--accent-sec)]" aria-hidden="true" />
           <p>With <code>href</code>, the title's link covers the card.</p>
-          <span slot="card-footer" className="pf-badge pf-badge--low">Element</span>
+          <pf-badge slot="card-footer" label="Element" />
         </pf-card>
-        <article className="pf-card">
-          <div className="pf-card__media bg-[var(--accent-sec)]" aria-hidden="true" />
-          <div className="pf-card__body">
-            <h3 className="pf-card__title"><a className="pf-card__link" href="#css-display">A whole-card link</a></h3>
-            <p className="text-sm">The heading&apos;s link covers the card; the chip below stays clickable.</p>
-            <pf-chip-group label="Topics">
-              <pf-chip href="#css-display">Lit</pf-chip>
-              <pf-chip>CSS</pf-chip>
-            </pf-chip-group>
-          </div>
-        </article>
-        <article className="pf-card pf-card--outline">
-          <div className="pf-card__body">
-            <h3 className="pf-card__title">An outline card</h3>
-            <p className="text-sm">With a footer.</p>
-          </div>
-          <div className="pf-card__footer">
-            <div className="pf-avatar-group">
-              <span className="pf-avatar pf-avatar--sm" role="img" aria-label="Ana Lima">AL</span>
-              <span className="pf-avatar pf-avatar--sm [--pf-avatar-bg:var(--accent-sec)]" role="img" aria-label="Ben Ito">BI</span>
-            </div>
+        <pf-card card-title="An outline card" subtitle="With a footer" variant="outline">
+          <p className="text-sm">Topics link on their own.</p>
+          <pf-chip-group label="Topics">
+            <pf-chip href="#css-display">Lit</pf-chip>
+            <pf-chip>CSS</pf-chip>
+          </pf-chip-group>
+          <div slot="card-footer" className="flex gap-2 items-center">
+            <pf-avatar-group label="People">
+              <pf-avatar size="sm" initials="AL" alt="Ana Lima" />
+              <pf-avatar size="sm" initials="BI" variant="primary" alt="Ben Ito" />
+            </pf-avatar-group>
             <span className="text-xs text-[var(--subtext-color)]">2 people</span>
           </div>
-        </article>
+        </pf-card>
       </div>
       <pf-chip-group label="Chips (demo)">
         <pf-chip>Static</pf-chip>
@@ -986,12 +972,14 @@ function CssDisplaySection() {
         <pf-chip toggle>A toggle chip</pf-chip>
       </pf-chip-group>
       <div className="flex gap-3 items-center">
-        <span className="pf-avatar pf-avatar--sm" role="img" aria-label="Small avatar">S</span>
-        <span className="pf-avatar" role="img" aria-label="Medium avatar">MD</span>
-        <span className="pf-avatar pf-avatar--lg pf-avatar--square" role="img" aria-label="Large square avatar">LG</span>
         <pf-avatar size="sm" initials="AL" alt="Ana Lima" />
         <pf-avatar initials="BI" variant="primary" alt="Ben Ito" />
         <pf-avatar size="lg" shape="square" initials="ST" variant="muted" alt="Studio" />
+        <pf-avatar-group label="Team" max={3}>
+          {["AL", "BI", "CJ", "DK", "EM"].map((initials, i) => (
+            <pf-avatar key={initials} initials={initials} variant={i % 2 ? "primary" : "secondary"} alt={`Person ${initials}`} />
+          ))}
+        </pf-avatar-group>
       </div>
       <pf-description-list label="Project">
         <pf-description-item term="Client">A studio</pf-description-item>
@@ -1035,6 +1023,7 @@ function FeedbackSection() {
   const [closed, setClosed] = useState(0);
   useEffect(() => {
     import("../elements/components/pf-message");
+    import("../elements/components/pf-accordion");
   }, []);
   const types = ["default", "info", "success", "warning", "error"] as const;
   return (
@@ -1042,7 +1031,7 @@ function FeedbackSection() {
       <h2 id="feedback" className="text-2xl font-bold">Messages, badges and accordion</h2>
       <p className="text-sm text-[var(--subtext-color)]">
         <code>&lt;pf-message&gt;</code> draws the box, the type&apos;s icon and the close button around its text (the tag&apos;s content, in the server HTML).
-        Badges are <code>&lt;pf-badge&gt;</code>, or <code>pf-badge</code> classes in server HTML. Dismissed: {closed}.
+        <code>&lt;pf-badge&gt;</code> labels a status; its text can be the tag&apos;s content, in the server HTML. Dismissed: {closed}.
       </p>
       {types.map((type) => (
         <pf-message key={type} type={type} dismissible onpf-close={() => setClosed((n) => n + 1)}>
@@ -1057,40 +1046,33 @@ function FeedbackSection() {
       </pf-message>
       <div className="flex flex-wrap gap-2 items-center">
         {types.map((type) => (
-          <span key={type} className={`pf-badge pf-badge--${type}`}>{type}</span>
+          <pf-badge key={type} type={type} impact="high" label={type} />
         ))}
-        <span className="pf-badge pf-badge--disabled">disabled</span>
-      </div>
-      <div className="flex flex-wrap gap-2 items-center">
-        {types.map((type) => (
-          <span key={type} className={`pf-badge pf-badge--low pf-badge--${type}`}>{type}</span>
-        ))}
-        <span className="pf-badge pf-badge--low pf-badge--disabled">disabled</span>
-      </div>
-      <div className="flex flex-wrap gap-2 items-center">
-        <span className="pf-badge pf-badge--rounded font-medium uppercase">Case study</span>
-        <span className="pf-badge pf-badge--lg pf-badge--low pf-badge--success">Large</span>
+        <pf-badge type="disabled" impact="high" label="disabled" />
       </div>
       <div className="flex flex-wrap gap-2 items-center">
         {types.map((type) => (
           <pf-badge key={type} type={type} label={type} />
         ))}
-        <pf-badge impact="high" type="success" rounded label="Element, high impact" />
+        <pf-badge type="disabled" label="disabled" />
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <pf-badge rounded impact="high" className="font-medium uppercase [--pf-badge-bg:var(--accent-pri)] [--pf-badge-fg:var(--text-on-accent)]">Case study</pf-badge>
+        <pf-badge size="lg" type="success" label="Large" />
       </div>
       <h3 className="mt-4 text-lg font-bold">Accordion</h3>
       <p className="text-sm text-[var(--subtext-color)]">
-        <code>pf-accordion</code> classes on native <code>&lt;details&gt;</code>; the shared <code>name</code> keeps one open at a time.
+        <code>&lt;pf-accordion&gt;</code> with <code>exclusive</code> keeps one item open at a time; each item is a native <code>&lt;details&gt;</code> in shadow DOM.
       </p>
-      <div className="pf-accordion">
+      <pf-accordion exclusive>
         {["What is it?", "Does it need JavaScript?", "Can several be open?"].map((question, i) => (
-          <details key={question} className="pf-accordion__item" name="demo-accordion" open={i === 0}>
-            <summary className="pf-accordion__trigger">{question}</summary>
-            <div className="pf-accordion__content text-sm">
-              {["An accordion as CSS on native details and summary.", "No: the browser opens and closes it, and find-in-page searches closed items.", "Not in this group: they share a name. Leave name off to let them open independently."][i]}
-            </div>
-          </details>
+          <pf-accordion-item key={question} label={question} open={i === 0}>
+            <p className="text-sm">
+              {["An accordion: items that open and close, with methods to open, close or toggle them all.", "Its text is in the server HTML; the element draws the trigger and opens and closes the items.", "Not in this one: it is exclusive. Leave exclusive off to let them open independently."][i]}
+            </p>
+          </pf-accordion-item>
         ))}
-      </div>
+      </pf-accordion>
     </section>
   );
 }

@@ -28,11 +28,3 @@ export const FromItems: Story = {
     { itemId: 'b', label: 'Second', content: 'Also from data.' },
   ]}></pf-accordion>`,
 };
-
-/** The CSS-only accordion (`pf-accordion.css`), for markup that must work without script. */
-export const CssOnly: Story = {
-  render: () => html`<div class="pf-accordion" style="max-width: 32rem">
-  <details class="pf-accordion__item" name="faq" open><summary class="pf-accordion__trigger">What is this?</summary><div class="pf-accordion__content">A component library.</div></details>
-  <details class="pf-accordion__item" name="faq"><summary class="pf-accordion__trigger">Does it need JavaScript?</summary><div class="pf-accordion__content">Not this one: it is native details and summary.</div></details>
-</div>`,
-};

@@ -23,9 +23,9 @@
       <h2>Tile <code>&lt;pf-tile&gt;</code></h2>
       <p>Its content enters when it scrolls into view.</p>
       <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))">
-        <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 1</h3></a></pf-tile>
-        <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 2</h3></a></pf-tile>
-        <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 3</h3></a></pf-tile>
+        <pf-tile><a href="#tile" style="display:block;padding:1rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:.5rem;color:inherit;text-decoration:none"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 1</h3></a></pf-tile>
+        <pf-tile><a href="#tile" style="display:block;padding:1rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:.5rem;color:inherit;text-decoration:none"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 2</h3></a></pf-tile>
+        <pf-tile><a href="#tile" style="display:block;padding:1rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:.5rem;color:inherit;text-decoration:none"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 3</h3></a></pf-tile>
       </div>
     </section>
     <section id="dashboard">
@@ -36,38 +36,6 @@
         <section slot="clients" data-x="16" data-y="0" data-w="8" data-h="2" style="padding:.75rem"><h3>Clients</h3><p>248</p></section>
         <section slot="alerts" data-x="0" data-y="2" data-w="24" data-h="2" style="padding:.75rem"><h3>Alerts</h3><p>None in the last 24 hours.</p></section>
       </pf-dashboard>
-    </section>
-    <section id="accordion">
-      <h2>Accordion <code>pf-accordion.css</code></h2>
-      <p>Classes on native elements; no script.</p>
-      <h3>Default</h3>
-      <div class="pf-accordion">
-        <details class="pf-accordion__item" name="faq" open><summary class="pf-accordion__trigger">What is this?</summary><div class="pf-accordion__content">A component library.</div></details>
-        <details class="pf-accordion__item" name="faq"><summary class="pf-accordion__trigger">Does it need JavaScript?</summary><div class="pf-accordion__content">Not this one: it is native details and summary.</div></details>
-        <details class="pf-accordion__item" name="faq"><summary class="pf-accordion__trigger">Can several be open?</summary><div class="pf-accordion__content">Not with a shared name.</div></details>
-      </div>
-    </section>
-    <section id="card">
-      <h2>Card <code>pf-card.css</code></h2>
-      <p>Classes on native elements; no script.</p>
-      <h3>Variants</h3>
-      <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))">
-        <article class="pf-card ">
-          <div class="pf-card__media" style="aspect-ratio:16/9;background:var(--surface2)"></div>
-          <div class="pf-card__body"><h3 class="pf-card__title"><a class="pf-card__link" href="#card">Default</a></h3><p>A short description of the project.</p></div>
-          <div class="pf-card__footer"><span class="pf-badge pf-badge--low">Case study</span></div>
-        </article>
-        <article class="pf-card pf-card--outline">
-          <div class="pf-card__media" style="aspect-ratio:16/9;background:var(--surface2)"></div>
-          <div class="pf-card__body"><h3 class="pf-card__title"><a class="pf-card__link" href="#card">pf-card--outline</a></h3><p>A short description of the project.</p></div>
-          <div class="pf-card__footer"><span class="pf-badge pf-badge--low">Case study</span></div>
-        </article>
-        <article class="pf-card pf-card--flat">
-          <div class="pf-card__media" style="aspect-ratio:16/9;background:var(--surface2)"></div>
-          <div class="pf-card__body"><h3 class="pf-card__title"><a class="pf-card__link" href="#card">pf-card--flat</a></h3><p>A short description of the project.</p></div>
-          <div class="pf-card__footer"><span class="pf-badge pf-badge--low">Case study</span></div>
-        </article>
-      </div>
     </section>
     <section id="list-item">
       <h2>List item <code>pf-list-item.css</code></h2>
@@ -127,7 +95,7 @@
         <pf-button slot="actions" variant="secondary">Filter</pf-button>
         <pf-button slot="actions">New</pf-button>
       </pf-header>
-      <pf-header size="h3" header-title="Related work" subtitle="More like this."><span slot="title-suffix" class="pf-badge pf-badge--low">3</span></pf-header>
+      <pf-header size="h3" header-title="Related work" subtitle="More like this."><pf-badge slot="title-suffix">3</pf-badge></pf-header>
     </section>
     <section id="card-element">
       <h2>Card <code>&lt;pf-card&gt;</code></h2>
@@ -136,7 +104,7 @@
         <pf-card card-title="Design system" subtitle="2025" href="#card-element" shadow="sm">
           <div slot="media" style="background:var(--surface2)"></div>
           <p>Tokens, components and a token editor.</p>
-          <span slot="card-footer" class="pf-badge pf-badge--low">Case study</span>
+          <pf-badge slot="card-footer">Case study</pf-badge>
         </pf-card>
         <pf-card card-title="Settings" variant="outline">
           <pf-button slot="card-header-actions" variant="secondary">Edit</pf-button>

@@ -10,19 +10,6 @@
     <main>
     <h1>Decoration and utilities</h1>
     <p>Avatars and chips.</p>
-    <section id="avatar">
-      <h2>Avatar <code>pf-avatar.css</code></h2>
-      <p>Classes on native elements; no script.</p>
-      <h3>Default</h3>
-      <div style="display:flex;gap:.75rem;align-items:center">
-        <span class="pf-avatar pf-avatar--sm" role="img" aria-label="Ana Lima">AL</span>
-        <span class="pf-avatar" role="img" aria-label="Ben Okafor">BO</span>
-        <span class="pf-avatar pf-avatar--lg" role="img" aria-label="Cai Jones">CJ</span>
-        <span class="pf-avatar pf-avatar--square" role="img" aria-label="Studio">ST</span>
-      </div>
-      <h3>Group</h3>
-      <div class="pf-avatar-group"><span class="pf-avatar" role="img" aria-label="Ana Lima">AL</span><span class="pf-avatar" role="img" aria-label="Ben Okafor">BO</span><span class="pf-avatar" role="img" aria-label="Cai Jones">CJ</span></div>
-    </section>
     <section id="avatar-element">
       <h2>Avatar <code>&lt;pf-avatar&gt;</code></h2>
       <p>Sizes and variants, a square one, a picture that fails to load (initials instead) and an overlapping group.</p>
@@ -33,7 +20,7 @@
         <pf-avatar size="lg" shape="square" initials="ST" variant="muted" alt="Studio"></pf-avatar>
         <pf-avatar src="/missing.jpg" initials="DK" alt="Dee Kay"></pf-avatar>
       </div>
-      <div class="pf-avatar-group"><pf-avatar initials="AL"></pf-avatar><pf-avatar initials="BO" variant="primary"></pf-avatar><pf-avatar initials="CJ" variant="muted"></pf-avatar></div>
+      <pf-avatar-group label="Team" max="3"><pf-avatar initials="AL" alt="Ana Lima"></pf-avatar><pf-avatar initials="BO" variant="primary" alt="Ben Okafor"></pf-avatar><pf-avatar initials="CJ" variant="muted" alt="Cai Jones"></pf-avatar><pf-avatar initials="DK" alt="Dee Kim"></pf-avatar></pf-avatar-group>
     </section>
     <section id="chip">
       <h2>Chip <code>&lt;pf-chip&gt;</code> and <code>&lt;pf-chip-group&gt;</code></h2>

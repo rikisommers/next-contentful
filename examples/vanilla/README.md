@@ -7,15 +7,16 @@ Pages follow the library's categories (the `@category` in each element's JSDoc, 
 
 | Page | Components |
 | --- | --- |
-| `forms.html` | Actions and form controls: button, reload button, field, search, select, slider, grid picker, joystick, time range picker and list selector, in one form that submits |
-| `navigation.html` | Breadcrumb, sidebar, tabs, tree, stepper, stepper list, section nav |
-| `overlays.html` | Dialog, side panel, menu (click, hover, listbox, persistent, a trigger elsewhere on the page), popover, tooltip, toaster |
-| `data.html` | Table, charts and progress bars, drawn from the page's own markup |
-| `feedback.html` | Message, badge, loading, ticker, relative time |
-| `layout.html` | Card, header, accordion, control group, description list, resizable panels, tile |
-| `decoration.html` | Avatar, chip, removable chip |
+| `forms.html` | Actions and form controls: button, reload button, button group and switch, one form that submits (inputs, select, search, slider, grid picker, joystick, time range picker, list selector, checkboxes, radios, colour), chip list, inline edit, removable chip, control group |
+| `navigation.html` | Tabs, tree, nav list, stepper (and its read-only form), section nav, sidebar, breadcrumb |
+| `overlays.html` | Dialog, side panel, popover, tooltip, toaster, menu (click, hover, listbox, persistent, a trigger elsewhere on the page) |
+| `data.html` | Table and filter form, charts, gauge and trend, status indicators (health dot, signal strength, status bar), icon, progress bar |
+| `feedback.html` | Message, ticker, relative time, empty state, loading, badge, skeleton |
+| `layout.html` | Resizable panels, tile, dashboard, list item, source and destination, layout, accordion, header, card, description list |
+| `decoration.html` | Avatar and avatar group, chip |
+| `prompt.html` | A conversation with an assistant: container, thread, message box, messages |
 
-Some components are a stylesheet on native elements (their headings name the `.css` file) and the rest are custom elements; the page they're on depends only on what they're for.
+Every component is a custom element; the page it's on depends only on what it's for.
 
 ```bash
 yarn examples        # http://localhost:5180

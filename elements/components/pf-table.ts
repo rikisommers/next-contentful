@@ -480,7 +480,15 @@ export class PfTable extends PfComponent {
   override connectedCallback(): void {
     super.connectedCallback();
     this.#read();
-    this.#observer = new MutationObserver(() => this.#read());
+    // Changes inside the element's own copies of the cells (an element in a cell upgrading and
+    // setting its attributes) aren't the page's: reading again would copy again, without end.
+    this.#observer = new MutationObserver((records) => {
+      const own = (record: MutationRecord) => {
+        const node = record.target instanceof Element ? record.target : record.target.parentElement;
+        return !!node?.closest('[data-pf-table-cell]');
+      };
+      if (!records.every(own)) this.#read();
+    });
     this.#observer.observe(this, { childList: true, subtree: true, characterData: true, attributes: true });
   }
 

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '../components/pf-tabs';
+import '../components/pf-badge';
 
 interface TabsArgs { label: string; layout: 'horizontal' | 'vertical'; size: 'sm' | 'md' | 'lg'; variant: 'segmented' | 'line'; fill: boolean; hideNav: boolean }
 
@@ -33,8 +34,8 @@ export const WithCounts: Story = {
   render: () => html`<pf-tabs label="Mail" variant="line" size="md">
     <pf-tab-panel value="inbox" label="Inbox" active>Inbox</pf-tab-panel>
     <pf-tab-panel value="drafts" label="Drafts">Drafts</pf-tab-panel>
-    <span slot="tab-inbox" class="pf-badge pf-badge--low">12</span>
-    <span slot="tab-drafts" class="pf-badge pf-badge--low">2</span>
+    <pf-badge slot="tab-inbox" label="12"></pf-badge>
+    <pf-badge slot="tab-drafts" label="2"></pf-badge>
   </pf-tabs>`,
 };
 export const TabsAsData: Story = {

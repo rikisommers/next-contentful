@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-input-color</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-input-color.ts"></script>
+  </head>
+  <body>
+    <form id="form" style="display: grid; gap: 1rem; max-width: 20rem">
+      <pf-input-color id="accent" name="accent" label="Accent" value="#3b82f6"></pf-input-color>
+      <pf-input-color id="text" label="Text" value="#1f2937" contrast-against="#ffffff" contrast-label="text on background"></pf-input-color>
+      <button type="reset">Reset</button>
+    </form>
+  </body>
+</html>

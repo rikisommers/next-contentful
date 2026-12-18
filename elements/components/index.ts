@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-inline-edit`, `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-textarea`, `pf-checkbox`, `pf-checkbox-group`, `pf-radio`, `pf-radio-group`, `pf-toggle-switch`, `pf-breadcrumb`, `pf-progress-bar`, `pf-accordion`, `pf-loading`, `pf-card`, `pf-header`, `pf-badge`, `pf-avatar`, `pf-control-group`, `pf-select`, `pf-table`, `pf-filter-form`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-nav-list`, `pf-stepper`, `pf-time-range-picker`, `pf-icon`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`, `pf-gauge`, `pf-trend`, `pf-button-group`, `pf-button-switch`, `pf-chip`, `pf-chip-group`, `pf-description-list`, `pf-description-item`, `pf-skeleton`, `pf-prompt-container`, `pf-prompt-thread`, `pf-prompt-input`, `pf-prompt-message`, `pf-token-editor`, `pf-dashboard`, `pf-chip-list`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-inline-edit`, `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-input-color`, `pf-textarea`, `pf-checkbox`, `pf-checkbox-group`, `pf-radio`, `pf-radio-group`, `pf-toggle-switch`, `pf-breadcrumb`, `pf-progress-bar`, `pf-accordion`, `pf-loading`, `pf-card`, `pf-header`, `pf-badge`, `pf-avatar`, `pf-avatar-group`, `pf-control-group`, `pf-select`, `pf-table`, `pf-filter-form`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-nav-list`, `pf-stepper`, `pf-time-range-picker`, `pf-icon`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`, `pf-gauge`, `pf-trend`, `pf-button-group`, `pf-button-switch`, `pf-chip`, `pf-chip-group`, `pf-description-list`, `pf-description-item`, `pf-skeleton`, `pf-prompt-container`, `pf-prompt-thread`, `pf-prompt-input`, `pf-prompt-message`, `pf-token-editor`, `pf-dashboard`, `pf-chip-list`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -37,6 +37,7 @@ export { PfSearch } from './pf-search';
 export { PfInlineEdit, type InlineEditValidator } from './pf-inline-edit';
 export { PfInputBase, type PfInputChangeDetail } from './input-base';
 export { PfInput, type PfInputType } from './pf-input';
+export { PfInputColor, normalizeHex, contrastRatio } from './pf-input-color';
 export { PfInputNumber, effectiveDecimals, normalizeNumber } from './pf-input-number';
 export { PfInputDate, parseIsoDate, toIsoDate } from './pf-input-date';
 export { PfInputTime, normalizeTime } from './pf-input-time';
@@ -50,7 +51,7 @@ export { PfRadioGroup } from './pf-radio-group';
 export { PfToggleSwitch } from './pf-toggle-switch';
 export { PfCard } from './pf-card';
 export { PfBadge } from './pf-badge';
-export { PfAvatar } from './pf-avatar';
+export { PfAvatar, PfAvatarGroup } from './pf-avatar';
 export { PfChip, PfChipGroup } from './pf-chip';
 export { PfDescriptionList, PfDescriptionItem, type DescriptionLayout } from './pf-description-list';
 export { PfSkeleton, type SkeletonShape } from './pf-skeleton';

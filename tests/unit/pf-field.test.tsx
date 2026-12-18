@@ -1,12 +1,9 @@
 import React, { useState } from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, act } from '@testing-library/react';
 import '../../elements/components/pf-slider';
 import { rangeProgress } from '../../elements/components/pf-slider-progress';
 import type { PfSlider } from '../../elements/components/pf-slider';
-import TextInput from '../../components/base/form/TextInput';
-import CheckboxInput from '../../components/base/form/checkbox-input';
-import ColorInput from '../../components/base/form/color-input';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -16,22 +13,6 @@ describe('rangeProgress', () => {
     expect(rangeProgress({ value: '1', min: '0', max: '3' })).toBe('33.33%');
     expect(rangeProgress({ value: '9', min: '0', max: '5' })).toBe('100%');
     expect(rangeProgress({ value: '5', min: '5', max: '5' })).toBe('0%');
-  });
-});
-
-describe('form inputs', () => {
-  it('render pf-field markup: a label naming a native control', () => {
-    render(
-      <>
-        <TextInput label="Name" value="A" onChange={() => {}} />
-        <CheckboxInput label="Audio" checked onChange={() => {}} />
-        <ColorInput label="Accent" value="#112233" onChange={() => {}} />
-      </>
-    );
-    for (const control of [screen.getByRole('textbox', { name: 'Name' }), screen.getByRole('checkbox', { name: 'Audio' }), screen.getByLabelText('Accent')]) {
-      expect(control).toHaveClass('pf-field__control');
-      expect(control.closest('label')).toHaveClass('pf-field');
-    }
   });
 });
 
