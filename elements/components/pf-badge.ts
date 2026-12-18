@@ -17,6 +17,14 @@ import { PfComponent } from './component';
  * @cssprop --pf-badge-bg, --pf-badge-fg - Override the type's colours.
  */
 export class PfBadge extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'label';
+
+  /** What it shows, as text: a `pf-table` cell's value when the cell has no text of its own. */
+  get textValue(): string {
+    return [this.label, this.textContent].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  }
+
   static override properties = {
     label: { type: String },
     type: { type: String, reflect: true },

@@ -93,6 +93,7 @@ A short label or status. Low impact (a tint and a border) by default, or high (a
 | Parts | `badge`, `label` (`data-name` `badge-label`) |
 | Reads | `--pf-badge-bg`, `--pf-badge-fg`, `--token-badge-radius`, the `--token-state-*` colours, `--token-surface-0`, `--token-surface-inv` |
 | Before the script | Put the text in the tag (`<pf-badge>Live</pf-badge>`) so it's in the server HTML; `pf-badge.css` gives `pf-badge:not(:defined)` the badge's shape, so nothing shifts on upgrade |
+| In a table | `textValue`: its label and content; `cellValue` is `label` |
 
 ### `pf-accordion`, `pf-accordion-item`
 
@@ -265,10 +266,11 @@ Text on one line, cut with an ellipsis when it doesn't fit, with an icon or imag
 | Slots | default (the text), `start`, `end` |
 | Parts | `text` |
 | Reads | `--pf-truncate-gap` (0.375rem) |
+| In a table | `textValue`: its `full-text`, else its text |
 
 ### `pf-title-subtitle`
 
-A title over a muted subtitle, each cut with an ellipsis (whole on hover). Give the text as attributes or as content; in a table write it as content, so it is in the server HTML and the table sorts and filters by it. `datetime` shows a moment as the time over the date, in a `<time>`.
+A title over a muted subtitle, each cut with an ellipsis (whole on hover). Give the text as attributes or as content. A table sorts and filters by it either way (its `textValue`); content also puts it in the server HTML. `datetime` shows a moment as the time over the date, in a `<time>`.
 
 ```html
 <pf-title-subtitle>North<span slot="subtitle"> Building A</span></pf-title-subtitle>
@@ -281,6 +283,7 @@ A title over a muted subtitle, each cut with an ellipsis (whole on hover). Give 
 | Attributes | `text`, `subtitle`, `datetime` (ISO), `locale` (for `datetime`; default the page's) |
 | Slots | default (the title), `subtitle` |
 | Parts | `title`, `subtitle` |
+| In a table | `textValue`: title and subtitle (or date and time); `cellValue` is `text` |
 
 ### `pf-badge-count`
 
@@ -299,6 +302,7 @@ How a population splits across states, as counted badges: devices by health, tic
 | Properties | `segments` (`{ count, label?, type? }[]`, replaces the `<data>` children), `visibleSegments` (read only) |
 | Content | `<data value data-type>` per segment; `data-type` is a `pf-badge` type |
 | Parts | `group`, `badge` |
+| In a table | `textValue`: "12 healthy, 3 critical"; `cellValue` is `segments` |
 
 ### `pf-header`
 

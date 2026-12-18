@@ -25,6 +25,14 @@ export interface PfBadgeCountSegment {
  * @csspart group, badge
  */
 export class PfBadgeCount extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'segments';
+
+  /** What it shows, as text: a `pf-table` cell's value when the cell has no text of its own. */
+  get textValue(): string {
+    return this.visibleSegments.map((s) => (s.label ? `${s.count} ${s.label}` : String(s.count))).join(', ');
+  }
+
   static override properties = {
     segments: { attribute: false },
     label: { type: String },
