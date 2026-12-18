@@ -145,7 +145,7 @@ export class PfStepper extends PfComponent {
   declare _announcement: string;
 
   static override styles = css`
-    :host { color: var(--text-color, inherit); display: block; font-size: 0.875rem; }
+    :host { color: var(--token-text-foreground, var(--text-color, inherit)); display: block; font-size: 0.875rem; }
     .frame { display: flex; flex-direction: column; gap: 1.25rem; }
     :host([orientation='vertical']) .frame { flex-direction: row; }
     @container (max-width: 36rem) { :host([orientation='vertical']) .frame { flex-direction: column; } }
@@ -157,20 +157,20 @@ export class PfStepper extends PfComponent {
     :host([orientation='vertical']) li { align-items: stretch; flex: none; flex-direction: column; gap: 0; }
     /* The line to the next step. */
     li:not(:last-child)::after {
-      background: color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+      background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
       content: '';
       flex: 1;
       height: 2px;
       min-width: 1rem;
     }
     :host([orientation='vertical']) li:not(:last-child)::after { align-self: flex-start; flex: none; height: 1.25rem; margin: 0.25rem 0 0.25rem calc(0.875rem - 1px); min-width: 0; width: 2px; }
-    li:is([data-state='complete'], [data-state='success'], [data-state='skipped']):not(:last-child)::after { background: var(--accent-pri, currentColor); }
+    li:is([data-state='complete'], [data-state='success'], [data-state='skipped']):not(:last-child)::after { background: var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .step {
       align-items: center;
       background: none;
       border: 0;
       border-radius: 0.5rem;
-      color: var(--subtext-color, inherit);
+      color: var(--token-text-muted, var(--subtext-color, inherit));
       cursor: pointer;
       display: flex;
       font: inherit;
@@ -182,12 +182,12 @@ export class PfStepper extends PfComponent {
     }
     .step:disabled { cursor: default; }
     .step:not(:disabled):hover .name { text-decoration: underline; }
-    .step:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
-    li:is([data-state='current'], [data-state='complete'], [data-state='success'], [data-state='invalid']) .step { color: var(--text-color, inherit); }
+    .step:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
+    li:is([data-state='current'], [data-state='complete'], [data-state='success'], [data-state='invalid']) .step { color: var(--token-text-foreground, var(--text-color, inherit)); }
     li[data-disabled] .step { opacity: 0.5; }
     .marker {
       align-items: center;
-      background: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent);
+      background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent);
       border-radius: 50%;
       display: inline-flex;
       flex: none;
@@ -199,27 +199,27 @@ export class PfStepper extends PfComponent {
       width: 1.75rem;
     }
     .marker svg { height: 0.875rem; width: 0.875rem; }
-    li[data-state='current'] .marker { background: var(--accent-pri, currentColor); color: var(--text-on-accent, #fff); }
-    li[data-state='complete'] .marker { background: color-mix(in srgb, var(--accent-pri, currentColor) 20%, transparent); color: var(--accent-pri, currentColor); }
+    li[data-state='current'] .marker { background: var(--token-state-active-accent, var(--accent-pri, currentColor)); color: var(--token-color-brand-primary-foreground, var(--text-on-accent, #fff)); }
+    li[data-state='complete'] .marker { background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 20%, transparent); color: var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     li[data-state='success'] .marker { background: var(--pf-stepper-success, #16a34a); color: #fff; }
-    li[data-state='skipped'] .marker { background: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent); color: var(--subtext-color, inherit); }
+    li[data-state='skipped'] .marker { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent); color: var(--subtext-color, inherit); }
     [hidden] { display: none !important; }
     li[data-state='invalid'] .marker { background: var(--pf-stepper-error, #dc2626); color: #fff; }
     .text { display: flex; flex-direction: column; min-width: 0; }
     .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     li[data-state='current'] .name { font-weight: 600; }
-    .description { color: var(--subtext-color, inherit); font-size: 0.75rem; }
+    .description { color: var(--token-text-muted, var(--subtext-color, inherit)); font-size: 0.75rem; }
     /* Across, the descriptions only fit when there's room. */
     @container (max-width: 40rem) { :host(:not([orientation='vertical'])) .description { display: none; } }
     @container (max-width: 30rem) { :host(:not([orientation='vertical'])) li:not([data-state='current']) .text { display: none; } }
     .body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 1rem; min-width: 0; }
     .panel:focus { outline: none; }
-    .panel:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 4px; }
+    .panel:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 4px; }
     .controls { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .controls .spacer { flex: 1; }
     .controls button {
       background: none;
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 25%, transparent);
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 25%, transparent);
       border-radius: 0.375rem;
       color: inherit;
       cursor: pointer;
@@ -227,9 +227,9 @@ export class PfStepper extends PfComponent {
       font-weight: 500;
       padding: 0.5rem 1rem;
     }
-    .controls button.primary { background: var(--accent-pri, currentColor); border-color: var(--accent-pri, currentColor); color: var(--text-on-accent, #fff); }
+    .controls button.primary { background: var(--token-state-active-accent, var(--accent-pri, currentColor)); border-color: var(--token-state-active-accent, var(--accent-pri, currentColor)); color: var(--token-color-brand-primary-foreground, var(--text-on-accent, #fff)); }
     .controls button:disabled { cursor: not-allowed; opacity: 0.4; }
-    .controls button:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .controls button:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .marker { transition: none; } }
   `;
 

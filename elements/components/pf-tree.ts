@@ -44,7 +44,7 @@ export class PfTree extends PfComponent {
   declare _focus: string | null;
 
   static override styles = css`
-    :host { color: var(--text-color, inherit); display: block; font-size: 0.875rem; }
+    :host { color: var(--token-text-foreground, var(--text-color, inherit)); display: block; font-size: 0.875rem; }
     [role='tree'] { display: flex; flex-direction: column; gap: 1px; outline: none; }
     .item {
       align-items: center;
@@ -56,10 +56,10 @@ export class PfTree extends PfComponent {
       padding: 0.125rem 0.5rem 0.125rem calc(0.25rem + (var(--level) - 1) * 1.25rem);
       user-select: none;
     }
-    .item:hover { background: color-mix(in srgb, var(--text-color, currentColor) 6%, transparent); }
-    .item:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: -2px; }
+    .item:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, transparent); }
+    .item:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: -2px; }
     .item[aria-selected='true'] {
-      background: color-mix(in srgb, var(--accent-pri, currentColor) 15%, transparent);
+      background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 15%, transparent);
       font-weight: 600;
     }
     .item[aria-disabled='true'] { cursor: not-allowed; opacity: 0.5; }
@@ -74,19 +74,19 @@ export class PfTree extends PfComponent {
     }
     .toggle svg { height: 0.875rem; transition: rotate var(--duration-fast, 0.2s) var(--ease-out-cubic, ease-out); width: 0.875rem; }
     .item[aria-expanded='true'] .toggle svg { rotate: 90deg; }
-    .toggle:hover { background: color-mix(in srgb, var(--text-color, currentColor) 10%, transparent); }
+    .toggle:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 10%, transparent); }
     .box {
       align-items: center;
-      border: 1.5px solid color-mix(in srgb, var(--text-color, currentColor) 45%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 45%, transparent);
       border-radius: 0.25rem;
-      color: var(--text-on-accent, #fff);
+      color: var(--token-color-brand-primary-foreground, var(--text-on-accent, #fff));
       display: inline-flex;
       flex: none;
       height: 1rem;
       justify-content: center;
       width: 1rem;
     }
-    .item[aria-checked='true'] .box, .item[aria-checked='mixed'] .box { background: var(--accent-pri, currentColor); border-color: var(--accent-pri, currentColor); }
+    .item[aria-checked='true'] .box, .item[aria-checked='mixed'] .box { background: var(--token-state-active-accent, var(--accent-pri, currentColor)); border-color: var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .box svg { height: 0.75rem; width: 0.75rem; }
     .label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     a { color: inherit; text-decoration: none; }
