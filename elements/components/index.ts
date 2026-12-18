@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`, `pf-table`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-nav-list`, `pf-stepper`, `pf-time-range-picker`, `pf-icon`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`, `pf-gauge`, `pf-trend`, `pf-button-group`, `pf-button-switch`, `pf-token-editor`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`, `pf-table`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-nav-list`, `pf-stepper`, `pf-time-range-picker`, `pf-icon`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`, `pf-gauge`, `pf-trend`, `pf-button-group`, `pf-button-switch`, `pf-token-editor`, `pf-dashboard`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -51,6 +51,8 @@ export { PfSignalStrength, signalLevel, SIGNAL_THRESHOLDS, SIGNAL_NAMES, type Si
 export { PfStatusBar, inkFor, type StatusBarSegment } from './pf-status-bar';
 export { PfIcon } from './pf-icon';
 export { registerIcon, registerIcons, getIcon, iconNames, BASE_ICONS, ICON_REGISTERED_EVENT, type IconDefinition } from './icons';
+export { PfDashboard } from './pf-dashboard';
+export { clampItem, collides, moveItem, reflow, settle, type DashboardItem } from './dashboard-layout';
 export { readTree, indexTree, visibleIds, cascade, checkState, type TreeNode, type TreeEntry } from './tree-data';
 export { PfChart, type ChartType, type ChartLegend } from './pf-chart';
 export { chartDataFromTable, niceScale, niceStep, stack, extent, arcPath, pieAngles, linePath, type ChartData, type ChartSeries, type Scale } from './chart-math';

@@ -348,6 +348,24 @@ declare module 'react' {
         label?: string;
       }>;
       'pf-icon': ElementProps<{ name?: string; size?: number | string; label?: string }>;
+      'pf-dashboard': ElementProps<{
+        items?: import('../elements/components/dashboard-layout').DashboardItem[];
+        readonly?: boolean;
+        'drag-handle'?: string;
+        'no-animation'?: boolean;
+        'fixed-columns'?: boolean;
+        'row-height'?: number;
+        gap?: number;
+        label?: string;
+        'edit-label'?: string;
+        'remove-label'?: string;
+        'actions-label'?: string;
+        'keys-hint'?: string;
+        'onpf-layout-change'?: (event: CustomEvent<{ items: import('../elements/components/dashboard-layout').DashboardItem[]; item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
+        'onpf-item-change'?: (event: CustomEvent<{ item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
+        'onpf-edit'?: (event: CustomEvent<{ item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
+        'onpf-remove'?: (event: CustomEvent<{ item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
+      }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';

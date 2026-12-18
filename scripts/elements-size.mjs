@@ -26,6 +26,7 @@ const COMPONENTS = [
   'pf-gauge', 'pf-trend',
   'pf-health-dot', 'pf-signal-strength', 'pf-status-bar',
   'pf-icon',
+  'pf-dashboard',
 ];
 const entries = {
   ...Object.fromEntries(COMPONENTS.map((name) => [name, `elements/components/${name}.ts`])),

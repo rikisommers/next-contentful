@@ -1060,6 +1060,30 @@ registerIcons({ star: '<svg viewBox="0 0 24 24"><path d="…"/></svg>' });
 | Accessibility | Hidden from screen readers unless it has a `label`, which makes it an image with that name |
 | Parts | `svg` |
 
+### `pf-dashboard`
+
+Widgets on a 24-column grid that people drag to move and resize from their corner. A widget dropped on others pushes them down; nothing is pulled up into gaps the owner left. The widgets are the page's elements, so they're in the server HTML.
+
+```html
+<pf-dashboard label="Network">
+  <section slot="traffic" data-x="0" data-y="0" data-w="12" data-h="3"><h3>Traffic</h3>…</section>
+  <section slot="clients" data-x="12" data-y="0" data-w="12" data-h="3"><h3>Clients</h3>…</section>
+</pf-dashboard>
+```
+
+| | |
+|---|---|
+| Content | Direct children with a `slot` (the widget's id) and `data-x`, `data-y`, `data-w`, `data-h` (cells; optional `data-min-w`, `data-min-h`, `data-max-w`, `data-max-h`). Widgets are at least 2 by 2. A widget's name is its `aria-label`, `data-label` or first heading |
+| Attributes | `readonly` (no moving, resizing or menu), `drag-handle` (a selector: drags start only there), `no-animation`, `fixed-columns` (keep widths until 768px, then stack), `row-height` (80), `gap` (8), `label`, `edit-label`, `remove-label`, `actions-label`, `keys-hint` |
+| Properties | `items` (`{ id, x, y, w, h, minW?, minH?, maxW?, maxH? }[]`; replaces the page's places; reading it gives the current layout, people's changes included; the same layout passed back changes nothing), `editable` (read-only) |
+| Events | `pf-layout-change` (`{ items, item }`: after a person's move or resize, the whole layout to save and the widget they changed), `pf-item-change` (`{ item }`, one per widget whose place changed), `pf-edit`, `pf-remove` (`{ item }`, from the widget's menu; remove it yourself) |
+| Pointer | Drag a widget (not from its links, buttons or fields) to move it: it follows the pointer and a placeholder shows where it lands. Drag the bottom-right corner to resize in whole cells |
+| Keyboard | Each widget is a Tab stop (a group named as above, described by `keys-hint`): arrow keys move it a cell, Shift with arrow keys resize it. Each change is announced |
+| Narrow screens | Below 768px wide the widgets flow in reading order onto 8 columns (4 below 480px), or stack with `fixed-columns`; the layout can't be changed there, and the full-width layout is kept |
+| Parts | `grid`, `widget`, `placeholder`, `resize-handle`, `menu` |
+| Reads | `--pf-dashboard-widget-bg`, `--surface1`, `--text-color`, `--accent-pri` |
+| Helpers (`dashboard-layout.ts`) | `settle`, `moveItem`, `clampItem`, `collides`, `reflow` |
+
 ### `pf-tree`
 
 A tree: nodes that open and close, with one chosen node, cascading checkboxes or links. The page writes nested `<ul>`s, so the tree is in the server HTML (and shows as nested lists, closed nodes hidden, before the script loads: `pf-tree.css`); the element reads them (and watches for changes) and renders its own `role="tree"` in shadow DOM. Or set `items` from script.
