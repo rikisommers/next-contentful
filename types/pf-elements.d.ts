@@ -1,5 +1,6 @@
 /** JSX types for the pf-* elements React renders on the server (React 19 sets their properties). */
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+import type { NavListItem } from '../elements/components/pf-nav-list';
 
 type ElementProps<P> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & P;
 
@@ -49,6 +50,19 @@ declare module 'react' {
         name?: string;
         suffix?: string;
         'hide-value'?: boolean;
+        'decimal-places'?: number;
+        'show-minmax'?: boolean;
+        ticks?: boolean;
+        'number-input'?: boolean;
+        'input-position'?: 'before' | 'after';
+        readonly?: boolean;
+        required?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'warning-text'?: string;
+        'error-text'?: string;
+        'info-label'?: string;
         'onpf-change'?: Handler<{ value: number }>;
       }>;
       'pf-tabs': ElementProps<{
@@ -57,9 +71,21 @@ declare module 'react' {
         layout?: 'horizontal' | 'vertical';
         size?: 'sm' | 'md' | 'lg';
         fill?: boolean;
+        variant?: 'segmented' | 'line';
+        'hide-nav'?: boolean;
+        /** The tabs as data instead of from the panels (a property; React 19 sets it). */
+        tabs?: { value: string; label: string; disabled?: boolean }[];
         'onpf-change'?: Handler<{ value: string }>;
+        'onpf-activate'?: Handler<{ value: string }>;
       }>;
-      'pf-tab-panel': ElementProps<{ value?: string; label?: string; disabled?: boolean; active?: boolean }>;
+      'pf-tab-panel': ElementProps<{
+        value?: string;
+        label?: string;
+        disabled?: boolean;
+        active?: boolean;
+        activated?: boolean;
+        'onpf-activate'?: Handler<{ value: string }>;
+      }>;
       'pf-grid-picker': ElementProps<{
         label?: string;
         'hide-label'?: boolean;
@@ -251,6 +277,15 @@ declare module 'react' {
         disabled?: boolean;
         required?: boolean;
         'onpf-change'?: Handler<{ values: string[] }>;
+      }>;
+      'pf-nav-list': ElementProps<{
+        options?: NavListItem[];
+        value?: string;
+        label?: string;
+        bordered?: boolean;
+        'info-label'?: string;
+        'onpf-change'?: Handler<{ value: string; item: NavListItem }>;
+        'onpf-info'?: Handler<{ value: string; item: NavListItem }>;
       }>;
       'pf-time-range-picker': ElementProps<{
         label?: string;
