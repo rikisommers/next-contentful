@@ -5,6 +5,14 @@
  * and their labels. Pure: every function that depends on the time takes `now`.
  * @module elements/components/time-range
  */
+import { timeRange as en } from './messages/time-range';
+
+/** The messages the time range helpers use (the `timeRange` group of `messages-en.ts`). */
+export type TimeRangeMessages = typeof en;
+
+/** Fills `{name}` placeholders (as `format` in `i18n.ts`, which this pure module doesn't load). */
+const format = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 
 export type TimeUnit = 'm' | 'h' | 'd' | 'w' | 'mo' | 'y';
 
@@ -19,18 +27,13 @@ export interface TimePreset {
 }
 
 const UNIT_MS: Record<'m' | 'h' | 'd' | 'w', number> = { m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 };
-const UNIT_WORD: Record<TimeUnit, [string, string]> = {
-  m: ['minute', 'minutes'],
-  h: ['hour', 'hours'],
-  d: ['day', 'days'],
-  w: ['week', 'weeks'],
-  mo: ['month', 'months'],
-  y: ['year', 'years'],
-};
+const UNIT_KEY: Record<TimeUnit, string> = { m: 'unitM', h: 'unitH', d: 'unitD', w: 'unitW', mo: 'unitMo', y: 'unitY' };
+const unitWord = (unit: TimeUnit, amount: number, t: TimeRangeMessages): string =>
+  t[`${UNIT_KEY[unit]}${amount === 1 ? 'One' : 'Other'}` as keyof TimeRangeMessages];
 
 /** The units a relative range can be written in, shortest first. */
 export const TIME_UNITS: TimeUnit[] = ['m', 'h', 'd', 'w', 'mo', 'y'];
-export const unitName = (unit: TimeUnit, amount = 2): string => UNIT_WORD[unit][amount === 1 ? 0 : 1];
+export const unitName = (unit: TimeUnit, amount = 2, t: TimeRangeMessages = en): string => unitWord(unit, amount, t);
 
 /** Where "All time" starts when nothing limits it. */
 export const ALL_TIME_START = new Date(1985, 0, 1);
@@ -64,14 +67,14 @@ export function parseDuration(value: string): { amount: number; unit: TimeUnit }
 export const isPreset = (value: string): boolean => value === 'today' || value === 'yesterday' || value === 'all' || parseDuration(value) !== null;
 
 /** The English label for a preset: "Last 15 minutes", "Today". */
-export function presetLabel(value: string): string {
-  if (value === 'today') return 'Today';
-  if (value === 'yesterday') return 'Yesterday';
-  if (value === 'all') return 'All time';
+export function presetLabel(value: string, t: TimeRangeMessages = en): string {
+  if (value === 'today') return t.today;
+  if (value === 'yesterday') return t.yesterday;
+  if (value === 'all') return t.allTime;
   const duration = parseDuration(value);
   if (!duration) return value;
-  const [one, many] = UNIT_WORD[duration.unit];
-  return duration.amount === 1 ? `Last ${one}` : `Last ${duration.amount} ${many}`;
+  const unit = unitWord(duration.unit, duration.amount, t);
+  return duration.amount === 1 ? format(t.lastOne, { unit }) : format(t.lastMany, { n: duration.amount, unit });
 }
 
 const startOfDay = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -123,22 +126,30 @@ export function resolveRange(value: string, now: Date = new Date(), earliest?: D
 }
 
 /** "5 minutes", "2 hours", "7 days": a length of time in its largest whole unit. */
-export function formatSeconds(seconds: number): string {
+export function formatSeconds(seconds: number, t: TimeRangeMessages = en): string {
   const units: [number, TimeUnit][] = [[86_400, 'd'], [3_600, 'h'], [60, 'm']];
   for (const [size, unit] of units) {
-    if (seconds >= size && seconds % size === 0) return `${seconds / size} ${unitName(unit, seconds / size)}`;
+    if (seconds >= size && seconds % size === 0) return format(t.amountUnit, { n: seconds / size, unit: unitWord(unit, seconds / size, t) });
   }
-  return `${seconds} seconds`;
+  return format(t.seconds, { n: seconds });
 }
 
 /** Why a custom range can't be used, or null when it can. `minSeconds` is the shortest it may be. */
-export function rangeError(start: Date | null, end: Date | null, min?: Date | null, max?: Date | null, minSeconds = 0): string | null {
-  if (!start) return 'Enter a start.';
-  if (!end) return 'Enter an end.';
-  if (end <= start) return 'The end must be after the start.';
-  if (min && start < min) return `The start can't be before ${formatDate(min)}.`;
-  if (max && end > max) return `The end can't be after ${formatDate(max)}.`;
-  if (minSeconds > 0 && (end.getTime() - start.getTime()) / 1000 < minSeconds) return `The range must be at least ${formatSeconds(minSeconds)}.`;
+export function rangeError(
+  start: Date | null,
+  end: Date | null,
+  min?: Date | null,
+  max?: Date | null,
+  minSeconds = 0,
+  t: TimeRangeMessages = en,
+  locale?: string,
+): string | null {
+  if (!start) return t.enterStart;
+  if (!end) return t.enterEnd;
+  if (end <= start) return t.endAfterStart;
+  if (min && start < min) return format(t.startNotBefore, { date: formatDate(min, locale) });
+  if (max && end > max) return format(t.endNotAfter, { date: formatDate(max, locale) });
+  if (minSeconds > 0 && (end.getTime() - start.getTime()) / 1000 < minSeconds) return format(t.rangeAtLeast, { duration: formatSeconds(minSeconds, t) });
   return null;
 }
 
@@ -161,15 +172,15 @@ export function formatRange(range: TimeRange, locale?: string, dateOnly = false)
 }
 
 /** The text for a value: a preset's label, or the absolute range. */
-export function valueLabel(value: string, presets: TimePreset[], locale?: string): string {
+export function valueLabel(value: string, presets: TimePreset[], locale?: string, t: TimeRangeMessages = en): string {
   const preset = presets.find((p) => p.value === value);
   if (preset) return preset.label;
-  if (isPreset(value)) return presetLabel(value);
+  if (isPreset(value)) return presetLabel(value, t);
   const range = resolveRange(value);
   if (!range) return '';
   if (value.endsWith('/now')) {
     const start = fromLocalInput(value.split('/')[0])!;
-    return `${isDateOnly(value) ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(start) : formatDate(start, locale)} – Now`;
+    return format(t.untilNow, { start: isDateOnly(value) ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(start) : formatDate(start, locale) });
   }
   return formatRange(range, locale, isDateOnly(value));
 }

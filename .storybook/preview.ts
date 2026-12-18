@@ -1,6 +1,8 @@
 import type { Preview } from '@storybook/web-components-vite';
 import { withActions } from 'storybook/actions/decorator';
 import '../elements/components/pf-token-editor';
+import { registerLocale } from '../elements/components/i18n';
+import { ja } from '../elements/components/messages-ja';
 import './preview.css';
 
 // The library's CSS: the design tokens (tokens.css), the pre-upgrade styles and the CSS-only components.
@@ -8,6 +10,8 @@ const sheets = import.meta.glob('../elements/components/*.css', { eager: true })
 void sheets;
 
 const root = document.documentElement;
+
+registerLocale('ja', ja);
 
 /** Light or dark, as the token editor sets it: `data-theme` on the root. */
 function applyScheme(scheme: string): void {
@@ -19,6 +23,11 @@ function applyScheme(scheme: string): void {
 function applyDensity(density: string): void {
   root.classList.remove('density-sm', 'density-md');
   if (density === 'sm' || density === 'md') root.classList.add(`density-${density}`);
+}
+
+/** The components' language: `lang` on the root; the elements re-render when it changes. */
+function applyLocale(locale: string): void {
+  root.lang = locale;
 }
 
 /** The token editor in a panel at the side of the preview, so every story can be tried with changed tokens. */
@@ -49,18 +58,23 @@ const preview: Preview = {
       description: 'Input density',
       toolbar: { title: 'Density', icon: 'component', items: ['lg', 'md', 'sm'], dynamicTitle: true },
     },
+    locale: {
+      description: 'The components\' built-in text (labels, messages) and date and number formats',
+      toolbar: { title: 'Language', icon: 'globe', items: [{ value: 'en', title: 'English' }, { value: 'ja', title: '日本語' }], dynamicTitle: true },
+    },
     tokens: {
       description: 'Show the token editor beside the story',
       toolbar: { title: 'Token editor', icon: 'paintbrush', items: ['off', 'on'], dynamicTitle: true },
     },
   },
-  initialGlobals: { scheme: 'light', density: 'lg', tokens: 'off' },
+  initialGlobals: { scheme: 'light', density: 'lg', locale: 'en', tokens: 'off' },
   // Each story's `parameters.actions.handles` lists the events logged in the Actions panel.
   decorators: [
     withActions,
     (story, context) => {
       applyScheme(String(context.globals.scheme));
       applyDensity(String(context.globals.density));
+      applyLocale(String(context.globals.locale));
       showEditor(context.globals.tokens === 'on');
       return story();
     },

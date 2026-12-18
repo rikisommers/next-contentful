@@ -176,18 +176,18 @@ export function sortRows(rows: readonly TableRow[], key: string, direction: Sort
 const fold = (text: string): string => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 /** The rows with any cell containing `query` as shown (case- and accent-insensitive). */
-export function filterRows(rows: readonly TableRow[], columns: readonly TableColumn[], query: string): TableRow[] {
+export function filterRows(rows: readonly TableRow[], columns: readonly TableColumn[], query: string, locale?: string): TableRow[] {
   const q = fold(query.trim());
   if (!q) return [...rows];
-  return rows.filter((row) => columns.some((column) => fold(formatValue(row[column.key], column.type)).includes(q)));
+  return rows.filter((row) => columns.some((column) => fold(formatValue(row[column.key], column.type, locale)).includes(q)));
 }
 
 /** A value as text, numbers and dates in the reader's locale. */
-export function formatValue(value: unknown, type?: ColumnType): string {
+export function formatValue(value: unknown, type?: ColumnType, locale?: string): string {
   if (value === null || value === undefined) return '';
-  if (type === 'date' && (typeof value === 'number' || value instanceof Date)) return new Date(value).toLocaleDateString();
-  if (typeof value === 'number') return value.toLocaleString();
-  if (value instanceof Date) return value.toLocaleDateString();
+  if (type === 'date' && (typeof value === 'number' || value instanceof Date)) return new Date(value).toLocaleDateString(locale);
+  if (typeof value === 'number') return value.toLocaleString(locale);
+  if (value instanceof Date) return value.toLocaleDateString(locale);
   return String(value);
 }
 

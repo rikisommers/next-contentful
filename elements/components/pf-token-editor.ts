@@ -17,6 +17,13 @@ import {
   type TokenScheme,
 } from './token-overrides';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { tokenEditor } from './messages/token-editor';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...tokenEditor };
+
 type Density = 'lg' | 'md' | 'sm';
 const STYLE_ID = 'pf-token-overrides';
 const WEIGHTS = ['100', '200', '300', '400', '500', '600', '700', '800', '900'];
@@ -40,6 +47,7 @@ const WEIGHTS = ['100', '200', '300', '400', '500', '600', '700', '800', '900'];
  * @csspart header, toolbar, contrast, group, row, name, value, swatch, reset, footer
  */
 export class PfTokenEditor extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     target: { type: String },
     storageKey: { type: String, attribute: 'storage-key' },
@@ -54,7 +62,7 @@ export class PfTokenEditor extends PfComponent {
   };
   declare target: string;
   declare storageKey: string;
-  declare label: string;
+  declare label: string | undefined;
   declare _scheme: TokenScheme;
   declare _density: Density;
   declare _query: string;
@@ -139,7 +147,6 @@ export class PfTokenEditor extends PfComponent {
     super();
     this.target = 'html';
     this.storageKey = 'pf-token-overrides';
-    this.label = 'Design tokens';
     this._scheme = 'light';
     this._density = 'lg';
     this._query = '';
@@ -394,7 +401,7 @@ export class PfTokenEditor extends PfComponent {
     const types: TokenType[] = ['color', 'dimension', 'fontFamily', 'fontWeight', 'number', 'shadow', 'transition', 'other'];
     return html`
       <header part="header">
-        <h2>${this.label}</h2>
+        <h2>${(this.label ?? this.#i18n.t.designTokens)}</h2>
         <div class="row-wrap" part="toolbar">
           <span class="seg" role="group" aria-label="Scheme">
             ${(['light', 'dark'] as const).map((s) => html`<button type="button" aria-pressed=${String(this._scheme === s)} @click=${() => this.#setScheme(s)}>${s === 'light' ? 'Light' : 'Dark'}</button>`)}

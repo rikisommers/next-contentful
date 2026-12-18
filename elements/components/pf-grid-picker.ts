@@ -2,6 +2,13 @@ import { css, html, nothing, type PropertyValues } from 'lit';
 import { PfComponent } from './component';
 import { nextIndex } from './keys';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { gridPicker } from './messages/grid-picker';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...gridPicker };
+
 /** A group of cells to tint (e.g. where a layout's text spans), with a legend entry. */
 export interface GridHighlight {
   /** Names the group in the legend and in its cells' accessible names ("Title span"). */
@@ -60,6 +67,7 @@ interface Cell {
  * @csspart label, legend, grid, cell, indicator
  */
 export class PfGridPicker extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
 
@@ -253,7 +261,7 @@ export class PfGridPicker extends PfComponent {
           const tint = tintOf.get(cell.value);
           return html`<button class="cell ${tint ? 'tinted' : ''}" part="cell" type="button" role="radio"
             data-value=${cell.value} aria-checked=${cell.value === this.value ? 'true' : 'false'}
-            aria-label="Row ${cell.row + 1}, column ${cell.col + 1}${tint ? ` (${tint.name} span)` : ''}"
+            aria-label=${format(tint ? this.#i18n.t.gridCellSpan : this.#i18n.t.gridCell, { row: cell.row + 1, col: cell.col + 1, span: tint?.name ?? '' })}
             tabindex=${cell.value === focusable ? 0 : -1} ?disabled=${this.disabled}
             style="grid-area: ${cell.row + 1} / ${cell.col + 1}${tint ? `; --tint: ${tint.color}` : ''}"></button>`;
         })}

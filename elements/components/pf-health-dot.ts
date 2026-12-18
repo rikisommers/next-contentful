@@ -1,10 +1,16 @@
 import { css, html, svg } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { healthDot } from './messages/health-dot';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...healthDot };
+
 export type HealthStatus = 'good' | 'warning' | 'bad' | 'disabled';
 export type HealthDisplay = 'dot' | 'bar';
 
-const NAMES: Record<HealthStatus, string> = { good: 'Healthy', warning: 'Warning', bad: 'Critical', disabled: 'Disabled' };
 
 /**
  * @category Feedback
@@ -22,6 +28,7 @@ const NAMES: Record<HealthStatus, string> = { good: 'Healthy', warning: 'Warning
  * @cssprop --pf-health-bar-width - The bar's width (8px).
  */
 export class PfHealthDot extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     status: { type: String, reflect: true },
     size: { type: String, reflect: true },
@@ -65,7 +72,8 @@ export class PfHealthDot extends PfComponent {
 
   protected override render() {
     const state = this.state;
-    const name = this.label || NAMES[state];
+    const t = this.#i18n.t;
+    const name = this.label || { good: t.healthGood, warning: t.healthWarning, bad: t.healthBad, disabled: t.disabled }[state];
     if (this.display === 'bar') return html`<span class="bar ${state}" part="glyph" role="img" aria-label=${name}></span>`;
     const shape = state === 'warning'
       ? svg`<path class="warning" d="M8 1.5 15 14H1Z" stroke-linejoin="round"></path>`

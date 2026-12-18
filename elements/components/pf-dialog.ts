@@ -1,6 +1,13 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { dialog } from './messages/dialog';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...dialog };
+
 /** Why a dialog is closing. */
 export type DialogCloseReason = 'escape' | 'backdrop' | 'button' | 'method' | 'form';
 /** Dialog and panel widths: 320, 400, 500, 600, 700px. */
@@ -136,6 +143,7 @@ const shared = css`
  * the one with that `id`. A `<form method="dialog">` inside closes it (reason `form`).
  */
 abstract class PfDialogBase extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     open: { type: Boolean, reflect: true },
     heading: { type: String },
@@ -234,7 +242,7 @@ abstract class PfDialogBase extends PfComponent {
           <div class="actions" part="actions" ?hidden=${!this.#has('actions')}><slot name="actions" @slotchange=${refresh}></slot></div>
           ${this.hideClose
             ? nothing
-            : html`<button class="close" part="close" type="button" aria-label="Close" @click=${() => this.#requestClose('button')}>${closeIcon}</button>`}
+            : html`<button class="close" part="close" type="button" aria-label=${this.#i18n.t.close} @click=${() => this.#requestClose('button')}>${closeIcon}</button>`}
         </header>
         <div class="body" part="body"><slot></slot></div>
         <footer class="footer" part="footer" ?hidden=${!this.#has('footer')}><slot name="footer" @slotchange=${refresh}></slot></footer>

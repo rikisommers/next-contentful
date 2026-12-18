@@ -3,6 +3,13 @@ import { PfComponent } from './component';
 import { type PromptAnimation, type PromptMessage, type PromptScore } from './pf-prompt-message';
 import './pf-prompt-message';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { promptThread } from './messages/prompt-thread';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...promptThread };
+
 /**
  * @category Prompt
  * @description A conversation with an assistant: its `messages` as `pf-prompt-message`s in a
@@ -24,6 +31,7 @@ import './pf-prompt-message';
  * @csspart scroller, messages
  */
 export class PfPromptThread extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     messages: { attribute: false },
     loading: { type: Boolean },
@@ -38,7 +46,7 @@ export class PfPromptThread extends PfComponent {
   declare messages: PromptMessage[];
   declare loading: boolean;
   declare noAutoScroll: boolean;
-  declare assistantName: string;
+  declare assistantName: string | undefined;
   declare noVote: boolean;
   declare noCopy: boolean;
   declare editable: boolean;
@@ -65,7 +73,6 @@ export class PfPromptThread extends PfComponent {
     this.messages = [];
     this.loading = false;
     this.noAutoScroll = false;
-    this.assistantName = 'Assistant';
     this.noVote = false;
     this.noCopy = false;
     this.editable = false;
@@ -122,11 +129,11 @@ export class PfPromptThread extends PfComponent {
     const list = this.messages ?? [];
     return html`<div class="scroller" part="scroller" data-name="scroll-container">
       ${list.length
-        ? html`<div class="messages" part="messages" data-name="thread-messages-container" role="log" aria-label="Conversation">
+        ? html`<div class="messages" part="messages" data-name="thread-messages-container" role="log" aria-label=${this.#i18n.t.conversation}>
             ${list.map((m, index) => html`<pf-prompt-message
               sender=${m.role}
               .content=${m.content ?? ''}
-              name=${(m.role === 'user' ? m.name : m.name || this.assistantName) || nothing}
+              name=${(m.role === 'user' ? m.name : m.name || (this.assistantName ?? this.#i18n.t.assistant)) || nothing}
               ?loading=${!!m.loading}
               ?error=${!!m.error}
               error-message=${m.errorMessage || nothing}
@@ -138,7 +145,7 @@ export class PfPromptThread extends PfComponent {
               animation=${m.role === 'assistant' && this.#live.has(m.id) ? this.animation : 'fade'}
               data-name="message-${index}"></pf-prompt-message>`)}
             ${this.loading
-              ? html`<pf-prompt-message sender="assistant" name=${this.assistantName} loading data-name="loading-message"></pf-prompt-message>`
+              ? html`<pf-prompt-message sender="assistant" name=${(this.assistantName ?? this.#i18n.t.assistant)} loading data-name="loading-message"></pf-prompt-message>`
               : nothing}
           </div>`
         : html`<slot name="empty"></slot>`}

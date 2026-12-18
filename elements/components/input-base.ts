@@ -10,6 +10,12 @@ import { PfComponent } from './component';
 import { fieldHeadStyles, renderInfo } from './field-head';
 import { groupCorners, groupCornersReset } from './group-corners';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common };
+
 export { fieldHeadStyles, renderInfo };
 
 /** What every input's `pf-change` carries. */
@@ -18,6 +24,7 @@ export interface PfInputChangeDetail<T = string> {
 }
 
 export abstract class PfInputBase extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
 
@@ -49,7 +56,7 @@ export abstract class PfInputBase extends PfComponent {
   declare hintText: string | undefined;
   declare errorText: string | undefined;
   declare infoText: string | undefined;
-  declare infoLabel: string;
+  declare infoLabel: string | undefined;
   /** The element's own error (a value outside `min` and `max`), shown once the field is left. */
   declare _rangeError: string;
 
@@ -125,7 +132,6 @@ export abstract class PfInputBase extends PfComponent {
     this.required = false;
     this.readonly = false;
     this.invalid = false;
-    this.infoLabel = 'More information';
     this._rangeError = '';
     this.#internals = typeof this.attachInternals === 'function' ? this.attachInternals() : undefined;
   }
@@ -215,7 +221,7 @@ export abstract class PfInputBase extends PfComponent {
     const hidden = this.hideLabel;
     return html`<div class=${hidden ? 'head sr' : 'head'} part="head"><label class="label" part="label" id="label" for="control"
         ><slot name="label"></slot>${this.label}${this.required && !this.readonly ? html`<span class="required" aria-hidden="true">*</span>` : nothing}</label
-      >${renderInfo(this.infoText, this.infoLabel)}</div>
+      >${renderInfo(this.infoText, (this.infoLabel ?? this.#i18n.t.moreInfo))}</div>
       ${this.hintText ? html`<span class="hint" part="hint" id="hint" data-name="input-hint">${this.hintText}</span>` : nothing}`;
   }
 

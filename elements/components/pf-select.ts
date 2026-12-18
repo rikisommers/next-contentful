@@ -6,6 +6,13 @@ import { fold, readOptions, type SelectOption } from './options';
 import './pf-tooltip';
 import { groupCorners, groupCornersReset } from './group-corners';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { select } from './messages/select';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...select };
+
 export { readOptions, type SelectOption };
 
 const GAP = 4;
@@ -76,6 +83,7 @@ const normalise = (list: PfISelectOptionInput[]): SelectOption[] =>
  * @csspart head, label, info, hint, field, input, clear, badge, listbox, option, chip, error
  */
 export class PfSelect extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
 
@@ -133,13 +141,13 @@ export class PfSelect extends PfComponent {
   declare maxRenderedOptions: number | undefined;
   declare menuMaxHeight: string | undefined;
   declare searchDebounceMs: number;
-  declare emptyLabel: string;
-  declare noOptionsLabel: string;
-  declare moreLabel: string;
-  declare customLabel: string;
-  declare removeLabel: string;
-  declare clearLabel: string;
-  declare infoLabel: string;
+  declare emptyLabel: string | undefined;
+  declare noOptionsLabel: string | undefined;
+  declare moreLabel: string | undefined;
+  declare customLabel: string | undefined;
+  declare removeLabel: string | undefined;
+  declare clearLabel: string | undefined;
+  declare infoLabel: string | undefined;
   declare values: string[];
   declare _open: boolean;
   /** What's in the field while typing; null while the single-select field shows its chosen label. */
@@ -361,13 +369,6 @@ export class PfSelect extends PfComponent {
     this.keepOpen = false;
     this.allowCustom = false;
     this.searchDebounceMs = 0;
-    this.emptyLabel = 'No matches';
-    this.noOptionsLabel = 'No options available';
-    this.moreLabel = 'more matches. Refine your search.';
-    this.customLabel = 'Use';
-    this.removeLabel = 'Remove';
-    this.clearLabel = 'Clear selection';
-    this.infoLabel = 'More information';
     this.values = [];
     this._open = false;
     this._query = null;
@@ -458,7 +459,7 @@ export class PfSelect extends PfComponent {
     }
     const input = this.#input ?? undefined;
     // As for native fields, a read-only field is barred from validation.
-    if (this.required && !this.readonly && this.values.length === 0) internals.setValidity?.({ valueMissing: true }, 'Choose an option.', input);
+    if (this.required && !this.readonly && this.values.length === 0) internals.setValidity?.({ valueMissing: true }, this.#i18n.t.chooseOption, input);
     else internals.setValidity?.({});
   }
 
@@ -535,7 +536,7 @@ export class PfSelect extends PfComponent {
     const cap = this.maxRenderedOptions;
     const shown: Entry[] = cap != null && cap >= 0 ? matches.slice(0, cap) : [...matches];
     const custom = this.#customText;
-    if (custom) shown.push({ value: custom, label: `${this.customLabel} "${custom}"`, custom: true });
+    if (custom) shown.push({ value: custom, label: `${(this.customLabel ?? this.#i18n.t.use)} "${custom}"`, custom: true });
     return shown;
   }
 
@@ -790,7 +791,7 @@ export class PfSelect extends PfComponent {
     return html`<div class=${hidden && !this.infoText ? 'head empty' : 'head'} part="head"><label class=${hidden ? 'label hidden-label' : 'label'} part="label" id="label" for="input"
         >${this.label}<slot name="label"></slot>${this.required && !this.readonly ? html`<span class="required" aria-hidden="true">*</span>` : nothing}</label
       >${this.infoText
-        ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" data-name="select-info" aria-label=${this.infoLabel}
+        ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" data-name="select-info" aria-label=${(this.infoLabel ?? this.#i18n.t.moreInfo)}
             ><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25V11M8 5h.01"/></svg></button
             ><span>${this.infoText}</span></pf-tooltip>`
         : nothing}</div>
@@ -815,7 +816,7 @@ export class PfSelect extends PfComponent {
         ${chips
           ? this.values.map((value) => html`<span class="chip" part="chip" data-name="select-chip">${this.#labelOf(value)}${this.readonly
               ? nothing
-              : html`<button type="button" aria-label=${`${this.removeLabel} ${this.#labelOf(value)}`} @click=${() => this.#unchoose(value)}>
+              : html`<button type="button" aria-label=${format(this.#i18n.t.removeItem, { label: this.removeLabel ?? this.#i18n.t.remove, item: this.#labelOf(value) })} @click=${() => this.#unchoose(value)}>
                   <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>`}</span>`)
           : nothing}
         <input id="input" part="input" data-name="select-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
@@ -834,7 +835,7 @@ export class PfSelect extends PfComponent {
           : nothing}
         <div class="trail">
           ${canClear
-            ? html`<button type="button" class="clear" part="clear" data-name="select-clear-main" aria-label=${this.clearLabel} @click=${this.#clear}>
+            ? html`<button type="button" class="clear" part="clear" data-name="select-clear-main" aria-label=${(this.clearLabel ?? this.#i18n.t.clearSelection)} @click=${this.#clear}>
                 <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>`
             : nothing}
           <span class="actions"><slot name="input-actions"></slot></span>
@@ -843,7 +844,7 @@ export class PfSelect extends PfComponent {
             : nothing}
         </div>
       </div>
-      ${this.multiple ? html`<span class="sr" id="chosen">${this.values.length} chosen</span>` : nothing}
+      ${this.multiple ? html`<span class="sr" id="chosen">${format(this.#i18n.t.chosenCount, { n: this.values.length })}</span>` : nothing}
       ${showError ? html`<span class="error" part="error" id="error" data-name="select-error">${this.errorText}</span>` : nothing}`;
   }
 
@@ -866,12 +867,12 @@ export class PfSelect extends PfComponent {
         <span>${option.group ? html`<span class="sr">${option.group}: </span>` : nothing}${option.label}</span></div>`;
     });
     let empty: unknown = nothing;
-    if (!this.options.length && !visible.length) empty = html`<div class="empty" data-name="no-options-available">${this.noOptionsLabel}</div>`;
-    else if (!visible.length) empty = html`<div class="empty" data-name="no-results-found">${this.emptyLabel}</div>`;
+    if (!this.options.length && !visible.length) empty = html`<div class="empty" data-name="no-options-available">${(this.noOptionsLabel ?? this.#i18n.t.noOptions)}</div>`;
+    else if (!visible.length) empty = html`<div class="empty" data-name="no-results-found">${(this.emptyLabel ?? this.#i18n.t.noMatches)}</div>`;
     return html`<div class="listbox" part="listbox" id="listbox" role="listbox" popover="manual" aria-labelledby="label"
         aria-multiselectable=${this.multiple ? 'true' : nothing}
         style=${this.menuMaxHeight ? `--pf-select-menu-max-height: ${this.menuMaxHeight}` : nothing}>
-        ${rows}${empty}${hidden ? html`<div class="more" role="presentation" data-name="select-more-matches">${hidden} ${this.moreLabel}</div>` : nothing}
+        ${rows}${empty}${hidden ? html`<div class="more" role="presentation" data-name="select-more-matches">${hidden} ${(this.moreLabel ?? this.#i18n.t.moreMatches)}</div>` : nothing}
       </div>`;
   }
 
@@ -884,7 +885,7 @@ export class PfSelect extends PfComponent {
       ${this.renderHead()}
       ${this.renderField(active, optionId)}
       ${this.renderListbox(visible, optionId)}
-      <span class="sr" role="status">${this._open && this._search ? (total ? `${total} ${total === 1 ? 'result' : 'results'}` : this.emptyLabel) : ''}</span>
+      <span class="sr" role="status">${this._open && this._search ? (total ? `${total} ${total === 1 ? 'result' : 'results'}` : (this.emptyLabel ?? this.#i18n.t.noMatches)) : ''}</span>
     `;
   }
 }

@@ -2,6 +2,13 @@ import { css, html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { PfInputBase } from './input-base';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { inputDate } from './messages/input-date';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...inputDate };
+
 /** A `YYYY-MM-DD` date as a local Date (midnight); null when it isn't one. */
 export function parseIsoDate(value: string | null | undefined): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '');
@@ -31,6 +38,7 @@ export function toIsoDate(date: Date): string {
  * @csspart head, label, info, hint, field, input, error
  */
 export class PfInputDate extends PfInputBase {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     ...PfInputBase.properties,
     min: { type: String },
@@ -40,15 +48,13 @@ export class PfInputDate extends PfInputBase {
   };
   declare min: string | undefined;
   declare max: string | undefined;
-  declare rangeErrorBefore: string;
-  declare rangeErrorAfter: string;
+  declare rangeErrorBefore: string | undefined;
+  declare rangeErrorAfter: string | undefined;
 
   static override styles = [PfInputBase.baseStyles, css`.control { color-scheme: light dark; font-variant-numeric: tabular-nums; }`];
 
   constructor() {
     super();
-    this.rangeErrorBefore = 'Choose a date on or after {date}.';
-    this.rangeErrorAfter = 'Choose a date on or before {date}.';
   }
 
   get valueAsDate(): Date | null {
@@ -80,8 +86,8 @@ export class PfInputDate extends PfInputBase {
   /** The range error for the current value, or "". ISO dates compare as text. */
   #rangeError(): string {
     if (!this.value) return '';
-    if (this.min && this.value < this.min) return this.rangeErrorBefore.replace('{date}', this.#format(this.min));
-    if (this.max && this.value > this.max) return this.rangeErrorAfter.replace('{date}', this.#format(this.max));
+    if (this.min && this.value < this.min) return (this.rangeErrorBefore ?? this.#i18n.t.dateOnOrAfter).replace('{date}', this.#format(this.min));
+    if (this.max && this.value > this.max) return (this.rangeErrorAfter ?? this.#i18n.t.dateOnOrBefore).replace('{date}', this.#format(this.max));
     return '';
   }
 

@@ -52,6 +52,17 @@ setSoundPlayer((name, volume) => { /* play the file for `name` */ });
 
 The site registers `lib/audio` (its sound files and the audio feature flag) in `pages/_app.tsx`. `setSoundPlayer(null)` turns sound off.
 
+**Language.** Every built-in text (labels, button text, status words, validation messages and screen-reader announcements) comes from a message catalogue, in the language of the element's closest `lang` attribute (looking out through shadow roots to the document). Dates and numbers are formatted in that language too. English is built in. Japanese ships as `messages-ja.ts`, which a page registers once (it isn't bundled into the elements):
+
+```js
+import { registerLocale } from './elements/components/i18n.js';
+import { ja } from './elements/components/messages-ja.js';
+registerLocale('ja', ja);
+document.documentElement.lang = 'ja'; // or lang="ja" on any ancestor
+```
+
+Elements re-render when a `lang` attribute changes or a catalogue is registered. A catalogue is any subset of the English keys (`en` in `messages-en.ts`); a missing key falls back to the base language (`pt` for `pt-BR`), then English. Messages hold `{name}` placeholders, filled by `format()`, so each language puts them where it needs them; pairs ending in `One` and `Other` are singular and plural, picked by the language's plural rules (`plural()`). Attributes a page sets (`clear-label`, `search-label`, `remove-label` …) still win over the catalogue. In an element, `new LocaleController(this)` gives `t` (the messages), `lang` (for `Intl`) and `plural()`.
+
 ## Components
 
 Booleans are HTML booleans: present means on, and they default to off. Events about the element itself don't bubble; events a parent may want do.

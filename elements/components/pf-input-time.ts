@@ -2,6 +2,13 @@ import { css, html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { PfInputBase } from './input-base';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { inputTime } from './messages/input-time';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...inputTime };
+
 /** `H:MM`, `HH:MM` or `HH:MM:SS` as `HH:MM` or `HH:MM:SS` (seconds kept only when not zero, or when `seconds`); null when it isn't a time. */
 export function normalizeTime(value: string | null | undefined, seconds = false): string | null {
   const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec((value ?? '').trim());
@@ -34,6 +41,7 @@ const secondsOf = (time: string): number => {
  * @csspart head, label, info, hint, field, input, error
  */
 export class PfInputTime extends PfInputBase {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     ...PfInputBase.properties,
     min: { type: String },
@@ -45,15 +53,13 @@ export class PfInputTime extends PfInputBase {
   declare min: string | undefined;
   declare max: string | undefined;
   declare step: number | undefined;
-  declare rangeErrorBefore: string;
-  declare rangeErrorAfter: string;
+  declare rangeErrorBefore: string | undefined;
+  declare rangeErrorAfter: string | undefined;
 
   static override styles = [PfInputBase.baseStyles, css`.control { color-scheme: light dark; font-variant-numeric: tabular-nums; }`];
 
   constructor() {
     super();
-    this.rangeErrorBefore = 'Choose a time at or after {time}.';
-    this.rangeErrorAfter = 'Choose a time at or before {time}.';
   }
 
   get #seconds(): boolean {
@@ -65,8 +71,8 @@ export class PfInputTime extends PfInputBase {
     if (!value) return '';
     const min = normalizeTime(this.min);
     const max = normalizeTime(this.max);
-    if (min && secondsOf(value) < secondsOf(min)) return this.rangeErrorBefore.replace('{time}', min);
-    if (max && secondsOf(value) > secondsOf(max)) return this.rangeErrorAfter.replace('{time}', max);
+    if (min && secondsOf(value) < secondsOf(min)) return (this.rangeErrorBefore ?? this.#i18n.t.timeAtOrAfter).replace('{time}', min);
+    if (max && secondsOf(value) > secondsOf(max)) return (this.rangeErrorAfter ?? this.#i18n.t.timeAtOrBefore).replace('{time}', max);
     return '';
   }
 

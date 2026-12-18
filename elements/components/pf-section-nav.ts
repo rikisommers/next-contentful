@@ -1,6 +1,13 @@
 import { css, html } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { sectionNav } from './messages/section-nav';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...sectionNav };
+
 export type SectionNavSide = 'left' | 'right';
 
 /**
@@ -21,6 +28,7 @@ export type SectionNavSide = 'left' | 'right';
  * @csspart panel
  */
 export class PfSectionNav extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     label: {},
     side: { reflect: true },
@@ -29,7 +37,7 @@ export class PfSectionNav extends PfComponent {
     current: { state: true },
     count: { state: true },
   };
-  declare label: string;
+  declare label: string | undefined;
   declare side: SectionNavSide;
   declare open: boolean;
   declare offset: number;
@@ -183,7 +191,6 @@ export class PfSectionNav extends PfComponent {
 
   constructor() {
     super();
-    this.label = 'Sections';
     this.side = 'right';
     this.open = false;
     this.offset = 0.35;
@@ -301,11 +308,11 @@ export class PfSectionNav extends PfComponent {
   }
 
   protected override render() {
-    return html`<nav part="nav" aria-label=${this.label}>
+    return html`<nav part="nav" aria-label=${(this.label ?? this.#i18n.t.sections)}>
       <button
         part="toggle"
         type="button"
-        aria-label=${this.label}
+        aria-label=${(this.label ?? this.#i18n.t.sections)}
         aria-expanded=${this.open ? 'true' : 'false'}
         aria-controls="panel"
         @click=${this.#toggle}

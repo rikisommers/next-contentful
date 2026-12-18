@@ -1,6 +1,12 @@
 import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common };
+
 /**
  * @category Utilities
  * @description A chip with a remove button (an applied filter, a picked tag), self-contained:
@@ -19,13 +25,14 @@ import { PfComponent } from './component';
  * @csspart chip, remove
  */
 export class PfRemovableChip extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     value: { type: String },
     removeLabel: { type: String, attribute: 'remove-label' },
     disabled: { type: Boolean, reflect: true },
   };
   declare value: string | undefined;
-  declare removeLabel: string;
+  declare removeLabel: string | undefined;
   declare disabled: boolean;
 
   static override styles = css`
@@ -66,7 +73,6 @@ export class PfRemovableChip extends PfComponent {
 
   constructor() {
     super();
-    this.removeLabel = 'Remove';
     this.disabled = false;
   }
 
@@ -121,7 +127,7 @@ export class PfRemovableChip extends PfComponent {
     return html`
       <span class="chip" part="chip"><slot @slotchange=${() => this.requestUpdate()}></slot>${this.disabled
         ? nothing
-        : html`<button class="remove" part="remove" type="button" aria-label=${`${this.removeLabel} ${this.#text}`.trim()}
+        : html`<button class="remove" part="remove" type="button" aria-label=${(this.#text ? format(this.#i18n.t.removeItem, { label: this.removeLabel ?? this.#i18n.t.remove, item: this.#text }) : this.removeLabel ?? this.#i18n.t.remove)}
             @click=${() => this.dismiss()} @keydown=${this.#onKeydown}>
             <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
           </button>`}</span>

@@ -1,6 +1,13 @@
 import { css, html } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { ticker } from './messages/ticker';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...ticker };
+
 /**
  * @category Feedback
  * @description Text scrolling sideways in a loop, self-contained. The text is the tag's content,
@@ -17,6 +24,7 @@ import { PfComponent } from './component';
  * @csspart track, item, toggle
  */
 export class PfTicker extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     speed: { type: Number },
     repetitions: { type: Number },
@@ -135,7 +143,7 @@ export class PfTicker extends PfComponent {
       <span class="track ${this.paused || this._offscreen ? 'paused' : ''}" part="track" aria-hidden="true"
         style="animation-duration: ${Number(this.speed) > 0 ? this.speed : 20}s">${group}${group}</span>
       <button class="toggle" part="toggle" type="button" aria-pressed=${this.paused ? 'true' : 'false'}
-        aria-label="Pause scrolling text" @click=${this.#toggle}>
+        aria-label=${this.#i18n.t.pauseTicker} @click=${this.#toggle}>
         ${this.paused
           ? html`<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5Z" /></svg>`
           : html`<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" /><rect x="9.5" y="2" width="3.5" height="12" rx="1" /></svg>`}

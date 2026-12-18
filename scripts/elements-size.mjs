@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
  * KB gzip a page pays to load one entry, including the shared chunks. Light-DOM elements need only Lit's
  * reactive base; self-contained components (and pf-page) load its template renderer too.
  */
-const BUDGET_KB = { 'light-dom': 8, component: 20, 'pf-page': 30 };
+const BUDGET_KB = { 'light-dom': 8, component: 23, 'pf-page': 30 };
 
 const COMPONENTS = [
   'pf-button', 'pf-slider', 'pf-tabs', 'pf-grid-picker', 'pf-joystick', 'pf-dialog', 'pf-toaster',

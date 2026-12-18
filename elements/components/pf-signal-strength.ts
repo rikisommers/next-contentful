@@ -1,6 +1,13 @@
 import { css, html, nothing, svg } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { signalStrength } from './messages/signal-strength';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...signalStrength };
+
 export type SignalLevel = 0 | 1 | 2 | 3 | 4;
 
 /** The least dBm for one, two, three and four bars. */
@@ -52,6 +59,7 @@ const BARS = [4, 7, 10, 13];
  * @cssprop --pf-signal-good - … `--pf-signal-fair`, `--pf-signal-poor`, `--pf-signal-empty`: the bar colours.
  */
 export class PfSignalStrength extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     rssi: { converter: { fromAttribute: toRssi } },
     thresholds: { converter: { fromAttribute: toNumbers } },
@@ -98,7 +106,8 @@ export class PfSignalStrength extends PfComponent {
     const has = typeof this.rssi === 'number' && Number.isFinite(this.rssi);
     const value = has ? `${this.rssi} dBm` : '';
     const tone = level >= 3 ? 'good' : level === 2 ? 'fair' : 'poor';
-    const name = `Signal strength: ${SIGNAL_NAMES[level]}${value ? `, ${value}` : ''}`;
+    const t = this.#i18n.t;
+    const name = `${format(t.signalStrength, { level: t[`signal${level}`] })}${value ? `${t.listSeparator}${value}` : ''}`;
     return html`<svg part="bars" viewBox="0 0 16 16" role="img" aria-label=${name} data-level=${level}>
         ${BARS.map((height, i) => svg`<rect class=${i < level ? `on ${tone}` : ''} x=${0.75 + i * 4} y=${15 - height} width="2.5" height=${height} rx="0.75"></rect>`)}
       </svg>

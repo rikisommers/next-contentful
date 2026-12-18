@@ -3,6 +3,13 @@ import { PfChoiceGroupBase, type PfChoiceOption } from './choice-group-base';
 import { PfCheckbox } from './pf-checkbox';
 import './pf-checkbox';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { checkboxGroup } from './messages/checkbox-group';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...checkboxGroup };
+
 /** Reads `value="a,b"` or `value='["a","b"]'`. */
 const listConverter = {
   fromAttribute: (v: string | null): string[] => {
@@ -36,6 +43,7 @@ const listConverter = {
  * @csspart head, label, info, hint, options, error
  */
 export class PfCheckboxGroup extends PfChoiceGroupBase {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     ...PfChoiceGroupBase.properties,
     value: { converter: listConverter, reflect: false },
@@ -82,7 +90,7 @@ export class PfCheckboxGroup extends PfChoiceGroupBase {
       for (const v of value) data.append(this.name, v);
       internals.setFormValue?.(data);
     } else internals.setFormValue?.(null);
-    if (this.required && !value.length) internals.setValidity?.({ valueMissing: true }, 'Choose at least one option.', (this.optionElements[0] as HTMLElement | undefined) ?? undefined);
+    if (this.required && !value.length) internals.setValidity?.({ valueMissing: true }, this.#i18n.t.chooseAtLeastOne, (this.optionElements[0] as HTMLElement | undefined) ?? undefined);
     else internals.setValidity?.({});
   }
 

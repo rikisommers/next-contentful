@@ -9,6 +9,12 @@ import { PfComponent } from './component';
 import { choiceGroupStyles, type ChoiceLayout } from './choice';
 import { fieldHeadStyles, renderInfo } from './field-head';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common };
+
 /** An option given as data. */
 export interface PfChoiceOption {
   value: string;
@@ -22,6 +28,7 @@ export interface PfChoiceOption {
 }
 
 export abstract class PfChoiceGroupBase extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
 
   static override properties = {
@@ -41,7 +48,7 @@ export abstract class PfChoiceGroupBase extends PfComponent {
   declare label: string;
   declare hideLabel: boolean;
   declare infoText: string | undefined;
-  declare infoLabel: string;
+  declare infoLabel: string | undefined;
   declare hintText: string | undefined;
   declare errorText: string | undefined;
   declare invalid: boolean;
@@ -69,7 +76,6 @@ export abstract class PfChoiceGroupBase extends PfComponent {
     super();
     this.label = '';
     this.hideLabel = false;
-    this.infoLabel = 'More information';
     this.invalid = false;
     this.required = false;
     this.disabled = false;
@@ -128,7 +134,7 @@ export abstract class PfChoiceGroupBase extends PfComponent {
     return html`<div class=${this.hideLabel ? 'head sr' : 'head'} part="head"
         ><span class="label" part="label" id="label"><slot name="label"></slot>${this.label}${this.required
           ? html`<span class="required" aria-hidden="true">*</span>`
-          : nothing}</span>${renderInfo(this.infoText, this.infoLabel)}</div
+          : nothing}</span>${renderInfo(this.infoText, (this.infoLabel ?? this.#i18n.t.moreInfo))}</div
       >${this.hintText ? html`<span class="hint" part="hint" id="hint" data-name="group-hint">${this.hintText}</span>` : nothing}`;
   }
 

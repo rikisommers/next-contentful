@@ -2,6 +2,13 @@ import { css, html, nothing, svg } from 'lit';
 import { PfComponent } from './component';
 import { linePath } from './chart-math';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { trend } from './messages/trend';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...trend };
+
 export type TrendDirection = 'up-is-bad' | 'up-is-good';
 export type TrendStatus = 'good' | 'warning' | 'bad' | 'unreachable';
 
@@ -40,6 +47,7 @@ const toSeries = (value: string | null): number[] => {
  * @cssprop --pf-trend-good, --pf-trend-bad - The change's colours (green, red).
  */
 export class PfTrend extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     value: { type: String },
     unit: { type: String },
@@ -115,7 +123,7 @@ export class PfTrend extends PfComponent {
   }
 
   #signed(change: number): string {
-    const lang = this.closest('[lang]')?.getAttribute('lang') || undefined;
+    const lang = this.#i18n.lang;
     let text: string;
     try {
       text = new Intl.NumberFormat(lang, { maximumFractionDigits: 2, signDisplay: 'exceptZero' }).format(change);
@@ -147,7 +155,8 @@ export class PfTrend extends PfComponent {
   protected override render() {
     const change = this.change;
     const tone = change === 0 ? '' : this.regression ? 'bad' : 'good';
-    const words = change === 0 ? '' : `${change > 0 ? 'up' : 'down'} ${this.#signed(Math.abs(change)).replace(/^\+/, '')}${this.regression ? ', worse' : ', better'}`;
+    const t = this.#i18n.t;
+    const words = change === 0 ? '' : `${format(change > 0 ? t.trendUp : t.trendDown, { change: this.#signed(Math.abs(change)).replace(/^\+/, '') })}${t.listSeparator}${this.regression ? t.worse : t.better}`;
     return html`<div class="tile" part="tile" role="group" aria-label=${this.label || nothing}>
       ${this.label ? html`<span class="label" part="label" aria-hidden="true">${this.label}</span>` : nothing}
       <div class="head" aria-hidden="true">

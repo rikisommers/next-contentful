@@ -3,6 +3,13 @@ import { live } from 'lit/directives/live.js';
 import { PfComponent } from './component';
 import { fold, readOptions, type SelectOption } from './options';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { listSelector } from './messages/list-selector';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...listSelector };
+
 type Side = 'available' | 'chosen';
 
 /**
@@ -32,6 +39,7 @@ type Side = 'available' | 'chosen';
  * @csspart label, pane, heading, search, listbox, option, actions, button
  */
 export class PfListSelector extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
 
   static override properties = {
@@ -51,8 +59,8 @@ export class PfListSelector extends PfComponent {
     _announcement: { state: true },
   };
   declare label: string;
-  declare availableLabel: string;
-  declare chosenLabel: string;
+  declare availableLabel: string | undefined;
+  declare chosenLabel: string | undefined;
   declare searchable: boolean;
   declare reorder: boolean;
   declare max: number | undefined;
@@ -140,8 +148,6 @@ export class PfListSelector extends PfComponent {
   constructor() {
     super();
     this.label = '';
-    this.availableLabel = 'Available';
-    this.chosenLabel = 'Chosen';
     this.searchable = false;
     this.reorder = false;
     this.disabled = false;
@@ -208,7 +214,7 @@ export class PfListSelector extends PfComponent {
       internals.setFormValue?.(null);
     }
     const list = this.renderRoot?.querySelector<HTMLElement>('[role="listbox"]') ?? undefined;
-    if (this.required && !this.values.length) internals.setValidity?.({ valueMissing: true }, 'Choose at least one item.', list);
+    if (this.required && !this.values.length) internals.setValidity?.({ valueMissing: true }, this.#i18n.t.chooseAtLeastOneItem, list);
     else internals.setValidity?.({});
   }
 
@@ -246,7 +252,7 @@ export class PfListSelector extends PfComponent {
       const room = this.max ? Math.max(0, this.max - this.values.length) : Infinity;
       moving = moving.slice(0, room);
       if (!moving.length) {
-        if (this.max && this.values.length >= this.max) this._announcement = `No more than ${this.max} can be chosen`;
+        if (this.max && this.values.length >= this.max) this._announcement = format(this.#i18n.t.noMoreThan, { max: this.max });
         return;
       }
       this.values = [...this.values, ...moving];
@@ -262,8 +268,8 @@ export class PfListSelector extends PfComponent {
     if (this._cursor[from] && !shownFrom.some((o) => o.value === this._cursor[from])) {
       this._cursor = { ...this._cursor, [from]: shownFrom[0]?.value ?? null };
     }
-    const names = moving.length === 1 ? this.#byValue(moving[0])?.label ?? moving[0] : `${moving.length} items`;
-    this._announcement = `${names} ${from === 'available' ? 'added to' : 'removed from'} ${this.chosenLabel}`;
+    const names = moving.length === 1 ? this.#byValue(moving[0])?.label ?? moving[0] : format(this.#i18n.t.itemsCount, { n: moving.length });
+    this._announcement = format(from === 'available' ? this.#i18n.t.addedTo : this.#i18n.t.removedFrom, { items: names, list: this.chosenLabel ?? this.#i18n.t.chosen });
     this.#emit();
   }
 
@@ -290,7 +296,7 @@ export class PfListSelector extends PfComponent {
     }
     if (values.join('\u0000') === this.values.join('\u0000')) return;
     this.values = values;
-    this._announcement = `${moving.length === 1 ? (this.#byValue(moving[0])?.label ?? moving[0]) : `${moving.length} items`} moved ${step < 0 ? 'up' : 'down'}`;
+    this._announcement = format(step < 0 ? this.#i18n.t.movedUp : this.#i18n.t.movedDown, { items: moving.length === 1 ? (this.#byValue(moving[0])?.label ?? moving[0]) : format(this.#i18n.t.itemsCount, { n: moving.length }) });
     this.#emit();
   }
 
@@ -373,7 +379,7 @@ export class PfListSelector extends PfComponent {
 
   #renderPane(side: Side): TemplateResult {
     const shown = this.shown(side);
-    const heading = side === 'available' ? this.availableLabel : this.chosenLabel;
+    const heading = side === 'available' ? (this.availableLabel ?? this.#i18n.t.available) : (this.chosenLabel ?? this.#i18n.t.chosen);
     const total = side === 'available' ? this.#options.length - this.values.length : this.values.length;
     const cursor = this._cursor[side] && shown.some((o) => o.value === this._cursor[side]) ? this._cursor[side] : null;
     const optionId = (value: string) => `${side}-${this.#options.findIndex((o) => o.value === value)}`;
@@ -381,7 +387,7 @@ export class PfListSelector extends PfComponent {
     return html`<div class="pane" part="pane">
       <div class="heading" part="heading"><span id=${`${side}-label`}>${heading}</span><span aria-hidden="true">${total}${this.max && side === 'chosen' ? ` / ${this.max}` : ''}</span></div>
       ${this.searchable
-        ? html`<input class="search" part="search" type="search" aria-label=${`Filter ${heading}`} placeholder="Filter"
+        ? html`<input class="search" part="search" type="search" aria-label=${format(this.#i18n.t.filterList, { list: heading })} placeholder=${this.#i18n.t.filter}
             .value=${live(this._filter[side])}
             @input=${(e: Event) => { e.stopPropagation(); this._filter = { ...this._filter, [side]: (e.target as HTMLInputElement).value }; }}
             @change=${(e: Event) => e.stopPropagation()} />`
@@ -402,7 +408,7 @@ export class PfListSelector extends PfComponent {
             @click=${(e: MouseEvent) => this.#onClick(e, side, option.value)}
             @dblclick=${() => this.#move(side, [option.value])}>${option.label}</div>`;
         })}
-        ${shown.length ? nothing : html`<div class="empty" role="presentation">${this._filter[side] ? 'No matches' : 'Empty'}</div>`}
+        ${shown.length ? nothing : html`<div class="empty" role="presentation">${this._filter[side] ? this.#i18n.t.noMatches : this.#i18n.t.empty}</div>`}
       </div>
       ${side === 'chosen' && this.reorder ? this.#renderOrder() : nothing}
     </div>`;
@@ -412,10 +418,10 @@ export class PfListSelector extends PfComponent {
     const moving = this.values.filter((v) => this._marked.chosen.has(v));
     const first = moving.length ? this.values.indexOf(moving[0]) : -1;
     const last = moving.length ? this.values.indexOf(moving[moving.length - 1]) : -1;
-    return html`<div class="order" role="group" aria-label="Order">
-      <button type="button" part="button" aria-label="Move up" ?disabled=${!moving.length || first === 0} @click=${() => this.#shift(-1)}>
+    return html`<div class="order" role="group" aria-label=${this.#i18n.t.order}>
+      <button type="button" part="button" aria-label=${this.#i18n.t.moveUp} ?disabled=${!moving.length || first === 0} @click=${() => this.#shift(-1)}>
         <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
-      <button type="button" part="button" aria-label="Move down" ?disabled=${!moving.length || last === this.values.length - 1} @click=${() => this.#shift(1)}>
+      <button type="button" part="button" aria-label=${this.#i18n.t.moveDown} ?disabled=${!moving.length || last === this.values.length - 1} @click=${() => this.#shift(1)}>
         <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button>
     </div>`;
   }
@@ -429,14 +435,14 @@ export class PfListSelector extends PfComponent {
       ${this.label ? html`<span class="label" part="label" id="label">${this.label}</span>` : nothing}
       <div class="lists" role="group" aria-labelledby=${this.label ? 'label' : nothing}>
         ${this.#renderPane('available')}
-        <div class="actions" part="actions" role="group" aria-label="Move items">
-          <button type="button" part="button" aria-label="Add marked" title="Add marked" ?disabled=${full || !this.#pending('available').length}
+        <div class="actions" part="actions" role="group" aria-label=${this.#i18n.t.moveItems}>
+          <button type="button" part="button" aria-label=${this.#i18n.t.addMarked} title=${this.#i18n.t.addMarked} ?disabled=${full || !this.#pending('available').length}
             @click=${() => this.#move('available', this.#pending('available'))}>${arrow('m6 4 4 4-4 4')}</button>
-          <button type="button" part="button" aria-label="Add all" title="Add all" ?disabled=${full || !addable.length}
+          <button type="button" part="button" aria-label=${this.#i18n.t.addAll} title=${this.#i18n.t.addAll} ?disabled=${full || !addable.length}
             @click=${() => this.#move('available', addable)}>${arrow('m3 4 4 4-4 4M9 4l4 4-4 4')}</button>
-          <button type="button" part="button" aria-label="Remove marked" title="Remove marked" ?disabled=${!this.#pending('chosen').length}
+          <button type="button" part="button" aria-label=${this.#i18n.t.removeMarked} title=${this.#i18n.t.removeMarked} ?disabled=${!this.#pending('chosen').length}
             @click=${() => this.#move('chosen', this.#pending('chosen'))}>${arrow('m10 4-4 4 4 4')}</button>
-          <button type="button" part="button" aria-label="Remove all" title="Remove all" ?disabled=${!removable.length}
+          <button type="button" part="button" aria-label=${this.#i18n.t.removeAll} title=${this.#i18n.t.removeAll} ?disabled=${!removable.length}
             @click=${() => this.#move('chosen', removable)}>${arrow('m13 4-4 4 4 4M7 4 3 8l4 4')}</button>
         </div>
         ${this.#renderPane('chosen')}

@@ -3,6 +3,12 @@ import { PfChoiceGroupBase, type PfChoiceOption } from './choice-group-base';
 import { PfRadio } from './pf-radio';
 import './pf-radio';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common };
+
 const STEP: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
 /**
@@ -23,6 +29,7 @@ const STEP: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * @csspart head, label, info, hint, options, error
  */
 export class PfRadioGroup extends PfChoiceGroupBase {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     ...PfChoiceGroupBase.properties,
     value: { type: String },
@@ -65,7 +72,7 @@ export class PfRadioGroup extends PfChoiceGroupBase {
     const internals = this.internals;
     if (!internals) return;
     internals.setFormValue?.(this.value || null);
-    if (this.required && !this.value) internals.setValidity?.({ valueMissing: true }, 'Choose an option.', radios[0] ?? undefined);
+    if (this.required && !this.value) internals.setValidity?.({ valueMissing: true }, this.#i18n.t.chooseOption, radios[0] ?? undefined);
     else internals.setValidity?.({});
   }
 

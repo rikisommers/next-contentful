@@ -2,6 +2,13 @@ import { css, html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { CLEAR_ICON, PfInputBase } from './input-base';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { input } from './messages/input';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...input };
+
 /** The text-like types `pf-input` takes. Numbers, dates, times and long text have their own elements. */
 export type PfInputType = 'text' | 'email' | 'password' | 'url' | 'tel';
 const TYPES: readonly PfInputType[] = ['text', 'email', 'password', 'url', 'tel'];
@@ -30,6 +37,7 @@ const TYPES: readonly PfInputType[] = ['text', 'email', 'password', 'url', 'tel'
  * @cssprop --pf-field-bg - The field's fill.
  */
 export class PfInput extends PfInputBase {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     ...PfInputBase.properties,
     type: { type: String, reflect: true },
@@ -46,7 +54,7 @@ export class PfInput extends PfInputBase {
   declare maxlength: number | undefined;
   declare pattern: string | undefined;
   declare clearable: boolean;
-  declare clearLabel: string;
+  declare clearLabel: string | undefined;
 
   static override styles = [PfInputBase.baseStyles, css``];
 
@@ -54,7 +62,6 @@ export class PfInput extends PfInputBase {
     super();
     this.type = 'text';
     this.clearable = false;
-    this.clearLabel = 'Clear';
   }
 
   #onInput = (event: Event): void => {
@@ -81,7 +88,7 @@ export class PfInput extends PfInputBase {
         @input=${this.#onInput} @change=${(e: Event) => e.stopPropagation()} />`,
       nothing,
       canClear
-        ? html`<button type="button" class="icon-button" part="clear" data-name="input-clear" aria-label=${this.clearLabel} @click=${this.#clear}>${CLEAR_ICON}</button>`
+        ? html`<button type="button" class="icon-button" part="clear" data-name="input-clear" aria-label=${(this.clearLabel ?? this.#i18n.t.clear)} @click=${this.#clear}>${CLEAR_ICON}</button>`
         : nothing,
     );
   }

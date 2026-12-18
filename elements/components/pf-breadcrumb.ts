@@ -1,6 +1,13 @@
 import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { breadcrumb } from './messages/breadcrumb';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...breadcrumb };
+
 const CHEVRON = html`<svg class="sep" part="separator" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>`;
 
 /** What `pf-select` carries when a crumb is followed. */
@@ -89,6 +96,7 @@ export class PfBreadcrumbItem extends PfComponent {
  * @csspart nav, list
  */
 export class PfBreadcrumb extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     values: { attribute: false },
     getPrefix: { attribute: false },
@@ -98,7 +106,7 @@ export class PfBreadcrumb extends PfComponent {
   declare values: string[] | undefined;
   declare getPrefix: ((index: number) => string) | undefined;
   declare prefixDelimiter: string;
-  declare label: string;
+  declare label: string | undefined;
 
   static override styles = css`
     :host { color: var(--token-text-muted, var(--subtext-color, inherit)); display: block; font-size: 0.875rem; }
@@ -109,7 +117,6 @@ export class PfBreadcrumb extends PfComponent {
   constructor() {
     super();
     this.prefixDelimiter = '';
-    this.label = 'Breadcrumb';
   }
 
   get #items(): PfBreadcrumbItem[] {
@@ -139,7 +146,7 @@ export class PfBreadcrumb extends PfComponent {
 
   protected override render() {
     const values = this.values;
-    return html`<nav part="nav" aria-label=${this.label} data-name="breadcrumb" @click=${this.#onClick}
+    return html`<nav part="nav" aria-label=${(this.label ?? this.#i18n.t.breadcrumb)} data-name="breadcrumb" @click=${this.#onClick}
       ><div class="list" part="list" role="list"><slot @slotchange=${this.#markFirst}></slot>${values?.map(
         (value, i) => html`<pf-breadcrumb-item ?current=${i === values.length - 1}
           label=${`${this.getPrefix?.(i) ?? ''}${this.getPrefix ? this.prefixDelimiter : ''}${value}`}></pf-breadcrumb-item>`,

@@ -2,15 +2,18 @@
  * The example app's shell, shared by every page: registers the library, loads its CSS (the design
  * tokens included), draws the group navigation and the token editor, and logs the components' `pf-*` events.
  */
-import { registerIcons, BASE_ICONS } from '../../../elements/components/index';
+import { registerIcons, BASE_ICONS, registerLocale } from '../../../elements/components/index';
+import { ja } from '../../../elements/components/messages-ja';
 import './app.css';
 
 registerIcons(BASE_ICONS);
+registerLocale('ja', ja);
 
 // The elements' pre-upgrade styles, as a page would link them.
 import.meta.glob('../../../elements/components/*.css', { eager: true });
 
 const TOKENS_KEY = 'pf-examples-tokens';
+const LANG_KEY = 'pf-examples-lang';
 
 export const GROUPS = [
   ['forms', 'Forms and actions'],
@@ -26,7 +29,8 @@ export const GROUPS = [
 /**
  * The header: the group links (the current one marked) and the Tokens button, which opens the token
  * editor in a panel at the side. The elements read the library's design tokens (tokens.css); the
- * editor changes them live, switches light and dark, and sets the input density.
+ * editor changes them live, switches light and dark, and sets the input density. The Language
+ * picker sets the components' language (English or Japanese).
  */
 function drawHeader(): void {
   const page = location.pathname.split('/').pop()?.replace(/\.html$/, '') || 'index';
@@ -37,8 +41,19 @@ function drawHeader(): void {
     <nav aria-label="Component groups"><ul>${GROUPS.map(
       ([slug, label]) => `<li><a href="./${slug}.html"${slug === page ? ' aria-current="page"' : ''}>${label}</a></li>`,
     ).join('')}</ul></nav>
+    <label class="app-header__lang">Language <select><option value="en">English</option><option value="ja">日本語</option></select></label>
     <button type="button" class="app-header__tokens" aria-expanded="false" aria-controls="app-tokens">Tokens</button>`;
   document.body.prepend(header);
+
+  // The components' language: `lang` on the page's content (the header stays English); they re-render when it changes.
+  const lang = header.querySelector<HTMLSelectElement>('.app-header__lang select')!;
+  const setLang = (value: string) => {
+    document.querySelector('main')?.setAttribute('lang', value);
+    lang.value = value;
+    localStorage.setItem(LANG_KEY, value);
+  };
+  lang.addEventListener('change', () => setLang(lang.value));
+  setLang(localStorage.getItem(LANG_KEY) || 'en');
 
   const panel = document.createElement('aside');
   panel.id = 'app-tokens';

@@ -3,6 +3,13 @@ import { live } from 'lit/directives/live.js';
 import { PfComponent } from './component';
 import { choiceStyles } from './choice';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { checkbox } from './messages/checkbox';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...checkbox };
+
 /**
  * @category Form Controls
  * @description A checkbox with a label and a hint, self-contained around the browser's own checkbox.
@@ -18,6 +25,7 @@ import { choiceStyles } from './choice';
  * @csspart choice, control, label, hint
  */
 export class PfCheckbox extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
   static override styles = choiceStyles;
@@ -80,7 +88,7 @@ export class PfCheckbox extends PfComponent {
     const internals = this.#internals;
     if (!internals) return;
     internals.setFormValue?.(this.checked ? this.value : null);
-    if (this.required && !this.checked) internals.setValidity?.({ valueMissing: true }, 'Check this box to continue.', this.#control ?? undefined);
+    if (this.required && !this.checked) internals.setValidity?.({ valueMissing: true }, this.#i18n.t.checkToContinue, this.#control ?? undefined);
     else internals.setValidity?.({});
   }
 

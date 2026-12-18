@@ -3,6 +3,13 @@ import { PfComponent } from './component';
 import { clampItem, layoutHeight, moveItem, reflow, sameLayout, settle, type DashboardItem } from './dashboard-layout';
 import './pf-menu';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { dashboard } from './messages/dashboard';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...dashboard };
+
 const FULL = 24;
 const DATA = ['data-x', 'data-y', 'data-w', 'data-h', 'data-min-w', 'data-min-h', 'data-max-w', 'data-max-h'];
 
@@ -61,6 +68,7 @@ const num = (el: Element, name: string): number | undefined => {
  * @cssprop --pf-dashboard-widget-bg - A widget's background (default `--surface1`).
  */
 export class PfDashboard extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     readonly: { type: Boolean, reflect: true },
     dragHandle: { type: String, attribute: 'drag-handle' },
@@ -86,10 +94,10 @@ export class PfDashboard extends PfComponent {
   declare rowHeight: number;
   declare gap: number;
   declare label: string | undefined;
-  declare editLabel: string;
-  declare removeLabel: string;
-  declare actionsLabel: string;
-  declare keysHint: string;
+  declare editLabel: string | undefined;
+  declare removeLabel: string | undefined;
+  declare actionsLabel: string | undefined;
+  declare keysHint: string | undefined;
   declare _layout: DashboardItem[];
   /** The layout while a widget is being moved or resized. */
   declare _preview: DashboardItem[] | null;
@@ -187,10 +195,6 @@ export class PfDashboard extends PfComponent {
     this.fixedColumns = false;
     this.rowHeight = 80;
     this.gap = 8;
-    this.editLabel = 'Edit';
-    this.removeLabel = 'Delete';
-    this.actionsLabel = 'Widget actions';
-    this.keysHint = 'Arrow keys move it; Shift and arrow keys resize it.';
     this._layout = [];
     this._preview = null;
     this._columns = FULL;
@@ -379,8 +383,8 @@ export class PfDashboard extends PfComponent {
     const was = before.find((item) => item.id === id)!;
     const resized = moved.w !== was.w || moved.h !== was.h;
     this._said = resized
-      ? `${this.#name(id)}: ${moved.w} columns by ${moved.h} rows`
-      : `${this.#name(id)}: column ${moved.x + 1}, row ${moved.y + 1}`;
+      ? format(this.#i18n.t.widgetSize, { name: this.#name(id), w: moved.w, h: moved.h })
+      : format(this.#i18n.t.widgetPlace, { name: this.#name(id), x: moved.x + 1, y: moved.y + 1 });
     for (const item of next) {
       const old = before.find((o) => o.id === item.id);
       if (old && (old.x !== item.x || old.y !== item.y || old.w !== item.w || old.h !== item.h)) {
@@ -413,16 +417,16 @@ export class PfDashboard extends PfComponent {
           const at = moving && item.id === g!.id ? moving : item;
           return html`<div class="widget ${editable ? 'editable' : ''} ${moving && item.id === g!.id ? 'moving' : ''}" part="widget"
             data-id=${item.id} role="group" aria-label=${this.#name(item.id)}
-            aria-description=${editable ? this.keysHint : nothing} tabindex=${editable ? '0' : nothing}
+            aria-description=${editable ? (this.keysHint ?? this.#i18n.t.dashboardKeysHint) : nothing} tabindex=${editable ? '0' : nothing}
             style="grid-column:${at.x + 1} / span ${at.w};grid-row:${at.y + 1} / span ${at.h}${moving && item.id === g!.id && this._offset ? `;transform:translate(${this._offset.dx}px, ${this._offset.dy}px)` : ''}"
             @pointerdown=${(e: PointerEvent) => this.#onPointerDown(e, item.id, 'move')}
             @keydown=${(e: KeyboardEvent) => this.#onKeyDown(e, item.id)}>
             <div class="body"><slot name=${item.id}></slot></div>
             ${editable ? html`
-              <pf-menu class="menu" part="menu" label=${this.actionsLabel} align="end" @pf-select=${(e: CustomEvent<{ value: string }>) => this.#onMenu(e, item.id)}>
+              <pf-menu class="menu" part="menu" label=${(this.actionsLabel ?? this.#i18n.t.widgetActions)} align="end" @pf-select=${(e: CustomEvent<{ value: string }>) => this.#onMenu(e, item.id)}>
                 <svg slot="trigger" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><circle cx="8" cy="3.5" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="8" cy="12.5" r="1.25"/></svg>
-                <pf-menu-item value="edit">${this.editLabel}</pf-menu-item>
-                <pf-menu-item value="remove">${this.removeLabel}</pf-menu-item>
+                <pf-menu-item value="edit">${(this.editLabel ?? this.#i18n.t.edit)}</pf-menu-item>
+                <pf-menu-item value="remove">${(this.removeLabel ?? this.#i18n.t.delete)}</pf-menu-item>
               </pf-menu>
               <div class="handle" part="resize-handle" aria-hidden="true"
                 @pointerdown=${(e: PointerEvent) => this.#onPointerDown(e, item.id, 'resize')}></div>` : nothing}

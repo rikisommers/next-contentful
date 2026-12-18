@@ -2,6 +2,13 @@ import { css, html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { toggleSwitch } from './messages/toggle-switch';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...toggleSwitch };
+
 /**
  * @category Form Controls
  * @description An on/off switch, self-contained around the browser's own checkbox with
@@ -20,6 +27,7 @@ import { PfComponent } from './component';
  * @cssprop --pf-switch-width, --pf-switch-height - The switch's size (2.25rem by 1.25rem).
  */
 export class PfToggleSwitch extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
 
@@ -114,7 +122,7 @@ export class PfToggleSwitch extends PfComponent {
     const internals = this.#internals;
     if (!internals) return;
     internals.setFormValue?.(this.checked ? this.value : null);
-    if (this.required && !this.checked) internals.setValidity?.({ valueMissing: true }, 'Turn this on to continue.', this.renderRoot.querySelector('input') ?? undefined);
+    if (this.required && !this.checked) internals.setValidity?.({ valueMissing: true }, this.#i18n.t.turnOnToContinue, this.renderRoot.querySelector('input') ?? undefined);
     else internals.setValidity?.({});
   }
 

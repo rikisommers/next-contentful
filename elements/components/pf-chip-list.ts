@@ -2,6 +2,13 @@ import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 import './pf-tooltip';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { chipList } from './messages/chip-list';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...chipList };
+
 /** Room kept for the `+N` counter before it has been drawn and measured. */
 const COUNTER_ESTIMATE = 48;
 
@@ -28,6 +35,7 @@ const COUNTER_ESTIMATE = 48;
  * @csspart list, chip, remove, counter, clear
  */
 export class PfChipList extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     size: { type: String, reflect: true },
     overflow: { type: Boolean, reflect: true },
@@ -48,8 +56,8 @@ export class PfChipList extends PfComponent {
   declare readonly: boolean;
   declare disabled: boolean;
   declare label: string | undefined;
-  declare removeLabel: string;
-  declare clearLabel: string;
+  declare removeLabel: string | undefined;
+  declare clearLabel: string | undefined;
   declare _chips: string[];
   /** How many chips fit on the line; null until measured (every chip is drawn to be measured). */
   declare _visible: number | null;
@@ -133,8 +141,6 @@ export class PfChipList extends PfComponent {
     this.noClearAll = false;
     this.readonly = false;
     this.disabled = false;
-    this.removeLabel = 'Remove';
-    this.clearLabel = 'Clear all';
     this._chips = [];
     this._visible = null;
     this._reserve = COUNTER_ESTIMATE;
@@ -236,7 +242,7 @@ export class PfChipList extends PfComponent {
     const gone = new Set(values);
     this.#chips = this._chips.filter((chip) => !gone.has(chip));
     this.#focusAfter = values.length > 1 ? 0 : index;
-    this._said = values.length > 1 ? `Removed all ${values.length}` : `Removed ${values[0]}`;
+    this._said = values.length > 1 ? format(this.#i18n.t.removedAll, { n: values.length }) : format(this.#i18n.t.removed, { item: values[0] });
     this.#read();
   }
 
@@ -249,15 +255,15 @@ export class PfChipList extends PfComponent {
     return html`<div class="row"><ul part="list" aria-label=${this.label || nothing} tabindex="-1">
         ${shown.map((chip, i) => html`<li class="item" style=${hidden.length && i === shown.length - 1 ? `max-width:calc(100% - ${this._reserve}px)` : nothing}>
           <span class="chip" part="chip"><span class="text">${chip}</span>${editable
-            ? html`<button class="remove" part="remove" type="button" aria-label=${`${this.removeLabel} ${chip}`} @click=${() => this.#remove([chip], i)}>${x}</button>`
+            ? html`<button class="remove" part="remove" type="button" aria-label=${format(this.#i18n.t.removeItem, { label: this.removeLabel ?? this.#i18n.t.remove, item: chip })} @click=${() => this.#remove([chip], i)}>${x}</button>`
             : nothing}</span></li>`)}
         ${hidden.length
           ? html`<li class="more"><pf-tooltip><button slot="trigger" class="chip counter" part="counter" type="button"
-              aria-label=${`${hidden.length} more: ${hidden.join(', ')}`}>+${hidden.length}</button><ul class="tip">${hidden.map((chip) => html`<li>${chip}</li>`)}</ul></pf-tooltip></li>`
+              aria-label=${format(this.#i18n.t.moreChips, { n: hidden.length, items: hidden.join(this.#i18n.t.listSeparator) })}>+${hidden.length}</button><ul class="tip">${hidden.map((chip) => html`<li>${chip}</li>`)}</ul></pf-tooltip></li>`
           : nothing}
       </ul>
       ${editable && !this.noClearAll && chips.length > 1
-        ? html`<button class="clear" part="clear" type="button" @click=${() => this.#remove(chips, 0)}>${x}${this.clearLabel}</button>`
+        ? html`<button class="clear" part="clear" type="button" @click=${() => this.#remove(chips, 0)}>${x}${(this.clearLabel ?? this.#i18n.t.clearAll)}</button>`
         : nothing}
       <slot></slot>
       </div>

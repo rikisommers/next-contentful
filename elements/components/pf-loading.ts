@@ -1,6 +1,12 @@
 import { css, html } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common };
+
 export type PfLoadingVariant = 'spinner' | 'dots' | 'typing' | 'wave';
 export type PfLoadingType = 'default' | 'error' | 'secondary' | 'current';
 
@@ -25,6 +31,7 @@ const SHAPES: Record<Exclude<PfLoadingVariant, 'spinner'>, number[]> = {
  * @cssprop --pf-loading-color - The indicator's colour, over `type`.
  */
 export class PfLoading extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     variant: { type: String, reflect: true },
     type: { type: String, reflect: true },
@@ -90,7 +97,7 @@ export class PfLoading extends PfComponent {
 
   protected override render() {
     const variant = (['spinner', 'dots', 'typing', 'wave'] as const).includes(this.variant) ? this.variant : 'spinner';
-    const name = this.label || (variant === 'typing' ? 'Typing' : 'Loading');
+    const name = this.label || (variant === 'typing' ? this.#i18n.t.typing : this.#i18n.t.loading);
     // The host is the status (an inner wrapper could drop out of the accessibility tree); the page's own role or name wins.
     if (!this.hasAttribute('role')) this.setAttribute('role', 'status');
     const current = this.getAttribute('aria-label');

@@ -2,6 +2,13 @@ import { css, html, nothing, type PropertyValues, type TemplateResult } from 'li
 import { PfComponent } from './component';
 import { renderMarkdown } from './markdown';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { promptMessage } from './messages/prompt-message';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...promptMessage };
+
 export type PromptRole = 'user' | 'assistant';
 export type PromptAnimation = 'none' | 'fade' | 'words';
 /** A vote: 1 helpful, -1 not helpful, 0 none. */
@@ -76,6 +83,7 @@ export async function copyText(text: string): Promise<void> {
  * @csspart message, name, bubble, content, actions, error
  */
 export class PfPromptMessage extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     sender: { reflect: true },
     content: {},
@@ -269,20 +277,20 @@ export class PfPromptMessage extends PfComponent {
     if (this.loading) return nothing;
     const assistant = this.sender === 'assistant';
     return html`<div class="actions" part="actions" data-name="message-actions" @keydown=${this.#hideTips} @pointerleave=${this.#showTips} @focusout=${this.#showTips}>${[
-      !assistant && this.editable ? this.#action('edit', 'Edit', icon(ICONS.edit), () => this.#emit('pf-edit', { messageId: this.messageId, content: this.content })) : nothing,
-      assistant && this.votable && !this.error ? this.#action('vote-up', 'Helpful', icon(ICONS.up, this.score === 1), () => this.#vote(1), this.score === 1) : nothing,
-      assistant && this.votable && !this.error ? this.#action('vote-down', 'Not helpful', icon(ICONS.up, this.score === -1, true), () => this.#vote(-1), this.score === -1) : nothing,
-      assistant && this.copyable && !this.error ? this.#action('copy', this._copied ? 'Copied' : 'Copy', icon(this._copied ? ICONS.check : ICONS.copy), this.#copy) : nothing,
-      assistant && this.error ? this.#action('retry', 'Retry', icon(ICONS.retry), () => this.#emit('pf-retry', { messageId: this.messageId })) : nothing,
+      !assistant && this.editable ? this.#action('edit', this.#i18n.t.edit, icon(ICONS.edit), () => this.#emit('pf-edit', { messageId: this.messageId, content: this.content })) : nothing,
+      assistant && this.votable && !this.error ? this.#action('vote-up', this.#i18n.t.helpful, icon(ICONS.up, this.score === 1), () => this.#vote(1), this.score === 1) : nothing,
+      assistant && this.votable && !this.error ? this.#action('vote-down', this.#i18n.t.notHelpful, icon(ICONS.up, this.score === -1, true), () => this.#vote(-1), this.score === -1) : nothing,
+      assistant && this.copyable && !this.error ? this.#action('copy', this._copied ? this.#i18n.t.copied : this.#i18n.t.copy, icon(this._copied ? ICONS.check : ICONS.copy), this.#copy) : nothing,
+      assistant && this.error ? this.#action('retry', this.#i18n.t.retry, icon(ICONS.retry), () => this.#emit('pf-retry', { messageId: this.messageId })) : nothing,
     ]}</div>`;
   }
 
   #renderContent(): TemplateResult {
     if (this.loading) {
-      return html`<span class="typing" role="status" aria-label=${this.name ? `${this.name} is typing` : 'Typing'} data-name="loading-content"
+      return html`<span class="typing" role="status" aria-label=${this.name ? format(this.#i18n.t.isTyping, { name: this.name }) : this.#i18n.t.typing} data-name="loading-content"
         ><i></i><i></i><i></i></span>`;
     }
-    if (this.error) return html`<p class="error" part="error" data-name="error-content">${this.errorMessage || 'Error generating response'}</p>`;
+    if (this.error) return html`<p class="error" part="error" data-name="error-content">${this.errorMessage || this.#i18n.t.responseError}</p>`;
     const text = this.sender === 'assistant' ? html`<div class="md">${renderMarkdown(this._shown)}</div>` : this._shown;
     return html`<div class="content ${this.animation === 'none' ? '' : 'fade'}" part="content" data-name="message-content"><slot></slot>${text}</div>`;
   }
