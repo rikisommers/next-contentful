@@ -830,7 +830,7 @@ A health state as a small glyph: a circle for good, a triangle for a warning, a 
 
 | | |
 |---|---|
-| Attributes | `status` (`good`, the default; `warning`, or `warn`; `bad`), `size` (`sm` 10px, `md` 16px, `lg` 24px), `label` (its name instead of the state's) |
+| Attributes | `status` (`good`, the default; `warning`, or `warn`; `bad`; `disabled`, a grey ring), `size` (`sm` 10px, `md` 16px, `lg` 24px), `label` (its name instead of the state's), `display` (`dot` default; `bar`: a bar down the left edge of its positioned container, such as a `pf-table` cell, still named) |
 | Accessibility | An image named "Healthy", "Warning" or "Critical" (or `label`) |
 | Parts | `glyph` |
 | Reads | `--pf-health-good`, `--pf-health-warning`, `--pf-health-bad` (green, amber, red) |

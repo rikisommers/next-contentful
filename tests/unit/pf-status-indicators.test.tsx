@@ -34,6 +34,19 @@ describe('pf-health-dot', () => {
     expect(root.querySelector('path.bad')).not.toBeNull();
     expect(img().getAttribute('aria-label')).toBe('Gateway down');
   });
+
+  it('a ring for disabled, and a named bar with display="bar"', async () => {
+    const { el, root } = await mount<PfHealthDot>('<pf-health-dot status="disabled"></pf-health-dot>', 'pf-health-dot');
+    expect(root.querySelector('circle.disabled')).not.toBeNull();
+    expect(root.querySelector('[role="img"]')!.getAttribute('aria-label')).toBe('Disabled');
+    el.display = 'bar';
+    el.status = 'bad';
+    await el.updateComplete;
+    expect(root.querySelector('svg')).toBeNull();
+    const bar = root.querySelector('.bar.bad')!;
+    expect(bar.getAttribute('role')).toBe('img');
+    expect(bar.getAttribute('aria-label')).toBe('Critical');
+  });
 });
 
 describe('pf-signal-strength', () => {

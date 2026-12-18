@@ -139,6 +139,8 @@ export class PfTable extends PfComponent {
       width: 1px;
     }
     th, td { border-bottom: 1px solid var(--_line); padding: var(--_pad-y) 0.75rem; text-align: start; vertical-align: middle; }
+    /* A positioned box, so a cell's content can sit on its edge (pf-health-dot display="bar"). */
+    tbody td { position: relative; }
     tbody tr:last-child > * { border-bottom: 0; }
     thead th {
       background: var(--surface1, var(--body-background-color, Canvas));
@@ -250,7 +252,15 @@ export class PfTable extends PfComponent {
   override connectedCallback(): void {
     super.connectedCallback();
     this.#read();
-    this.#observer = new MutationObserver(() => this.#read());
+    // Changes inside the element's own cell copies (an element there upgrading and reflecting its
+    // attributes) are not the page's: reading again for them would copy the cells forever.
+    this.#observer = new MutationObserver((records) => {
+      const own = (record: MutationRecord) => {
+        const node = record.target instanceof Element ? record.target : record.target.parentElement;
+        return !!node?.closest('[data-pf-table-cell]');
+      };
+      if (!records.every(own)) this.#read();
+    });
     this.#observer.observe(this, { childList: true, subtree: true, characterData: true, attributes: true });
   }
 

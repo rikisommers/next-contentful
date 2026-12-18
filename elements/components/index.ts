@@ -38,7 +38,7 @@ export { PfTimeRangePicker } from './pf-time-range-picker';
 export { resolveRange, presetLabel, intervalValue, formatRange, isPreset, DEFAULT_PRESETS, type TimeRange, type TimePreset } from './time-range';
 export { PfStepper, PfStep, type StepperOrientation, type StepState } from './pf-stepper';
 export { PfTree, type TreeSelection } from './pf-tree';
-export { PfHealthDot, type HealthStatus } from './pf-health-dot';
+export { PfHealthDot, type HealthStatus, type HealthDisplay } from './pf-health-dot';
 export { PfSignalStrength, signalLevel, SIGNAL_THRESHOLDS, SIGNAL_NAMES, type SignalLevel } from './pf-signal-strength';
 export { PfStatusBar, inkFor, type StatusBarSegment } from './pf-status-bar';
 export { readTree, indexTree, visibleIds, cascade, checkState, type TreeNode, type TreeEntry } from './tree-data';

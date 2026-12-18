@@ -223,7 +223,7 @@ declare module 'react' {
         'onpf-select-point'?: Handler<{ index: number; label: string; values: { series: string; value: number | null }[] }>;
         'onpf-toggle-series'?: Handler<{ series: string; visible: boolean }>;
       }>;
-      'pf-health-dot': ElementProps<{ status?: 'good' | 'warning' | 'warn' | 'bad'; size?: 'sm' | 'md' | 'lg'; label?: string }>;
+      'pf-health-dot': ElementProps<{ status?: 'good' | 'warning' | 'warn' | 'bad' | 'disabled'; size?: 'sm' | 'md' | 'lg'; label?: string; display?: 'dot' | 'bar' }>;
       'pf-signal-strength': ElementProps<{
         rssi?: number | string;
         thresholds?: number[] | string;
