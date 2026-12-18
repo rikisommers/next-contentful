@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
 /** CSS only: classes on native elements (`elements/components/pf-stepper.css`, loaded by the preview). */
-const meta: Meta = { title: 'CSS/Stepper list' };
+const meta: Meta = { title: 'Navigation/Stepper list' };
 export default meta;
 type Story = StoryObj;
 

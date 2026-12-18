@@ -18,7 +18,7 @@ const people = html`
   </optgroup>`;
 
 const meta: Meta<ListArgs> = {
-  title: 'Forms/List selector',
+  title: 'Form Controls/List selector',
   component: 'pf-list-selector',
   args: { label: 'Project team', availableLabel: 'People', chosenLabel: 'On the team', searchable: false, reorder: false, max: 0, disabled: false, required: false },
   parameters: { actions: { handles: ['pf-change'] } },

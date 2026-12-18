@@ -10,6 +10,8 @@
  * overlaps either.
  *
  * Sizes: sm, md (default), lg. Square corners: --square.
+ * Colours: the accent (default; --primary says so), --secondary (a tint of the text colour) or
+ * --muted (fainter still).
  */
 .pf-avatar {
   --_size: 2.5rem;
@@ -44,6 +46,16 @@
 }
 .pf-avatar-group > .pf-avatar + .pf-avatar {
   margin-left: calc(var(--_size) * -0.3);
+}
+
+/* Colours. */
+.pf-avatar--secondary {
+  background: color-mix(in srgb, var(--text-color, currentColor) 14%, var(--body-background-color, #fff));
+  color: var(--text-color, inherit);
+}
+.pf-avatar--muted {
+  background: color-mix(in srgb, var(--text-color, currentColor) 7%, var(--body-background-color, #fff));
+  color: var(--subtext-color, inherit);
 }
 .pf-avatar-group > pf-avatar + pf-avatar {
   margin-left: calc(var(--pf-avatar-size) * -0.3);

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-status-bar</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-status-bar.ts"></script>
+  </head>
+  <body>
+    <div style="padding-top:4rem;width:30rem">
+      <pf-status-bar id="devices" label="Devices" size="lg">
+        <data value="60" data-color="#16a34a">Online</data>
+        <data value="30" data-color="#dc2626" data-value="12 devices">Offline</data>
+        <data value="10">Other</data>
+      </pf-status-bar>
+    </div>
+    <div style="padding-top:4rem;width:30rem">
+      <pf-status-bar id="summary" label="Storage" tooltip-mode="summary" show-values>
+        <data value="70" data-color="#1e3a8a">Used</data>
+        <data value="30" data-color="#e5e7eb">Free</data>
+      </pf-status-bar>
+    </div>
+  </body>
+</html>

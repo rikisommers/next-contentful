@@ -9,6 +9,7 @@
   <body>
     <pf-reload-button id="ok">Refresh</pf-reload-button>
     <pf-reload-button id="fail">Refresh (fails)</pf-reload-button>
+    <p style="margin-top:3rem"><pf-reload-button id="icon" label="Reload data" has-updates updates-severity="error"></pf-reload-button></p>
     <script type="module">
       const wait = (ms, fail) => new Promise((ok, no) => setTimeout(() => (fail ? no(new Error("failed")) : ok()), ms));
       for (const b of document.querySelectorAll("pf-reload-button"))
