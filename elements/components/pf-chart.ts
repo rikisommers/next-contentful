@@ -110,6 +110,9 @@ interface Item {
  * @cssprop --pf-chart-point-radius - Dot radius (3px); `--pf-chart-point-active-radius` (5px), `--pf-chart-point-border` and `--pf-chart-point-border-width` (2px).
  */
 export class PfChart extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'data';
+
   static override properties = {
     type: { type: String, reflect: true },
     label: { type: String },

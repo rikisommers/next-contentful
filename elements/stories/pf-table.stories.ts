@@ -68,6 +68,39 @@ export const ScriptCells: Story = {
   ]}></pf-table>`,
 };
 
+const volumes = [
+  { _id: 'v1', name: 'Archive', used: 92, checked: '2026-02-01' },
+  { _id: 'v2', name: 'Media', used: 41, checked: '2026-03-10' },
+  { _id: 'v3', name: 'Scratch', used: 7, checked: '2025-12-24' },
+];
+
+/** Way 1: the page writes the rows itself, in a loop. In the server HTML; elements in cells as markup. */
+export const RowsFromALoop: Story = {
+  name: 'Rows from a loop (markup)',
+  render: () => html`<pf-table><table><caption>Volumes</caption>
+    <thead><tr><th>Volume</th><th>Used</th><th>Checked</th></tr></thead>
+    <tbody>${volumes.map((v) => html`<tr>
+      <td>${v.name}</td><td data-value=${v.used}>${v.used}%</td>
+      <td data-value=${v.checked}><pf-relative-time datetime=${v.checked} format="date">${v.checked}</pf-relative-time></td>
+    </tr>`)}</tbody></table></pf-table>`,
+};
+
+/** Way 2: one JSON config object. Columns name the element that draws their cells; the data is `{ items, total }`. */
+export const DataObject: Story = {
+  name: 'Data object (JSON config)',
+  render: () => {
+    const config = {
+      columns: [
+        { key: 'name', label: 'Volume' },
+        { key: 'used', label: 'Used', type: 'number' },
+        { key: 'checked', label: 'Checked', type: 'date', cell: 'pf-relative-time', cellProps: { format: 'date' } },
+      ],
+      data: { items: volumes, total: volumes.length },
+    };
+    return html`<pf-table caption="Volumes" row-id-field="_id" .columns=${config.columns} .data=${config.data}></pf-table>`;
+  },
+};
+
 export const Empty: Story = {
   render: () => html`<pf-table searchable empty-label="No projects yet"><table><caption>Projects</caption>
     <thead><tr><th>Name</th><th>Status</th></tr></thead><tbody></tbody></table></pf-table>`,

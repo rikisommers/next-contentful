@@ -168,4 +168,27 @@ test.describe('pf-table', () => {
     await expect(drawn.getByRole('progressbar')).toHaveCount(2);
     await expect(drawn.getByRole('progressbar').first()).toHaveAccessibleName('41% used');
   });
+
+  test('a table from a JSON config: elements draw the cells, sorting uses the values', async ({ page }) => {
+    await page.evaluate(() => {
+      const config = {
+        columns: [
+          { key: 'name', label: 'Volume' },
+          { key: 'checked', label: 'Checked', type: 'date', cell: 'pf-relative-time', cellProps: { format: 'date' } },
+        ],
+        data: { items: [{ _id: 'v1', name: 'Media', checked: '2026-01-05' }, { _id: 'v2', name: 'Archive', checked: '2025-11-20' }] },
+      };
+      const table = document.createElement('pf-table') as unknown as HTMLElement & Record<string, unknown>;
+      table.id = 'configured';
+      table.setAttribute('caption', 'Volumes');
+      table.setAttribute('row-id-field', '_id');
+      Object.assign(table, JSON.parse(JSON.stringify(config)));
+      document.body.append(table);
+    });
+    const table = page.locator('#configured');
+    await expect(table.locator('tbody pf-relative-time')).toHaveCount(2);
+    expect(await table.locator('tbody pf-relative-time').first().evaluate((el) => (el as HTMLElement & { datetime: string }).datetime)).toBe('2026-01-05');
+    await table.getByRole('button', { name: 'Checked' }).click();
+    await expect(table.locator('tbody tr').first()).toContainText('Archive');
+  });
 });

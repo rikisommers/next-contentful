@@ -10,7 +10,7 @@ import { formatDateTime, formatTime, refreshAfter, type RelativeFormat } from '.
  * own `<time>` in shadow DOM instead, with the full date and time as its title. The language is
  * the nearest `lang` attribute.
  * @slot - The fallback text, shown until the element runs or when `datetime` can't be read.
- * @prop datetime - An ISO 8601 date or date and time; from script also a `Date` or epoch milliseconds.
+ * @prop datetime - An ISO 8601 date or date and time (its value in a `pf-table` cell); from script also a `Date` or epoch milliseconds.
  * @prop updateInterval - Milliseconds between refreshes (`update-interval`); by default it picks one
  *   from the age (every 15 s within the hour, 5 min within the day, then hourly).
  * @prop format - `auto` (relative within `threshold` days, then the date; the default), `relative` or `date`.
@@ -18,6 +18,9 @@ import { formatDateTime, formatTime, refreshAfter, type RelativeFormat } from '.
  * @csspart time
  */
 export class PfRelativeTime extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'datetime';
+
   static override properties = {
     datetime: {},
     format: {},
