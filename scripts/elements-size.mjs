@@ -23,6 +23,7 @@ const COMPONENTS = [
   'pf-ticker', 'pf-popover', 'pf-tile', 'pf-message', 'pf-tooltip', 'pf-relative-time', 'pf-section-nav', 'pf-sidebar', 'pf-resizable',
   'pf-menu', 'pf-removable-chip', 'pf-reload-button', 'pf-search', 'pf-select', 'pf-table', 'pf-chart', 'pf-tree', 'pf-list-selector', 'pf-nav-list', 'pf-stepper', 'pf-time-range-picker', 'pf-token-editor',
   'pf-button-group',
+  'pf-gauge', 'pf-trend',
 ];
 const entries = {
   ...Object.fromEntries(COMPONENTS.map((name) => [name, `elements/components/${name}.ts`])),

@@ -306,6 +306,25 @@ declare module 'react' {
         name?: string;
         'onpf-change'?: Handler<{ checked: boolean }>;
       }>;
+      'pf-gauge': ElementProps<{
+        value?: number;
+        min?: number;
+        max?: number;
+        thresholds?: number[] | string;
+        status?: 'good' | 'warning' | 'bad' | 'unreachable';
+        'center-value'?: string;
+        'center-text'?: string;
+        unit?: string;
+        cutout?: number;
+        height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
+      'pf-trend': ElementProps<{
+        unit?: string;
+        data?: number[] | string;
+        delta?: number;
+        'delta-direction'?: 'up-is-bad' | 'up-is-good';
+        mode?: 'line' | 'area';
+        status?: 'good' | 'warning' | 'bad' | 'unreachable';
+        height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';

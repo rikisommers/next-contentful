@@ -875,6 +875,39 @@ A time range picker: a button showing the range, and a panel (a native popover b
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--surface1`, `--pf-field-bg`, `--pf-time-range-error` |
 | Helpers | `time-range.ts`: `resolveRange()`, `presetLabel()`, `intervalValue()`, `formatRange()`, `rangeError()` |
 
+### `pf-gauge`
+
+A semicircle gauge for one value against a scale, drawn in SVG: the value arc over a faint track, an optional thin outer ring of threshold zones, and the value and a label in the middle. Use it for one percentage or ratio against a target, limit or capacity.
+
+```html
+<pf-gauge value="72" unit="%" center-text="CPU" thresholds="60, 85" status="warning"></pf-gauge>
+```
+
+| | |
+|---|---|
+| Attributes | `value` (clamped to the scale), `min` (0), `max` (100), `thresholds` (zone boundaries inside the scale, `60, 85` or JSON: a thin outer ring, coloured low to high), `status` (`good`, `warning`, `bad`, `unreachable`: the value arc's colour, said with the value), `center-value` (default: the value), `unit` (after it, smaller), `center-text` (a line under it), `label` (its name and the tooltip's; default `center-text`), `cutout` (the hole, % of the radius, default 70), `height` (`xs` 80, `sm` 120, `md` 160 (default), `lg` 220, `xl` 300 px, `auto`) |
+| Properties | `fraction` (the value as a share of the scale, read-only) |
+| Accessibility | `role="meter"` with `aria-valuenow`, `-min`, `-max` and `aria-valuetext` (the value, unit and status), named by the label; the tooltip on hover repeats it |
+| Parts | `gauge`, `track`, `value`, `zones`, `center`, `tooltip` |
+| Reads | `--pf-gauge-color` (no status; default `--pf-chart-1`, then `--accent-pri`), `--pf-chart-status-*` (as `pf-chart`), `--pf-gauge-zone-1` to `-5` (green, amber, red, deeper reds), `--text-color`, `--subtext-color`, `--surface1` |
+
+### `pf-trend`
+
+One metric as a tile: the current value large, the change over the period (an arrow and a signed amount: green when it's an improvement, red when it's a regression) and a sparkline of the recent values.
+
+```html
+<pf-trend label="p95 latency" value="182" unit="ms" data="120, 150, 140, 182"></pf-trend>
+<pf-trend label="Uptime" value="99.2" unit="%" delta-direction="up-is-good" data="99.8, 99.6, 99.4, 99.2" mode="area"></pf-trend>
+```
+
+| | |
+|---|---|
+| Attributes | `value` (as shown), `unit` (after the value, smaller, and after the change), `data` (the recent values, `3, 5, 4` or JSON), `delta` (the change; default the last value minus the first; 0 hides it), `delta-direction` (`up-is-bad`, the default, or `up-is-good`), `label`, `mode` (`line`, `area`), `status` (the sparkline's health colour), `height` (`xs` 80 to `xl` 300 px, `auto`; default: fits its content, the sparkline filling the rest) |
+| Properties | `data` (`number[]`), `change` and `regression` (read-only) |
+| Accessibility | A group named by the label; screen readers get "p95 latency: 182 ms, up 62ms, worse" as one sentence, the sparkline being decoration |
+| Parts | `tile`, `label`, `value`, `unit`, `delta`, `sparkline` |
+| Reads | `--pf-trend-color` (no status; default `--pf-chart-1`, then `--accent-pri`), `--pf-chart-status-*`, `--pf-trend-good`, `--pf-trend-bad`, `--text-color`, `--subtext-color` |
+
 ### `pf-tree`
 
 A tree: nodes that open and close, with one chosen node, cascading checkboxes or links. The page writes nested `<ul>`s, so the tree is in the server HTML (and shows as nested lists, closed nodes hidden, before the script loads: `pf-tree.css`); the element reads them (and watches for changes) and renders its own `role="tree"` in shadow DOM. Or set `items` from script.
