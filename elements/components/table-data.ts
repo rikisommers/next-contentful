@@ -30,10 +30,36 @@ export interface TableColumn {
    * the value. Rows read from the page's table show the page's own cells instead.
    */
   render?: (value: unknown, row: TableRow) => unknown;
+  /**
+   * A custom element tag that draws each cell, for rows set from script (plain data, so a config can
+   * be JSON). The column's value goes to the element's value property: `cellValue`, else the
+   * element's static `cellValue`, else `value`.
+   */
+  cell?: string;
+  /** The property (or attribute, when it has a hyphen) that receives the column's value. */
+  cellValue?: string;
+  /** Fixed properties for every cell's element; names with a hyphen are set as attributes. */
+  cellProps?: Record<string, unknown>;
+  /** Properties taken from other fields of the row: `{ subtitle: 'site' }`. */
+  cellFields?: Record<string, string>;
 }
 
 /** A row: its `id` and a value per column key. */
 export type TableRow = { id: string } & Record<string, unknown>;
+
+/** Table data as one object: the items, and with `manual` how many there are in all. */
+export interface TableDataObject {
+  items: Record<string, unknown>[];
+  total?: number;
+}
+
+/** Items as rows: each row's `id` is its `idField` value (default `id`), or its index when it has none. */
+export function rowsFromItems(items: Record<string, unknown>[], idField = 'id'): TableRow[] {
+  return items.map((item, index) => {
+    const id = item[idField];
+    return { ...item, id: id === undefined || id === null || id === '' ? String(index) : String(id) };
+  });
+}
 
 export interface TableData {
   caption: string;

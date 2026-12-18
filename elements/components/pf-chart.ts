@@ -66,6 +66,9 @@ interface Item {
  * @cssprop --pf-chart-1 - … `--pf-chart-8`: the series colours.
  */
 export class PfChart extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'data';
+
   static override properties = {
     type: { type: String, reflect: true },
     label: { type: String },

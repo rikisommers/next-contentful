@@ -10,10 +10,13 @@ import {
   readTable,
   sortRows,
   toCsv,
+  rowsFromItems,
+  type TableDataObject,
   type SortDirection,
   type TableColumn,
   type TableRow,
 } from './table-data';
+import { cellElement, pruneCells } from './table-cells';
 
 export type TableSelection = 'none' | 'single' | 'multiple';
 export type TableDensity = 'comfortable' | 'compact';
@@ -76,7 +79,10 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @slot actions - Controls shown in the toolbar, beside the filter field.
  * @slot empty - Shown when no row matches (default: `empty-label`).
  * @prop columns, rows - The data. Read from the `<table>`; set them to replace it from script. A
- *   column's `render(value, row)` draws its cells for script rows (a badge, a health dot, a menu).
+ *   column's `render(value, row)` draws its cells for script rows (a badge, a health dot, a menu),
+ *   or, as plain data, `cell` names an element to draw them (`cellValue`, `cellProps`, `cellFields`).
+ * @prop data - `{ items, total? }`: the rows (ids from `row-id-field`) and, with `manual`, the total.
+ * @prop rowIdField - Which field of `data`'s items is a row's id (`row-id-field`, default `id`).
  * @prop caption - Names the table (default: the `<caption>`'s text). `hide-caption` keeps it for screen readers only.
  * @prop selection - `none` (default), `single` or `multiple`: a radio or checkbox per row.
  * @prop selected - The selected rows' ids.
@@ -124,6 +130,7 @@ export class PfTable extends PfComponent {
     selected: { attribute: false },
     rowSelectable: { attribute: false },
     rowNoun: { type: String, attribute: 'row-noun' },
+    rowIdField: { type: String, attribute: 'row-id-field' },
     rowNounPlural: { type: String, attribute: 'row-noun-plural' },
     _scope: { state: true },
     sortKey: { type: String, attribute: 'sort-key', reflect: true },
@@ -156,6 +163,7 @@ export class PfTable extends PfComponent {
   declare selected: string[];
   declare rowSelectable: ((row: TableRow) => boolean) | undefined;
   declare rowNoun: string;
+  declare rowIdField: string;
   declare rowNounPlural: string;
   declare _scope: SelectionScope;
   #excluded = new Set<string>();
@@ -427,6 +435,7 @@ export class PfTable extends PfComponent {
     this.selection = 'none';
     this.selected = [];
     this.rowNoun = 'row';
+    this.rowIdField = 'id';
     this.rowNounPlural = 'rows';
     this._scope = 'none';
     this.filter = '';
@@ -457,6 +466,10 @@ export class PfTable extends PfComponent {
   set columns(columns: TableColumn[]) {
     this.#fromScript = true;
     this.#clearCells();
+    // A cell element defined later: draw again once it is, with its own value property.
+    for (const tag of new Set(columns.map((c) => c.cell).filter((t): t is string => !!t && !customElements.get(t)))) {
+      customElements.whenDefined(tag).then(() => this.requestUpdate());
+    }
     const old = this.#columns;
     this.#columns = columns;
     this.requestUpdate('columns', old);
@@ -469,9 +482,24 @@ export class PfTable extends PfComponent {
   set rows(rows: TableRow[]) {
     this.#fromScript = true;
     this.#clearCells();
+    pruneCells(this.#cellElements, rows);
     const old = this.#rows;
     this.#rows = rows;
     this.requestUpdate('rows', old);
+  }
+
+  #items: TableDataObject | undefined;
+  #cellElements = new Map<string, Element>();
+
+  /** The data as one object, `{ items, total? }`: sets `rows` (ids from `row-id-field`) and `total`. */
+  get data(): TableDataObject | undefined {
+    return this.#items;
+  }
+  set data(data: TableDataObject | undefined) {
+    this.#items = data;
+    if (!data) return;
+    if (data.total !== undefined) this.total = data.total;
+    this.rows = rowsFromItems(data.items, this.rowIdField);
   }
 
   override connectedCallback(): void {
@@ -553,6 +581,7 @@ export class PfTable extends PfComponent {
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
+    if (changed.has('rowIdField') && changed.get('rowIdField') !== undefined && this.#items) this.data = this.#items;
     // Keep the page in range when the data or page size changes.
     if (!this.manual && (changed.has('rows' as keyof PfTable) || changed.has('pageSize') || changed.has('filter'))) {
       this.page = Math.min(Math.max(1, this.page || 1), this.#pageCount);
@@ -694,6 +723,7 @@ export class PfTable extends PfComponent {
   #content(row: TableRow, column: TableColumn): unknown {
     const slot = this.#cellSlots.get(row.id)?.get(column.key);
     if (slot) return html`<slot name=${slot}></slot>`;
+    if (column.cell) return cellElement(this.#cellElements, row, column);
     return column.render ? column.render(row[column.key], row) : formatValue(row[column.key], column.type);
   }
 

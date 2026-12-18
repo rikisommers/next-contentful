@@ -3,7 +3,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import '../../elements/components/pf-table';
 import type { PfTable } from '../../elements/components/pf-table';
-import { compareValues, filterRows, parseNumber, readTable, sortRows, toCsv, type TableRow } from '../../elements/components/table-data';
+import { compareValues, filterRows, parseNumber, readTable, rowsFromItems, sortRows, toCsv, type TableRow } from '../../elements/components/table-data';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -232,6 +232,35 @@ describe('pf-table', () => {
     const meters = [...root.querySelectorAll('tbody progress')] as HTMLProgressElement[];
     expect(meters.map((m) => m.value)).toEqual([5, 80]);
     expect(render).toHaveBeenCalledWith(80, expect.objectContaining({ id: 'x' }));
+  });
+
+  it('takes a data object: ids from row-id-field, total, and cells drawn by elements from plain config', async () => {
+    customElements.define('x-cell', class extends HTMLElement { static cellValue = 'level'; level?: unknown; note?: unknown });
+    const { el, root } = await mount();
+    el.setAttribute('row-id-field', '_id');
+    el.manual = true;
+    el.columns = [
+      { key: 'name', label: 'Name' },
+      { key: 'level', label: 'Level', cell: 'x-cell', cellProps: { 'data-kind': 'meter', tone: 'calm' }, cellFields: { note: 'name' } },
+    ];
+    el.data = { items: [{ _id: 'a1', name: 'Zed', level: 3 }, { _id: 'b2', name: 'Amy', level: 9 }], total: 40 };
+    await el.updateComplete;
+    expect(el.rows.map((r) => r.id)).toEqual(['a1', 'b2']);
+    expect(el.total).toBe(40);
+    const cells = [...root.querySelectorAll('tbody x-cell')] as (HTMLElement & Record<string, unknown>)[];
+    expect(cells.map((c) => c.level)).toEqual([3, 9]);
+    expect(cells[0].note).toBe('Zed');
+    expect(cells[0].tone).toBe('calm');
+    expect(cells[0].getAttribute('data-kind')).toBe('meter');
+    // The same elements are updated, not recreated, when the data changes.
+    el.data = { items: [{ _id: 'a1', name: 'Zed', level: 5 }], total: 40 };
+    await el.updateComplete;
+    expect(root.querySelector('tbody x-cell')).toBe(cells[0]);
+    expect(cells[0].level).toBe(5);
+  });
+
+  it('gives items without an id their index', () => {
+    expect(rowsFromItems([{ name: 'a' }, { id: 7, name: 'b' }]).map((r) => r.id)).toEqual(['0', '7']);
   });
 
   it('leaves sorting, filtering and paging to the page with manual', async () => {
