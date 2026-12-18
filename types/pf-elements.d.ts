@@ -236,10 +236,23 @@ declare module 'react' {
         density?: 'comfortable' | 'compact';
         striped?: boolean;
         'empty-label'?: string;
+        'hidden-columns'?: string;
+        'column-order'?: string;
+        'column-manager'?: boolean;
+        'page-sizes'?: string;
+        export?: string;
+        'export-filename'?: string;
         'onpf-sort'?: Handler<{ key: string; direction: 'ascending' | 'descending' | null }>;
         'onpf-filter'?: Handler<{ filter: string }>;
         'onpf-page'?: Handler<{ page: number }>;
         'onpf-selection-change'?: Handler<{ selected: string[] }>;
+        'onpf-columns-change'?: Handler<{ hidden: string[]; order: string[] }>;
+        'onpf-page-size'?: Handler<{ pageSize: number }>;
+        'onpf-export'?: Handler<{
+          format: 'csv' | 'pdf';
+          columns: import('../elements/components/table-data').TableColumn[];
+          rows: import('../elements/components/table-data').TableRow[];
+        }>;
       }>;
       'pf-token-editor': ElementProps<{
         target?: string;

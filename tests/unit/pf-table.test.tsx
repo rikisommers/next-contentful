@@ -3,7 +3,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import '../../elements/components/pf-table';
 import type { PfTable } from '../../elements/components/pf-table';
-import { compareValues, filterRows, parseNumber, readTable, sortRows, type TableRow } from '../../elements/components/table-data';
+import { compareValues, filterRows, parseNumber, readTable, sortRows, toCsv, type TableRow } from '../../elements/components/table-data';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -246,5 +246,91 @@ describe('pf-table cell copies', () => {
     expect(el.querySelectorAll('[data-pf-table-cell]').length).toBe(before);
     expect(el.querySelector('[data-pf-table-cell]')!.textContent).toBe('Aurora');
     expect(el.querySelector(':scope > table tbody td')!.textContent).toBe('Aurora');
+  });
+});
+
+describe('pf-table columns, export and page sizes', () => {
+  /** The page's table is read once its children are in (a tick later in happy-dom). */
+  const settle = async (el: PfTable) => {
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+  };
+  const headings = (el: PfTable) => [...el.shadowRoot!.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
+
+  it('hides and reorders columns from attributes', async () => {
+    document.body.innerHTML = `<pf-table hidden-columns="owner, notes" column-order="users,name">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    expect(headings(el)).toEqual(['Users', 'Name', 'Released']);
+  });
+
+  it('shows, hides and moves columns from the manager, keeping one shown', async () => {
+    document.body.innerHTML = `<pf-table column-manager>${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    const changes: unknown[] = [];
+    el.addEventListener('pf-columns-change', (e) => changes.push((e as CustomEvent).detail));
+    const panel = el.shadowRoot!.querySelector('#columns-panel')!;
+    const box = (i: number) => panel.querySelectorAll<HTMLInputElement>('input[type=checkbox]')[i];
+    box(1).checked = false;
+    box(1).dispatchEvent(new Event('change'));
+    await el.updateComplete;
+    expect(headings(el)).toEqual(['Name', 'Users', 'Released', 'Notes']);
+    expect(changes.at(-1)).toMatchObject({ hidden: ['owner'] });
+    // Past the hidden Owner column (the panel lists it), then past Name.
+    panel.querySelector<HTMLButtonElement>('[aria-label="Move Users up"]')!.click();
+    await el.updateComplete;
+    expect(changes.at(-1)).toMatchObject({ order: ['name', 'users', 'owner', 'released', 'notes'] });
+    panel.querySelector<HTMLButtonElement>('[aria-label="Move Users up"]')!.click();
+    await el.updateComplete;
+    expect(headings(el)).toEqual(['Users', 'Name', 'Released', 'Notes']);
+    el.hiddenColumns = ['name', 'owner', 'released', 'notes'];
+    await el.updateComplete;
+    expect(panel.querySelector<HTMLInputElement>('li:has([aria-label="Move Users up"]) input')!.disabled).toBe(true);
+    panel.querySelector<HTMLButtonElement>('.item')!.click();
+    await el.updateComplete;
+    expect(headings(el)).toEqual(['Name', 'Owner', 'Users', 'Released', 'Notes']);
+  });
+
+  it('exports the matching rows in the columns shown, and the page can take over', async () => {
+    document.body.innerHTML = `<pf-table export="csv" hidden-columns="notes,released,users">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    el.filter = 'platform';
+    await settle(el);
+    let detail: { format: string; columns: { key: string }[]; rows: TableRow[] } | undefined;
+    el.addEventListener('pf-export', (e) => { detail = (e as CustomEvent).detail; e.preventDefault(); });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click');
+    el.shadowRoot!.querySelector<HTMLButtonElement>('.tool')!.click();
+    expect(detail?.format).toBe('csv');
+    expect(detail?.columns.map((c) => c.key)).toEqual(['name', 'owner']);
+    expect(detail?.rows.map((r) => r.id)).toEqual(['b', 'd']);
+    expect(click).not.toHaveBeenCalled();
+    click.mockRestore();
+  });
+
+  it('writes CSV with quotes where needed', () => {
+    const csv = toCsv(
+      [{ key: 'name', label: 'Name' }, { key: 'n', label: 'Count', type: 'number' }, { key: 'd', label: 'Day', type: 'date' }],
+      [{ id: '1', name: 'Atlas, "the first"', n: 1200.5, d: Date.UTC(2026, 2, 14) }, { id: '2', name: 'Beacon', n: null, d: null }],
+    );
+    expect(csv).toBe('Name,Count,Day\r\n"Atlas, ""the first""",1200.5,2026-03-14\r\nBeacon,,\r\n');
+  });
+
+  it('offers page sizes and fires pf-page-size', async () => {
+    document.body.innerHTML = `<pf-table page-size="2" page-sizes="2, 10">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    el.page = 2;
+    await el.updateComplete;
+    const sizes: number[] = [];
+    el.addEventListener('pf-page-size', (e) => sizes.push((e as CustomEvent).detail.pageSize));
+    const select = el.shadowRoot!.querySelector('select')!;
+    expect([...select.options].map((o) => o.value)).toEqual(['2', '10']);
+    select.value = '10';
+    select.dispatchEvent(new Event('change'));
+    await el.updateComplete;
+    expect(sizes).toEqual([10]);
+    expect(el.page).toBe(1);
+    expect(el.shadowRoot!.querySelectorAll('tbody tr')).toHaveLength(4);
   });
 });

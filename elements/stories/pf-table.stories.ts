@@ -28,7 +28,7 @@ const meta: Meta<TableArgs> = {
     selection: { control: 'inline-radio', options: ['none', 'single', 'multiple'] },
     density: { control: 'inline-radio', options: ['', 'compact', 'comfortable'] },
   },
-  parameters: { actions: { handles: ['pf-sort', 'pf-filter', 'pf-page', 'pf-selection-change'] } },
+  parameters: { actions: { handles: ['pf-sort', 'pf-filter', 'pf-page', 'pf-selection-change', 'pf-columns-change', 'pf-page-size', 'pf-export'] } },
   render: (a) => html`<pf-table selection=${a.selection} ?searchable=${a.searchable} page-size=${a.pageSize || nothing}
     density=${a.density || nothing} ?striped=${a.striped}>${table}</pf-table>`,
 };
@@ -41,6 +41,10 @@ export const MultipleSelection: Story = { args: { selection: 'multiple' } };
 export const SingleSelection: Story = { args: { selection: 'single' } };
 export const Paged: Story = { args: { pageSize: 3 } };
 export const CompactStriped: Story = { args: { density: 'compact', striped: true } };
+export const Toolbar: Story = {
+  name: 'Columns, export and page sizes',
+  render: () => html`<pf-table searchable column-manager export="csv pdf" hidden-columns="area" page-size="5" page-sizes="5, 10, 25">${table}</pf-table>`,
+};
 export const Empty: Story = {
   render: () => html`<pf-table searchable empty-label="No projects yet"><table><caption>Projects</caption>
     <thead><tr><th>Name</th><th>Status</th></tr></thead><tbody></tbody></table></pf-table>`,
