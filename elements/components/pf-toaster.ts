@@ -99,7 +99,7 @@ export class PfToaster extends PfComponent {
       border: 1px solid var(--border);
       border-radius: 0.5rem;
       background: var(--bg);
-      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      box-shadow: var(--token-shadow-3, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
       color: var(--text);
       font-size: 0.875rem;
       line-height: 1.25rem;

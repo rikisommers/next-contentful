@@ -13,8 +13,8 @@
  * `max` the same n draws the track as n segments, filled up to `value`.
  */
 .pf-progress {
-  --_fill: var(--pf-progress-color, var(--accent-pri, #111));
-  --_track: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent);
+  --_fill: var(--pf-progress-color, var(--token-state-active-accent, var(--accent-pri, #111)));
+  --_track: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent);
   appearance: none;
   background: var(--_track);
   block-size: 0.5rem;
