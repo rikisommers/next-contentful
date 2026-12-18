@@ -132,3 +132,15 @@ describe('pf-status-bar', () => {
     expect(inkFor('var(--x)')).toBe('#fff');
   });
 });
+
+describe('status values for pf-table', () => {
+  it('health dot reads as its name, signal strength as its dBm', async () => {
+    await import('../../elements/components/pf-signal-strength');
+    document.body.innerHTML = '<pf-health-dot status="bad"></pf-health-dot><pf-health-dot label="Gateway down"></pf-health-dot><pf-signal-strength rssi="-62 dBm"></pf-signal-strength><pf-signal-strength></pf-signal-strength>';
+    const els = [...document.body.children] as (HTMLElement & { textValue: string; updateComplete: Promise<unknown> })[];
+    await Promise.all(els.map((el) => el.updateComplete));
+    expect(els.map((el) => el.textValue)).toEqual(['Critical', 'Gateway down', '-62', '']);
+    const cellValue = (tag: string) => (customElements.get(tag) as unknown as { cellValue?: string }).cellValue;
+    expect([cellValue('pf-health-dot'), cellValue('pf-signal-strength')]).toEqual(['status', 'rssi']);
+  });
+});

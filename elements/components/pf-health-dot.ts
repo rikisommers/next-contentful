@@ -22,6 +22,14 @@ const NAMES: Record<HealthStatus, string> = { good: 'Healthy', warning: 'Warning
  * @cssprop --pf-health-bar-width - The bar's width (8px).
  */
 export class PfHealthDot extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'status';
+
+  /** A `pf-table` cell's value when the cell has no text: its name ("Critical", or `label`). */
+  get textValue(): string {
+    return this.label || NAMES[this.state];
+  }
+
   static override properties = {
     status: { type: String, reflect: true },
     size: { type: String, reflect: true },
