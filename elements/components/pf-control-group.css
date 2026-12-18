@@ -9,17 +9,18 @@
  *
  * The group draws one border and rounds only its ends; the controls inside lose their own.
  * `role="group"` and a name make the controls read as one set.
+ * --vertical stacks the controls.
  */
 .pf-control-group {
   align-items: stretch;
-  border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
   border-radius: 0.375rem;
-  color: var(--text-color, inherit);
+  color: var(--token-text-foreground, var(--text-color, inherit));
   display: inline-flex;
   max-width: 100%;
 }
 .pf-control-group > :is(input, select, button, a, .pf-control-group__addon) {
-  background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
+  background: var(--pf-field-bg, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent))));
   border: 0;
   border-radius: 0;
   color: inherit;
@@ -37,7 +38,7 @@
   border-start-end-radius: inherit;
 }
 .pf-control-group > * + * {
-  border-inline-start: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
+  border-inline-start: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
 }
 .pf-control-group > :is(button, a) {
   align-items: center;
@@ -46,23 +47,23 @@
   text-decoration: none;
 }
 .pf-control-group > :is(button, a):hover {
-  background: color-mix(in srgb, var(--text-color, currentColor) 14%, var(--body-background-color, transparent));
+  background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 14%, var(--token-surface-background, var(--body-background-color, transparent)));
 }
 .pf-control-group > :is(button, a)[aria-pressed='true'] {
-  background: var(--accent-pri, #111);
-  color: var(--text-on-accent, var(--text-color-inv, #fff));
+  background: var(--token-state-active-accent, var(--accent-pri, #111));
+  color: var(--token-color-brand-primary-foreground, var(--text-on-accent, var(--token-text-inv, var(--text-color-inv, #fff))));
 }
 .pf-control-group > :focus-visible {
-  outline: 2px solid var(--accent-pri, currentColor);
+  outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
   outline-offset: -2px;
 }
 .pf-control-group:has(> input:focus-visible) {
-  border-color: var(--accent-pri, currentColor);
+  border-color: var(--token-state-active-accent, var(--accent-pri, currentColor));
 }
 /* Text that labels a side of the group (a unit, a prefix). */
 .pf-control-group__addon {
   align-items: center;
-  color: var(--subtext-color, inherit);
+  color: var(--token-text-muted, var(--subtext-color, inherit));
   display: inline-flex;
 }
 .pf-control-group__grow {
@@ -72,3 +73,9 @@
 .pf-control-group:not(:has(> .pf-control-group__grow)) {
   width: fit-content;
 }
+
+/* Stacked. */
+.pf-control-group--vertical { flex-direction: column; }
+.pf-control-group.pf-control-group--vertical > :first-child { border-end-start-radius: 0; border-start-end-radius: inherit; }
+.pf-control-group.pf-control-group--vertical > :last-child { border-end-start-radius: inherit; border-start-end-radius: 0; }
+.pf-control-group.pf-control-group--vertical > * + * { border-block-start: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent); border-inline-start: 0; }

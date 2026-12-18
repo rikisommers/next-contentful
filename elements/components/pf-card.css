@@ -13,14 +13,19 @@
  *
  * `pf-card__link` stretches its click area over the whole card, so the card has one link (with
  * the heading as its name) instead of a link around everything. Other links and buttons in the
- * card stay clickable above it. Variants: --outline (a border, no fill), --flat (no shadow).
+ * card stay clickable above it. Variants: --outline (a border, no fill), --flat (no shadow),
+ * --shadow-lg (a deeper shadow), --flush (no padding in the body).
+ *
+ * A header above the body: `pf-card__header` holding `__heading` (an icon, `__title` and
+ * `__subtitle`) and `__actions`. With --scroll the card keeps its height and the body scrolls
+ * between the header and footer, which stay put.
  */
 .pf-card {
-  background: var(--pf-card-bg, var(--surface1, transparent));
+  background: var(--pf-card-bg, var(--token-card-background, var(--surface1, transparent)));
   border: 1px solid transparent;
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
-  color: var(--text-color, inherit);
+  border-radius: var(--token-card-radius, 0.75rem);
+  box-shadow: var(--token-shadow-1, 0 1px 3px rgb(0 0 0 / 0.08));
+  color: var(--token-text-foreground, var(--text-color, inherit));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -28,7 +33,7 @@
 }
 .pf-card--outline {
   background: transparent;
-  border-color: color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+  border-color: var(--token-card-border, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent));
   box-shadow: none;
 }
 .pf-card--flat {
@@ -55,7 +60,7 @@
 }
 .pf-card__footer {
   align-items: center;
-  border-top: 1px solid color-mix(in srgb, var(--text-color, currentColor) 10%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 10%, transparent);
   display: flex;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
@@ -74,12 +79,32 @@
   z-index: 1;
 }
 .pf-card:has(.pf-card__link:hover) {
-  border-color: var(--accent-pri, currentColor);
+  border-color: var(--token-state-active-accent, var(--accent-pri, currentColor));
 }
 .pf-card:has(.pf-card__link:focus-visible) {
-  outline: 2px solid var(--accent-pri, currentColor);
+  outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
   outline-offset: 2px;
 }
 .pf-card__link:focus-visible {
   outline: none;
 }
+
+/* A header row: an icon and the title with its subtitle, then actions. */
+.pf-card__header {
+  align-items: flex-start;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-color, currentColor) 10%, transparent);
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+}
+.pf-card__heading { align-items: flex-start; display: flex; gap: 0.5rem; min-width: 0; }
+.pf-card__heading > div { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+.pf-card__subtitle { color: var(--subtext-color, inherit); font-size: 0.875rem; margin: 0; }
+.pf-card__actions { align-items: center; display: flex; flex: none; gap: 0.25rem; }
+.pf-card--shadow-lg { box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.14); }
+.pf-card--flush > .pf-card__body { padding: 0; }
+/* The body scrolls; the header and footer stay. */
+.pf-card--scroll { min-height: 0; }
+.pf-card--scroll > .pf-card__body { min-height: 0; overflow: auto; }
+.pf-card--scroll > :is(.pf-card__header, .pf-card__footer) { flex: none; }

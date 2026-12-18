@@ -9,5 +9,8 @@
   <body>
     <form id="form"><pf-slider id="volume" name="volume" label="Volume" value="40" min="0" max="100" step="5" suffix="%"></pf-slider></form>
     <pf-slider id="off" label="Locked" value="10" disabled></pf-slider>
+    <pf-slider id="typed" label="Opacity" value="20" min="0" max="50" number-input show-minmax ticks step="10" hint-text="From 0 to 50" style="--pf-slider-width:200px"></pf-slider>
+    <pf-slider id="fixed" label="Fixed" value="30" readonly></pf-slider>
+    <pf-slider id="checked" label="Budget" value="90" invalid error-text="Over budget" info-text="The most this can be"></pf-slider>
   </body>
 </html>

@@ -2,7 +2,7 @@ import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import '../../elements/components/pf-chart';
-import type { PfChart } from '../../elements/components/pf-chart';
+import { statusColor, type PfChart } from '../../elements/components/pf-chart';
 import { arcPath, chartDataFromTable, extent, labelEvery, linePath, niceScale, niceStep, pieAngles, stack } from '../../elements/components/chart-math';
 
 afterEach(() => document.body.replaceChildren());
@@ -217,5 +217,64 @@ describe('pf-chart', () => {
     expect(root.querySelector('.legend')).toBeNull();
     expect(root.querySelector('svg text')).toBeNull();
     expect(root.querySelector('.plot')!.hasAttribute('tabindex')).toBe(false);
+  });
+});
+
+describe('pf-chart, more', () => {
+  const DATES = `<table><thead><tr><th>Day</th><th>Latency</th></tr></thead><tbody>
+    <tr><td>2026-03-01</td><td>120</td></tr><tr><td>2026-03-02</td><td>180</td></tr>
+    <tr><td>2026-03-03</td><td>90</td></tr><tr><td>2026-03-04</td><td>240</td></tr></tbody></table>`;
+
+  it('draws thresholds: across at one value, through per-label values, in the legend, the table and the announcement', async () => {
+    const { el, root, key } = await mount(`type="line" thresholds='[{"label":"Target","value":2000,"color":"red"},{"label":"Limit","value":[100,150,null],"stepped":true,"dashed":false}]'`);
+    const rules = root.querySelectorAll('.threshold');
+    expect(rules).toHaveLength(2);
+    expect(rules[0].tagName.toLowerCase()).toBe('line');
+    expect(rules[0].classList.contains('dashed')).toBe(true);
+    expect(rules[1].getAttribute('d')).toMatch(/^M[\d.]+,[\d.]+H[\d.]+V[\d.]+H[\d.]+$/);
+    expect(rules[1].classList.contains('dashed')).toBe(false);
+    // The scale reaches the line above the data.
+    expect([...root.querySelectorAll('svg text')].map((t) => t.textContent)).toContain('Target');
+    expect([...root.querySelectorAll('.legend .item')].map((i) => i.textContent!.trim())).toEqual(['Target', 'Limit']);
+    expect([...root.querySelectorAll('table.sr thead th')].map((th) => th.textContent)).toEqual(['Organic', 'Social', 'Target', 'Limit']);
+    await key('ArrowRight');
+    expect(root.querySelector('[role="status"]')!.textContent).toBe('Jan: Organic 1,200, Social 80 (Target 2,000, Limit 100)');
+    expect(el.thresholds[0].label).toBe('Target');
+  });
+
+  it('formats date labels and draws only the range between x-min and x-max', async () => {
+    const { el, root } = await mount('type="line" label-format="date" x-min="2026-03-02" x-max="2026-03-03" lang="en-US"', DATES);
+    expect([...root.querySelectorAll('table.sr tbody th')].map((th) => th.textContent)).toEqual(['Mar 2', 'Mar 3']);
+    expect(el.data.labels).toHaveLength(4);
+    el.xMin = undefined;
+    await el.updateComplete;
+    expect(root.querySelectorAll('table.sr tbody tr')).toHaveLength(3);
+  });
+
+  it('colours every series by the status', async () => {
+    expect(statusColor('bad')).toContain('--pf-chart-status-bad');
+    const { root } = await mount('type="line" status="warning" legend="none"', DATES);
+    expect(root.querySelector('.line')!.getAttribute('stroke')).toContain('--pf-chart-status-warning');
+  });
+
+  it('a donut takes its middle text, cutout and segment gap; the legend can sit at the side', async () => {
+    const { root } = await mount('type="donut" center-value="99.9%" center-text="Uptime" cutout="80" segment-gap="0" legend="right"');
+    expect(root.querySelector('.center-value')!.textContent).toBe('99.9%');
+    expect(root.querySelector('.center-text')!.textContent).toBe('Uptime');
+    expect(root.querySelector<SVGPathElement>('.slice')!.getAttribute('style')).toContain('stroke-width: 0px');
+    expect(root.querySelector('.frame')!.classList.contains('side')).toBe(true);
+    expect(root.querySelector('.frame')!.lastElementChild!.classList.contains('legend')).toBe(true);
+  });
+
+  it('points: none hides the dots; always shows them on a sparkline too', async () => {
+    const none = await mount('type="line" points="none"');
+    expect(none.root.querySelectorAll('.dot')).toHaveLength(0);
+    const spark = await mount('type="line" sparkline points="always"', DATES);
+    expect(spark.root.querySelectorAll('.dot')).toHaveLength(4);
+  });
+
+  it('reflects its height preset', async () => {
+    const { el } = await mount('height="sm"');
+    expect(el.getAttribute('height')).toBe('sm');
   });
 });
