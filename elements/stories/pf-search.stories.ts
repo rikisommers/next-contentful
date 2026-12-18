@@ -19,3 +19,6 @@ export const Default: Story = {};
 export const HiddenLabel: Story = { args: { hideLabel: true } };
 export const WithValue: Story = { args: { value: 'design systems' } };
 export const Disabled: Story = { args: { disabled: true } };
+export const WithHelp: Story = {
+  render: () => html`<pf-search label="Find work" hint-text="Names, tags or clients" info-text="Searches published work only"></pf-search>`,
+};

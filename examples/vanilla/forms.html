@@ -33,6 +33,19 @@
         <pf-reload-button disabled>Disabled</pf-reload-button>
       </div>
     </section>
+    <section id="button-group">
+      <h2>Button group <code>&lt;pf-button-group&gt;</code> and switch <code>&lt;pf-button-switch&gt;</code></h2>
+      <p>Joined buttons: one choice (arrows move and choose) or several; the switch is the Off/On form.</p>
+      <div class="row">
+        <pf-button-group label="View" hint-text="How results are laid out">
+          <option value="list">List</option><option value="grid" selected>Grid</option><option value="map" disabled>Map</option>
+        </pf-button-group>
+        <pf-button-group label="Style" multiple>
+          <option value="b" selected>Bold</option><option value="i">Italic</option><option value="u">Underline</option>
+        </pf-button-group>
+        <pf-button-switch label="Notifications" info-text="Emails when someone replies"></pf-button-switch>
+      </div>
+    </section>
     <section id="form">
       <h2>A form <code>&lt;form&gt;</code></h2>
       <p>The form-associated controls in one form.</p>
@@ -51,6 +64,7 @@
           <option value="a11y">Accessibility</option>
         </pf-select>
         <pf-slider name="volume" label="Volume" value="40" min="0" max="100" step="5" suffix="%"></pf-slider>
+        <pf-slider name="opacity" label="Opacity" value="60" min="0" max="100" step="10" number-input show-minmax ticks hint-text="Type or drag" style="--pf-slider-width:200px"></pf-slider>
         <pf-grid-picker name="position" label="Position" cols="3" rows="3" value="1-1"></pf-grid-picker>
         <pf-joystick name="offset" label="Offset" x="0" y="0"></pf-joystick>
         <pf-time-range-picker name="period" label="Period">
@@ -98,6 +112,18 @@
         <div><label class="pf-label pf-label--required" for="story-email"><span class="pf-label__text">Email</span><span class="pf-label__hint">For replies only</span></label>
           <input id="story-email" class="pf-field__control" type="email" required></div>
       </div>
+    </section>
+    <section id="chip-list">
+      <h2>Chip list <code>&lt;pf-chip-list&gt;</code></h2>
+      <p>Remove a chip, or Clear all. The second list is one line with a counter for the rest.</p>
+      <pf-chip-list label="Filters"><option>Site: Office</option><option>Status: Online</option><option>Floor 2</option></pf-chip-list>
+      <div style="width:16rem;margin-top:1rem"><pf-chip-list label="Tags" overflow size="sm" readonly><option>networking</option><option>security</option><option>monitoring</option><option>wireless</option></pf-chip-list></div>
+    </section>
+    <section id="inline-edit">
+      <h2>Inline edit <code>&lt;pf-inline-edit&gt;</code></h2>
+      <p>Text edited in place: Enter or leaving the field saves, Esc cancels.</p>
+      <p>Project: <pf-inline-edit label="Project name" required maxlength="40">Atlas</pf-inline-edit></p>
+      <p>Owner: <pf-inline-edit label="Owner" readonly>Design</pf-inline-edit></p>
     </section>
     </main>
     <script type="module">

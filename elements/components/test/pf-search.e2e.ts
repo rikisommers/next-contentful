@@ -26,3 +26,18 @@ test.describe('pf-search', () => {
     await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('');
   });
 });
+
+test.describe('pf-search, more', () => {
+  test.beforeEach(async ({ page }) => open(page, 'pf-search'));
+
+  test('hint text describes the field; the info button shows its tooltip on focus', async ({ page }) => {
+    const field = page.getByRole('searchbox', { name: 'Find work' });
+    await expect(field).toHaveAccessibleDescription('Names or tags');
+    await field.focus();
+    await page.keyboard.press('Tab');
+    const info = page.getByRole('button', { name: 'More information' });
+    await expect(info).toBeFocused();
+    await expect(page.locator('#help [part="tooltip"]')).toBeVisible();
+    await expect(info).toHaveAccessibleDescription('Searches published work only');
+  });
+});

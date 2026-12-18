@@ -4,7 +4,8 @@ import { playThemeSound } from './sound';
 
 export type ButtonMode = 'button' | 'link';
 export type ButtonNavigation = 'browser' | 'router';
-export type ButtonVariant = 'default' | 'primary' | 'secondary' | 'transparent';
+export type ButtonVariant = 'default' | 'primary' | 'secondary' | 'destructive' | 'transparent';
+export type ButtonAppearance = 'solid' | 'outline' | 'text';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 /** Detail of `pf-navigate`: where a same-site link goes. */
@@ -29,7 +30,12 @@ export interface ButtonNavigateDetail {
  * @prop rel - The link's rel.
  * @prop navigation - Who follows a same-site link: `browser` (default; a normal page load) or
  *   `router` (fires `pf-navigate` first; if nothing cancels it, the browser follows the link).
- * @prop variant - `default`, `primary`, `secondary`, `transparent`.
+ * @prop variant - `default`, `primary`, `secondary`, `destructive`, `transparent`.
+ * @prop appearance - `solid` (default), `outline` (a border in the variant's colour) or `text` (the colour only).
+ * @prop inProgress - Shows a spinner over the label (kept for screen readers; `aria-busy`) and ignores
+ *   presses until it's cleared (`in-progress`). The page clears it when the work is done.
+ * @prop spinnerDelay - The least time in ms the spinner stays once shown (`spinner-delay`, default 1000),
+ *   so quick work doesn't flash it.
  * @prop size - `sm`, `md` (default), `lg`.
  * @prop effect - `wipe`: a highlight rises behind the label on hover.
  * @prop type - The button's HTML type: `button` (default), `submit`, `reset`.
@@ -40,7 +46,7 @@ export interface ButtonNavigateDetail {
  * @prop sound - A sound name for the host's player instead of the theme's primary button sound.
  * @event pf-navigate - With `navigation="router"`: a plain click on a same-site link; `detail.href`,
  *   `detail.url`. Cancel it to route without a page load. Bubbles.
- * @csspart control, icon, icon-after
+ * @csspart control, icon, icon-after, spinner
  */
 export class PfButton extends PfComponent {
   static formAssociated = true;
@@ -53,6 +59,10 @@ export class PfButton extends PfComponent {
     rel: { type: String },
     navigation: { type: String, reflect: true },
     variant: { type: String, reflect: true },
+    appearance: { type: String, reflect: true },
+    inProgress: { type: Boolean, attribute: 'in-progress', reflect: true },
+    spinnerDelay: { type: Number, attribute: 'spinner-delay' },
+    _spinning: { state: true },
     size: { type: String, reflect: true },
     effect: { type: String, reflect: true },
     type: { type: String },
@@ -66,6 +76,11 @@ export class PfButton extends PfComponent {
   declare rel: string | undefined;
   declare navigation: ButtonNavigation;
   declare variant: ButtonVariant;
+  declare appearance: ButtonAppearance;
+  declare inProgress: boolean;
+  declare spinnerDelay: number;
+  /** The spinner shows: in progress, or held for the rest of `spinner-delay`. */
+  declare _spinning: boolean;
   declare size: ButtonSize;
   declare effect: 'wipe' | undefined;
   declare type: 'button' | 'submit' | 'reset';
@@ -85,8 +100,11 @@ export class PfButton extends PfComponent {
       padding: var(--token-button-py-md, 0.5rem) var(--token-button-px-md, 0.75rem);
       border: 0;
       border-radius: var(--token-button-radius, 0.5rem);
-      background-color: var(--token-surface-foreground, var(--button-default-bg));
-      color: var(--token-text-foreground, var(--button-default-text));
+      --_bg: var(--token-surface-foreground, var(--button-default-bg));
+      --_fg: var(--token-text-foreground, var(--button-default-text));
+      --_tone: var(--token-text-foreground, var(--text-color, currentColor));
+      background-color: var(--_bg);
+      color: var(--_fg);
       font: inherit;
       font-size: 0.875rem;
       line-height: 1.25rem;
@@ -103,9 +121,43 @@ export class PfButton extends PfComponent {
     :host([size='sm']) .control { padding: var(--token-button-py-sm, 0.25rem) var(--token-button-px-sm, 0.5rem); font-size: 0.75rem; line-height: 1rem; }
     :host([size='lg']) .control { padding: var(--token-button-py-lg, 0.75rem) var(--token-button-px-lg, 1rem); font-size: 1rem; line-height: 1.5rem; }
 
-    :host([variant='primary']) .control { background-color: var(--token-button-primary-background, var(--button-primary-bg)); color: var(--token-button-foreground-inv, var(--button-primary-text)); }
-    :host([variant='secondary']) .control { background-color: var(--token-surface-1, var(--button-secondary-bg)); color: var(--token-text-foreground, var(--button-secondary-text)); }
-    :host([variant='transparent']) .control { background-color: transparent; color: var(--token-text-foreground, var(--text-color)); }
+    :host([variant='primary']) .control { --_bg: var(--token-button-primary-background, var(--button-primary-bg)); --_fg: var(--token-button-foreground-inv, var(--button-primary-text)); --_tone: var(--token-button-primary-background, var(--button-primary-bg, var(--text-color, currentColor))); }
+    :host([variant='secondary']) .control { --_bg: var(--token-surface-1, var(--button-secondary-bg)); --_fg: var(--token-text-foreground, var(--button-secondary-text)); --_tone: var(--token-text-foreground, var(--button-secondary-bg, var(--text-color, currentColor))); }
+    :host([variant='destructive']) .control {
+      --_bg: var(--button-destructive-bg, #dc2626);
+      --_fg: var(--button-destructive-text, #fff);
+      --_tone: var(--button-destructive-bg, #dc2626);
+    }
+    :host([variant='transparent']) .control { --_bg: transparent; --_fg: var(--token-text-foreground, var(--text-color)); }
+    :host([appearance='outline']) .control { background-color: transparent; box-shadow: inset 0 0 0 1px var(--_tone); color: var(--_tone); }
+    :host([appearance='text']) .control { background-color: transparent; color: var(--_tone); }
+    :host(:is([appearance='outline'], [appearance='text']):not([disabled])) .control:hover {
+      background-color: color-mix(in srgb, var(--_tone) 10%, transparent);
+    }
+
+    /* In progress: the label stays (for its name and the width), unseen; the spinner sits over it. */
+    .spinner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner::after {
+      content: '';
+      width: 1em;
+      height: 1em;
+      box-sizing: border-box;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .content { display: flex; flex: 0 1 auto; align-items: center; gap: inherit; min-width: 0; }
+    .busy > .content { opacity: 0; }
+    .busy { cursor: progress; }
+    @keyframes spin { to { rotate: 1turn; } }
+    @media (prefers-reduced-motion: reduce) { .spinner::after { animation-duration: 2.4s; } }
 
     /* Wipe: a highlight rises behind the label on hover, and the button gives a small bounce. */
     :host([effect='wipe']) .control {
@@ -191,6 +243,10 @@ export class PfButton extends PfComponent {
     this.mode = 'button';
     this.navigation = 'browser';
     this.variant = 'default';
+    this.appearance = 'solid';
+    this.inProgress = false;
+    this.spinnerDelay = 1000;
+    this._spinning = false;
     this.size = 'md';
     this.type = 'button';
     this.disabled = false;
@@ -211,8 +267,38 @@ export class PfButton extends PfComponent {
     return this.mode === 'link' && !!this.href;
   }
 
+  #shownAt: number | undefined;
+  #release: ReturnType<typeof setTimeout> | undefined;
+
+  protected override willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (!changed.has('inProgress')) return;
+    clearTimeout(this.#release);
+    if (this.inProgress) {
+      this.#shownAt ??= Date.now();
+      this._spinning = true;
+      return;
+    }
+    if (this.#shownAt === undefined) return;
+    const left = this.#shownAt + (this.spinnerDelay || 0) - Date.now();
+    const stop = () => {
+      this.#shownAt = undefined;
+      this._spinning = false;
+    };
+    if (left <= 0) stop();
+    else this.#release = setTimeout(stop, left);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    clearTimeout(this.#release);
+    if (!this.inProgress) {
+      this.#shownAt = undefined;
+      this._spinning = false;
+    }
+  }
+
   #onClick = (event: MouseEvent): void => {
-    if (this.disabled) {
+    if (this.disabled || this._spinning) {
       event.preventDefault();
       event.stopImmediatePropagation();
       return;
@@ -246,20 +332,22 @@ export class PfButton extends PfComponent {
   };
 
   protected override render() {
-    const content = html`
+    const spinner = this._spinning ? html`<span class="spinner" part="spinner" aria-hidden="true"></span>` : nothing;
+    const content = html`${spinner}<span class="content">
       <span class="icon" part="icon" aria-hidden="true" ?hidden=${!this.querySelector(':scope > [slot="icon"]')}><slot name="icon" @slotchange=${this.#slotChanged}></slot></span>
       <slot></slot>
-      <span class="icon-after" part="icon-after" aria-hidden="true" ?hidden=${!this.querySelector(':scope > [slot="icon-after"]')}><slot name="icon-after" @slotchange=${this.#slotChanged}></slot></span>
+      <span class="icon-after" part="icon-after" aria-hidden="true" ?hidden=${!this.querySelector(':scope > [slot="icon-after"]')}><slot name="icon-after" @slotchange=${this.#slotChanged}></slot></span></span>
     `;
     if (this.mode === 'link') {
       // A disabled link has no href: not focusable, goes nowhere.
-      return html`<a class="control" part="control" href=${this.disabled ? nothing : this.href ?? nothing}
+      return html`<a class="control ${this._spinning ? 'busy' : ''}" part="control" aria-busy=${this._spinning ? 'true' : nothing} href=${this.disabled ? nothing : this.href ?? nothing}
         target=${this.target ?? nothing} rel=${this.rel ?? nothing} aria-label=${this.label ?? nothing}
         aria-disabled=${this.disabled ? 'true' : nothing} role=${this.disabled ? 'link' : nothing}
         aria-current=${this.#aria.get('aria-current') ?? nothing}>${content}</a>`;
     }
     const aria = (name: string) => this.#aria.get(name) ?? nothing;
-    return html`<button class="control" part="control" type="button" ?disabled=${this.disabled}
+    return html`<button class="control ${this._spinning ? 'busy' : ''}" part="control" type="button" ?disabled=${this.disabled}
+      aria-busy=${this._spinning ? 'true' : nothing} aria-disabled=${this._spinning ? 'true' : nothing}
       aria-label=${this.label ?? nothing} aria-expanded=${aria('aria-expanded')} aria-pressed=${aria('aria-pressed')}
       aria-haspopup=${aria('aria-haspopup')}>${content}</button>`;
   }

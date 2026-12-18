@@ -46,3 +46,20 @@
   border-color: transparent;
   color: var(--token-color-brand-primary-foreground, var(--text-on-accent, var(--token-text-inv, var(--text-color-inv, #fff))));
 }
+
+/* <pf-chip-list> before its script loads: its <option>s already look like chips. */
+pf-chip-list:not(:defined) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+pf-chip-list:not(:defined) > option {
+  background: color-mix(in srgb, var(--text-color, currentColor) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  padding: 0.25rem 0.625rem;
+  white-space: nowrap;
+}

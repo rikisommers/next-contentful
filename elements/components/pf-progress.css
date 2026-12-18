@@ -8,7 +8,9 @@
  *     <progress class="pf-progress" value="40" max="100">40%</progress>
  *   </label>
  *
- * Name it with a label or aria-label. Types: --success, --warning, --error. Size: --lg.
+ * Name it with a label or aria-label. Types: --info (the default, the accent), --success, --warning,
+ * --error, --unreachable (grey: no reading). Size: --lg. In steps: --steps with `--steps: <n>` and
+ * `max` the same n draws the track as n segments, filled up to `value`.
  */
 .pf-progress {
   --_fill: var(--pf-progress-color, var(--token-state-active-accent, var(--accent-pri, #111)));
@@ -70,3 +72,14 @@
     border: 1px solid CanvasText;
   }
 }
+
+.pf-progress--unreachable { --_fill: color-mix(in srgb, var(--text-color, currentColor) 35%, transparent); }
+
+/* In steps: the track cut into --steps segments. */
+.pf-progress--steps {
+  --_gap: 3px;
+  border-radius: 0;
+  mask: repeating-linear-gradient(to right, #000 0 calc(100% / var(--steps, 4) - var(--_gap)), transparent 0 calc(100% / var(--steps, 4))) 0 0 / calc(100% + var(--_gap)) 100%;
+}
+.pf-progress--steps::-webkit-progress-value { border-radius: 0; }
+.pf-progress--steps::-moz-progress-bar { border-radius: 0; }
