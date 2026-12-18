@@ -248,6 +248,10 @@ textarea.pf-field__control {
  *     <span class="pf-label__hint">For replies only</span>
  *   </label>
  * The mark is decoration (hidden from screen readers): mark the control itself `required`.
+ * More about the field goes in a `<pf-tooltip>` with an info button in `pf-label__info`, beside the
+ * label (not inside it, or its name joins the field's): both in a `pf-label-row`; an error after the control is `pf-field__error` (give it an id and point the control's
+ * `aria-describedby` at it, and set `aria-invalid`). A switch's label can come before or after it:
+ * the order is the markup's.
  */
 .pf-label {
   color: var(--token-text-foreground, var(--text-color));
@@ -266,6 +270,28 @@ textarea.pf-field__control {
   font-size: 0.75rem;
   font-weight: 400;
 }
+.pf-label-row { align-items: center; display: flex; gap: 0.25rem; }
+.pf-label__info { align-items: center; display: inline-flex; vertical-align: middle; }
+.pf-label__info button {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--subtext-color, inherit);
+  cursor: help;
+  display: inline-flex;
+  height: 1.25rem;
+  justify-content: center;
+  padding: 0;
+  width: 1.25rem;
+}
+.pf-label__info button:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 1px; }
+.pf-field__error {
+  color: var(--pf-field-error, #b91c1c);
+  font-size: 0.75rem;
+  margin: 0.25rem 0 0;
+}
+:is(input, select, textarea)[aria-invalid='true'] { border-color: var(--pf-field-error, #b91c1c); }
 
 @media (prefers-reduced-motion: reduce) {
   .pf-switch,
