@@ -5,7 +5,7 @@ import '../components/pf-search';
 interface SearchArgs { label: string; hideLabel: boolean; placeholder: string; value: string; delay: number; disabled: boolean }
 
 const meta: Meta<SearchArgs> = {
-  title: 'Forms/Search',
+  title: 'Form Controls/Search',
   component: 'pf-search',
   args: { label: 'Search articles', hideLabel: false, placeholder: 'Search', value: '', delay: 250, disabled: false },
   parameters: { actions: { handles: ['pf-search'] } },

@@ -5,7 +5,7 @@ import '../components/pf-slider';
 interface SliderArgs { label: string; value: number; min: number; max: number; step: number; suffix: string; hideLabel: boolean; hideValue: boolean; disabled: boolean; readonly: boolean; numberInput: boolean; inputPosition: 'after' | 'before'; showMinmax: boolean; ticks: boolean; hintText: string }
 
 const meta: Meta<SliderArgs> = {
-  title: 'Forms/Slider',
+  title: 'Form Controls/Slider',
   component: 'pf-slider',
   args: { label: 'Volume', value: 50, min: 0, max: 100, step: 1, suffix: '%', hideLabel: false, hideValue: false, disabled: false, readonly: false, numberInput: false, inputPosition: 'after', showMinmax: false, ticks: false, hintText: '' },
   argTypes: { inputPosition: { control: 'inline-radio', options: ['after', 'before'] } },

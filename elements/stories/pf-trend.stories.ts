@@ -5,7 +5,7 @@ import '../components/pf-trend';
 interface TrendArgs { label: string; value: string; unit: string; data: string; deltaDirection: 'up-is-bad' | 'up-is-good'; mode: 'line' | 'area'; status: '' | 'good' | 'warning' | 'bad' | 'unreachable'; height: '' | 'xs' | 'sm' | 'md' | 'lg' }
 
 const meta: Meta<TrendArgs> = {
-  title: 'Data/Trend',
+  title: 'Data Visualization/Trend',
   component: 'pf-trend',
   args: { label: 'p95 latency', value: '182', unit: 'ms', data: '120, 150, 140, 165, 150, 182', deltaDirection: 'up-is-bad', mode: 'line', status: '', height: 'sm' },
   argTypes: {

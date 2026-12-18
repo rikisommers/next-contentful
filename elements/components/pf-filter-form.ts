@@ -43,7 +43,7 @@ export function readFilterFields(host: Element): FilterField[] {
 }
 
 /**
- * @category Data
+ * @category Data Tables
  * @description A filter form, self-contained: conditions (a field, an operator, a value) joined by
  * "all" or "any", in groups nested up to `max-depth` levels. The fields are the page's content:
  * an `<optgroup label="Status" data-key="status">` of `<option>`s is a field whose value is picked

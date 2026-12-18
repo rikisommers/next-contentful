@@ -9,7 +9,7 @@
   <body>
     <main>
     <h1>Forms and actions</h1>
-    <p>Buttons and the form controls. The form-associated ones submit with the form below: press Submit to see what it sends.</p>
+    <p>Buttons and every form control, submitting one form.</p>
     <section id="button">
       <h2>Button <code>&lt;pf-button&gt;</code></h2>
       <p>A native button or link, by mode; variants, sizes and states.</p>
@@ -84,15 +84,34 @@
         <output id="form-output" aria-live="polite"></output>
       </form>
     </section>
-    <section id="removable-chip">
-      <h2>Removable chip <code>&lt;pf-removable-chip&gt;</code></h2>
-      <p>A chip with a remove button; focus moves to the next chip.</p>
-      <ul class="pf-chips" aria-label="Filters" id="chips">
-        <li><pf-removable-chip value="ts">TypeScript</pf-removable-chip></li>
-        <li><pf-removable-chip value="lit">Lit</pf-removable-chip></li>
-        <li><pf-removable-chip value="css">CSS</pf-removable-chip></li>
-        <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
-      </ul>
+    <section id="field">
+      <h2>Field <code>pf-field.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Controls</h3>
+      <div style="display:grid;gap:.75rem;max-width:24rem">
+        <label class="pf-field"><span>Name</span><input class="pf-field__control" type="text" value="Ana"></label>
+        <label class="pf-field"><span>Count</span><input class="pf-field__control" type="number" value="3"></label>
+        <label class="pf-field"><span>Date</span><input class="pf-field__control" type="date"></label>
+        <label class="pf-field"><span>Size</span><select class="pf-field__control"><option>Small</option><option>Large</option></select></label>
+        <label class="pf-field"><span>Agree</span><input class="pf-field__control" type="checkbox" checked></label>
+        <label class="pf-field pf-field--color"><span>Colour</span><input class="pf-field__control" type="color" value="#3b82f6"><span class="pf-field__value">#3b82f6</span></label>
+        <label class="pf-field pf-field--stack"><span>Notes</span><textarea class="pf-field__control">Grows with its text.</textarea></label>
+        <label class="pf-field"><span>Disabled</span><input class="pf-field__control" type="text" disabled value="Locked"></label>
+        <label class="pf-field"><span>Required</span><input class="pf-field__control" type="email" required value="not an email"></label>
+      </div>
+      <h3>Switch options and labels</h3>
+      <div style="display:grid;gap:1rem;max-width:24rem">
+        <label class="pf-field"><span>Sounds</span><input class="pf-switch" type="checkbox" role="switch" checked></label>
+        <label class="pf-field"><span>Disabled switch</span><input class="pf-switch" type="checkbox" role="switch" disabled></label>
+        <fieldset class="pf-fieldset"><legend class="pf-fieldset__legend">Size</legend>
+          <label class="pf-fieldset__option"><input type="radio" name="size" value="s" checked> Small</label>
+          <label class="pf-fieldset__option"><input type="radio" name="size" value="l"> Large</label></fieldset>
+        <fieldset class="pf-fieldset pf-fieldset--row"><legend class="pf-fieldset__legend">Toppings</legend>
+          <label class="pf-fieldset__option"><input type="checkbox"> Cheese</label>
+          <label class="pf-fieldset__option"><input type="checkbox"> Olives</label></fieldset>
+        <div><label class="pf-label pf-label--required" for="story-email"><span class="pf-label__text">Email</span><span class="pf-label__hint">For replies only</span></label>
+          <input id="story-email" class="pf-field__control" type="email" required></div>
+      </div>
     </section>
     <section id="chip-list">
       <h2>Chip list <code>&lt;pf-chip-list&gt;</code></h2>

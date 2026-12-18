@@ -5,7 +5,7 @@ import '../components/pf-button-group';
 interface GroupArgs { label: string; multiple: boolean; disabled: boolean; hintText: string; infoText: string; invalid: boolean; errorText: string }
 
 const meta: Meta<GroupArgs> = {
-  title: 'Forms/Button group',
+  title: 'Form Controls/Button group',
   component: 'pf-button-group',
   args: { label: 'View', multiple: false, disabled: false, hintText: '', infoText: '', invalid: false, errorText: 'Choose a view' },
   parameters: { actions: { handles: ['pf-change'] } },

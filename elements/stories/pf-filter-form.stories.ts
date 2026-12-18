@@ -24,7 +24,7 @@ const ACTIVE: FilterGroup = {
 };
 
 const meta: Meta<FilterFormArgs> = {
-  title: 'Data/Filter form',
+  title: 'Data Tables/Filter form',
   component: 'pf-filter-form',
   args: { label: 'Filters', maxDepth: 3, submitLabel: 'Apply', noCancel: false },
   argTypes: { maxDepth: { control: { type: 'number', min: 1, max: 5 } } },

@@ -5,7 +5,7 @@ import '../components/pf-button-group';
 interface SwitchArgs { label: string; checked: boolean; disabled: boolean; onLabel: string; offLabel: string; hintText: string }
 
 const meta: Meta<SwitchArgs> = {
-  title: 'Forms/Button switch',
+  title: 'Form Controls/Button switch',
   component: 'pf-button-switch',
   args: { label: 'Notifications', checked: false, disabled: false, onLabel: 'On', offLabel: 'Off', hintText: '' },
   parameters: { actions: { handles: ['pf-change'] } },

@@ -3,7 +3,7 @@ import { html } from 'lit';
 import '../components/pf-tooltip';
 
 /** CSS only: classes on native elements (`elements/components/pf-field.css`, loaded by the preview). */
-const meta: Meta = { title: 'CSS/Field' };
+const meta: Meta = { title: 'Form Controls/Field' };
 export default meta;
 type Story = StoryObj;
 

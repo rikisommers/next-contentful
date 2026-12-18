@@ -7,7 +7,7 @@ interface ChipArgs { size: 'sm' | 'lg'; overflow: boolean; noClearAll: boolean; 
 const options = ['Site: Office', 'Status: Online', 'Floor 2', 'Band: 5 GHz', 'Vendor: any', 'Uptime > 1 day'];
 
 const meta: Meta<ChipArgs> = {
-  title: 'Display/Chip list',
+  title: 'Utilities/Chip list',
   component: 'pf-chip-list',
   args: { size: 'lg', overflow: false, noClearAll: false, readonly: false, disabled: false },
   argTypes: { size: { control: 'inline-radio', options: ['sm', 'lg'] } },

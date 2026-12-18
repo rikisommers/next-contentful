@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Decoration and utilities · pf elements</title>
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+    <h1>Decoration and utilities</h1>
+    <p>Avatars and chips.</p>
+    <section id="avatar">
+      <h2>Avatar <code>pf-avatar.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Default</h3>
+      <div style="display:flex;gap:.75rem;align-items:center">
+        <span class="pf-avatar pf-avatar--sm" role="img" aria-label="Ana Lima">AL</span>
+        <span class="pf-avatar" role="img" aria-label="Ben Okafor">BO</span>
+        <span class="pf-avatar pf-avatar--lg" role="img" aria-label="Cai Jones">CJ</span>
+        <span class="pf-avatar pf-avatar--square" role="img" aria-label="Studio">ST</span>
+      </div>
+      <h3>Group</h3>
+      <div class="pf-avatar-group"><span class="pf-avatar" role="img" aria-label="Ana Lima">AL</span><span class="pf-avatar" role="img" aria-label="Ben Okafor">BO</span><span class="pf-avatar" role="img" aria-label="Cai Jones">CJ</span></div>
+    </section>
+    <section id="chip">
+      <h2>Chip <code>pf-chip.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Default</h3>
+      <ul class="pf-chips" aria-label="Skills"><li class="pf-chip">TypeScript</li><li class="pf-chip pf-chip--selected">Lit</li><li class="pf-chip"><a href="#css">CSS</a></li></ul>
+    </section>
+    <section id="removable-chip">
+      <h2>Removable chip <code>&lt;pf-removable-chip&gt;</code></h2>
+      <p>A chip with a remove button; focus moves to the next chip.</p>
+      <ul class="pf-chips" aria-label="Filters" id="chips">
+        <li><pf-removable-chip value="ts">TypeScript</pf-removable-chip></li>
+        <li><pf-removable-chip value="lit">Lit</pf-removable-chip></li>
+        <li><pf-removable-chip value="css">CSS</pf-removable-chip></li>
+        <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
+      </ul>
+    </section>
+    </main>
+  </body>
+</html>

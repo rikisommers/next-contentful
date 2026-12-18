@@ -5,7 +5,7 @@ import '../components/pf-status-bar';
 interface BarArgs { size: 'sm' | 'md' | 'lg'; tooltipMode: 'segment' | 'summary'; showValues: boolean; segmentGap: number; noTooltip: boolean }
 
 const meta: Meta<BarArgs> = {
-  title: 'Display/Status bar',
+  title: 'Data Visualization/Status bar',
   component: 'pf-status-bar',
   args: { size: 'md', tooltipMode: 'segment', showValues: false, segmentGap: 0, noTooltip: false },
   argTypes: {

@@ -35,7 +35,7 @@ export function inkFor(background: string): string {
 }
 
 /**
- * @category Display
+ * @category Data Visualization
  * @description A bar split into coloured segments by share, self-contained: devices by state, storage by
  * type. The segments are the page's `<data>` elements (`value` the percentage, the text the label,
  * `data-color`, `data-value` for the text shown instead of the percentage), so they're in the server

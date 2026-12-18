@@ -54,7 +54,7 @@ const listConverter = { fromAttribute: toList, toAttribute: (value: string[]) =>
 const sizesConverter = { fromAttribute: (value: string | null) => toList(value).map(Number).filter((n) => Number.isInteger(n) && n > 0) };
 
 /**
- * @category Data
+ * @category Data Tables
  * @description A data table, self-contained: sorting, a filter field, row selection and pages. The
  * page writes a native `<table>` as its content, so the data is in the server HTML (and shows as a
  * plain table before the script loads); the element reads it (and watches for changes) and renders

@@ -22,7 +22,7 @@ export interface ButtonGroupChangeDetail {
 }
 
 /**
- * @category Forms
+ * @category Form Controls
  * @description A row of joined buttons to choose from, self-contained: one choice (a radio group:
  * one Tab stop, arrows move and choose, like native radios) or, with `multiple`, several (toggle
  * buttons, each a Tab stop, `aria-pressed`). The label, hint, info tooltip, error and buttons are in
@@ -338,7 +338,7 @@ export class PfButtonGroup extends PfComponent {
 }
 
 /**
- * @category Forms
+ * @category Form Controls
  * @description An Off/On choice as two joined buttons (a radio group), self-contained: a
  * `pf-button-group` with its own two options. Use it where a choice should show both states
  * plainly; for a setting that applies at once, the `pf-field` switch is the lighter option.

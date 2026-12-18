@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
 /** CSS only: classes on native elements (`elements/components/pf-empty-state.css`, loaded by the preview). */
-const meta: Meta = { title: 'CSS/Empty state' };
+const meta: Meta = { title: 'Feedback/Empty state' };
 export default meta;
 type Story = StoryObj;
 

@@ -5,7 +5,7 @@ import '../components/pf-gauge';
 interface GaugeArgs { value: number; min: number; max: number; thresholds: string; status: '' | 'good' | 'warning' | 'bad' | 'unreachable'; unit: string; centerText: string; cutout: number; height: 'xs' | 'sm' | 'md' | 'lg' | 'xl' }
 
 const meta: Meta<GaugeArgs> = {
-  title: 'Data/Gauge',
+  title: 'Data Visualization/Gauge',
   component: 'pf-gauge',
   args: { value: 72, min: 0, max: 100, thresholds: '', status: '', unit: '%', centerText: 'CPU', cutout: 70, height: 'md' },
   argTypes: {

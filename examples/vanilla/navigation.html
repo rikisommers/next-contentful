@@ -9,44 +9,7 @@
   <body>
     <main>
     <h1>Navigation</h1>
-    <p>Menus, tabs, trees, steppers and the section rail.</p>
-    <section id="menu">
-      <h2>Menu <code>&lt;pf-menu&gt;</code></h2>
-      <p>A menu button: arrows, Home/End and typeahead; hover, listbox and persistent menus; a trigger elsewhere on the page.</p>
-      <div class="row">
-        <pf-menu label="Actions">
-          <span slot="trigger">Actions</span>
-          <pf-menu-item value="edit">Edit</pf-menu-item>
-          <pf-menu-item value="duplicate">Duplicate</pf-menu-item>
-          <pf-menu-item value="delete" disabled>Delete</pf-menu-item>
-          <hr />
-          <pf-menu-item value="copy">Copy<kbd slot="actions">⌘C</kbd></pf-menu-item>
-        </pf-menu>
-        <pf-menu label="More" trigger="hover" align="end">
-          <span slot="trigger">Hover me</span>
-          <pf-menu-item value="share">Share</pf-menu-item>
-          <pf-menu-item value="download">Download</pf-menu-item>
-        </pf-menu>
-        <pf-menu id="sort" label="Sort by" menu-role="listbox">
-          <span slot="trigger">Sort by</span>
-          <pf-menu-item value="name" active>Name</pf-menu-item>
-          <pf-menu-item value="date">Date</pf-menu-item>
-          <pf-menu-item value="size">Size</pf-menu-item>
-        </pf-menu>
-        <pf-menu label="Columns" persistent keep-open max-height="10rem">
-          <span slot="trigger">Columns</span>
-          <pf-menu-item value="name">Name</pf-menu-item>
-          <pf-menu-item value="area">Area</pf-menu-item>
-          <pf-menu-item value="users">Users</pf-menu-item>
-          <pf-menu-item value="status">Status</pf-menu-item>
-        </pf-menu>
-        <button type="button" data-menu="row-actions">Row actions</button>
-        <pf-menu id="row-actions" trigger-id="row-actions" label="Row actions">
-          <pf-menu-item value="open">Open</pf-menu-item>
-          <pf-menu-item value="archive">Archive</pf-menu-item>
-        </pf-menu>
-      </div>
-    </section>
+    <p>Breadcrumbs, the sidebar, tabs, trees, steppers and the section rail.</p>
     <section id="tabs">
       <h2>Tabs <code>&lt;pf-tabs&gt;</code></h2>
       <p>The tab list is drawn from the panels; segmented or line, with counts in a tab.</p>
@@ -116,6 +79,37 @@
         <a href="#stepper">Stepper</a>
         <a href="#section-nav">Section nav</a>
       </pf-section-nav>
+    </section>
+    <section id="breadcrumb">
+      <h2>Breadcrumb <code>pf-breadcrumb.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Default</h3>
+      <nav class="pf-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#home">Home</a></li><li><a href="#work">Work</a></li><li><a href="#project" aria-current="page">This project</a></li></ol></nav>
+    </section>
+    <section id="stepper-list">
+      <h2>Stepper list <code>pf-stepper.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Across</h3>
+      <ol class="pf-stepper" aria-label="Checkout"><li class="pf-stepper__step pf-stepper__step--done">Cart <span class="pf-visually-hidden">(done)</span></li><li class="pf-stepper__step" aria-current="step">Details</li><li class="pf-stepper__step">Payment</li></ol>
+      <h3>Vertical</h3>
+      <ol class="pf-stepper pf-stepper--vertical" aria-label="Onboarding"><li class="pf-stepper__step pf-stepper__step--done">Account <span class="pf-visually-hidden">(done)</span></li><li class="pf-stepper__step" aria-current="step">Invite</li><li class="pf-stepper__step">Billing</li></ol>
+    </section>
+    <section id="sidebar">
+      <h2>Sidebar <code>&lt;pf-sidebar&gt;</code></h2>
+      <p>An icon rail that collapses; the trigger lives in the page content.</p>
+      <div style="height:24rem;position:relative;overflow:hidden;border:1px solid color-mix(in srgb, currentColor 15%, transparent)">
+        <pf-sidebar id="docs-sidebar" open label="Docs" heading="Docs" collapsible="icon" resizable>
+          <pf-sidebar-menu label="Guides">
+            <pf-sidebar-item href="#sidebar" label="Start" badge="3" active><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
+            <pf-sidebar-submenu label="Tokens" open><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg>
+              <pf-sidebar-item href="#sidebar" label="Colour"></pf-sidebar-item>
+              <pf-sidebar-item href="#sidebar" label="Type"></pf-sidebar-item>
+            </pf-sidebar-submenu>
+            <pf-sidebar-item label="Settings"><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
+          </pf-sidebar-menu>
+          <div slot="page-content" style="padding:1rem"><pf-sidebar-trigger target="docs-sidebar" label="Docs"></pf-sidebar-trigger><p>The page.</p></div>
+        </pf-sidebar>
+      </div>
     </section>
     </main>
     <script type="module">

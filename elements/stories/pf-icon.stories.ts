@@ -8,7 +8,7 @@ registerIcons(BASE_ICONS);
 interface IconArgs { name: string; size: string; label: string }
 
 const meta: Meta<IconArgs> = {
-  title: 'Display/Icon',
+  title: 'Decoration/Icon',
   component: 'pf-icon',
   args: { name: 'search', size: '24', label: '' },
   argTypes: {

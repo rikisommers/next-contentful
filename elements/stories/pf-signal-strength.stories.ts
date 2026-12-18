@@ -5,7 +5,7 @@ import '../components/pf-signal-strength';
 interface SignalArgs { rssi: number; variant: 'status' | 'mono'; size: 'sm' | 'md' | 'lg'; showValue: boolean }
 
 const meta: Meta<SignalArgs> = {
-  title: 'Display/Signal strength',
+  title: 'Feedback/Signal strength',
   component: 'pf-signal-strength',
   args: { rssi: -62, variant: 'status', size: 'md', showValue: true },
   argTypes: {

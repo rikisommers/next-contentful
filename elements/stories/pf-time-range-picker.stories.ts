@@ -5,7 +5,7 @@ import '../components/pf-time-range-picker';
 interface TimeArgs { label: string; hideLabel: boolean; value: string; min: string; max: string; noCustom: boolean; disabled: boolean; rangeLimit: number; minSeconds: number; showAllTime: boolean; dateOnly: boolean; variant: 'menu' | 'buttons' }
 
 const meta: Meta<TimeArgs> = {
-  title: 'Forms/Time range picker',
+  title: 'Form Controls/Time range picker',
   component: 'pf-time-range-picker',
   args: { label: 'Traffic for', hideLabel: false, value: '', min: '', max: '', noCustom: false, disabled: false, rangeLimit: 7, minSeconds: 0, showAllTime: false, dateOnly: false, variant: 'menu' },
   argTypes: { variant: { control: 'inline-radio', options: ['menu', 'buttons'] } },

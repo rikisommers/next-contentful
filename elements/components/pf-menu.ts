@@ -14,7 +14,7 @@ export type MenuRole = 'menu' | 'listbox' | 'presentation';
 export type MenuTrigger = 'click' | 'hover';
 
 /**
- * @category Navigation
+ * @category Overlays
  * @description One item in a `<pf-menu>`. Its text is the page's (in the server HTML); `label`
  * gives it text from an attribute instead. It renders an icon slot, the label and its content, and an
  * actions slot at the far end. It takes the menu's item role (`menuitem`, or `option` in a
@@ -97,7 +97,7 @@ export class PfMenuItem extends PfComponent {
 }
 
 /**
- * @category Navigation
+ * @category Overlays
  * @description A menu button: a button that opens a list of actions, self-contained. The
  * button and the popover are in shadow DOM; the trigger's content and the `<pf-menu-item>`s are the
  * page's, in slots (so they're in the server HTML). The popover sits in the top layer beside the

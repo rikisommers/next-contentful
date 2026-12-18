@@ -6,7 +6,7 @@ import { PfComponent } from './component';
 export type InlineEditValidator = (value: string) => boolean | string | void;
 
 /**
- * @category Forms
+ * @category Form Controls
  * @description Text edited in place, self-contained: the text (the tag's content, in the server
  * HTML) with an Edit button; editing swaps in a text field. Enter or leaving the field saves, Esc
  * cancels. Saving fires a cancelable `pf-change`; if the page doesn't cancel it, the element shows

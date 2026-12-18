@@ -38,7 +38,7 @@ const toRssi = (value: string | null): number | undefined => {
 const BARS = [4, 7, 10, 13];
 
 /**
- * @category Display
+ * @category Feedback
  * @description Signal strength as one to four bars, self-contained: an RSSI in dBm turned into a level
  * by `thresholds`, the bars coloured by level (good, fair, poor) or in the text colour, with the
  * dBm after them if asked. It's an image named "Signal strength: Good, -62 dBm".

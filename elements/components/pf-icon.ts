@@ -6,7 +6,7 @@ import { getIcon, ICON_REGISTERED_EVENT } from './icons';
 const PRESETS: Record<string, number> = { xs: 24, sm: 48, md: 64, lg: 72 };
 
 /**
- * @category Display
+ * @category Decoration
  * @description An icon from the registry (`icons.ts`: `registerIcon`, `registerIcons`, `BASE_ICONS`),
  * drawn as inline SVG in the text colour, self-contained. An icon registered after it asked still
  * arrives. Decoration unless it has a `label`, which makes it an image with that name.

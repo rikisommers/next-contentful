@@ -27,7 +27,7 @@ const toStops = (value: string | null): number[] => {
 };
 
 /**
- * @category Data
+ * @category Data Visualization
  * @description A semicircle gauge for one value against a scale, self-contained and drawn in SVG:
  * a value arc over a faint track, an optional thin outer ring of threshold zones, and the value and
  * a label in the middle. Use it for one percentage or ratio against a target, limit or capacity.

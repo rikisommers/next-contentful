@@ -20,7 +20,7 @@ const toSeries = (value: string | null): number[] => {
 };
 
 /**
- * @category Data
+ * @category Data Visualization
  * @description One metric as a tile, self-contained: the current value large, the change over the
  * period (an arrow and a signed amount, green when it's an improvement and red when it's a
  * regression), and a sparkline of the recent values. The value, change and series are in shadow DOM;

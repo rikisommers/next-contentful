@@ -6,7 +6,7 @@ import './pf-tooltip';
 const COUNTER_ESTIMATE = 48;
 
 /**
- * @category Display
+ * @category Utilities
  * @description A list of chips people can remove (filters applied, values picked), self-contained.
  * The chips are the page's `<option>`s (the text, or `label`), so they're in the server HTML; or
  * `chips` from script. Each chip has a remove button, and with two or more a Clear all button removes

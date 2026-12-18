@@ -15,7 +15,7 @@ export interface ButtonNavigateDetail {
 }
 
 /**
- * @category Buttons
+ * @category Actions
  * @description A button or a link styled as one. `mode` swaps the template:
  * `button` (default) renders a native `<button>` (an action), `link` a native `<a href>` (goes
  * somewhere). Plays the theme's click sound. `navigation` picks who follows a same-site link: the

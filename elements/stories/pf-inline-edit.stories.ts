@@ -6,7 +6,7 @@ import '../components/pf-table';
 interface InlineEditArgs { label: string; readonly: boolean; required: boolean; maxlength: number; text: string }
 
 const meta: Meta<InlineEditArgs> = {
-  title: 'Forms/Inline edit',
+  title: 'Form Controls/Inline edit',
   component: 'pf-inline-edit',
   args: { label: 'Project name', readonly: false, required: true, maxlength: 40, text: 'Atlas' },
   parameters: { actions: { handles: ['pf-change'] } },
