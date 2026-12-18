@@ -1,29 +1,32 @@
 {
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/check-bundle-size.mjs",
-    "size:elements": "node scripts/elements-size.mjs",
+    "size:elements": "node packages/elements/scripts/size.mjs --entry pf-page=elements/site/pf-page.ts --entry pf-elements=elements/index.ts",
     "fonts:metrics": "node --no-warnings scripts/font-metrics.mjs",
-    "tokens:css": "node --no-warnings scripts/tokens-css.mjs",
+    "tokens:css": "yarn workspace pf-elements tokens:css",
     "fonts:add": "node --no-warnings scripts/fonts-add.mjs",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
+    "test": "vitest run && yarn workspace pf-elements test",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:elements": "playwright test -c playwright.elements.config.ts",
+    "test:elements": "yarn workspace pf-elements test:elements",
     "test:e2e:ui": "playwright test --ui",
     "analyze": "next experimental-analyze",
     "setup": "node ./contentful/setup.js",
-    "storybook": "storybook dev -p 6006 --no-open",
-    "build-storybook": "storybook build -o storybook-static --quiet",
-    "examples": "vite --config examples/vanilla/vite.config.ts",
-    "build-examples": "vite build --config examples/vanilla/vite.config.ts"
+    "storybook": "yarn workspace pf-elements storybook",
+    "build-storybook": "yarn workspace pf-elements build-storybook",
+    "examples": "yarn workspace pf-elements examples",
+    "build-examples": "yarn workspace pf-elements build-examples"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -43,6 +46,7 @@
     "lit": "^3.3.3",
     "motion": "^14",
     "next": "^16.4",
+    "pf-elements": "*",
     "postprocessing": "^6.39",
     "prismjs": "^1.29.0",
     "prop-types": "^15.8.1",

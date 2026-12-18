@@ -1,8 +1,8 @@
 import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import '../../elements/components/pf-tile';
-import type { PfTile } from '../../elements/components/pf-tile';
+import 'pf-elements/pf-tile';
+import type { PfTile } from 'pf-elements/pf-tile';
 import PostTileReone from '../../components/tile/post-tile-reone';
 import PostTileMonks from '../../components/tile/post-tile-monks';
 import PostTileListImg from '../../components/tile/post-tile-list-img';

@@ -42,7 +42,7 @@ const field = "w-full px-3 py-2 rounded-lg border border-[var(--subtext-color)]/
  */
 export default function PitchGenerator({ articles, id }: PitchGeneratorProps) {
   useEffect(() => {
-    import("../../elements/components/pf-accordion");
+    import("pf-elements/pf-accordion");
   }, []);
   const [jobAd, setJobAd] = useState("");
   const [note, setNote] = useState("");

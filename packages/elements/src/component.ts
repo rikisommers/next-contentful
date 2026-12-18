@@ -1,0 +1,13 @@
+/**
+ * The base for self-contained components, apart from `base.ts` so light-DOM elements (`PfEnhancer`)
+ * don't load Lit's template renderer.
+ * @module pf-elements/component
+ */
+import { LitElement } from 'lit';
+
+/**
+ * The base for self-contained components: the element renders its own markup and
+ * styles in its shadow root, and the page's content goes in through named slots, so a framework
+ * that renders the children (React) never has its nodes moved.
+ */
+export class PfComponent extends LitElement {}

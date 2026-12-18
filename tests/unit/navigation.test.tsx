@@ -1,8 +1,8 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, act } from '@testing-library/react';
-import '../../elements/components/pf-button';
-import type { PfButton } from '../../elements/components/pf-button';
+import 'pf-elements/pf-button';
+import type { PfButton } from 'pf-elements/pf-button';
 import { DEFAULT_THEME } from '../../utils/themes/config/default-theme';
 
 const updateTheme = vi.fn();

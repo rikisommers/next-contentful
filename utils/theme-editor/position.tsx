@@ -3,7 +3,7 @@
  * grid, dot and legend), fed from the theme's position options. Loaded in `utils/themeEditor.tsx`.
  */
 import React from "react";
-import type { GridHighlight } from "../../elements/components/pf-grid-picker";
+import type { GridHighlight } from "pf-elements/pf-grid-picker";
 import type { SelectOption } from "./types";
 import { heroSubtextRow, spanCount } from "../themes/config/hero-layouts";
 

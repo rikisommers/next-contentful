@@ -30,7 +30,7 @@ const surfaceIdOf = (messages: A2uiMessage[]) =>
  */
 export default function A2uiPreview({ messages: sample, articles, id }: A2uiPreviewProps) {
   useEffect(() => {
-    import("../../elements/components/pf-accordion");
+    import("pf-elements/pf-accordion");
   }, []);
   const [messages, setMessages] = useState(sample);
   const [applied, setApplied] = useState(sample.length);

@@ -10,25 +10,25 @@ import Preloader from "../components/utils/preloader";
 import SvgFilters from "../components/base/svg-filters";
 import { SkipLinks } from "../components/utils/accessibility-helper";
 import type { ContentfulEntry } from "../lib/contentful/api";
-import { setSoundPlayer } from "../elements/components/sound";
+import { setSoundPlayer } from "pf-elements/sound";
 import { playSound } from "../lib/audio";
 import { isEnabled } from "../lib/flags";
 import "../styles/index.scss";
 import "../styles/page-transitions.css";
 import { pageKey } from "../lib/split-view";
-import "../elements/components/pf-button.css";
-import "../elements/components/pf-controls.css";
-import "../elements/components/pf-overlays.css";
+import "pf-elements/pf-button.css";
+import "pf-elements/pf-controls.css";
+import "pf-elements/pf-overlays.css";
 import { loadToaster } from "../lib/toast";
-import "../elements/components/pf-ticker.css";
-import "../elements/components/pf-tile.css";
-import "../elements/components/pf-section-nav.css";
-import "../elements/components/pf-resizable.css";
-import "../elements/components/pf-message.css";
-import "../elements/components/pf-badge.css";
-import "../elements/components/pf-table.css";
-import "../elements/components/pf-chart.css";
-import "../elements/components/pf-tree.css";
+import "pf-elements/pf-ticker.css";
+import "pf-elements/pf-tile.css";
+import "pf-elements/pf-section-nav.css";
+import "pf-elements/pf-resizable.css";
+import "pf-elements/pf-message.css";
+import "pf-elements/pf-badge.css";
+import "pf-elements/pf-table.css";
+import "pf-elements/pf-chart.css";
+import "pf-elements/pf-tree.css";
 
 // The component library plays no sound by itself: the site supplies its audio files (and the
 // audio flag). The library checks the theme's --audio-enabled and --audio-volume first.
@@ -54,9 +54,9 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
   // <pf-button> is on every page (navigation, footer). Links that opt in with navigation="router"
   // ask first with a cancelable pf-navigate; Next's router takes them (no page load).
   useEffect(() => {
-    import("../elements/components/pf-button");
+    import("pf-elements/pf-button");
     // Badges (hero label, footer) are in the server HTML; pf-badge.css holds their shape until this loads.
-    import("../elements/components/pf-badge");
+    import("pf-elements/pf-badge");
     loadToaster(); // the toasts' live region, ready before the first one
     const onNavigate = (event: Event) => {
       const { href } = (event as CustomEvent<{ href: string }>).detail;

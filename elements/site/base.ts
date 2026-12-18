@@ -2,15 +2,15 @@
  * The base for the site's block elements (`pf-hero`, `pf-article`... and `pf-page`), which render
  * the A2UI catalog blocks with Lit templates where nothing is server-rendered.
  *
- * Unlike the component library (elements/components), this part is tied to the site: it renders
+ * Unlike the component library (pf-elements), this part is tied to the site: it renders
  * the site's plain block data (lib/blocks/types.ts) and may import the app's modules. Light DOM:
  * plain, semantic HTML styled by the theme's CSS variables (`/tokens.css`) and
  * `styles.ts` (installed once). Client-only.
  * @module elements/site/base
  */
 import { LitElement } from 'lit';
-import { prefersReducedMotion } from '../components/env';
-import { cssEasing, duration, easing } from '../components/motion';
+import { prefersReducedMotion } from 'pf-elements/env';
+import { cssEasing, duration, easing } from 'pf-elements/motion';
 import { installStyles } from './styles';
 
 export class PfElement extends LitElement {

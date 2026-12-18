@@ -45,7 +45,7 @@ export default function SectionNav({ sections, side }: { sections: BlockSection[
   const [placement, setPlacement] = useState<Placement | null>(null);
 
   useEffect(() => {
-    import("../../elements/components/pf-section-nav");
+    import("pf-elements/pf-section-nav");
   }, []);
 
   const firstId = sections[0]?.id;

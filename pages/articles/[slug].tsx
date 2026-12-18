@@ -18,7 +18,7 @@ import { tagSlug } from "../../lib/tags";
 import { pickRelated } from "../../lib/related";
 import type { ArticleSummary, BlockData } from "../../lib/blocks/types";
 import { isEnabled } from "../../lib/flags";
-import { formatDate } from "../../elements/components/relative-time";
+import { formatDate } from "pf-elements/relative-time";
 import { sectionList } from "../../lib/blocks/sections";
 import { useThemeContext } from "../../components/context/themeContext";
 import SectionNav from "../../components/post/section-nav";
@@ -81,7 +81,7 @@ export default function Post({ post, slug, footerData, listed = true, related = 
     ) : null;
 
   useEffect(() => {
-    import("../../elements/components/pf-relative-time");
+    import("pf-elements/pf-relative-time");
   }, []);
   // The visible date matches the JSON-LD's dateModified. The server's text is fixed to UTC so it
   // hydrates the same everywhere; the element then says it relative to now.

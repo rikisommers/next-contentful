@@ -47,10 +47,14 @@ content/case-studies/*/media/
 
 # Playwright
 /test-results/
+packages/*/test-results/
 /playwright-report/
+packages/*/playwright-report/
 
 # Storybook build
 storybook-static
 
 # Example app build
 examples/vanilla/dist
+packages/*/node_modules/
+packages/*/examples/vanilla/dist

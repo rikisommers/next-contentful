@@ -41,7 +41,7 @@ import type { PostTileProps } from "./types";
  */
 export default function PostTileMonks({ post, aspect, layout }: PostTileProps) {
   useEffect(() => {
-    import("../../elements/components/pf-tile");
+    import("pf-elements/pf-tile");
   }, []);
   if (!post) return null;
 

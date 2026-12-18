@@ -25,7 +25,7 @@ interface ThemeEditorSidebarProps {
  */
 export default function ThemeEditorSidebar({ customThemes, children }: ThemeEditorSidebarProps) {
   useEffect(() => {
-    if (IS_DEV) import("../../elements/components/pf-sidebar");
+    if (IS_DEV) import("pf-elements/pf-sidebar");
   }, []);
   if (!IS_DEV || !ThemeEditorPanel) return <>{children}</>;
   return (

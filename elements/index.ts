@@ -1,10 +1,10 @@
 /**
- * Every `pf-*` element: the component library (elements/components) and the site's block
+ * Every `pf-*` element: the component library (the pf-elements package, packages/elements) and the site's block
  * elements (elements/site). Importing this registers them all (client-only); it is the entry of
  * the standalone module (`yarn size:elements`). Conventions: elements/README.md.
  * @module elements
  */
-export * from './components';
+export * from 'pf-elements';
 export { PfElement, PfBlockElement, reveal, highlightParts } from './site/base';
 export { PfPage } from './site/pf-page';
 export { PfHero } from './site/blocks/pf-hero';
