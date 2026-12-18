@@ -157,3 +157,20 @@ export function columnType(column: TableColumn, rows: readonly TableRow[]): Colu
   const values = rows.map((row) => row[column.key]).filter((v) => v !== null && v !== undefined && v !== '');
   return values.length && values.every((v) => typeof v === 'number') ? 'number' : 'text';
 }
+
+/** A value as a CSV field: numbers as written by machines, dates as ISO days, quotes doubled. */
+function csvField(value: unknown, type?: ColumnType): string {
+  let text: string;
+  if (value === null || value === undefined) text = '';
+  else if (type === 'date' && (typeof value === 'number' || value instanceof Date)) text = new Date(value).toISOString().slice(0, 10);
+  else if (value instanceof Date) text = value.toISOString();
+  else text = String(value);
+  return /[",\r\n]/.test(text) || /^\s|\s$/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/** The rows as CSV (RFC 4180): a heading row, then a line per row, in the columns given. */
+export function toCsv(columns: readonly TableColumn[], rows: readonly TableRow[]): string {
+  const lines = [columns.map((column) => csvField(column.label)).join(',')];
+  for (const row of rows) lines.push(columns.map((column) => csvField(row[column.key], column.type)).join(','));
+  return `${lines.join('\r\n')}\r\n`;
+}

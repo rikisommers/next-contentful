@@ -30,7 +30,7 @@ pf-menu:not(:defined) > :not([slot='trigger']) {
   display: none;
 }
 pf-removable-chip:not(:defined) {
-  border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
   border-radius: 9999px;
   display: inline-flex;
   font-size: 0.8125rem;

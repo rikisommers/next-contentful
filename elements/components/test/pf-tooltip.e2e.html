@@ -10,5 +10,16 @@
     <p style="height:4rem"></p>
     <pf-tooltip id="tip"><button slot="trigger" type="button">Search</button><span>Search the site</span></pf-tooltip>
     <pf-tooltip id="off" disabled><button slot="trigger" type="button">Off</button><span>Never shows</span></pf-tooltip>
+    <p style="margin-top:4rem;padding-left:10rem">
+      <button type="button" data-tooltip="shared">Edit</button>
+      <button type="button" data-tooltip="shared" style="margin-left:12rem">Delete</button>
+    </p>
+    <pf-tooltip id="shared"><span>Needs edit rights</span></pf-tooltip>
+    <p style="margin-top:4rem;padding-left:10rem">
+      <pf-tooltip id="copy" persist-on-click offset="16"><button slot="trigger" type="button" id="copy-button">Copy link</button><span id="copy-text">Copy the link</span></pf-tooltip>
+    </p>
+    <script type="module">
+      document.getElementById("copy-button").addEventListener("click", () => { document.getElementById("copy-text").textContent = "Copied"; });
+    </script>
   </body>
 </html>

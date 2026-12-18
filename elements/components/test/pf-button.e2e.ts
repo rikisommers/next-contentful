@@ -37,3 +37,32 @@ test.describe('pf-button', () => {
     expect(await page.evaluate(() => (window as unknown as { submitted: boolean }).submitted)).toBe(true);
   });
 });
+
+test.describe('pf-button, more', () => {
+  test.beforeEach(async ({ page }) => open(page, 'pf-button'));
+
+  test('in progress: busy with a spinner, keeps its name and width, ignores presses until the spinner goes', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Upload' });
+    const width = (await button.boundingBox())!.width;
+    await button.click();
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#busy [part="spinner"]')).toBeVisible();
+    expect(Math.round((await button.boundingBox())!.width)).toBe(Math.round(width));
+    await button.press('Enter');
+    expect(await page.evaluate(() => (window as unknown as { uploads: number }).uploads)).toBe(1);
+    // The work ends after 100 ms; the spinner holds for the rest of the 300.
+    await expect(button).not.toHaveAttribute('aria-busy', 'true');
+    await button.click();
+    expect(await page.evaluate(() => (window as unknown as { uploads: number }).uploads)).toBe(2);
+  });
+
+  test('destructive is red, and outline draws its border in the variant colour on a clear background', async ({ page }) => {
+    const solid = page.getByRole('button', { name: 'Delete', exact: true });
+    const outline = page.getByRole('button', { name: 'Delete draft' });
+    expect(await solid.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(220, 38, 38)');
+    const style = await outline.evaluate((b) => { const c = getComputedStyle(b); return [c.backgroundColor, c.color, c.boxShadow]; });
+    expect(style[0]).toBe('rgba(0, 0, 0, 0)');
+    expect(style[1]).toBe('rgb(220, 38, 38)');
+    expect(style[2]).toContain('rgb(220, 38, 38)');
+  });
+});

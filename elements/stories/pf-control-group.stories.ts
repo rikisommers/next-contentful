@@ -13,3 +13,8 @@ export const Default: Story = {
   <div class="pf-control-group" role="group" aria-label="Align"><button type="button" aria-pressed="true">Left</button><button type="button" aria-pressed="false">Centre</button><button type="button" aria-pressed="false">Right</button></div>
 </div>`,
 };
+export const Vertical: Story = {
+  render: () => html`<div class="pf-control-group pf-control-group--vertical" role="group" aria-label="Zoom">
+    <button type="button">Zoom in</button><button type="button">Reset</button><button type="button">Zoom out</button>
+  </div>`,
+};
