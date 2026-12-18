@@ -57,7 +57,7 @@ function installEntrance(root: Node): void {
 }
 
 /**
- * @category Display
+ * @category Layout
  * @description Plays a tile's entrance once it has scrolled into view, self-contained. The tile
  * is the page's (any markup and look: the theme's tile variants stay in the app); the element
  * watches it and marks itself `in-view` once, and its entrance rules move the tile's

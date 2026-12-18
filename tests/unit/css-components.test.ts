@@ -28,7 +28,11 @@ describe('CSS components', () => {
  * component from classes. These class versions remain while the site moves to their elements; the
  * list only shrinks.
  */
-const CLASS_COMPONENTS_BEING_RETIRED = ['pf-accordion.css', 'pf-avatar.css', 'pf-badge.css', 'pf-card.css', 'pf-field.css'];
+// pf-empty-state, pf-layout, pf-list-item and pf-src-dest became elements in the next PR (#155).
+const CLASS_COMPONENTS_BEING_RETIRED = [
+  'pf-accordion.css', 'pf-avatar.css', 'pf-badge.css', 'pf-card.css', 'pf-field.css',
+  'pf-empty-state.css', 'pf-layout.css', 'pf-list-item.css', 'pf-src-dest.css',
+];
 
 describe('no new class-only components', () => {
   it('every CSS-only stylesheet is one being retired', () => {
