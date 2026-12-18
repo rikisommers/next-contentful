@@ -72,15 +72,15 @@ export class PfTicker extends PfComponent {
       width: 2rem;
       height: 2rem;
       padding: 0;
-      border: 1px solid var(--surface3, #ccc);
+      border: 1px solid var(--token-border-muted, var(--surface3, #ccc));
       border-radius: 50%;
-      background: var(--surface1, #fff);
-      color: var(--text-color, #111);
+      background: var(--token-surface-1, var(--surface1, #fff));
+      color: var(--token-text-foreground, var(--text-color, #111));
       font-size: 1rem;
       line-height: 1;
       cursor: pointer;
     }
-    .toggle:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .toggle:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     .toggle svg { width: 0.875rem; height: 0.875rem; }
     @media (prefers-reduced-motion: reduce) {
       .track { animation: none; }

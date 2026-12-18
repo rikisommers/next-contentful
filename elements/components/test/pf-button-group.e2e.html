@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-button-group</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-button-group.ts"></script>
+  </head>
+  <body>
+    <form id="form">
+      <pf-button-group id="view" name="view" label="View" hint-text="How results are laid out">
+        <option value="list">List</option>
+        <option value="grid" selected>Grid</option>
+        <option value="map" disabled>Map</option>
+        <option value="table">Table</option>
+      </pf-button-group>
+      <pf-button-group id="style" name="style" label="Style" multiple>
+        <option value="b" selected>Bold</option>
+        <option value="i">Italic</option>
+        <option value="u">Underline</option>
+      </pf-button-group>
+      <pf-button-switch id="notify" name="notify" label="Notifications"></pf-button-switch>
+      <button type="submit">Save</button>
+    </form>
+    <script type="module">
+      document.getElementById("form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        window.submitted = [...new FormData(e.target).entries()];
+      });
+    </script>
+  </body>
+</html>

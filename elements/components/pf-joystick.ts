@@ -55,7 +55,7 @@ export class PfJoystick extends PfComponent {
       display: inline-flex;
       flex-direction: column;
       gap: 0.5rem;
-      color: var(--text-color, inherit);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       font-size: 0.75rem;
       line-height: 1rem;
     }
@@ -73,17 +73,17 @@ export class PfJoystick extends PfComponent {
       width: var(--pf-joystick-size, 8rem);
       height: var(--pf-joystick-size, 8rem);
       overflow: hidden;
-      border: 1px solid var(--surface3, #ccc);
+      border: 1px solid var(--token-border-muted, var(--surface3, #ccc));
       border-radius: 0.5rem;
       background:
-        linear-gradient(var(--surface3, #ccc), var(--surface3, #ccc)) center / 1px 100% no-repeat,
-        linear-gradient(var(--surface3, #ccc), var(--surface3, #ccc)) center / 100% 1px no-repeat,
-        var(--surface1, Canvas);
+        linear-gradient(var(--token-border-muted, var(--surface3, #ccc)), var(--token-border-muted, var(--surface3, #ccc))) center / 1px 100% no-repeat,
+        linear-gradient(var(--token-border-muted, var(--surface3, #ccc)), var(--token-border-muted, var(--surface3, #ccc))) center / 100% 1px no-repeat,
+        var(--token-surface-1, var(--surface1, Canvas));
       cursor: crosshair;
       touch-action: none;
     }
     :host([disabled]) .pad { cursor: not-allowed; }
-    .pad:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .pad:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     .knob {
       position: absolute;
       top: var(--y);
@@ -91,12 +91,12 @@ export class PfJoystick extends PfComponent {
       width: 0.75rem;
       height: 0.75rem;
       border-radius: 50%;
-      background: var(--accent-pri, currentColor);
-      box-shadow: inset 0 0 0 3px var(--accent-pri, currentColor), inset 0 0 0 6px #fff;
+      background: var(--token-state-active-accent, var(--accent-pri, currentColor));
+      box-shadow: inset 0 0 0 3px var(--token-state-active-accent, var(--accent-pri, currentColor)), inset 0 0 0 6px #fff;
       transform: translate(-50%, -50%);
       pointer-events: none;
     }
-    .value { color: var(--text-accent, inherit); font-family: ui-monospace, monospace; }
+    .value { color: var(--token-text-active, var(--text-accent, inherit)); font-family: ui-monospace, monospace; }
     .help { display: none; }
   `;
 

@@ -21,3 +21,6 @@ export const Default: Story = {};
 export const DaysAgo: Story = { args: { minutesAgo: 60 * 24 * 3 } };
 export const PastThreshold: Story = { args: { minutesAgo: 60 * 24 * 90 } };
 export const AlwaysDate: Story = { args: { format: 'date' } };
+export const PinnedInterval: Story = {
+  render: () => html`<p>Checked <pf-relative-time .datetime=${Date.now() - 30_000} update-interval="1000">recently</pf-relative-time></p>`,
+};

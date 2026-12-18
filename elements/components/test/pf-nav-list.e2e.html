@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-nav-list</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-nav-list.ts"></script>
+  </head>
+  <body>
+    <button type="button" id="before">Before</button>
+    <pf-nav-list id="accounts" label="Accounts" value="main" bordered style="max-width:20rem">
+      <h2 slot="header">Accounts</h2>
+      <option value="main" data-prefix="01" data-subtitle="Everyday spending">Main</option>
+      <option value="savings" data-badge="2" data-badge-tooltip="Two new deposits" data-info>Savings</option>
+      <option value="closed" disabled>Closed</option>
+      <option value="travel" data-tooltip="Used abroad">Travel</option>
+      <svg slot="icon-main" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" /></svg>
+      <p>Choose an account to see its details.</p>
+    </pf-nav-list>
+    <button type="button" id="after">After</button>
+  </body>
+</html>
