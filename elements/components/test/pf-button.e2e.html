@@ -12,9 +12,15 @@
     <pf-button id="off" disabled>Off</pf-button>
     <pf-button id="link" mode="link" href="#done">Go</pf-button>
     <pf-button id="router" mode="link" navigation="router" href="/elsewhere">Route</pf-button>
+    <pf-button id="busy" spinner-delay="300">Upload</pf-button>
+    <pf-button id="danger" variant="destructive">Delete</pf-button>
+    <pf-button id="danger-outline" variant="destructive" appearance="outline">Delete draft</pf-button>
     <form id="form"><pf-button id="submit" type="submit">Submit</pf-button></form>
     <script type="module">
       window.clicks = 0;
+      window.uploads = 0;
+      const busy = document.getElementById("busy");
+      busy.addEventListener("click", () => { window.uploads++; busy.inProgress = true; setTimeout(() => { busy.inProgress = false; }, 100); });
       document.getElementById("save").addEventListener("click", () => window.clicks++);
       document.getElementById("off").addEventListener("click", () => window.clicks++);
       document.addEventListener("pf-navigate", (e) => { window.navigated = e.detail?.href ?? true; e.preventDefault(); });

@@ -32,3 +32,12 @@ export const WithSlots: Story = {
 export const CustomTitle: Story = {
   render: () => html`<pf-header><h2 slot="custom-title" style="margin:0">A title of my own</h2><span slot="subtitle-content">And a subtitle with <a href="#x">a link</a>.</span></pf-header>`,
 };
+export const SizesAndSlots: Story = {
+  render: () => html`<div style="display:grid;gap:1.5rem">
+    ${(['h2', 'h4', 'h6'] as const).map((size) => html`<pf-header size=${size} header-title="Office network" subtitle=${`Size ${size}.`} border>
+      <span slot="title-prefix">Site</span>
+      <pf-badge slot="title-suffix" type="success" label="Online"></pf-badge>
+      <button slot="actions" type="button">Edit</button>
+    </pf-header>`)}
+  </div>`,
+};

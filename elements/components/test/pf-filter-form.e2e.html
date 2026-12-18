@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-filter-form</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-filter-form.ts"></script>
+    <script type="module" src="../pf-table.ts"></script>
+  </head>
+  <body>
+    <pf-filter-form id="filters" max-depth="2">
+      <option value="name">Name</option>
+      <optgroup label="Status" data-key="status"><option>Live</option><option>Beta</option></optgroup>
+    </pf-filter-form>
+    <pf-table id="projects">
+      <table>
+        <caption>Projects</caption>
+        <thead><tr><th data-key="name">Name</th><th data-key="status">Status</th></tr></thead>
+        <tbody>
+          <tr data-id="a"><td>Atlas</td><td>Live</td></tr>
+          <tr data-id="b"><td>Beacon</td><td>Beta</td></tr>
+          <tr data-id="c"><td>Cobalt</td><td>Live</td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+    <script type="module">
+      document.getElementById('filters').addEventListener('pf-submit', (e) => {
+        document.getElementById('projects').filters = e.detail.filters;
+      });
+    </script>
+  </body>
+</html>

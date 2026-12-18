@@ -6,7 +6,7 @@ import { fold, readOptions, type SelectOption } from './options';
 type Side = 'available' | 'chosen';
 
 /**
- * @category Forms
+ * @category Form Controls
  * @description A list selector, self-contained: two lists side by side, and buttons that move the
  * marked items from one to the other (a dual list box). The page writes plain `<option>`s as its
  * content, as for a native select, so the choices are in the server HTML; `selected` ones start in

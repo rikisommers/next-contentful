@@ -102,6 +102,45 @@ describe('pf-tooltip', () => {
   });
 });
 
+describe('pf-tooltip, more', () => {
+  it('persist-on-click stays open when its trigger is pressed, and opens as a manual popover', async () => {
+    const el = await mount('<pf-tooltip persist-on-click><button slot="trigger">Copy</button><span>Copy the link</span></pf-tooltip>');
+    expect(el.shadowRoot!.querySelector('[popover]')!.getAttribute('popover')).toBe('manual');
+    el.show();
+    pointer(el.querySelector('button')!, 'pointerdown');
+    expect(el.open).toBe(true);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(el.open).toBe(false);
+  });
+
+  it('offset sets the gap', async () => {
+    const el = await mount('<pf-tooltip offset="16"><button slot="trigger">?</button><span>Help</span></pf-tooltip>');
+    expect(el.shadowRoot!.querySelector<HTMLElement>('.tip')!.style.getPropertyValue('--_offset')).toBe('16px');
+  });
+
+  it('data-tooltip elements anywhere are described by it and open it on hover', async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `
+      <button data-tooltip="tip" id="one">One</button><button data-tooltip="tip" id="two">Two</button>
+      <pf-tooltip id="tip"><span>Shared help</span></pf-tooltip>`;
+    const el = document.querySelector('pf-tooltip') as PfTooltip;
+    await settle(el);
+    const content = el.querySelector('span')!;
+    for (const id of ['one', 'two']) expect(document.getElementById(id)!.getAttribute('aria-describedby')).toBe(content.id);
+    pointer(document.getElementById('two')!, 'pointerover');
+    expect(el.open).toBe(true);
+    pointer(document.getElementById('two')!, 'pointerout', document.body);
+    vi.advanceTimersByTime(150);
+    expect(el.open).toBe(false);
+    pointer(document.getElementById('one')!, 'pointerover');
+    expect(el.open).toBe(true);
+    pointer(document.getElementById('one')!, 'pointerdown');
+    expect(el.open).toBe(false);
+    el.remove();
+    expect(document.getElementById('one')!.hasAttribute('aria-describedby')).toBe(false);
+  });
+});
+
 describe('placeBeside', () => {
   const trigger = { left: 100, top: 100, right: 140, bottom: 120, width: 40, height: 20 };
   const viewport = { width: 1000, height: 800 };

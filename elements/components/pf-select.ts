@@ -34,7 +34,7 @@ const normalise = (list: PfISelectOptionInput[]): SelectOption[] =>
   );
 
 /**
- * @category Forms
+ * @category Form Controls
  * @description A select, one value or several: a combobox (ARIA's select-only pattern, or with
  * `typeahead` the list-autocomplete pattern, where typing narrows the choices), self-contained. The
  * page writes plain `<option>`s (and `<optgroup>`s) as its content, as for a native select, so the
