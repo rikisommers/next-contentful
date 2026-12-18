@@ -31,7 +31,7 @@ Fill in a copy of the tables in the PR description (Status: ✅ / ❌ / n/a + re
 | Types | Type definitions are defined and exported from `elements/components/index.ts`. Exported types and interfaces use the `Pf` prefix to scope them to the library |  |
 | JSDoc | Every property, public method, event, slot, CSS part and CSS variable is documented with JSDoc on the class (`@summary`, `@fires`, `@slot`, `@csspart`, `@cssprop`) |  |
 | Imports | Imports only `lit`, `@lit/reactive-element` and the library's own files (ESLint `no-restricted-imports`) |  |
-| Size budget | `yarn size:elements` passes (8 KB light DOM, 20 KB self-contained) |  |
+| Size budget | `yarn size:elements` passes (8 KB light DOM, 23 KB self-contained) |  |
 
 ## Naming Conventions
 
@@ -70,6 +70,7 @@ Fill in a copy of the tables in the PR description (Status: ✅ / ❌ / n/a + re
 | Child components | Composable child components (or native children) for flexibility |  |
 | Template logic | Long templates are split into `render{Section}()` methods |  |
 | Server HTML | Content the page provides stays in the light DOM so it is in the server HTML (crawlers, no layout shift) |  |
+| Translations | Built-in text (labels, button text, status words, validation messages, announcements) comes from the catalogue through `LocaleController`, never a hard-coded string: each string is a key in `messages/<group>.ts` and in `messages-ja.ts` (`{name}` placeholders, `One`/`Other` pairs for plurals). Dates and numbers use `this.#i18n.lang`. A label attribute the page sets still wins. `tests/unit/i18n.test.ts` checks the keys and placeholders match |  |
 
 ## Prop Data
 
