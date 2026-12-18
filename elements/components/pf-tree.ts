@@ -1,6 +1,7 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { PfComponent } from './component';
+import { placePanel, safeMatches } from './place';
 import { cascade, checkState, indexTree, readTree, visibleIds, type TreeEntry, type TreeNode } from './tree-data';
 
 export type TreeSelection = 'none' | 'single' | 'multiple';
@@ -17,25 +18,32 @@ export type TreeSelection = 'none' | 'single' | 'multiple';
  * the node's siblings; typing a letter moves to the next node starting with it; Enter and Space
  * choose (or check) the node, Enter follows a link.
  * @slot - A `<ul>` (or `<ol>`): each `<li>` a node (its text the label; `data-value`, `data-expanded`,
- * `data-selected`, `data-disabled`; an `<a href>` makes it a link), its own `<ul>` the children. Not rendered.
+ * `data-selected`, `data-disabled`, `title` (a tooltip); an `<a href>` makes it a link), its own `<ul>` the children. Not rendered.
+ * @slot header - Shown above the tree (a heading, a filter field).
+ * @prop size - `sm`, `md` (default) or `lg`: the rows' height and text size.
  * @prop items - The nodes (`TreeNode[]`). Read from the lists; set it to replace them.
  * @prop label - Names the tree (`aria-label`).
  * @prop selection - `single` (default), `multiple` (checkboxes that cascade) or `none` (navigation only).
  * @prop value - The chosen node's value (`single`). `values` - every checked node's value (`multiple`).
  * @event pf-change - The choice changed: `{ value, values }`. Bubbles.
  * @event pf-expand - A node opened or closed: `{ value, expanded }`. Bubbles.
- * @csspart tree, item, toggle, checkbox, label
+ * @csspart tree, item, toggle, checkbox, label, tooltip
  */
 export class PfTree extends PfComponent {
   static override properties = {
     label: { type: String },
     selection: { type: String, reflect: true },
+    size: { type: String, reflect: true },
+    _tip: { state: true },
     _expanded: { state: true },
     _chosen: { state: true },
     _focus: { state: true },
   };
   declare label: string | undefined;
   declare selection: TreeSelection;
+  declare size: 'sm' | 'md' | 'lg';
+  /** The node whose tooltip is showing. */
+  declare _tip: string | null;
   /** Ids of the open nodes. */
   declare _expanded: Set<string>;
   /** Ids of the chosen (single) or checked (multiple) nodes. */
@@ -44,7 +52,7 @@ export class PfTree extends PfComponent {
   declare _focus: string | null;
 
   static override styles = css`
-    :host { color: var(--text-color, inherit); display: block; font-size: 0.875rem; }
+    :host { color: var(--token-text-foreground, var(--text-color, inherit)); display: block; font-size: 0.875rem; }
     [role='tree'] { display: flex; flex-direction: column; gap: 1px; outline: none; }
     .item {
       align-items: center;
@@ -56,10 +64,10 @@ export class PfTree extends PfComponent {
       padding: 0.125rem 0.5rem 0.125rem calc(0.25rem + (var(--level) - 1) * 1.25rem);
       user-select: none;
     }
-    .item:hover { background: color-mix(in srgb, var(--text-color, currentColor) 6%, transparent); }
-    .item:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: -2px; }
+    .item:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, transparent); }
+    .item:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: -2px; }
     .item[aria-selected='true'] {
-      background: color-mix(in srgb, var(--accent-pri, currentColor) 15%, transparent);
+      background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 15%, transparent);
       font-weight: 600;
     }
     .item[aria-disabled='true'] { cursor: not-allowed; opacity: 0.5; }
@@ -74,23 +82,41 @@ export class PfTree extends PfComponent {
     }
     .toggle svg { height: 0.875rem; transition: rotate var(--duration-fast, 0.2s) var(--ease-out-cubic, ease-out); width: 0.875rem; }
     .item[aria-expanded='true'] .toggle svg { rotate: 90deg; }
-    .toggle:hover { background: color-mix(in srgb, var(--text-color, currentColor) 10%, transparent); }
+    .toggle:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 10%, transparent); }
     .box {
       align-items: center;
-      border: 1.5px solid color-mix(in srgb, var(--text-color, currentColor) 45%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 45%, transparent);
       border-radius: 0.25rem;
-      color: var(--text-on-accent, #fff);
+      color: var(--token-color-brand-primary-foreground, var(--text-on-accent, #fff));
       display: inline-flex;
       flex: none;
       height: 1rem;
       justify-content: center;
       width: 1rem;
     }
-    .item[aria-checked='true'] .box, .item[aria-checked='mixed'] .box { background: var(--accent-pri, currentColor); border-color: var(--accent-pri, currentColor); }
+    .item[aria-checked='true'] .box, .item[aria-checked='mixed'] .box { background: var(--token-state-active-accent, var(--accent-pri, currentColor)); border-color: var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .box svg { height: 0.75rem; width: 0.75rem; }
     .label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     a { color: inherit; text-decoration: none; }
     .item:hover a { text-decoration: underline; }
+    :host([size='sm']) { font-size: 0.8125rem; }
+    :host([size='sm']) .item { min-height: 1.5rem; }
+    :host([size='lg']) { font-size: 1rem; }
+    :host([size='lg']) .item { min-height: 2.5rem; }
+    .tip {
+      inset: auto;
+      margin: 0;
+      max-width: min(var(--pf-tooltip-max-width, 200px), calc(100vw - 2rem));
+      padding: 0.125rem 0.375rem;
+      border: 0;
+      border-radius: 0.375rem;
+      background: var(--pf-tooltip-bg, color-mix(in srgb, var(--text-color, #111) 90%, transparent));
+      color: var(--pf-tooltip-fg, var(--body-background-color, #fff));
+      font: inherit;
+      font-size: 0.75rem;
+      line-height: 1.25;
+      pointer-events: none;
+    }
     @media (prefers-reduced-motion: reduce) { .toggle svg { transition: none; } }
   `;
 
@@ -104,6 +130,8 @@ export class PfTree extends PfComponent {
   constructor() {
     super();
     this.selection = 'single';
+    this.size = 'md';
+    this._tip = null;
     this._expanded = new Set();
     this._chosen = new Set();
     this._focus = null;
@@ -319,11 +347,27 @@ export class PfTree extends PfComponent {
     if (!target.closest?.('a') && this.selection === 'none') this.#setExpanded(id, !this._expanded.has(id));
   }
 
+  /** Shows the node's tooltip beside its row (on hover, or keyboard focus), or hides it. */
+  #showTip(id: string | null): void {
+    this._tip = id && this.#entries.get(id)?.node.tooltip ? id : null;
+  }
+
+  protected override updated(): void {
+    const tip = this.renderRoot.querySelector<HTMLElement>('.tip');
+    if (!tip) return;
+    const row = this._tip ? this.renderRoot.querySelector<HTMLElement>(`.item[data-id="${CSS.escape(this._tip)}"]`) : null;
+    if (row) {
+      if (!safeMatches(tip, ':popover-open')) tip.showPopover?.();
+      placePanel(row, tip, 'right', 'center', 8);
+    } else if (safeMatches(tip, ':popover-open')) tip.hidePopover?.();
+  }
+
   protected override render() {
     const shown = visibleIds(this.#entries, this._expanded);
     const focus = this._focus && shown.includes(this._focus) ? this._focus : (shown.find((id) => this._chosen.has(id)) ?? shown[0]);
     const multiple = this.selection === 'multiple';
-    return html`<div role="tree" part="tree" aria-label=${this.label || nothing} aria-multiselectable=${multiple ? 'true' : nothing}
+    const tipNode = this._tip ? this.#entries.get(this._tip)?.node : undefined;
+    return html`<slot name="header"></slot><div role="tree" part="tree" aria-label=${this.label || nothing} aria-multiselectable=${multiple ? 'true' : nothing}
       @keydown=${this.#onKeydown}>
       ${repeat(shown, (id) => id, (id) => {
         const { node, level, position, siblings, children } = this.#entries.get(id)!;
@@ -336,8 +380,12 @@ export class PfTree extends PfComponent {
           aria-selected=${this.selection === 'single' ? String(this._chosen.has(id)) : nothing}
           aria-checked=${checked ?? nothing}
           aria-disabled=${node.disabled ? 'true' : nothing}
+          aria-description=${node.tooltip || nothing}
           @click=${(e: MouseEvent) => this.#onClick(e, id)}
-          @focus=${() => { this._focus = id; }}>
+          @pointerenter=${(e: PointerEvent) => { if (e.pointerType === 'mouse') this.#showTip(id); }}
+          @pointerleave=${() => { if (this._tip === id) this.#showTip(null); }}
+          @focus=${(e: FocusEvent) => { this._focus = id; if (safeMatches(e.target as Element, ':focus-visible')) this.#showTip(id); }}
+          @blur=${() => { if (this._tip === id) this.#showTip(null); }}>
           <span class="toggle" part="toggle" aria-hidden="true">${parent
             ? html`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 4 4-4 4"/></svg>`
             : nothing}</span>
@@ -351,7 +399,8 @@ export class PfTree extends PfComponent {
           <span class="label" part="label">${node.href ? html`<a href=${node.href} tabindex="-1">${node.label}</a>` : node.label}</span>
         </div>`;
       })}
-    </div>`;
+    </div><div class="tip" part="tooltip" popover="hint" role="tooltip" aria-hidden="true"
+      @toggle=${(e: ToggleEvent) => { if (e.newState === 'closed') this._tip = null; }}>${tipNode?.tooltip ?? ''}</div>`;
   }
 }
 

@@ -42,3 +42,36 @@ test.describe('pf-tree', () => {
     expect((await lastEvent(page, 'pf-change')).detail).toMatchObject({ values: ['write'] });
   });
 });
+
+test.describe('pf-tree, more', () => {
+  test.beforeEach(async ({ page }) => open(page, 'pf-tree'));
+
+  test('a node tooltip shows beside its row on hover and keyboard focus, and describes it', async ({ page }) => {
+    const notes = page.getByRole('tree', { name: 'Notes' });
+    const plan = notes.getByRole('treeitem', { name: 'Plan' });
+    await expect(plan).toHaveAccessibleDescription('Due Friday');
+    const tip = page.locator('#notes [part="tooltip"]');
+    await plan.hover();
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveText('Due Friday');
+    const [r, t] = [(await plan.boundingBox())!, (await tip.boundingBox())!];
+    expect(t.x).toBeGreaterThanOrEqual(r.x + r.width);
+    await notes.getByRole('treeitem', { name: 'Ideas' }).hover();
+    await expect(tip).toBeHidden();
+    await page.mouse.move(600, 600);
+    await page.getByRole('tree', { name: 'Files' }).getByRole('treeitem').first().focus();
+    await page.keyboard.press('Tab');
+    await expect(plan).toBeFocused();
+    await expect(tip).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(tip).toBeHidden();
+  });
+
+  test('size="lg" makes taller rows; the header sits above the tree', async ({ page }) => {
+    const plan = page.getByRole('tree', { name: 'Notes' }).getByRole('treeitem', { name: 'Plan' });
+    expect((await plan.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+    const heading = (await page.getByRole('heading', { name: 'Notes' }).boundingBox())!;
+    expect(heading.y + heading.height).toBeLessThanOrEqual((await plan.boundingBox())!.y);
+  });
+});
+
