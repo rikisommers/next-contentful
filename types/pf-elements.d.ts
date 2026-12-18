@@ -1,5 +1,7 @@
 /** JSX types for the pf-* elements React renders on the server (React 19 sets their properties). */
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+import type { NavListItem } from '../elements/components/pf-nav-list';
+import type { StepItem } from '../elements/components/pf-stepper';
 
 type ElementProps<P> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & P;
 
@@ -29,7 +31,10 @@ declare module 'react' {
         target?: string;
         rel?: string;
         navigation?: 'browser' | 'router';
-        variant?: 'default' | 'primary' | 'secondary' | 'transparent';
+        variant?: 'default' | 'primary' | 'secondary' | 'destructive' | 'transparent';
+        appearance?: 'solid' | 'outline' | 'text';
+        'in-progress'?: boolean;
+        'spinner-delay'?: number;
         size?: 'sm' | 'md' | 'lg';
         effect?: 'wipe';
         type?: 'button' | 'submit' | 'reset';
@@ -49,6 +54,19 @@ declare module 'react' {
         name?: string;
         suffix?: string;
         'hide-value'?: boolean;
+        'decimal-places'?: number;
+        'show-minmax'?: boolean;
+        ticks?: boolean;
+        'number-input'?: boolean;
+        'input-position'?: 'before' | 'after';
+        readonly?: boolean;
+        required?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'warning-text'?: string;
+        'error-text'?: string;
+        'info-label'?: string;
         'onpf-change'?: Handler<{ value: number }>;
       }>;
       'pf-tabs': ElementProps<{
@@ -57,9 +75,21 @@ declare module 'react' {
         layout?: 'horizontal' | 'vertical';
         size?: 'sm' | 'md' | 'lg';
         fill?: boolean;
+        variant?: 'segmented' | 'line';
+        'hide-nav'?: boolean;
+        /** The tabs as data instead of from the panels (a property; React 19 sets it). */
+        tabs?: { value: string; label: string; disabled?: boolean }[];
         'onpf-change'?: Handler<{ value: string }>;
+        'onpf-activate'?: Handler<{ value: string }>;
       }>;
-      'pf-tab-panel': ElementProps<{ value?: string; label?: string; disabled?: boolean; active?: boolean }>;
+      'pf-tab-panel': ElementProps<{
+        value?: string;
+        label?: string;
+        disabled?: boolean;
+        active?: boolean;
+        activated?: boolean;
+        'onpf-activate'?: Handler<{ value: string }>;
+      }>;
       'pf-grid-picker': ElementProps<{
         label?: string;
         'hide-label'?: boolean;
@@ -103,9 +133,11 @@ declare module 'react' {
         delay?: number;
         disabled?: boolean;
         open?: boolean;
+        offset?: number;
+        'persist-on-click'?: boolean;
         'onpf-toggle'?: Handler<{ open: boolean }>;
       }>;
-      'pf-relative-time': ElementProps<{ datetime?: string; format?: 'auto' | 'relative' | 'date'; threshold?: number }>;
+      'pf-relative-time': ElementProps<{ datetime?: string | number | Date; format?: 'auto' | 'relative' | 'date'; threshold?: number; 'update-interval'?: number }>;
       'pf-section-nav': ElementProps<{
         label?: string;
         side?: 'left' | 'right';
@@ -145,6 +177,9 @@ declare module 'react' {
         'done-label'?: string;
         'error-label'?: string;
         disabled?: boolean;
+        'has-updates'?: boolean;
+        'updates-severity'?: 'info' | 'warning' | 'error';
+        'updates-label'?: string;
         'onpf-reload'?: Handler<{ waitUntil(work: Promise<unknown>): void }>;
         'onpf-reloaded'?: Handler<{ error?: unknown }>;
       }>;
@@ -206,6 +241,13 @@ declare module 'react' {
         'onpf-page'?: Handler<{ page: number }>;
         'onpf-selection-change'?: Handler<{ selected: string[] }>;
       }>;
+      'pf-token-editor': ElementProps<{
+        target?: string;
+        'storage-key'?: string;
+        label?: string;
+        overrides?: import('../elements/components/token-overrides').TokenOverrides;
+        'onpf-change'?: Handler<{ overrides: import('../elements/components/token-overrides').TokenOverrides }>;
+      }>;
       'pf-chart': ElementProps<{
         type?: 'line' | 'area' | 'bar' | 'pie' | 'donut';
         data?: import('../elements/components/chart-math').ChartData;
@@ -213,6 +255,7 @@ declare module 'react' {
         stacked?: boolean;
         horizontal?: boolean;
         legend?: 'auto' | 'top' | 'bottom' | 'none';
+        palette?: import('../elements/components/chart-palette').ChartPalette;
         sparkline?: boolean;
         'hide-grid'?: boolean;
         'y-min'?: number;
@@ -255,6 +298,7 @@ declare module 'react' {
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';
+        size?: 'sm' | 'md' | 'lg';
         items?: import('../elements/components/tree-data').TreeNode[];
         value?: string;
         'onpf-change'?: Handler<{ value: string; values: string[] }>;
@@ -272,6 +316,15 @@ declare module 'react' {
         disabled?: boolean;
         required?: boolean;
         'onpf-change'?: Handler<{ values: string[] }>;
+      }>;
+      'pf-nav-list': ElementProps<{
+        options?: NavListItem[];
+        value?: string;
+        label?: string;
+        bordered?: boolean;
+        'info-label'?: string;
+        'onpf-change'?: Handler<{ value: string; item: NavListItem }>;
+        'onpf-info'?: Handler<{ value: string; item: NavListItem }>;
       }>;
       'pf-time-range-picker': ElementProps<{
         label?: string;
@@ -293,7 +346,9 @@ declare module 'react' {
         'back-label'?: string;
         'next-label'?: string;
         'finish-label'?: string;
-        'onpf-change'?: Handler<{ value: string; previous: string | undefined }>;
+        'next-disabled'?: boolean;
+        items?: StepItem[];
+        'onpf-change'?: Handler<{ value: string; previous: string | undefined; via: 'next' | 'back' | 'step' }>;
         'onpf-finish'?: Handler<{ values: string[] }>;
       }>;
       'pf-step': ElementProps<{
@@ -303,6 +358,8 @@ declare module 'react' {
         optional?: boolean;
         complete?: boolean;
         invalid?: boolean;
+        success?: boolean;
+        skipped?: boolean;
         disabled?: boolean;
         active?: boolean;
       }>;
@@ -315,6 +372,9 @@ declare module 'react' {
         'clear-label'?: string;
         name?: string;
         disabled?: boolean;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
         'onpf-search'?: Handler<{ value: string }>;
       }>;
       'pf-sidebar': ElementProps<{
