@@ -24,6 +24,7 @@ import {
   type TimeRange,
   type TimeUnit,
 } from './time-range';
+import { groupCorners, groupCornersReset } from './group-corners';
 
 /** Before a shortest range was set: relative ranges were at least 5 minutes, custom ones 1 minute. */
 const RELATIVE_MIN_SECONDS = 300;
@@ -125,8 +126,8 @@ export class PfTimeRangePicker extends PfComponent {
   /** Apply was pressed with an invalid range: show the error. */
   declare _tried: boolean;
 
-  static override styles = css`
-    :host { color: var(--token-text-foreground, var(--text-color, inherit)); display: inline-block; font-size: 0.875rem; max-width: 100%; }
+  static override styles = [css`
+    :host { color: var(--token-text-foreground, var(--text-color, inherit)); display: inline-flex; flex-direction: column; font-size: 0.875rem; max-width: 100%; }
     :host([disabled]) { opacity: 0.5; pointer-events: none; }
     .label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
     :host([hide-label]) .label, .sr {
@@ -138,11 +139,12 @@ export class PfTimeRangePicker extends PfComponent {
       width: 1px;
     }
     .trigger {
+      flex-grow: 1;
       anchor-name: --pf-time-range-trigger;
       align-items: center;
       background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
       border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
-      border-radius: var(--token-input-radius, 0.375rem);
+      ${groupCorners('var(--token-input-radius, 0.375rem)')}
       color: inherit;
       cursor: pointer;
       display: inline-flex;
@@ -274,7 +276,7 @@ export class PfTimeRangePicker extends PfComponent {
       .custom { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent); flex: none; }
     }
     @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
-  `;
+  `, groupCornersReset];
 
   #internals: ElementInternals | undefined;
   #observer: MutationObserver | null = null;

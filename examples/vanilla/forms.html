@@ -143,6 +143,16 @@
       <p>Project: <pf-inline-edit label="Project name" required maxlength="40">Atlas</pf-inline-edit></p>
       <p>Owner: <pf-inline-edit label="Owner" readonly>Design</pf-inline-edit></p>
     </section>
+    <section id="control-group">
+      <h2>Control group <code>&lt;pf-control-group&gt;</code></h2>
+      <p>The library's controls and native ones joined into bars; one vertical.</p>
+      <div style="display:grid;gap:1rem;max-width:28rem">
+        <pf-control-group label="Search"><pf-search data-grow label="Search" hide-label></pf-search><pf-button>Go</pf-button></pf-control-group>
+        <pf-control-group label="Width"><pf-input-number data-grow label="Width" hide-label value="320" hide-buttons></pf-input-number><span data-addon>px</span></pf-control-group>
+        <pf-control-group label="Align"><button type="button" aria-pressed="true">Left</button><button type="button" aria-pressed="false">Centre</button><button type="button" aria-pressed="false">Right</button></pf-control-group>
+        <pf-control-group label="Zoom" direction="vertical" style="width:fit-content"><pf-button variant="secondary">+</pf-button><pf-button variant="secondary">−</pf-button></pf-control-group>
+      </div>
+    </section>
     </main>
     <script type="module">
       const wait = (ms, fail) => new Promise((ok, no) => setTimeout(() => (fail ? no(new Error('failed')) : ok()), ms));

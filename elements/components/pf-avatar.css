@@ -6,6 +6,9 @@
  *   <span class="pf-avatar" role="img" aria-label="Ana Lima">AL</span>
  *   <div class="pf-avatar-group"><img class="pf-avatar" …><img class="pf-avatar" …></div>
  *
+ * `<pf-avatar>` is the element (a picture with initials as the fallback); `pf-avatar-group`
+ * overlaps either.
+ *
  * Sizes: sm, md (default), lg. Square corners: --square.
  * Colours: the accent (default; --primary says so), --secondary (a tint of the text colour) or
  * --muted (fainter still).
@@ -37,7 +40,8 @@
 .pf-avatar-group {
   display: inline-flex;
 }
-.pf-avatar-group > .pf-avatar {
+.pf-avatar-group > .pf-avatar,
+.pf-avatar-group > pf-avatar::part(avatar) {
   box-shadow: 0 0 0 2px var(--token-surface-background, var(--body-background-color, #fff));
 }
 .pf-avatar-group > .pf-avatar + .pf-avatar {
@@ -52,4 +56,7 @@
 .pf-avatar--muted {
   background: color-mix(in srgb, var(--text-color, currentColor) 7%, var(--body-background-color, #fff));
   color: var(--subtext-color, inherit);
+}
+.pf-avatar-group > pf-avatar + pf-avatar {
+  margin-left: calc(var(--pf-avatar-size) * -0.3);
 }

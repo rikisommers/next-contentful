@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-control-group</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-control-group.ts"></script>
+    <script type="module" src="../pf-button.ts"></script>
+    <script type="module" src="../pf-input.ts"></script>
+    <script type="module" src="../pf-menu.ts"></script>
+    <script type="module" src="../pf-select.ts"></script>
+  </head>
+  <body>
+    <pf-control-group id="h" label="Actions">
+      <pf-button id="b1" variant="secondary">One</pf-button>
+      <pf-button id="b2" variant="secondary">Two</pf-button>
+      <pf-button id="b3" variant="secondary">Three</pf-button>
+    </pf-control-group>
+    <pf-control-group id="v" direction="vertical">
+      <pf-button id="v1">Up</pf-button>
+      <pf-button id="v2">Down</pf-button>
+    </pf-control-group>
+    <pf-control-group id="mix" label="Find">
+      <pf-input id="in" label="Query" hide-label><pf-button slot="input-actions" id="inner">x</pf-button></pf-input>
+      <button id="native" type="button">Go</button>
+      <pf-menu id="more-menu" label="More"><span slot="trigger">▾</span><pf-menu-item>A</pf-menu-item></pf-menu>
+    </pf-control-group>
+    <pf-control-group id="row"><pf-select id="s" label="Scheme" hide-label value="a"><option value="a">A</option></pf-select><pf-input id="i" label="Host" hide-label></pf-input></pf-control-group>
+  </body>
+</html>

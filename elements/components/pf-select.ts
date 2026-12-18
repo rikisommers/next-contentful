@@ -4,6 +4,7 @@ import { PfComponent } from './component';
 import { hasAnchorPositioning, placePanel } from './place';
 import { fold, readOptions, type SelectOption } from './options';
 import './pf-tooltip';
+import { groupCorners, groupCornersReset } from './group-corners';
 
 export { readOptions, type SelectOption };
 
@@ -148,8 +149,8 @@ export class PfSelect extends PfComponent {
   /** Index into the visible entries of the one keyboard focus is on. */
   declare _active: number;
 
-  static override styles = css`
-    :host { display: block; color: var(--token-text-foreground, var(--text-color, inherit)); font-size: 0.875rem; }
+  static override styles = [css`
+    :host { display: flex; flex-direction: column; color: var(--token-text-foreground, var(--text-color, inherit)); font-size: 0.875rem; }
     :host([hidden]) { display: none; }
     :host([disabled]) { opacity: 0.5; pointer-events: none; }
     .head { align-items: center; display: flex; gap: 0.25rem; margin-bottom: 0.25rem; }
@@ -174,6 +175,7 @@ export class PfSelect extends PfComponent {
     }
     .info:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .info svg { height: 0.875rem; width: 0.875rem; }
+    .head.empty { margin: 0; position: absolute; }
     .hidden-label, .sr {
       clip-path: inset(50%);
       height: 1px;
@@ -187,9 +189,11 @@ export class PfSelect extends PfComponent {
       align-items: center;
       background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
       border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
-      border-radius: var(--token-input-radius, 0.375rem);
+      ${groupCorners('var(--token-input-radius, 0.375rem)')}
+      box-sizing: border-box;
       cursor: pointer;
       display: flex;
+      flex-grow: 1;
       flex-wrap: wrap;
       gap: 0.25rem;
       min-height: 2.125rem;
@@ -329,7 +333,7 @@ export class PfSelect extends PfComponent {
     .empty, .more { color: var(--token-text-muted, var(--subtext-color, inherit)); padding: 0.5rem 0.75rem; }
     .more { border-top: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 10%, transparent); font-size: 0.75rem; }
     @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
-  `;
+  `, groupCornersReset];
 
   #internals: ElementInternals | undefined;
   #observer: MutationObserver | null = null;
@@ -782,7 +786,8 @@ export class PfSelect extends PfComponent {
 
   protected renderHead() {
     const hidden = this.hideLabel || this.#countDisplay;
-    return html`<div class="head" part="head"><label class=${hidden ? 'label hidden-label' : 'label'} part="label" id="label" for="input"
+    // A hidden label with no info button leaves no row (and no gap above the field).
+    return html`<div class=${hidden && !this.infoText ? 'head empty' : 'head'} part="head"><label class=${hidden ? 'label hidden-label' : 'label'} part="label" id="label" for="input"
         >${this.label}<slot name="label"></slot>${this.required && !this.readonly ? html`<span class="required" aria-hidden="true">*</span>` : nothing}</label
       >${this.infoText
         ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" data-name="select-info" aria-label=${this.infoLabel}

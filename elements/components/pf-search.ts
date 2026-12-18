@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { PfComponent } from './component';
+import { groupCorners, groupCornersReset } from './group-corners';
 import './pf-tooltip';
 
 /**
@@ -54,8 +55,8 @@ export class PfSearch extends PfComponent {
   declare infoText: string | undefined;
   declare infoLabel: string;
 
-  static override styles = css`
-    :host { display: block; }
+  static override styles = [css`
+    :host { display: flex; flex-direction: column; }
     .label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
     :host([hide-label]) .label {
       clip-path: inset(50%);
@@ -66,10 +67,11 @@ export class PfSearch extends PfComponent {
       width: 1px;
     }
     .field {
+      flex-grow: 1;
       align-items: center;
       background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
       border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
-      border-radius: var(--token-input-radius, 0.375rem);
+      ${groupCorners('var(--token-input-radius, 0.375rem)')}
       color: var(--token-text-foreground, var(--text-color, inherit));
       display: flex;
       gap: 0.375rem;
@@ -119,7 +121,7 @@ export class PfSearch extends PfComponent {
     .info:focus-visible { border-radius: 50%; outline: 2px solid var(--accent-pri, currentColor); }
     .info svg { height: 0.875rem; width: 0.875rem; }
     .hint { color: var(--subtext-color, inherit); display: block; font-size: 0.8125rem; margin-top: 0.25rem; }
-  `;
+  `, groupCornersReset];
 
   #internals: ElementInternals | undefined;
   #timer: ReturnType<typeof setTimeout> | null = null;

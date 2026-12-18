@@ -1,6 +1,7 @@
 /*
  * pf-badge: a badge as CSS only: a short label or status on an inline element.
- * No element; the text is in the server HTML. Imported in pages/_app.tsx.
+ * For markup only (the text in the server HTML: heroes, footers, table cells); `<pf-badge>` is
+ * the element. Imported in pages/_app.tsx. Note the default impact: high here, low on the element.
  *
  *   <span class="pf-badge">New</span>                        high impact: accent fill (default)
  *   <span class="pf-badge pf-badge--low pf-badge--success">Live</span>

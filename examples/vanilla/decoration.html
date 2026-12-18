@@ -39,6 +39,18 @@
         <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
       </ul>
     </section>
+    <section id="avatar-element">
+      <h2>Avatar <code>&lt;pf-avatar&gt;</code></h2>
+      <p>Sizes and variants, a square one, a picture that fails to load (initials instead) and an overlapping group.</p>
+      <div class="row">
+        <pf-avatar size="sm" initials="AL" alt="Ana Lima"></pf-avatar>
+        <pf-avatar initials="BO" alt="Ben Okafor"></pf-avatar>
+        <pf-avatar size="lg" initials="CJ" variant="primary" alt="Cai Jones"></pf-avatar>
+        <pf-avatar size="lg" shape="square" initials="ST" variant="muted" alt="Studio"></pf-avatar>
+        <pf-avatar src="/missing.jpg" initials="DK" alt="Dee Kay"></pf-avatar>
+      </div>
+      <div class="pf-avatar-group"><pf-avatar initials="AL"></pf-avatar><pf-avatar initials="BO" variant="primary"></pf-avatar><pf-avatar initials="CJ" variant="muted"></pf-avatar></div>
+    </section>
     </main>
   </body>
 </html>

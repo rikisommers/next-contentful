@@ -8,6 +8,7 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { PfComponent } from './component';
 import { fieldHeadStyles, renderInfo } from './field-head';
+import { groupCorners, groupCornersReset } from './group-corners';
 
 export { fieldHeadStyles, renderInfo };
 
@@ -52,11 +53,15 @@ export abstract class PfInputBase extends PfComponent {
   /** The element's own error (a value outside `min` and `max`), shown once the field is left. */
   declare _rangeError: string;
 
-  static baseStyles = [fieldHeadStyles, css`    .field {
+  static baseStyles = [fieldHeadStyles, groupCornersReset, css`
+    /* The field fills the host when a parent stretches it (a control group); otherwise no change. */
+    :host { display: flex; flex-direction: column; }
+    .field { flex-grow: 1; }
+    .field {
       align-items: stretch;
       background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
       border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
-      border-radius: var(--token-input-radius, 0.375rem);
+      ${groupCorners('var(--token-input-radius, 0.375rem)')}
       box-sizing: border-box;
       color: var(--token-input-color, inherit);
       display: flex;
