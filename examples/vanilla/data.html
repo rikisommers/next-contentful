@@ -145,6 +145,20 @@
       <pf-src-dest src-text="10.0.0.12" src-subtitle="Office LAN" dest-text="203.0.113.8" dest-subtitle="Data centre"></pf-src-dest>
       <pf-src-dest one-way align="center" src-title="From" src-text="Draft" dest-text="Published" dest-title="To" style="margin-top:1rem"></pf-src-dest>
     </section>
+    <section id="cells">
+      <h2>Cell content <code>&lt;pf-title-subtitle&gt;</code> <code>&lt;pf-badge-count&gt;</code> <code>&lt;pf-truncate&gt;</code></h2>
+      <p>Elements made for table cells: two lines, a distribution, cut text.</p>
+      <pf-table>
+        <table>
+          <caption>Sites</caption>
+          <thead><tr><th>Site</th><th>Devices</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td><pf-title-subtitle>North<span slot="subtitle"> Building A</span></pf-title-subtitle></td><td data-value="5"><pf-badge-count label="North devices"><data value="4" data-type="success">4 healthy</data><data value="1" data-type="error">1 critical</data></pf-badge-count></td><td style="max-width:10rem"><pf-truncate>Replace the switch in the east wing comms room before Friday</pf-truncate></td></tr>
+            <tr><td><pf-title-subtitle>South<span slot="subtitle"> Building B</span></pf-title-subtitle></td><td data-value="11"><pf-badge-count label="South devices"><data value="9" data-type="success">9 healthy</data><data value="2" data-type="warning">2 warning</data></pf-badge-count></td><td style="max-width:10rem"><pf-truncate>All clear</pf-truncate></td></tr>
+          </tbody>
+        </table>
+      </pf-table>
+    </section>
     </main>
   </body>
 </html>

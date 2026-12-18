@@ -932,12 +932,15 @@ function CssDisplaySection() {
     import("../elements/components/pf-list-item");
     import("../elements/components/pf-src-dest");
     import("../elements/components/pf-layout");
+    import("../elements/components/pf-truncate");
+    import("../elements/components/pf-title-subtitle");
+    import("../elements/components/pf-badge-count");
   }, []);
   return (
     <section aria-labelledby="css-display" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="css-display" className="text-2xl font-bold">Layout and status</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        Header, cards, chips, avatars, description list, a read-only stepper, skeletons, a spinner, the breadcrumb, the progress bar, an empty state, list items, a source and destination, and a master-detail layout.
+        Header, cards, chips, avatars, description list, a read-only stepper, skeletons, a spinner, the breadcrumb, the progress bar, an empty state, list items, a source and destination, a master-detail layout, a title and subtitle, badge counts and cut text.
       </p>
       <pf-breadcrumb label="Breadcrumb (demo)">
         <pf-breadcrumb-item href="/">Home</pf-breadcrumb-item>
@@ -1027,6 +1030,14 @@ function CssDisplaySection() {
         <pf-list-item item-prefix="IP" item-title="10.0.0.12" subtitle="Office LAN" content="Static" />
       </div>
       <pf-src-dest src-text="10.0.0.12" src-subtitle="Office LAN" dest-text="203.0.113.8" dest-subtitle="Data centre" />
+      <div className="flex flex-wrap items-center gap-6">
+        <pf-title-subtitle>North<span slot="subtitle"> Building A</span></pf-title-subtitle>
+        <pf-badge-count label="Devices by health (demo)">
+          <data value="12" data-type="success">12 healthy</data>
+          <data value="3" data-type="error">3 critical</data>
+        </pf-badge-count>
+        <span className="w-40"><pf-truncate>Replace the switch in the east wing comms room</pf-truncate></span>
+      </div>
       <div className="h-48 border border-[var(--subtext-color)]/20">
         <pf-layout>
           <nav slot="master" className="p-4 text-sm">Projects</nav>

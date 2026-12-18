@@ -537,6 +537,14 @@ declare module 'react' {
         'one-way'?: boolean;
         'arrows-label'?: string;
       }>;
+      'pf-truncate': ElementProps<{ 'full-text'?: string }>;
+      'pf-title-subtitle': ElementProps<{ text?: string; subtitle?: string; datetime?: string; locale?: string }>;
+      'pf-badge-count': ElementProps<{
+        segments?: { count: number; label?: string; type?: 'default' | 'info' | 'success' | 'warning' | 'error' | 'disabled' }[];
+        label?: string;
+        'show-zero'?: boolean;
+        impact?: 'low' | 'high';
+      }>;
       'pf-avatar-group': ElementProps<{
         label?: string;
         max?: number;
