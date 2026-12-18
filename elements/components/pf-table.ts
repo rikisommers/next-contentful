@@ -81,6 +81,8 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @prop columns, rows - The data. Read from the `<table>`; set them to replace it from script. A
  *   column's `render(value, row)` draws its cells for script rows (a badge, a health dot, a menu),
  *   or, as plain data, `cell` names an element to draw them (`cellValue`, `cellProps`, `cellFields`).
+ * A page cell's value is its `data-value`, else its text, else what the elements in it show (their
+ * `textValue`, `aria-label`, `label` or `text`), so elements set by attributes sort and filter.
  * @prop data - `{ items, total? }`: the rows (ids from `row-id-field`) and, with `manual`, the total.
  * @prop rowIdField - Which field of `data`'s items is a row's id (`row-id-field`, default `id`).
  * @prop caption - Names the table (default: the `<caption>`'s text). `hide-caption` keeps it for screen readers only.
@@ -505,7 +507,15 @@ export class PfTable extends PfComponent {
   override connectedCallback(): void {
     super.connectedCallback();
     this.#read();
-    this.#observer = new MutationObserver(() => this.#read());
+    // Changes inside the element's own cell copies (an element there upgrading and reflecting its
+    // attributes) are not the page's: reading again for them would copy the cells forever.
+    this.#observer = new MutationObserver((records) => {
+      const own = (record: MutationRecord) => {
+        const node = record.target instanceof Element ? record.target : record.target.parentElement;
+        return !!node?.closest('[data-pf-table-cell]');
+      };
+      if (!records.every(own)) this.#read();
+    });
     this.#observer.observe(this, { childList: true, subtree: true, characterData: true, attributes: true });
   }
 
@@ -531,6 +541,10 @@ export class PfTable extends PfComponent {
     const table = this.querySelector(':scope > table');
     if (!table) return;
     const data = readTable(table as HTMLTableElement);
+    // An element in a cell defined later may show different text once it is: read again then.
+    for (const tag of new Set([...table.querySelectorAll(':not(:defined)')].map((el) => el.localName))) {
+      customElements.whenDefined(tag).then(() => this.#read());
+    }
     this.#captionFromTable = data.caption;
     // A copy of each cell's content goes in the element's own light DOM, slotted into its cell in the
     // shadow table: the page's styles still apply to it, the reading order follows the sorted rows,

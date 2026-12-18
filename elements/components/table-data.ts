@@ -143,8 +143,25 @@ export function readTable(table: HTMLTableElement): TableData {
   return { caption, columns, rows, cells };
 }
 
-const rawText = (cell: HTMLTableCellElement | undefined): string =>
-  cell ? (cell.dataset.value ?? cell.textContent ?? '').trim() : '';
+/** What an element shows, for a cell with no text: its `textValue`, else its `aria-label`, `label` or `text`. */
+const elementText = (el: Element): string => {
+  const own = (el as { textValue?: unknown }).textValue;
+  return typeof own === 'string' ? own : (el.getAttribute('aria-label') ?? el.getAttribute('label') ?? el.getAttribute('text') ?? '');
+};
+
+/**
+ * A cell's value as text: its `data-value`, else its text, else what the elements in it show (so an
+ * element that takes its text from attributes still sorts and filters).
+ */
+const rawText = (cell: HTMLTableCellElement | undefined): string => {
+  if (!cell) return '';
+  if (cell.dataset.value !== undefined) return cell.dataset.value.trim();
+  const text = (cell.textContent ?? '').trim();
+  if (text) return text;
+  return [...cell.querySelectorAll('*')]
+    .filter((el) => el.localName.includes('-') || el.hasAttribute('aria-label'))
+    .map(elementText).filter(Boolean).join(' ').trim();
+};
 
 const collator = typeof Intl !== 'undefined' ? new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }) : null;
 

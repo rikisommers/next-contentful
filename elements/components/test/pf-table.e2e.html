@@ -43,5 +43,33 @@
         </tbody>
       </table>
     </pf-table>
+    <pf-table id="attrs">
+      <table>
+        <caption>Sites</caption>
+        <thead><tr><th>Site</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><x-site name="North" building="A"></x-site></td><td><x-status label="Online"></x-status></td></tr>
+          <tr><td><x-site name="Central" building="C"></x-site></td><td><x-status label="Offline"></x-status></td></tr>
+          <tr><td><x-site name="South" building="B"></x-site></td><td><x-status label="Online"></x-status></td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+    <script type="module">
+      // Defined late, and reflecting an attribute on upgrade, as library elements do.
+      setTimeout(() => {
+        customElements.define('x-site', class extends HTMLElement {
+          connectedCallback() {
+            this.setAttribute('data-ready', '');
+            this.textContent = '';
+            const shadow = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
+            shadow.textContent = `${this.getAttribute('name')} · ${this.getAttribute('building')}`;
+          }
+          get textValue() { return `${this.getAttribute('name')} ${this.getAttribute('building')}`; }
+        });
+        customElements.define('x-status', class extends HTMLElement {
+          connectedCallback() { this.attachShadow({ mode: 'open' }).textContent = this.getAttribute('label'); }
+        });
+      }, 100);
+    </script>
   </body>
 </html>

@@ -180,4 +180,18 @@ test.describe('pf-table', () => {
     await table.getByRole('button', { name: 'Checked' }).click();
     await expect(table.locator('tbody tr').first()).toContainText('Archive');
   });
+
+  test('cells whose elements take their text from attributes sort and filter, defined late, without looping', async ({ page }) => {
+    const table = page.locator('#attrs');
+    await expect(table.locator('[data-pf-table-cell] x-site[data-ready]')).toHaveCount(3);
+    const order = () => table.locator('[data-pf-table-cell] x-site').evaluateAll((els) =>
+      els.filter((el) => el.closest<HTMLElement>('[data-pf-table-cell]')!.assignedSlot)
+        .map((el) => ({ name: el.getAttribute('name'), y: el.getBoundingClientRect().y }))
+        .sort((a, b) => a.y - b.y).map((e) => e.name));
+    await table.getByRole('button', { name: 'Site' }).click();
+    await expect.poll(order).toEqual(['Central', 'North', 'South']);
+    await table.evaluate((el) => { (el as HTMLElement & { filter: string }).filter = 'Offline'; });
+    await expect.poll(async () => (await order()).length).toBe(1);
+    expect(await order()).toEqual(['Central']);
+  });
 });

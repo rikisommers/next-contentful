@@ -65,6 +65,19 @@ describe('table data', () => {
     expect(data.rows[3].users).toBeNull();
   });
 
+  it('reads a cell as its data-value, else its text, else what its elements show', () => {
+    customElements.define('x-shown', class extends HTMLElement { get textValue() { return `${this.getAttribute('a')} ${this.getAttribute('b')}`; } });
+    document.body.innerHTML = `<table><thead><tr><th>A</th></tr></thead><tbody>
+      <tr><td data-value="7"><x-shown a="x" b="y"></x-shown></td></tr>
+      <tr><td>Text <x-shown a="x" b="y"></x-shown></td></tr>
+      <tr><td><x-shown a="North" b="Building A"></x-shown></td></tr>
+      <tr><td><x-plain label="Online"></x-plain></td></tr>
+      <tr><td><span aria-label="Critical"></span></td></tr>
+    </tbody></table>`;
+    const { rows, columns } = readTable(document.querySelector('table')!);
+    expect(rows.map((r) => r[columns[0].key])).toEqual(['7', 'Text', 'North Building A', 'Online', 'Critical']);
+  });
+
   it('infers number columns and keeps keys unique', () => {
     document.body.innerHTML = '<table><tr><th>A</th><th>A</th></tr><tr><td>1</td><td>x</td></tr></table>';
     const data = readTable(document.querySelector('table')!);

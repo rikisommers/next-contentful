@@ -731,6 +731,8 @@ A data table: sorting, a filter field, row selection and pages. The page writes 
 | Reads | `--pf-table-max-height` (the body scrolls under a sticky header), `--pf-table-bg` (behind pinned cells; default the page's background), `--pf-field-bg`, `--surface1`, `--text-color`, `--subtext-color`, `--accent-pri` |
 | Helpers | `table-data.ts`: `readTable()`, `sortRows()`, `filterRows()`, `compareValues()`, `parseNumber()`, `formatValue()` (shared with charts) |
 
+**What a cell's value is.** A page-written cell sorts, filters and exports by its `data-value`, else its text, else what the elements in it show: an element's `textValue` property, else its `aria-label`, `label` or `text` attribute. So `<pf-title-subtitle text="North" subtitle="Building A">` sorts like text written as content. A library element that draws text from attributes gives `textValue`. An element defined after the table reads is read again once it's defined.
+
 **Two ways to build a table.** Write the rows as markup, in a loop (React `rows.map`, a Lit template, a server template): the table is in the server HTML, and elements in cells are markup too. Or set one config object from script, plain JSON a developer or an agent can write: the columns, with the element that draws each column's cells, and the data.
 
 ```js
