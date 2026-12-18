@@ -45,6 +45,15 @@
         <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 3</h3></a></pf-tile>
       </div>
     </section>
+    <section id="dashboard">
+      <h2>Dashboard <code>&lt;pf-dashboard&gt;</code></h2>
+      <p>Drag a widget to move it, drag its corner to resize it, or focus it and use the arrow keys (Shift to resize). Its events show in the log.</p>
+      <pf-dashboard label="Example dashboard">
+        <section slot="traffic" data-x="0" data-y="0" data-w="16" data-h="2" style="padding:.75rem"><h3>Traffic</h3><p>Peak 34 Mbps</p></section>
+        <section slot="clients" data-x="16" data-y="0" data-w="8" data-h="2" style="padding:.75rem"><h3>Clients</h3><p>248</p></section>
+        <section slot="alerts" data-x="0" data-y="2" data-w="24" data-h="2" style="padding:.75rem"><h3>Alerts</h3><p>None in the last 24 hours.</p></section>
+      </pf-dashboard>
+    </section>
     </main>
   </body>
 </html>

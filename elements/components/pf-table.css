@@ -4,7 +4,7 @@
  */
 pf-table { display: block; font-size: 0.875rem; }
 pf-table:not(:defined) > table {
-  border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 14%, transparent);
   border-collapse: separate;
   border-radius: 0.5rem;
   border-spacing: 0;
@@ -12,7 +12,7 @@ pf-table:not(:defined) > table {
 }
 pf-table:not(:defined) > table caption { font-weight: 600; padding: 0.75rem; text-align: start; }
 pf-table:not(:defined) > table :is(th, td) {
-  border-bottom: 1px solid color-mix(in srgb, var(--text-color, currentColor) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 14%, transparent);
   padding: 0.625rem 0.75rem;
   text-align: start;
 }

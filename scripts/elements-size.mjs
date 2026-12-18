@@ -21,7 +21,12 @@ const BUDGET_KB = { 'light-dom': 8, component: 20, 'pf-page': 30 };
 const COMPONENTS = [
   'pf-button', 'pf-slider', 'pf-tabs', 'pf-grid-picker', 'pf-joystick', 'pf-dialog', 'pf-toaster',
   'pf-ticker', 'pf-popover', 'pf-tile', 'pf-message', 'pf-tooltip', 'pf-relative-time', 'pf-section-nav', 'pf-sidebar', 'pf-resizable',
-  'pf-menu', 'pf-removable-chip', 'pf-reload-button', 'pf-search', 'pf-select', 'pf-table', 'pf-chart', 'pf-tree', 'pf-list-selector', 'pf-stepper', 'pf-time-range-picker',
+  'pf-menu', 'pf-removable-chip', 'pf-reload-button', 'pf-search', 'pf-select', 'pf-table', 'pf-chart', 'pf-tree', 'pf-list-selector', 'pf-nav-list', 'pf-stepper', 'pf-time-range-picker', 'pf-token-editor',
+  'pf-button-group',
+  'pf-gauge', 'pf-trend',
+  'pf-health-dot', 'pf-signal-strength', 'pf-status-bar',
+  'pf-icon',
+  'pf-dashboard',
   'pf-chip-list',
 ];
 const entries = {

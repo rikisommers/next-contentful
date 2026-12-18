@@ -10,10 +10,12 @@
  *     </ol>
  *   </nav>
  *
- * The separators are drawn by CSS and hidden from screen readers. A long trail wraps.
+ * The separators are drawn by CSS and hidden from screen readers; `--pf-breadcrumb-separator` changes
+ * them (`'›'`). A long trail wraps. An item can lead with a quiet prefix (a type, a number):
+ * `<a href="…"><span class="pf-breadcrumb__prefix">Site</span> Office</a>`.
  */
 .pf-breadcrumb {
-  color: var(--subtext-color, inherit);
+  color: var(--token-text-muted, var(--subtext-color, inherit));
   font-size: 0.875rem;
 }
 .pf-breadcrumb ol {
@@ -32,8 +34,8 @@
   min-width: 0;
 }
 .pf-breadcrumb li + li::before {
-  color: color-mix(in srgb, var(--text-color, currentColor) 40%, transparent);
-  content: '/' / '';
+  color: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 40%, transparent);
+  content: var(--pf-breadcrumb-separator, '/') / '';
 }
 .pf-breadcrumb a {
   color: inherit;
@@ -41,15 +43,21 @@
   text-underline-offset: 0.2em;
 }
 .pf-breadcrumb a:hover {
-  color: var(--text-color, inherit);
+  color: var(--token-text-foreground, var(--text-color, inherit));
   text-decoration: underline;
 }
 .pf-breadcrumb a:focus-visible {
   border-radius: 0.125rem;
-  outline: 2px solid var(--accent-pri, currentColor);
+  outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
   outline-offset: 2px;
 }
 .pf-breadcrumb [aria-current='page'] {
-  color: var(--text-color, inherit);
+  color: var(--token-text-foreground, var(--text-color, inherit));
   font-weight: 500;
+}
+
+.pf-breadcrumb__prefix {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font-weight: 400;
+  margin-inline-end: 0.25rem;
 }

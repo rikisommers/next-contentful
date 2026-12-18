@@ -15,6 +15,19 @@
       <pf-step value="extras" label="Extras" optional><p>Extras panel</p></pf-step>
       <pf-step value="pay" label="Payment"><p>Payment panel</p></pf-step>
     </pf-stepper>
+    <pf-stepper id="setup" label="Setup" controls next-disabled>
+      <pf-step value="name" label="Name" active><input aria-label="Your name" id="your-name" /></pf-step>
+      <pf-step value="network" label="Network" skipped><p>Network panel</p></pf-step>
+      <pf-step value="done" label="Done"><p>Done panel</p></pf-step>
+    </pf-stepper>
+    <pf-stepper id="data" label="From data" controls></pf-stepper>
+    <script type="module">
+      const setup = document.getElementById("setup");
+      document.getElementById("your-name").addEventListener("input", (e) => { setup.nextDisabled = !e.target.value; });
+      customElements.whenDefined("pf-stepper").then(() => {
+        document.getElementById("data").items = [{ label: "Account", success: true }, { label: "Network" }, { label: "Finish up" }];
+      });
+    </script>
     <script type="module">
       // The page checks a step before leaving it: an empty name keeps the person on Details.
       const stepper = document.getElementById("checkout");

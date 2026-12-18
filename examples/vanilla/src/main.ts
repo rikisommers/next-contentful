@@ -1,14 +1,16 @@
 /**
- * The example app's shell, shared by every page: registers the library, loads its CSS, applies a
- * theme, draws the group navigation and logs the components' `pf-*` events.
+ * The example app's shell, shared by every page: registers the library, loads its CSS (the design
+ * tokens included), draws the group navigation and the token editor, and logs the components' `pf-*` events.
  */
-import '../../../elements/components/index';
-import { themes } from '../../../utils/themes/registry';
-import { getThemeCssText } from '../../../utils/styleUtils';
+import { registerIcons, BASE_ICONS } from '../../../elements/components/index';
 import './app.css';
+
+registerIcons(BASE_ICONS);
 
 // The CSS-only components and the elements' pre-upgrade styles, as a page would link them.
 import.meta.glob('../../../elements/components/*.css', { eager: true });
+
+const TOKENS_KEY = 'pf-examples-tokens';
 
 export const GROUPS = [
   ['forms', 'Forms and actions'],
@@ -20,56 +22,52 @@ export const GROUPS = [
   ['css', 'CSS only'],
 ] as const;
 
-type ThemeName = keyof typeof themes;
-const THEME_KEY = 'pf-examples-theme';
-
-/** Writes a theme's CSS variables on :root and matches the native colour scheme to its background. */
-function applyTheme(name: ThemeName): void {
-  let style = document.getElementById('pf-theme') as HTMLStyleElement | null;
-  if (!style) {
-    style = document.createElement('style');
-    style.id = 'pf-theme';
-    document.head.prepend(style);
-  }
-  const data = themes[name].data as { bodyBackgroundColor?: string };
-  style.textContent = getThemeCssText(themes[name].data);
-  document.documentElement.style.colorScheme = isDark(String(data.bodyBackgroundColor ?? '#fff')) ? 'dark' : 'light';
-  localStorage.setItem(THEME_KEY, name);
-}
-
-function isDark(hex: string): boolean {
-  const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})/i.exec(hex);
-  if (!m) return false;
-  const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5;
-}
-
-/** The header: the group links (the current one marked) and the theme picker. */
+/**
+ * The header: the group links (the current one marked) and the Tokens button, which opens the token
+ * editor in a panel at the side. The elements read the library's design tokens (tokens.css); the
+ * editor changes them live, switches light and dark, and sets the input density.
+ */
 function drawHeader(): void {
   const page = location.pathname.split('/').pop()?.replace(/\.html$/, '') || 'index';
   const header = document.createElement('header');
   header.className = 'app-header';
-  const names = Object.keys(themes) as ThemeName[];
-  const saved = localStorage.getItem(THEME_KEY) as ThemeName | null;
-  const current = saved && names.includes(saved) ? saved : 'light';
   header.innerHTML = `
     <a class="app-header__home" href="./index.html">pf elements</a>
     <nav aria-label="Component groups"><ul>${GROUPS.map(
       ([slug, label]) => `<li><a href="./${slug}.html"${slug === page ? ' aria-current="page"' : ''}>${label}</a></li>`,
     ).join('')}</ul></nav>
-    <label class="app-header__theme">Theme <select>${names
-      .map((n) => `<option value="${n}"${n === current ? ' selected' : ''}>${n}</option>`)
-      .join('')}</select></label>`;
-  header.querySelector('select')!.addEventListener('change', (e) => applyTheme((e.target as HTMLSelectElement).value as ThemeName));
+    <button type="button" class="app-header__tokens" aria-expanded="false" aria-controls="app-tokens">Tokens</button>`;
   document.body.prepend(header);
-  applyTheme(current);
+
+  const panel = document.createElement('aside');
+  panel.id = 'app-tokens';
+  panel.className = 'app-tokens';
+  panel.setAttribute('aria-label', 'Token editor');
+  panel.hidden = true;
+  panel.innerHTML = '<pf-token-editor></pf-token-editor>';
+  document.body.append(panel);
+  const toggle = header.querySelector<HTMLButtonElement>('.app-header__tokens')!;
+  const show = (open: boolean) => {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('app--tokens', open);
+    localStorage.setItem(TOKENS_KEY, open ? 'open' : '');
+  };
+  toggle.addEventListener('click', () => show(panel.hidden));
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.defaultPrevented) {
+      show(false);
+      toggle.focus();
+    }
+  });
+  show(localStorage.getItem(TOKENS_KEY) === 'open');
 }
 
 /** Every event the library fires, so the log shows what a page would hear. */
 const EVENTS = [
   'pf-change', 'pf-toggle', 'pf-close', 'pf-select', 'pf-search', 'pf-remove', 'pf-reload', 'pf-reloaded', 'pf-sort', 'pf-filter',
   'pf-page', 'pf-selection-change', 'pf-expand', 'pf-finish', 'pf-in-view', 'pf-resize', 'pf-collapse', 'pf-navigate',
-  'pf-dismiss', 'pf-select-point', 'pf-toggle-series',
+  'pf-dismiss', 'pf-select-point', 'pf-toggle-series', 'pf-activate',
 ];
 
 /** A collapsible log of the latest events (the element, the event and its detail); closed, it shows a count. */

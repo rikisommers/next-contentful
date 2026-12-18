@@ -13,3 +13,13 @@ export const Page: Story = {
 export const Section: Story = {
   render: () => html`<header class="pf-header pf-header--section"><div class="pf-header__text"><h2 class="pf-header__title">Related work</h2><p class="pf-header__description">More like this.</p></div></header>`,
 };
+export const SizesAndSlots: Story = {
+  render: () => html`<div style="display:grid;gap:1.5rem">
+    ${['h2', 'h4', 'h6'].map((size) => html`<header class="pf-header pf-header--section pf-header--bordered pf-header--${size}">
+      <div class="pf-header__text"><div class="pf-header__row">
+        <span class="pf-header__prefix">Site</span><h2 class="pf-header__title">Office network</h2><span class="pf-header__suffix"><span class="pf-badge pf-badge--success pf-badge--low">Online</span></span>
+      </div><p class="pf-header__description">Size --${size}.</p></div>
+      <div class="pf-header__actions"><button type="button" class="pf-button">Edit</button></div>
+    </header>`)}
+  </div>`,
+};

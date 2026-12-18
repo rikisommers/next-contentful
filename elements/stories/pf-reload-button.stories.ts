@@ -22,3 +22,11 @@ export const Failing: Story = {
   render: () => html`<pf-reload-button @pf-reload=${(e: CustomEvent<{ waitUntil(p: Promise<unknown>): void }>) => e.detail.waitUntil(wait(800, true))}>Refresh</pf-reload-button>`,
 };
 export const Disabled: Story = { render: () => html`<pf-reload-button disabled>Refresh</pf-reload-button>` };
+export const UpdatesAvailable: Story = {
+  render: () => html`<div style="display:flex;gap:1rem;padding-top:2.5rem">
+    <pf-reload-button label="Reload" has-updates></pf-reload-button>
+    <pf-reload-button label="Reload" has-updates updates-severity="warning"></pf-reload-button>
+    <pf-reload-button label="Reload" has-updates updates-severity="error"></pf-reload-button>
+    <pf-reload-button has-updates>Refresh</pf-reload-button>
+  </div>`,
+};
