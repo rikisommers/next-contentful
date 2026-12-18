@@ -5,6 +5,13 @@ import { prefersReducedMotion } from './env';
 import { cssEasing, duration, easing } from './motion';
 import type { Toast, ToastPosition } from './toast-types';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { toaster } from './messages/toaster';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...toaster };
+
 interface Timer {
   total: number;
   remaining: number;
@@ -47,6 +54,7 @@ const isUrgent = (toast: Toast) => toast.type === 'error' || toast.type === 'war
  * @csspart region, toast, icon, title, message, action, close, progress
  */
 export class PfToaster extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     position: { type: String, reflect: true },
     _toasts: { state: true },
@@ -324,7 +332,7 @@ export class PfToaster extends PfComponent {
             }}>${toast.action.label}</button>`
         : nothing}
       ${toast.closeButton
-        ? html`<button class="close" part="close" type="button" aria-label="Dismiss notification"
+        ? html`<button class="close" part="close" type="button" aria-label=${this.#i18n.t.dismissNotification}
             @click=${(e: Event) => {
               e.stopPropagation();
               this.removeToast(toast.id);

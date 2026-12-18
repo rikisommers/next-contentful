@@ -1,6 +1,7 @@
 import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
 /**
  * @category Utilities
  * @description Two lines: a title and a muted subtitle below it, each cut with an ellipsis (hover
@@ -16,6 +17,7 @@ import { PfComponent } from './component';
  * @csspart title, subtitle
  */
 export class PfTitleSubtitle extends PfComponent {
+  readonly #i18n = new LocaleController(this);
   static override properties = {
     text: { type: String },
     subtitle: { type: String },
@@ -66,7 +68,7 @@ export class PfTitleSubtitle extends PfComponent {
     if (!this.datetime) return null;
     const when = new Date(this.datetime);
     if (Number.isNaN(when.getTime())) return null;
-    const locale = this.locale || document.documentElement.lang || undefined;
+    const locale = this.locale || this.#i18n.lang;
     return {
       time: when.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       date: when.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' }),

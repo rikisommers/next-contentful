@@ -2,6 +2,13 @@ import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 import './pf-tooltip';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { reloadButton } from './messages/reload-button';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...reloadButton };
+
 export type ReloadState = 'idle' | 'busy' | 'done' | 'error';
 
 /** What `pf-reload` carries: hand it the work, and the button waits for it. */
@@ -40,6 +47,7 @@ const ERROR_MS = 3000;
  * @csspart button, icon, dot, tooltip
  */
 export class PfReloadButton extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     label: { type: String },
     state: { type: String, reflect: true },
@@ -54,13 +62,13 @@ export class PfReloadButton extends PfComponent {
   };
   declare label: string | undefined;
   declare state: ReloadState;
-  declare busyLabel: string;
-  declare doneLabel: string;
+  declare busyLabel: string | undefined;
+  declare doneLabel: string | undefined;
   declare errorLabel: string;
   declare disabled: boolean;
   declare hasUpdates: boolean;
   declare updatesSeverity: 'info' | 'warning' | 'error';
-  declare updatesLabel: string;
+  declare updatesLabel: string | undefined;
   declare _iconOnly: boolean;
 
   /** The work a press runs (besides whatever `pf-reload` listeners hand over). */
@@ -129,13 +137,10 @@ export class PfReloadButton extends PfComponent {
   constructor() {
     super();
     this.state = 'idle';
-    this.busyLabel = 'Loading';
-    this.doneLabel = 'Updated';
     this.errorLabel = "Couldn't update";
     this.disabled = false;
     this.hasUpdates = false;
     this.updatesSeverity = 'info';
-    this.updatesLabel = 'Updates available';
     this._iconOnly = false;
   }
 
@@ -188,21 +193,21 @@ export class PfReloadButton extends PfComponent {
   };
 
   #status(): string {
-    if (this.state === 'busy') return this.busyLabel;
-    if (this.state === 'done') return this.doneLabel;
+    if (this.state === 'busy') return (this.busyLabel ?? this.#i18n.t.loading);
+    if (this.state === 'done') return (this.doneLabel ?? this.#i18n.t.updated);
     if (this.state === 'error') return this.errorLabel;
     return '';
   }
 
   protected override render() {
     const busy = this.state === 'busy';
-    const iconName = this._iconOnly && this.label ? (this.hasUpdates ? `${this.label}, ${this.updatesLabel}` : this.label) : '';
+    const iconName = this._iconOnly && this.label ? (this.hasUpdates ? `${this.label}, ${(this.updatesLabel ?? this.#i18n.t.updatesAvailable)}` : this.label) : '';
     const button = html`<button part="button" type="button" slot="trigger" ?disabled=${this.disabled} aria-disabled=${busy ? 'true' : nothing}
         aria-label=${iconName || nothing} @click=${this.#onClick}>
         <span class="icon" part="icon"><slot name="icon"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg></slot></span>
         <slot @slotchange=${this.#checkText}></slot>
-        ${this.hasUpdates && !iconName ? html`<span class="sr">, ${this.updatesLabel}</span>` : nothing}
+        ${this.hasUpdates && !iconName ? html`<span class="sr">, ${(this.updatesLabel ?? this.#i18n.t.updatesAvailable)}</span>` : nothing}
       </button>`;
     return html`
       <span class="wrap">

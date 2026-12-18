@@ -107,3 +107,5 @@ export { PfSidebar, PfSidebarTrigger, type SidebarSide, type SidebarMode, type S
 export { PfSidebarMenu, PfSidebarItem, PfSidebarSubmenu } from './pf-sidebar-menu';
 export { PfResizable, PfResizablePanel, PfResizableHandle } from './pf-resizable';
 export { ResizeController, type ResizeDirection, type ResizablePanelConfig, type ResizablePanelEntry, type ResizablePanelState } from './resize-controller';
+export { registerLocale, registeredLocales, localeOf, messagesFor, translate, format, plural, LocaleController, type LocaleMessages } from './i18n';
+export { en, type Messages } from './messages-en';

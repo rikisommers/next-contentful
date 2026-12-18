@@ -1,6 +1,13 @@
 import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { avatar } from './messages/avatar';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...avatar };
+
 /**
  * @category Decoration
  * @description A person's picture, or their initials when there's none. Decorative unless `alt`
@@ -119,6 +126,7 @@ export class PfAvatar extends PfComponent {
  * @cssprop --pf-avatar-ring-color - The ring's colour (default the page background).
  */
 export class PfAvatarGroup extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     label: { type: String },
     max: { type: Number },
@@ -127,7 +135,7 @@ export class PfAvatarGroup extends PfComponent {
   };
   declare label: string | undefined;
   declare max: number;
-  declare moreLabel: string;
+  declare moreLabel: string | undefined;
   declare _hidden: number;
 
   static override styles = css`
@@ -143,7 +151,6 @@ export class PfAvatarGroup extends PfComponent {
   constructor() {
     super();
     this.max = 0;
-    this.moreLabel = '{n} more';
     this._hidden = 0;
   }
 
@@ -173,7 +180,7 @@ export class PfAvatarGroup extends PfComponent {
     const size = this.children[0]?.getAttribute('size') ?? 'md';
     return html`<slot @slotchange=${this.#sync}></slot>${this._hidden
       ? html`<pf-avatar class="more" part="more" size=${size} variant="muted" initials=${`+${this._hidden}`}
-          alt=${this.moreLabel.replace('{n}', String(this._hidden))}></pf-avatar>`
+          alt=${(this.moreLabel ?? this.#i18n.t.avatarMore).replace('{n}', String(this._hidden))}></pf-avatar>`
       : nothing}`;
   }
 }

@@ -3,6 +3,13 @@ import { PfComponent } from './component';
 import { nextIndex } from './keys';
 import './pf-tooltip';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { buttonGroup } from './messages/button-group';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...buttonGroup };
+
 /** One choice in a `pf-button-group`. */
 export interface ButtonGroupOption {
   value: string;
@@ -47,6 +54,7 @@ export interface ButtonGroupChangeDetail {
  * @csspart group, button, icon, label, head, info, hint, error
  */
 export class PfButtonGroup extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
 
   static override properties = {
@@ -69,7 +77,7 @@ export class PfButtonGroup extends PfComponent {
   declare label: string | undefined;
   declare hintText: string | undefined;
   declare infoText: string | undefined;
-  declare infoLabel: string;
+  declare infoLabel: string | undefined;
   declare errorText: string | undefined;
   declare invalid: boolean;
   declare disabled: boolean;
@@ -146,7 +154,6 @@ export class PfButtonGroup extends PfComponent {
     super();
     this.value = '';
     this.multiple = false;
-    this.infoLabel = 'More information';
     this.invalid = false;
     this.disabled = false;
     this._values = [];
@@ -293,7 +300,7 @@ export class PfButtonGroup extends PfComponent {
       ? html`<div class="head" part="head">
           ${this.label ? html`<span class="label" part="label" id="label">${this.label}</span>` : nothing}
           ${this.infoText
-            ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" aria-label=${this.infoLabel}>
+            ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" aria-label=${(this.infoLabel ?? this.#i18n.t.moreInfo)}>
                 <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.75M8 5h.01"/></svg>
               </button><span>${this.infoText}</span></pf-tooltip>`
             : nothing}
@@ -348,6 +355,7 @@ export class PfButtonGroup extends PfComponent {
  * @event pf-change - The user switched it: `{ checked }`. Bubbles.
  */
 export class PfButtonSwitch extends PfButtonGroup {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     ...PfButtonGroup.properties,
     checked: { type: Boolean, reflect: true },
@@ -355,20 +363,18 @@ export class PfButtonSwitch extends PfButtonGroup {
     offLabel: { type: String, attribute: 'off-label' },
   };
   declare checked: boolean;
-  declare onLabel: string;
-  declare offLabel: string;
+  declare onLabel: string | undefined;
+  declare offLabel: string | undefined;
 
   constructor() {
     super();
     this.checked = false;
-    this.onLabel = 'On';
-    this.offLabel = 'Off';
   }
 
   protected override items(): ButtonGroupOption[] {
     return [
-      { value: 'off', label: this.offLabel },
-      { value: 'on', label: this.onLabel },
+      { value: 'off', label: (this.offLabel ?? this.#i18n.t.off) },
+      { value: 'on', label: (this.onLabel ?? this.#i18n.t.on) },
     ];
   }
 

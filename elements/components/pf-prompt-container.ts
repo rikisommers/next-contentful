@@ -5,6 +5,13 @@ import { type PfPromptInput } from './pf-prompt-input';
 import './pf-prompt-input';
 import './pf-prompt-thread';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { promptContainer } from './messages/prompt-container';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...promptContainer };
+
 let nextId = 0;
 
 /**
@@ -34,6 +41,7 @@ let nextId = 0;
  * @csspart header, thread, input
  */
 export class PfPromptContainer extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     messages: { attribute: false },
     placeholder: {},
@@ -51,13 +59,13 @@ export class PfPromptContainer extends PfComponent {
     _sendEnabled: { state: true },
   };
   declare messages: PromptMessage[];
-  declare placeholder: string;
+  declare placeholder: string | undefined;
   declare assistantName: string | undefined;
   declare errorText: string | undefined;
   declare loading: boolean;
   declare disabled: boolean;
   declare noNewThread: boolean;
-  declare newThreadLabel: string;
+  declare newThreadLabel: string | undefined;
   declare maxMessageLength: number;
   declare noVote: boolean;
   declare noCopy: boolean;
@@ -79,11 +87,9 @@ export class PfPromptContainer extends PfComponent {
   constructor() {
     super();
     this.messages = [];
-    this.placeholder = 'Type your message here...';
     this.loading = false;
     this.disabled = false;
     this.noNewThread = false;
-    this.newThreadLabel = 'New thread';
     this.maxMessageLength = 2000;
     this.noVote = false;
     this.noCopy = false;
@@ -172,7 +178,7 @@ export class PfPromptContainer extends PfComponent {
       ${this.noNewThread
         ? nothing
         : html`<div class="header" part="header"><button type="button" class="new" data-name="new-thread-button" ?disabled=${this.loading || this.disabled}
-            @click=${() => this.newThread()}>${this.newThreadLabel}</button></div>`}
+            @click=${() => this.newThread()}>${(this.newThreadLabel ?? this.#i18n.t.newThread)}</button></div>`}
       <slot name="header"></slot>
       <pf-prompt-thread part="thread" data-name="container-thread"
         .messages=${this.messages}
@@ -184,7 +190,7 @@ export class PfPromptContainer extends PfComponent {
         animation=${this.animation}><slot name="empty" slot="empty"></slot></pf-prompt-thread>
       <div class="foot">
         <pf-prompt-input part="input" data-name="prompt-container-input"
-          placeholder=${this.placeholder}
+          placeholder=${(this.placeholder ?? this.#i18n.t.typeMessage)}
           ?in-progress=${this.loading}
           ?disabled=${this.disabled}
           max-length=${this.maxMessageLength}

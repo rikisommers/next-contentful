@@ -2,6 +2,7 @@ import { css, html } from 'lit';
 import { PfComponent } from './component';
 import { formatDateTime, formatTime, refreshAfter, type RelativeFormat } from './relative-time';
 
+import { LocaleController } from './i18n';
 /**
  * @category Feedback
  * @description A date said relative to now ("3 days ago"), self-contained, kept current while the
@@ -18,6 +19,7 @@ import { formatDateTime, formatTime, refreshAfter, type RelativeFormat } from '.
  * @csspart time
  */
 export class PfRelativeTime extends PfComponent {
+  readonly #i18n = new LocaleController(this);
   /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
   static cellValue = 'datetime';
 
@@ -64,7 +66,7 @@ export class PfRelativeTime extends PfComponent {
   }
 
   get #locale(): string | undefined {
-    return this.closest('[lang]')?.getAttribute('lang') || undefined;
+    return this.#i18n.lang;
   }
 
   #stop(): void {

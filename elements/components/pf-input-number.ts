@@ -2,6 +2,13 @@ import { css, html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { PfInputBase } from './input-base';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { inputNumber } from './messages/input-number';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...inputNumber };
+
 /** How many decimals a number has as written (`0.25` → 2, `1e-3` → 3). */
 const decimalsIn = (value: number): number => {
   if (!Number.isFinite(value)) return 0;
@@ -42,6 +49,7 @@ const PLUS = html`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke
  * @csspart head, label, info, hint, field, input, decrease, increase, error
  */
 export class PfInputNumber extends PfInputBase {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     ...PfInputBase.properties,
     min: { type: Number },
@@ -57,8 +65,8 @@ export class PfInputNumber extends PfInputBase {
   declare step: number | undefined;
   declare decimalPlaces: number;
   declare hideButtons: boolean;
-  declare decreaseLabel: string;
-  declare increaseLabel: string;
+  declare decreaseLabel: string | undefined;
+  declare increaseLabel: string | undefined;
 
   static override styles = [
     PfInputBase.baseStyles,
@@ -93,8 +101,6 @@ export class PfInputNumber extends PfInputBase {
     super();
     this.decimalPlaces = 0;
     this.hideButtons = false;
-    this.decreaseLabel = 'Decrease';
-    this.increaseLabel = 'Increase';
   }
 
   /** The value as a number; null when empty or not a number. */
@@ -155,11 +161,11 @@ export class PfInputNumber extends PfInputBase {
         aria-invalid=${this.isInvalid ? 'true' : nothing} aria-describedby=${this.describedBy || nothing}
         @input=${this.#onInput} @change=${this.#onChange} />`,
       buttons
-        ? html`<button type="button" class="step decrease" part="decrease" data-name="input-subtract" aria-label=${this.decreaseLabel} ?disabled=${atMin}
+        ? html`<button type="button" class="step decrease" part="decrease" data-name="input-subtract" aria-label=${(this.decreaseLabel ?? this.#i18n.t.decrease)} ?disabled=${atMin}
             tabindex="-1" @click=${() => this.#stepBy(-1)}>${MINUS}</button>`
         : nothing,
       buttons
-        ? html`<button type="button" class="step increase" part="increase" data-name="input-add" aria-label=${this.increaseLabel} ?disabled=${atMax}
+        ? html`<button type="button" class="step increase" part="increase" data-name="input-add" aria-label=${(this.increaseLabel ?? this.#i18n.t.increase)} ?disabled=${atMax}
             tabindex="-1" @click=${() => this.#stepBy(1)}>${PLUS}</button>`
         : nothing,
     );

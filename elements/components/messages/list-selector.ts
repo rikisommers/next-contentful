@@ -1,0 +1,23 @@
+/** English text: `pf-list-selector`. One group of the catalogue (`messages-en.ts`). */
+export const listSelector = {
+  addAll: 'Add all',
+  addMarked: 'Add marked',
+  addedTo: '{items} added to {list}',
+  available: 'Available',
+  chooseAtLeastOneItem: 'Choose at least one item.',
+  chosen: 'Chosen',
+  empty: 'Empty',
+  filter: 'Filter',
+  filterList: 'Filter {list}',
+  itemsCount: '{n} items',
+  moveDown: 'Move down',
+  moveItems: 'Move items',
+  moveUp: 'Move up',
+  movedDown: '{items} moved down',
+  movedUp: '{items} moved up',
+  noMoreThan: 'No more than {max} can be chosen',
+  order: 'Order',
+  removeAll: 'Remove all',
+  removeMarked: 'Remove marked',
+  removedFrom: '{items} removed from {list}',
+};

@@ -1,6 +1,13 @@
 import { css, html, nothing, svg } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { srcDest } from './messages/src-dest';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...srcDest };
+
 export type PfSrcDestAlign = 'left' | 'center';
 
 const BOTH = svg`<path d="M3 6h26M24 1l5 5-5 5M29 14H3M8 9l-5 5 5 5"/>`;
@@ -19,6 +26,7 @@ const ONE = svg`<path d="M3 10h26M24 5l5 5-5 5"/>`;
  * @csspart row, src-title, src, dest, dest-title, arrows
  */
 export class PfSrcDest extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     srcTitle: { type: String, attribute: 'src-title' },
     srcText: { type: String, attribute: 'src-text' },
@@ -69,7 +77,7 @@ export class PfSrcDest extends PfComponent {
   }
 
   protected override render() {
-    const label = this.arrowsLabel ?? (this.oneWay ? 'to' : 'to and from');
+    const label = this.arrowsLabel ?? (this.oneWay ? this.#i18n.t.arrowsTo : this.#i18n.t.arrowsBoth);
     return html`<div class="row" part="row">
       ${this.srcTitle ? html`<span class="title" part="src-title" data-name="src-title">${this.srcTitle}</span>` : nothing}
       ${this.#end('src', this.srcText, this.srcSubtitle)}

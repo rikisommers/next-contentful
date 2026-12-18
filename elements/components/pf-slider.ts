@@ -4,6 +4,12 @@ import { PfComponent } from './component';
 import { rangeProgress } from './pf-slider-progress';
 import './pf-tooltip';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common };
+
 export { rangeProgress };
 
 /**
@@ -37,6 +43,7 @@ export { rangeProgress };
  * @csspart field, head, label, info, hint, value, track, input, ticks, minmax, number, warning, error
  */
 export class PfSlider extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
 
@@ -87,7 +94,7 @@ export class PfSlider extends PfComponent {
   declare infoText: string | undefined;
   declare warningText: string | undefined;
   declare errorText: string | undefined;
-  declare infoLabel: string;
+  declare infoLabel: string | undefined;
 
   static override styles = css`
     :host {
@@ -232,7 +239,6 @@ export class PfSlider extends PfComponent {
     this.readonly = false;
     this.required = false;
     this.invalid = false;
-    this.infoLabel = 'More information';
     // Form participation where the browser supports it (not in every test DOM).
     this.#internals = typeof this.attachInternals === 'function' ? this.attachInternals() : undefined;
   }
@@ -323,7 +329,7 @@ export class PfSlider extends PfComponent {
             ? html`<span class="required" aria-hidden="true">*</span>`
             : nothing}</label>
           ${this.infoText
-            ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" aria-label=${this.infoLabel}
+            ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" aria-label=${(this.infoLabel ?? this.#i18n.t.moreInfo)}
                 ><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25V11M8 5h.01"/></svg></button
                 ><span>${this.infoText}</span></pf-tooltip>`
             : nothing}

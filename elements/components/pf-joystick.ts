@@ -1,6 +1,13 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { joystick } from './messages/joystick';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...joystick };
+
 export interface JoystickPosition {
   x: number;
   y: number;
@@ -30,6 +37,7 @@ export const clampPosition = ({ x, y }: JoystickPosition): JoystickPosition => (
  * @csspart label, pad, knob, value
  */
 export class PfJoystick extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
 
@@ -200,7 +208,7 @@ export class PfJoystick extends PfComponent {
         @pointercancel=${this.#onUp} @keydown=${this.#onKey}>
         <span class="knob" part="knob"></span>
       </div>
-      <span class="help" id="help">Arrow keys move the position; Shift moves faster; Home centres it.</span>
+      <span class="help" id="help">${this.#i18n.t.joystickHelp}</span>
       ${this.hideValue ? nothing : html`<span class="value" part="value" aria-hidden="true">X: ${x}% Y: ${y}%</span>`}
     `;
   }

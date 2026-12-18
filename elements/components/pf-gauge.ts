@@ -2,11 +2,17 @@ import { css, html, nothing, svg } from 'lit';
 import { PfComponent } from './component';
 import { arcPath } from './chart-math';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { gauge } from './messages/gauge';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...gauge };
+
 export type GaugeStatus = 'good' | 'warning' | 'bad' | 'unreachable';
 export type GaugeHeight = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
 
 const STATUS: Record<GaugeStatus, string> = { good: '#16a34a', warning: '#f59e0b', bad: '#dc2626', unreachable: '#9ca3af' };
-const STATUS_NAMES: Record<GaugeStatus, string> = { good: 'Good', warning: 'Warning', bad: 'Bad', unreachable: 'Unreachable' };
 /** Zone colours, low to high: good, warning, bad, then deeper reds. */
 const ZONES = ['#16a34a', '#f59e0b', '#dc2626', '#991b1b', '#7f1d1d'];
 
@@ -48,6 +54,7 @@ const toStops = (value: string | null): number[] => {
  * @cssprop --pf-gauge-zone-1 - … `--pf-gauge-zone-5`: the threshold zones.
  */
 export class PfGauge extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     value: { type: Number },
     min: { type: Number },
@@ -126,7 +133,7 @@ export class PfGauge extends PfComponent {
 
   #format(value: number): string {
     try {
-      return new Intl.NumberFormat(this.closest('[lang]')?.getAttribute('lang') || undefined, { maximumFractionDigits: 2 }).format(value);
+      return new Intl.NumberFormat(this.#i18n.lang, { maximumFractionDigits: 2 }).format(value);
     } catch {
       return String(value);
     }
@@ -154,7 +161,8 @@ export class PfGauge extends PfComponent {
     const end = -HALF + Math.PI * this.fraction;
     const shown = this.centerValue ?? this.#format(Number.isFinite(this.value) ? this.value : 0);
     const name = this.label ?? this.centerText ?? '';
-    const statusName = this.status ? STATUS_NAMES[this.status] : '';
+    const t = this.#i18n.t;
+    const statusName = this.status ? { good: t.statusGood, warning: t.statusWarning, bad: t.statusBad, unreachable: t.statusUnreachable }[this.status] : '';
     const text = `${shown}${this.unit ? ` ${this.unit}` : ''}${statusName ? `, ${statusName}` : ''}`;
     const bounds = [this.min, ...stops, this.max];
     return html`<div class="wrap" part="gauge" role="meter" aria-label=${name || nothing}

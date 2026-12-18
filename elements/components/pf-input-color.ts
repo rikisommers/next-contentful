@@ -2,6 +2,13 @@ import { css, html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { PfInputBase } from './input-base';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { inputColor } from './messages/input-color';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...inputColor };
+
 /** `#rgb` or `#rrggbb` (any case). */
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -50,6 +57,7 @@ export function contrastRatio(a: string, b: string): number | null {
  * @cssprop --pf-field-bg - The field's fill.
  */
 export class PfInputColor extends PfInputBase {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     ...PfInputBase.properties,
     contrastAgainst: { type: String, attribute: 'contrast-against' },
@@ -59,7 +67,7 @@ export class PfInputColor extends PfInputBase {
   };
   declare contrastAgainst: string | undefined;
   declare contrastLabel: string | undefined;
-  declare pickerLabel: string;
+  declare pickerLabel: string | undefined;
   /** The text being typed, while it isn't (yet) a hex colour. */
   declare _text: string | null;
 
@@ -91,7 +99,6 @@ export class PfInputColor extends PfInputBase {
 
   constructor() {
     super();
-    this.pickerLabel = 'Pick a colour';
     this._text = null;
   }
 
@@ -129,13 +136,13 @@ export class PfInputColor extends PfInputBase {
     const shown = ratio.toFixed(1);
     const [level, text, says] =
       ratio >= 4.5
-        ? ['aa', `AA ${shown}:1`, 'passes WCAG AA']
+        ? ['aa', `AA ${shown}:1`, this.#i18n.t.contrastAA]
         : ratio >= 3
-          ? ['large', `AA-lg ${shown}:1`, 'passes WCAG AA for large text only']
-          : ['fail', `⚠ ${shown}:1`, 'does not meet WCAG AA (needs 4.5:1)'];
-    const pair = this.contrastLabel ? ` for ${this.contrastLabel}` : '';
-    return html`<span class="contrast" part="contrast" data-level=${level} title=${`Contrast ${shown}:1${pair}: ${says}`}
-      ><span aria-hidden="true">${text}</span><span class="sr">Contrast ${shown} to 1${pair}, ${says}</span></span>`;
+          ? ['large', `AA-lg ${shown}:1`, this.#i18n.t.contrastLarge]
+          : ['fail', `⚠ ${shown}:1`, this.#i18n.t.contrastFail];
+    const pair = this.contrastLabel ? format(this.#i18n.t.contrastFor, { name: this.contrastLabel }) : '';
+    return html`<span class="contrast" part="contrast" data-level=${level} title=${format(this.#i18n.t.contrastTitle, { ratio: shown, pair, says })}
+      ><span aria-hidden="true">${text}</span><span class="sr">${format(this.#i18n.t.contrastSr, { ratio: shown, pair, says })}</span></span>`;
   }
 
   protected renderControl() {
@@ -148,7 +155,7 @@ export class PfInputColor extends PfInputBase {
         ?required=${this.required} ?readonly=${this.readonly} ?disabled=${this.disabled}
         aria-invalid=${this.isInvalid ? 'true' : nothing} aria-describedby=${this.describedBy || nothing}
         @input=${this.#onType} @change=${(e: Event) => e.stopPropagation()} @blur=${this.#onBlur} />`,
-      html`<input class="swatch" part="swatch" type="color" .value=${live(hex)} aria-label=${this.pickerLabel} ?disabled=${locked}
+      html`<input class="swatch" part="swatch" type="color" .value=${live(hex)} aria-label=${(this.pickerLabel ?? this.#i18n.t.pickColour)} ?disabled=${locked}
         @input=${this.#onPick} @change=${(e: Event) => e.stopPropagation()} />`,
       this.#contrast(),
     );

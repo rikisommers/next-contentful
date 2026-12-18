@@ -2,6 +2,13 @@ import { css, html, nothing, type PropertyValues } from 'lit';
 import { PfComponent } from './component';
 import { cssEasing, duration, easing } from './motion';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { stepper } from './messages/stepper';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...stepper };
+
 export type StepperOrientation = 'horizontal' | 'vertical';
 export type StepState = 'complete' | 'success' | 'skipped' | 'current' | 'invalid' | 'upcoming';
 
@@ -119,6 +126,7 @@ export class PfStep extends PfComponent {
  * @csspart steps, step, marker, label, description, panel, controls, button
  */
 export class PfStepper extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     label: { type: String },
     value: { type: String, reflect: true },
@@ -140,9 +148,9 @@ export class PfStepper extends PfComponent {
   declare orientation: StepperOrientation;
   declare controls: boolean;
   declare readonly: boolean;
-  declare backLabel: string;
-  declare nextLabel: string;
-  declare finishLabel: string;
+  declare backLabel: string | undefined;
+  declare nextLabel: string | undefined;
+  declare finishLabel: string | undefined;
   declare nextDisabled: boolean;
   declare items: StepItem[] | undefined;
   declare _steps: PfStep[];
@@ -243,9 +251,6 @@ export class PfStepper extends PfComponent {
     this.orientation = 'horizontal';
     this.controls = false;
     this.readonly = false;
-    this.backLabel = 'Back';
-    this.nextLabel = 'Next';
-    this.finishLabel = 'Finish';
     this.nextDisabled = false;
     this._steps = [];
     this._announcement = '';
@@ -344,7 +349,7 @@ export class PfStepper extends PfComponent {
     if (!this.dispatchEvent(event)) return false;
     this.value = value;
     const index = this._steps.indexOf(step);
-    this._announcement = `Step ${index + 1} of ${this._steps.length}: ${step.label ?? value}${step.complete ? ', complete' : ''}`;
+    this._announcement = `${format(this.#i18n.t.stepOf, { n: index + 1, count: this._steps.length, label: step.label ?? value })}${step.complete ? `${this.#i18n.t.listSeparator}${this.#i18n.t.complete}` : ''}`;
     void this.updateComplete.then(() => {
       if (focus) this.renderRoot.querySelector<HTMLElement>('.panel')?.focus({ preventScroll: false });
       this.#enter();
@@ -387,7 +392,7 @@ export class PfStepper extends PfComponent {
       if (current !== missing) this.goTo(missing, true, 'next');
       return false;
     }
-    this._announcement = 'All steps complete';
+    this._announcement = this.#i18n.t.allStepsComplete;
     this.dispatchEvent(new CustomEvent('pf-finish', { detail: { values: this.completed }, bubbles: true }));
     return true;
   }
@@ -435,19 +440,19 @@ export class PfStepper extends PfComponent {
         ${steps.map((step, i) => {
           const state = this.#state(step);
           const words = [
-            state === 'complete' || (step.complete && state === 'current') ? 'complete' : '',
-            step.success ? 'succeeded' : '',
-            step.skipped ? 'skipped' : '',
-            step.invalid ? 'has errors' : '',
-            step.optional ? 'optional' : '',
-          ].filter(Boolean).join(', ');
+            state === 'complete' || (step.complete && state === 'current') ? this.#i18n.t.complete : '',
+            step.success ? this.#i18n.t.succeeded : '',
+            step.skipped ? this.#i18n.t.skipped : '',
+            step.invalid ? this.#i18n.t.hasErrors : '',
+            step.optional ? this.#i18n.t.optionalWord : '',
+          ].filter(Boolean).join(this.#i18n.t.listSeparator);
           const content = html`<span class="marker" part="marker" aria-hidden="true">${this.#marker(step, i)}</span>
             <span class="text">
               <span class="name" part="label">${step.label ?? this.#valueOf(step)}${words ? html`<span class="sr"> (${words})</span>` : nothing}</span>
               ${step.description
                 ? html`<span class="description" part="description">${step.description}</span>`
                 : step.optional
-                  ? html`<span class="description" part="description" aria-hidden="true">Optional</span>`
+                  ? html`<span class="description" part="description" aria-hidden="true">${this.#i18n.t.optional}</span>`
                   : nothing}
             </span>`;
           return html`<li part="step" data-state=${state} ?data-disabled=${step.disabled}>
@@ -460,17 +465,17 @@ export class PfStepper extends PfComponent {
       </ol>
       ${this.readonly ? html`<slot hidden @slotchange=${this.#sync}></slot>` : html`<div class="body">
         <div class="panel" part="panel" role=${this.#itemSteps ? nothing : 'group'} tabindex="-1" ?hidden=${!!this.#itemSteps}
-          aria-label=${current ? `Step ${index + 1} of ${steps.length}: ${current.label ?? this.#valueOf(current)}` : nothing}>
+          aria-label=${current ? format(this.#i18n.t.stepOf, { n: index + 1, count: steps.length, label: current.label ?? this.#valueOf(current) }) : nothing}>
           <slot @slotchange=${this.#sync}></slot>
         </div>
         ${this.controls
           ? html`<div class="controls" part="controls">
-              <button type="button" part="button" ?disabled=${!canBack} @click=${() => this.previous()}>${this.backLabel}</button>
+              <button type="button" part="button" ?disabled=${!canBack} @click=${() => this.previous()}>${(this.backLabel ?? this.#i18n.t.back)}</button>
               <span class="spacer"></span>
               <slot name="actions"></slot>
               ${last
-                ? html`<button class="primary" type="button" part="button" ?disabled=${this.nextDisabled} @click=${() => this.finish()}>${this.finishLabel}</button>`
-                : html`<button class="primary" type="button" part="button" ?disabled=${this.nextDisabled} @click=${() => this.next()}>${this.nextLabel}</button>`}
+                ? html`<button class="primary" type="button" part="button" ?disabled=${this.nextDisabled} @click=${() => this.finish()}>${(this.finishLabel ?? this.#i18n.t.finish)}</button>`
+                : html`<button class="primary" type="button" part="button" ?disabled=${this.nextDisabled} @click=${() => this.next()}>${(this.nextLabel ?? this.#i18n.t.next)}</button>`}
             </div>`
           : nothing}
       </div>`}

@@ -2,6 +2,13 @@ import { css, html, nothing, type PropertyValues } from 'lit';
 import { PfComponent } from './component';
 import { fieldHeadStyles, renderInfo } from './field-head';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { promptInput } from './messages/prompt-input';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...promptInput };
+
 const SEND = 'M3.5 10h11M10 4.5l5.5 5.5-5.5 5.5';
 const STOP = 'M6 6h8v8H6z';
 
@@ -32,6 +39,7 @@ const STOP = 'M6 6h8v8H6z';
  * @csspart box, textarea, send, error
  */
 export class PfPromptInput extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
   static override properties = {
     label: {},
@@ -132,7 +140,7 @@ export class PfPromptInput extends PfComponent {
     return html`
       <div class="head ${named || this.infoText ? 'filled' : ''}">
         <label class="label" for="field" id="label" data-name="prompt-input-label"><slot name="label" @slotchange=${this.#labelChange}>${this.label ?? ''}</slot></label>
-        ${renderInfo(this.infoText, this.label ? `About ${this.label}` : 'More information')}
+        ${renderInfo(this.infoText, this.label ? format(this.#i18n.t.aboutLabel, { label: this.label }) : this.#i18n.t.moreInfo)}
       </div>
       ${this.hintText ? html`<span class="hint" id="hint" data-name="prompt-input-hint">${this.hintText}</span>` : nothing}
       <div class="box ${invalid ? 'invalid' : ''}" part="box">
@@ -151,14 +159,14 @@ export class PfPromptInput extends PfComponent {
           <div class="side">
             <slot name="actions-end"></slot>
             <button type="button" class="send" part="send" data-name="prompt-send-button" ?disabled=${!this.#canSend}
-              aria-label=${this.inProgress ? 'Stop' : 'Send'} @click=${() => this.send()}>
+              aria-label=${this.inProgress ? this.#i18n.t.stop : this.#i18n.t.send} @click=${() => this.send()}>
               <svg viewBox="0 0 20 20" aria-hidden="true" fill=${this.inProgress ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d=${this.inProgress ? STOP : SEND} /></svg>
             </button>
           </div>
         </div>
       </div>
       <slot name="footer"></slot>
-      ${invalid ? html`<span class="error" id="error" part="error" data-name="error-text">${this.errorText || 'The message is too long'}</span>` : nothing}
+      ${invalid ? html`<span class="error" id="error" part="error" data-name="error-text">${this.errorText || this.#i18n.t.messageTooLong}</span>` : nothing}
     `;
   }
 }

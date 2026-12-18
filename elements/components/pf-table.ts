@@ -19,6 +19,13 @@ import {
 } from './table-data';
 import { cellElement, pruneCells } from './table-cells';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { table } from './messages/table';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...table };
+
 export type TableSelection = 'none' | 'single' | 'multiple';
 export type TableDensity = 'comfortable' | 'compact';
 export type TableExportFormat = 'csv' | 'pdf';
@@ -125,6 +132,7 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @cssprop --pf-table-max-height - Height before the body scrolls under a sticky header (default none).
  */
 export class PfTable extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     caption: { type: String },
     hideCaption: { type: Boolean, attribute: 'hide-caption', reflect: true },
@@ -165,9 +173,9 @@ export class PfTable extends PfComponent {
   declare selection: TableSelection;
   declare selected: string[];
   declare rowSelectable: ((row: TableRow) => boolean) | undefined;
-  declare rowNoun: string;
+  declare rowNoun: string | undefined;
   declare rowIdField: string;
-  declare rowNounPlural: string;
+  declare rowNounPlural: string | undefined;
   declare _scope: SelectionScope;
   #excluded = new Set<string>();
   declare sortKey: string | undefined;
@@ -175,14 +183,14 @@ export class PfTable extends PfComponent {
   declare filter: string;
   declare filters: FilterGroup | null;
   declare searchable: boolean;
-  declare searchLabel: string;
+  declare searchLabel: string | undefined;
   declare pageSize: number;
   declare page: number;
   declare total: number | undefined;
   declare manual: boolean;
   declare density: TableDensity;
   declare striped: boolean;
-  declare emptyLabel: string;
+  declare emptyLabel: string | undefined;
   declare hiddenColumns: string[];
   declare columnOrder: string[];
   declare columnManager: boolean;
@@ -440,19 +448,15 @@ export class PfTable extends PfComponent {
     this.hideCaption = false;
     this.selection = 'none';
     this.selected = [];
-    this.rowNoun = 'row';
     this.rowIdField = 'id';
-    this.rowNounPlural = 'rows';
     this._scope = 'none';
     this.filter = '';
     this.searchable = false;
-    this.searchLabel = 'Filter rows';
     this.pageSize = 0;
     this.page = 1;
     this.manual = false;
     this.density = 'comfortable';
     this.striped = false;
-    this.emptyLabel = 'No rows to show';
     this.hiddenColumns = [];
     this.columnOrder = [];
     this.columnManager = false;
@@ -580,11 +584,11 @@ export class PfTable extends PfComponent {
   get visibleRows(): TableRow[] {
     if (this.manual) return this.#rows;
     const columns = this.#typedColumns;
-    let rows = filterRows(this.#rows, columns, this.filter);
+    let rows = filterRows(this.#rows, columns, this.filter, this.#i18n.lang);
     if (this.filters?.children.length) {
       const types = new Map(columns.map((column) => [column.key, column.type]));
       const filters = this.filters;
-      rows = rows.filter((row) => matchesFilters(row, filters, (key, value) => formatValue(value, types.get(key))));
+      rows = rows.filter((row) => matchesFilters(row, filters, (key, value) => formatValue(value, types.get(key), this.#i18n.lang)));
     }
     if (this.sortKey && this.sortDirection) rows = sortRows(rows, this.sortKey, this.sortDirection);
     return rows;
@@ -619,7 +623,7 @@ export class PfTable extends PfComponent {
     this.sortKey = direction ? column.key : undefined;
     this.sortDirection = direction;
     if (!this.manual) this.page = 1;
-    this._announcement = direction ? `Sorted by ${column.label}, ${direction}` : 'Rows in their original order';
+    this._announcement = direction ? format(this.#i18n.t.sortedBy, { column: column.label, direction: this.#i18n.t[direction] }) : this.#i18n.t.originalOrder;
     this.#emit('pf-sort', { key: column.key, direction: direction ?? null });
   }
 
@@ -644,7 +648,7 @@ export class PfTable extends PfComponent {
   }
 
   #noun(n: number): string {
-    return `${n.toLocaleString()} ${n === 1 ? this.rowNoun : this.rowNounPlural}`;
+    return `${n.toLocaleString(this.#i18n.lang)} ${n === 1 ? (this.rowNoun ?? this.#i18n.t.row) : (this.rowNounPlural ?? this.#i18n.t.rows)}`;
   }
 
   /** How many rows match the filters: `total` with `manual`, else counted. */
@@ -717,13 +721,13 @@ export class PfTable extends PfComponent {
     if (this.selection !== 'multiple' || !this.#matching) return;
     this.#excluded.clear();
     const ids = this.manual ? [] : this.visibleRows.filter((row) => this.#canSelect(row)).map((row) => row.id);
-    this.#changed('all-matching', ids, `All ${this.#noun(this.manual ? this.#matching : ids.length)} selected`);
+    this.#changed('all-matching', ids, format(this.#i18n.t.allSelected, { rows: this.#noun(this.manual ? this.#matching : ids.length) }));
   }
 
   /** Clears the selection. */
   clearSelection(): void {
     if (this._scope === 'none' && !this.selected.length) return;
-    this.#changed('none', [], 'Selection cleared');
+    this.#changed('none', [], this.#i18n.t.selectionCleared);
   }
 
   #bar(pageRows: TableRow[]) {
@@ -734,9 +738,9 @@ export class PfTable extends PfComponent {
     const matching = this.#matching;
     const offer = scope !== 'all-matching' && pageAll && matching > count;
     return html`<div class="bar" part="selection-bar" ?hidden=${!count}>
-      <span>${scope === 'all-matching' && count === matching ? `All ${this.#noun(count)} selected` : `${this.#noun(count)} selected`}</span>
-      ${offer ? html`<button type="button" @click=${() => this.selectAllMatching()}>Select all ${this.#noun(matching)}</button>` : nothing}
-      <button type="button" @click=${() => this.clearSelection()}>Clear selection</button>
+      <span>${format(scope === 'all-matching' && count === matching ? this.#i18n.t.allSelected : this.#i18n.t.countSelected, { rows: this.#noun(count) })}</span>
+      ${offer ? html`<button type="button" @click=${() => this.selectAllMatching()}>${format(this.#i18n.t.selectAllMatching, { rows: this.#noun(matching) })}</button>` : nothing}
+      <button type="button" @click=${() => this.clearSelection()}>${this.#i18n.t.clearSelection}</button>
     </div>`;
   }
 
@@ -744,13 +748,13 @@ export class PfTable extends PfComponent {
     const slot = this.#cellSlots.get(row.id)?.get(column.key);
     if (slot) return html`<slot name=${slot}></slot>`;
     if (column.cell) return cellElement(this.#cellElements, row, column);
-    return column.render ? column.render(row[column.key], row) : formatValue(row[column.key], column.type);
+    return column.render ? column.render(row[column.key], row) : formatValue(row[column.key], column.type, this.#i18n.lang);
   }
 
   /** A row's name for its selection control: its first column, as shown. */
   #rowName(row: TableRow, columns: TableColumn[]): string {
     const column = columns[0];
-    return column ? formatValue(row[column.key], column.type) : '';
+    return column ? formatValue(row[column.key], column.type, this.#i18n.lang) : '';
   }
 
   /** The columns in the order shown, hidden ones included. */
@@ -786,14 +790,14 @@ export class PfTable extends PfComponent {
     if (from < 0 || to < 0 || to >= order.length) return;
     order.splice(to, 0, ...order.splice(from, 1));
     this.columnOrder = order;
-    this.#columnsChanged(`${column.label} moved to position ${to + 1} of ${order.length}`);
+    this.#columnsChanged(format(this.#i18n.t.columnMoved, { column: column.label, position: to + 1, count: order.length }));
   }
 
   #showAll(): void {
     if (!this.hiddenColumns.length && !this.columnOrder.length) return;
     this.hiddenColumns = [];
     this.columnOrder = [];
-    this.#columnsChanged('All columns shown, in their original order');
+    this.#columnsChanged(this.#i18n.t.allColumnsShown);
   }
 
   /** Places a toolbar panel under its button when it opens. */
@@ -817,7 +821,7 @@ export class PfTable extends PfComponent {
     const link = Object.assign(document.createElement('a'), { href: url, download: name });
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 0);
-    this._announcement = `Exported ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`;
+    this._announcement = this.#i18n.plural(rows.length, this.#i18n.t.exportedOne, this.#i18n.t.exportedOther);
   }
 
   #setPageSize(size: number): void {
@@ -832,9 +836,9 @@ export class PfTable extends PfComponent {
     const download = html`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8m-3.5-3.5L8 10.5 11.5 7M3 13.5h10"/></svg>`;
     const exportTool = !formats.length ? nothing
       : formats.length === 1
-        ? html`<button type="button" class="tool" part="tool" @click=${() => this.exportRows(formats[0])}>${download}Export ${formats[0].toUpperCase()}</button>`
-        : html`<button type="button" class="tool" part="tool" popovertarget="export-panel" aria-haspopup="true">${download}Export</button>
-          <div id="export-panel" class="panel" part="panel" popover @toggle=${this.#onPanelToggle} role="group" aria-label="Export">
+        ? html`<button type="button" class="tool" part="tool" @click=${() => this.exportRows(formats[0])}>${download}${format(this.#i18n.t.exportFormat, { format: formats[0].toUpperCase() })}</button>`
+        : html`<button type="button" class="tool" part="tool" popovertarget="export-panel" aria-haspopup="true">${download}${this.#i18n.t.export}</button>
+          <div id="export-panel" class="panel" part="panel" popover @toggle=${this.#onPanelToggle} role="group" aria-label=${this.#i18n.t.export}>
             ${formats.map((f) => html`<button type="button" class="item" @click=${() => this.exportRows(f)}>${f.toUpperCase()}</button>`)}
           </div>`;
     if (!this.columnManager) return exportTool;
@@ -843,21 +847,21 @@ export class PfTable extends PfComponent {
     const chevron = (d: string) => html`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d=${d}/></svg>`;
     return html`${exportTool}
       <button type="button" class="tool" part="tool" popovertarget="columns-panel" aria-haspopup="dialog">
-        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11"/></svg>Columns</button>
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11"/></svg>${this.#i18n.t.columns}</button>
       <div id="columns-panel" class="panel" part="panel columns" popover role="dialog" aria-labelledby="columns-heading" @toggle=${this.#onPanelToggle}>
-        <h2 id="columns-heading">Columns</h2>
+        <h2 id="columns-heading">${this.#i18n.t.columns}</h2>
         <ul>
           ${repeat(ordered, (c) => c.key, (column, i) => {
             const hidden = this.hiddenColumns.includes(column.key);
             return html`<li>
               <label><input type="checkbox" .checked=${live(!hidden)} ?disabled=${!hidden && shownCount <= 1}
                 @change=${(e: Event) => { e.stopPropagation(); this.#setHidden(column, !(e.target as HTMLInputElement).checked); }} />${column.label}</label>
-              <button type="button" aria-label=${`Move ${column.label} up`} ?disabled=${i === 0} @click=${() => this.#move(column, -1)}>${chevron('m4 10 4-4 4 4')}</button>
-              <button type="button" aria-label=${`Move ${column.label} down`} ?disabled=${i === ordered.length - 1} @click=${() => this.#move(column, 1)}>${chevron('m4 6 4 4 4-4')}</button>
+              <button type="button" aria-label=${format(this.#i18n.t.moveColumnUp, { column: column.label })} ?disabled=${i === 0} @click=${() => this.#move(column, -1)}>${chevron('m4 10 4-4 4 4')}</button>
+              <button type="button" aria-label=${format(this.#i18n.t.moveColumnDown, { column: column.label })} ?disabled=${i === ordered.length - 1} @click=${() => this.#move(column, 1)}>${chevron('m4 6 4 4 4-4')}</button>
             </li>`;
           })}
         </ul>
-        <button type="button" class="item" @click=${() => this.#showAll()}>Show all, as written</button>
+        <button type="button" class="item" @click=${() => this.#showAll()}>${this.#i18n.t.showAllColumns}</button>
       </div>`;
   }
 
@@ -882,7 +886,7 @@ export class PfTable extends PfComponent {
       }
     }
     this.columnWidths = widths;
-    if (announce) this._announcement = width === null ? `${column.label} fits its content` : `${column.label} ${widths[column.key]} pixels wide`;
+    if (announce) this._announcement = format(width === null ? this.#i18n.t.columnFits : this.#i18n.t.columnWidth, { column: column.label, width: widths[column.key] ?? '' });
     this.#emit('pf-column-resize', { key: column.key, width: width === null ? null : widths[column.key] });
   }
 
@@ -930,7 +934,7 @@ export class PfTable extends PfComponent {
       handle.removeEventListener('pointercancel', end);
       handle.toggleAttribute('data-dragging', false);
       const width = this.columnWidths[column.key];
-      if (width !== undefined) this._announcement = `${column.label} ${width} pixels wide`;
+      if (width !== undefined) this._announcement = format(this.#i18n.t.columnWidth, { column: column.label, width });
     };
     handle.addEventListener('pointermove', move);
     handle.addEventListener('pointerup', end);
@@ -1004,7 +1008,7 @@ export class PfTable extends PfComponent {
     return html`
       <div class="toolbar" part="toolbar" ?hidden=${!this.searchable && !this.columnManager && !this.export?.length && !this.querySelector(':scope > [slot="actions"]')}>
         ${this.searchable
-          ? html`<label class="search" part="search"><span>${this.searchLabel}</span>
+          ? html`<label class="search" part="search"><span>${(this.searchLabel ?? this.#i18n.t.filterRows)}</span>
               <input type="search" .value=${live(this.filter)} @input=${this.#onFilter} @change=${(e: Event) => e.stopPropagation()} /></label>`
           : html`<span></span>`}
         <div class="tools"><slot name="actions"></slot>${this.#tools()}</div>
@@ -1024,11 +1028,11 @@ export class PfTable extends PfComponent {
             <tr part="header">
               ${selectable
                 ? html`<th class=${`select ${this.#pin(0, pins).cls}`} style=${this.#pin(0, pins).style} scope="col">${this.selection === 'multiple'
-                    ? html`<input type="checkbox" aria-label="Select all rows on this page" ?disabled=${!pageSelectable.length}
+                    ? html`<input type="checkbox" aria-label=${this.#i18n.t.selectAllOnPage} ?disabled=${!pageSelectable.length}
                         .checked=${live(pageSelectable.length > 0 && chosenHere === pageSelectable.length)}
                         .indeterminate=${chosenHere > 0 && chosenHere < pageSelectable.length}
                         @change=${(e: Event) => this.#toggleAll(rows, (e.target as HTMLInputElement).checked)} />`
-                    : html`<span class="sr">Select</span>`}</th>`
+                    : html`<span class="sr">${this.#i18n.t.select}</span>`}</th>`
                 : nothing}
               ${columns.map((column, i) => {
                 const sorted = this.sortKey === column.key && this.sortDirection ? this.sortDirection : undefined;
@@ -1042,8 +1046,8 @@ export class PfTable extends PfComponent {
                         ${column.label}<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>`}
                   ${this.resizable
                     ? html`<span class="resize" part="resize" role="separator" tabindex="0" aria-orientation="vertical"
-                        aria-label=${`Resize ${column.label}`} aria-valuemin=${this.#minWidth(column)} aria-valuenow=${width ?? nothing}
-                        aria-valuetext=${width ? `${width} pixels` : 'Fits its content'}
+                        aria-label=${format(this.#i18n.t.resizeColumn, { column: column.label })} aria-valuemin=${this.#minWidth(column)} aria-valuenow=${width ?? nothing}
+                        aria-valuetext=${width ? format(this.#i18n.t.pixels, { width }) : this.#i18n.t.fitsContent}
                         @pointerdown=${(e: PointerEvent) => this.#onResizeStart(e, column)}
                         @keydown=${(e: KeyboardEvent) => this.#onResizeKey(e, column)}
                         @dblclick=${() => this.#setWidth(column, null)}></span>`
@@ -1060,7 +1064,7 @@ export class PfTable extends PfComponent {
                     aria-selected=${selectable ? String(on) : nothing}>
                     ${selectable
                       ? html`<td class=${`select ${this.#pin(0, pins).cls}`} style=${this.#pin(0, pins).style}><input type=${this.selection === 'single' ? 'radio' : 'checkbox'} name=${radioName}
-                          aria-label=${`Select ${this.#rowName(row, columns) || `row ${first + index + 1}`}`} .checked=${live(on)}
+                          aria-label=${format(this.#i18n.t.selectRow, { row: this.#rowName(row, columns) || format(this.#i18n.t.rowNumber, { n: first + index + 1 }) })} .checked=${live(on)}
                           ?disabled=${!this.#canSelect(row)}
                           @change=${(e: Event) => this.#toggleRow(row, (e.target as HTMLInputElement).checked)} /></td>`
                       : nothing}
@@ -1070,23 +1074,23 @@ export class PfTable extends PfComponent {
                     })}
                   </tr>`;
                 })
-              : html`<tr class="empty"><td colspan=${span}><slot name="empty">${this.emptyLabel}</slot></td></tr>`}
+              : html`<tr class="empty"><td colspan=${span}><slot name="empty">${(this.emptyLabel ?? this.#i18n.t.noRows)}</slot></td></tr>`}
           </tbody>
         </table>
       </div>
       <div class="footer" part="footer" ?hidden=${!size}>
-        <span class="range">${count ? `${first + 1}–${Math.min(first + size, count)} of ${count}` : `0 of 0`}</span>
+        <span class="range">${format(this.#i18n.t.rangeOf, count ? { first: first + 1, last: Math.min(first + size, count), count } : { first: 0, last: 0, count: 0 })}</span>
         ${this.pageSizes?.length
-          ? html`<label class="sizes" part="page-size">Rows per page
+          ? html`<label class="sizes" part="page-size">${this.#i18n.t.rowsPerPage}
               <select @change=${(e: Event) => { e.stopPropagation(); this.#setPageSize(Number((e.target as HTMLSelectElement).value)); }} @input=${(e: Event) => e.stopPropagation()}>
                 ${[...new Set([...this.pageSizes, size].filter((n) => n > 0))].sort((a, b) => a - b).map((n) => html`<option value=${n} ?selected=${n === size}>${n}</option>`)}
               </select></label>`
           : nothing}
-        <nav class="pager" part="pager" aria-label="Pages">
-          <button type="button" aria-label="Previous page" ?disabled=${this.page <= 1} @click=${() => this.#goTo(this.page - 1)}>
+        <nav class="pager" part="pager" aria-label=${this.#i18n.t.pages}>
+          <button type="button" aria-label=${this.#i18n.t.previousPage} ?disabled=${this.page <= 1} @click=${() => this.#goTo(this.page - 1)}>
             <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m10 4-4 4 4 4"/></svg></button>
-          <span>Page ${this.page} of ${pages}</span>
-          <button type="button" aria-label="Next page" ?disabled=${this.page >= pages} @click=${() => this.#goTo(this.page + 1)}>
+          <span>${format(this.#i18n.t.pageOf, { page: this.page, pages })}</span>
+          <button type="button" aria-label=${this.#i18n.t.nextPage} ?disabled=${this.page >= pages} @click=${() => this.#goTo(this.page + 1)}>
             <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 4 4-4 4"/></svg></button>
         </nav>
       </div>

@@ -5,7 +5,6 @@ import { PfComponent } from './component';
 import {
   FILTER_OPERATORS,
   MAX_FILTER_DEPTH,
-  OPERATOR_LABELS,
   allComplete,
   conditionsOf,
   emptyFilters,
@@ -21,6 +20,13 @@ import {
   type FilterNode,
   type FilterOperator,
 } from './filter-tree';
+
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { filterForm } from './messages/filter-form';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...filterForm };
 
 /** The fields written in the page: an `<optgroup>` per field picked from options, an `<option>` per typed field. */
 export function readFilterFields(host: Element): FilterField[] {
@@ -64,6 +70,7 @@ export function readFilterFields(host: Element): FilterField[] {
  * @csspart form, group, logic, condition, field, operator, value, remove, add, footer, button, submit
  */
 export class PfFilterForm extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     label: { type: String },
     maxDepth: { type: Number, attribute: 'max-depth' },
@@ -74,11 +81,11 @@ export class PfFilterForm extends PfComponent {
     _announcement: { state: true },
     _touched: { state: true },
   };
-  declare label: string;
+  declare label: string | undefined;
   declare maxDepth: number;
-  declare submitLabel: string;
-  declare cancelLabel: string;
-  declare clearLabel: string;
+  declare submitLabel: string | undefined;
+  declare cancelLabel: string | undefined;
+  declare clearLabel: string | undefined;
   declare noCancel: boolean;
   declare _announcement: string;
   /** Set once focus has left a control: unfinished conditions are marked from then on. */
@@ -163,11 +170,7 @@ export class PfFilterForm extends PfComponent {
 
   constructor() {
     super();
-    this.label = 'Filters';
     this.maxDepth = MAX_FILTER_DEPTH;
-    this.submitLabel = 'Apply';
-    this.cancelLabel = 'Cancel';
-    this.clearLabel = 'Clear all';
     this.noCancel = false;
     this._announcement = '';
     this._touched = false;
@@ -227,14 +230,14 @@ export class PfFilterForm extends PfComponent {
   #addCondition(group: FilterGroup): void {
     const condition = this.#newCondition();
     this.#focusNext = condition.id;
-    this.#set(replaceFilter(this.#value, group.id, (g) => ({ ...(g as FilterGroup), children: [...(g as FilterGroup).children, condition] })), 'Condition added');
+    this.#set(replaceFilter(this.#value, group.id, (g) => ({ ...(g as FilterGroup), children: [...(g as FilterGroup).children, condition] })), this.#i18n.t.conditionAdded);
   }
 
   #addGroup(group: FilterGroup): void {
     const condition = this.#newCondition();
     const inner: FilterGroup = { id: filterId('g'), logic: group.logic === 'and' ? 'or' : 'and', children: [condition] };
     this.#focusNext = condition.id;
-    this.#set(replaceFilter(this.#value, group.id, (g) => ({ ...(g as FilterGroup), children: [...(g as FilterGroup).children, inner] })), 'Group added');
+    this.#set(replaceFilter(this.#value, group.id, (g) => ({ ...(g as FilterGroup), children: [...(g as FilterGroup).children, inner] })), this.#i18n.t.groupAdded);
   }
 
   #remove(node: FilterNode, parent: FilterGroup): void {
@@ -242,7 +245,7 @@ export class PfFilterForm extends PfComponent {
     const index = parent.children.findIndex((child) => child.id === node.id);
     const neighbour = parent.children[index + 1] ?? parent.children[index - 1];
     this.#focusNext = neighbour ? neighbour.id : `add-${parent.id}`;
-    this.#set(removeFilter(this.#value, node.id), isGroup(node) ? 'Group removed' : 'Condition removed');
+    this.#set(removeFilter(this.#value, node.id), isGroup(node) ? this.#i18n.t.groupRemoved : this.#i18n.t.conditionRemoved);
   }
 
   #update(id: string, patch: Partial<FilterCondition> | Partial<FilterGroup>): void {
@@ -251,7 +254,7 @@ export class PfFilterForm extends PfComponent {
 
   #clear(): void {
     this.#focusNext = `add-${this.#value.id}`;
-    this.#set({ ...this.#value, children: [] }, 'All conditions removed');
+    this.#set({ ...this.#value, children: [] }, this.#i18n.t.allConditionsRemoved);
   }
 
   #submit = (event: SubmitEvent): void => {
@@ -284,66 +287,66 @@ export class PfFilterForm extends PfComponent {
     const missingField = showErrors && !condition.field;
     const missingValue = showErrors && !!condition.field && !condition.value.trim();
     return html`
-      ${index > 0 ? html`<span class="join" aria-hidden="true">${parent.logic === 'and' ? 'and' : 'or'}</span>` : nothing}
-      <div class="row" part="condition" role="group" aria-label=${`Condition ${n}`}>
-        <select part="field" aria-label=${`Condition ${n} field`} data-focus=${condition.id} aria-invalid=${missingField ? 'true' : 'false'}
+      ${index > 0 ? html`<span class="join" aria-hidden="true">${parent.logic === 'and' ? this.#i18n.t.and_ : this.#i18n.t.or_}</span>` : nothing}
+      <div class="row" part="condition" role="group" aria-label=${format(this.#i18n.t.condition, { n })}>
+        <select part="field" aria-label=${format(this.#i18n.t.conditionField, { n })} data-focus=${condition.id} aria-invalid=${missingField ? 'true' : 'false'}
           @change=${(e: Event) => { stop(e); this.#update(condition.id, { field: (e.target as HTMLSelectElement).value, value: '' }); }}>
-          <option value="" ?selected=${!condition.field} disabled>Field</option>
+          <option value="" ?selected=${!condition.field} disabled>${this.#i18n.t.field}</option>
           ${this.#fields.map((f) => html`<option value=${f.key} ?selected=${f.key === condition.field}>${f.label}</option>`)}
         </select>
-        <select part="operator" aria-label=${`Condition ${n} operator`}
+        <select part="operator" aria-label=${format(this.#i18n.t.conditionOperator, { n })}
           @change=${(e: Event) => { stop(e); this.#update(condition.id, { operator: (e.target as HTMLSelectElement).value as FilterOperator }); }}>
           ${FILTER_OPERATORS.filter((op) => op !== 'contains' || !field?.options).map(
-            (op) => html`<option value=${op} ?selected=${op === condition.operator}>${OPERATOR_LABELS[op]}</option>`,
+            (op) => html`<option value=${op} ?selected=${op === condition.operator}>${{ is: this.#i18n.t.opIs, 'is-not': this.#i18n.t.opIsNot, contains: this.#i18n.t.opContains }[op]}</option>`,
           )}
         </select>
         ${field?.options
-          ? html`<select class="value" part="value" aria-label=${`Condition ${n} value`} aria-invalid=${missingValue ? 'true' : 'false'}
+          ? html`<select class="value" part="value" aria-label=${format(this.#i18n.t.conditionValue, { n })} aria-invalid=${missingValue ? 'true' : 'false'}
               @change=${(e: Event) => { stop(e); this.#update(condition.id, { value: (e.target as HTMLSelectElement).value }); }}>
-              <option value="" ?selected=${!condition.value} disabled>Value</option>
+              <option value="" ?selected=${!condition.value} disabled>${this.#i18n.t.value}</option>
               ${field.options.map((o) => html`<option value=${o.value} ?selected=${o.value === condition.value}>${o.label}</option>`)}
             </select>`
-          : html`<input class="value" part="value" aria-label=${`Condition ${n} value`} placeholder="Value" ?disabled=${!condition.field}
+          : html`<input class="value" part="value" aria-label=${format(this.#i18n.t.conditionValue, { n })} placeholder=${this.#i18n.t.value} ?disabled=${!condition.field}
               aria-invalid=${missingValue ? 'true' : 'false'} .value=${live(condition.value)}
               @input=${(e: Event) => { stop(e); this.#update(condition.id, { value: (e.target as HTMLInputElement).value }); }}
               @change=${stop} />`}
-        <button type="button" class="remove" part="remove" aria-label=${`Remove condition ${n}`} @click=${() => this.#remove(condition, parent)}>
+        <button type="button" class="remove" part="remove" aria-label=${format(this.#i18n.t.removeCondition, { n })} @click=${() => this.#remove(condition, parent)}>
           ${this.#icon('M4 4l8 8M12 4l-8 8')}</button>
       </div>`;
   }
 
   #group(group: FilterGroup, depth: number, parent: FilterGroup | null, index: number, showErrors: boolean): TemplateResult {
     const top = !parent;
-    const name = top ? this.label : `Group ${index + 1}`;
+    const name = top ? (this.label ?? this.#i18n.t.filters) : format(this.#i18n.t.group, { n: index + 1 });
     const plus = this.#icon('M8 3v10M3 8h10');
     let conditionIndex = 0;
     const body = html`
       ${group.children.length > 1
-        ? html`<label class="logic" part="logic">Match
+        ? html`<label class="logic" part="logic">${this.#i18n.t.matchBefore}
             <select @change=${(e: Event) => { e.stopPropagation(); this.#update(group.id, { logic: (e.target as HTMLSelectElement).value as FilterLogic }); }}>
-              <option value="and" ?selected=${group.logic === 'and'}>all</option>
-              <option value="or" ?selected=${group.logic === 'or'}>any</option>
-            </select> of these</label>`
+              <option value="and" ?selected=${group.logic === 'and'}>${this.#i18n.t.matchAll}</option>
+              <option value="or" ?selected=${group.logic === 'or'}>${this.#i18n.t.matchAny}</option>
+            </select> ${this.#i18n.t.matchAfter}</label>`
         : nothing}
-      ${top && !group.children.length ? html`<p class="empty">No conditions: every row shows.</p>` : nothing}
+      ${top && !group.children.length ? html`<p class="empty">${this.#i18n.t.noConditions}</p>` : nothing}
       ${repeat(group.children, (child) => child.id, (child, i) => {
         if (isGroup(child)) {
-          return html`${i > 0 ? html`<span class="join" aria-hidden="true">${group.logic}</span>` : nothing}
+          return html`${i > 0 ? html`<span class="join" aria-hidden="true">${group.logic === 'and' ? this.#i18n.t.and_ : this.#i18n.t.or_}</span>` : nothing}
             ${this.#group(child, depth + 1, group, i, showErrors)}`;
         }
         return this.#condition(child, group, conditionIndex++, showErrors);
       })}
       <div class="adds">
-        <button type="button" class="add" part="add" data-focus=${`add-${group.id}`} @click=${() => this.#addCondition(group)}>${plus}Add condition</button>
+        <button type="button" class="add" part="add" data-focus=${`add-${group.id}`} @click=${() => this.#addCondition(group)}>${plus}${this.#i18n.t.addCondition}</button>
         ${depth < this.maxDepth
-          ? html`<button type="button" class="add" part="add" @click=${() => this.#addGroup(group)}>${plus}Add group</button>`
+          ? html`<button type="button" class="add" part="add" @click=${() => this.#addGroup(group)}>${plus}${this.#i18n.t.addGroup}</button>`
           : nothing}
       </div>`;
     if (top) return html`<fieldset part="group"><legend class="sr">${name}</legend>${body}</fieldset>`;
     return html`<fieldset part="group" data-focus=${group.id} tabindex="-1">
       <legend>${name}</legend>
       <div class="head">
-        <button type="button" class="remove" part="remove" aria-label=${`Remove group ${index + 1}`} @click=${() => this.#remove(group, parent)}>
+        <button type="button" class="remove" part="remove" aria-label=${format(this.#i18n.t.removeGroup, { n: index + 1 })} @click=${() => this.#remove(group, parent)}>
           ${this.#icon('M4 4l8 8M12 4l-8 8')}</button></div>
       ${body}</fieldset>`;
   }
@@ -352,17 +355,17 @@ export class PfFilterForm extends PfComponent {
     const complete = allComplete(this.#value);
     const showErrors = this._touched;
     return html`
-      <form part="form" aria-label=${this.label} novalidate @submit=${this.#submit}
+      <form part="form" aria-label=${(this.label ?? this.#i18n.t.filters)} novalidate @submit=${this.#submit}
         @focusout=${() => { this._touched = true; }}>
         ${this.#group(this.#value, 1, null, 0, showErrors)}
         <div class="footer" part="footer">
-          <button type="button" class="clear" part="button" ?disabled=${!this.#value.children.length} @click=${() => this.#clear()}>${this.clearLabel}</button>
+          <button type="button" class="clear" part="button" ?disabled=${!this.#value.children.length} @click=${() => this.#clear()}>${(this.clearLabel ?? this.#i18n.t.clearAll)}</button>
           ${this.noCancel
             ? nothing
-            : html`<button type="button" part="button" @click=${() => this.dispatchEvent(new CustomEvent('pf-cancel', { bubbles: true }))}>${this.cancelLabel}</button>`}
+            : html`<button type="button" part="button" @click=${() => this.dispatchEvent(new CustomEvent('pf-cancel', { bubbles: true }))}>${(this.cancelLabel ?? this.#i18n.t.cancel)}</button>`}
           <button type="submit" class="submit" part="button submit" ?disabled=${!complete}
-            aria-describedby=${complete ? nothing : 'unfinished'}>${this.submitLabel}</button>
-          <span id="unfinished" class="sr">${complete ? '' : 'Finish or remove the unfinished conditions first'}</span>
+            aria-describedby=${complete ? nothing : 'unfinished'}>${(this.submitLabel ?? this.#i18n.t.apply)}</button>
+          <span id="unfinished" class="sr">${complete ? '' : this.#i18n.t.unfinishedConditions}</span>
         </div>
       </form>
       <span class="sr" role="status">${this._announcement}</span>`;

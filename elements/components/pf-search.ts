@@ -4,6 +4,13 @@ import { PfComponent } from './component';
 import { groupCorners, groupCornersReset } from './group-corners';
 import './pf-tooltip';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { search } from './messages/search';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...search };
+
 /**
  * @category Form Controls
  * @description A search field that tells the page what to search for, once typing pauses:
@@ -27,6 +34,7 @@ import './pf-tooltip';
  * @csspart label, field, input, clear, info, hint
  */
 export class PfSearch extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
   static override shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
@@ -44,16 +52,16 @@ export class PfSearch extends PfComponent {
     infoLabel: { type: String, attribute: 'info-label' },
   };
   declare value: string;
-  declare label: string;
+  declare label: string | undefined;
   declare hideLabel: boolean;
   declare placeholder: string | undefined;
   declare delay: number;
-  declare clearLabel: string;
+  declare clearLabel: string | undefined;
   declare name: string | undefined;
   declare disabled: boolean;
   declare hintText: string | undefined;
   declare infoText: string | undefined;
-  declare infoLabel: string;
+  declare infoLabel: string | undefined;
 
   static override styles = [css`
     :host { display: flex; flex-direction: column; }
@@ -131,12 +139,9 @@ export class PfSearch extends PfComponent {
   constructor() {
     super();
     this.value = '';
-    this.label = 'Search';
     this.hideLabel = false;
     this.delay = 250;
-    this.clearLabel = 'Clear search';
     this.disabled = false;
-    this.infoLabel = 'More information';
     this.#internals = typeof this.attachInternals === 'function' ? this.attachInternals() : undefined;
   }
 
@@ -201,7 +206,7 @@ export class PfSearch extends PfComponent {
 
   protected override render() {
     return html`
-      <label class="label" part="label" for="input">${this.label}</label>
+      <label class="label" part="label" for="input">${(this.label ?? this.#i18n.t.search)}</label>
       <div class="field" part="field">
         <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
           <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
@@ -209,12 +214,12 @@ export class PfSearch extends PfComponent {
           ?disabled=${this.disabled} aria-describedby=${this.hintText ? 'hint' : nothing} autocomplete="off" enterkeyhint="search" spellcheck="false"
           @input=${this.#onInput} @keydown=${this.#onKeydown} @change=${(e: Event) => e.stopPropagation()} />
         ${this.value && !this.disabled
-          ? html`<button class="clear" part="clear" type="button" aria-label=${this.clearLabel} @click=${() => this.clear()}>
+          ? html`<button class="clear" part="clear" type="button" aria-label=${(this.clearLabel ?? this.#i18n.t.clearSearch)} @click=${() => this.clear()}>
               <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
             </button>`
           : nothing}
         ${this.infoText
-          ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" aria-label=${this.infoLabel}>
+          ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" aria-label=${(this.infoLabel ?? this.#i18n.t.moreInfo)}>
               <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.75M8 5h.01"/></svg>
             </button><span>${this.infoText}</span></pf-tooltip>`
           : nothing}

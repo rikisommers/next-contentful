@@ -3,6 +3,13 @@ import { RESIZING_CSS, composedClosest, composedContains, deepActiveElement, ins
 import { PfComponent } from './component';
 import { PfSidebarSubmenu } from './pf-sidebar-menu';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { sidebar } from './messages/sidebar';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...sidebar };
+
 export type SidebarSide = 'left' | 'right';
 export type SidebarMode = 'push' | 'over';
 export type SidebarCollapsible = 'icon' | 'offcanvas' | 'none';
@@ -59,6 +66,7 @@ export const sidebarIcon = svg`<svg viewBox="0 0 20 20" fill="none" stroke="curr
  * @csspart panel, header, content, footer, trigger, resize, backdrop, inset
  */
 export class PfSidebar extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     open: { type: Boolean, reflect: true },
     side: { type: String, reflect: true },
@@ -83,7 +91,7 @@ export class PfSidebar extends PfComponent {
   declare collapsible: SidebarCollapsible;
   declare backdrop: boolean;
   declare size: SidebarSize;
-  declare label: string;
+  declare label: string | undefined;
   declare heading: string | undefined;
   declare hideTrigger: boolean;
   declare flush: boolean;
@@ -294,7 +302,6 @@ export class PfSidebar extends PfComponent {
     this.collapsible = 'icon';
     this.backdrop = false;
     this.size = 'menu';
-    this.label = 'Sidebar';
     this.hideTrigger = false;
     this.flush = false;
     this.resizable = false;
@@ -381,13 +388,13 @@ export class PfSidebar extends PfComponent {
     const header = Boolean(this.heading) || trigger || this._header;
     const handle = this.resizable && this.open;
     return html`
-      <nav class="panel" part="panel" aria-label=${this.label} ?inert=${offcanvas}>
+      <nav class="panel" part="panel" aria-label=${(this.label ?? this.#i18n.t.sidebar)} ?inert=${offcanvas}>
         <div class="header" part="header" ?hidden=${!header}>
           ${this.heading ? html`<span class="title">${this.heading}</span>` : nothing}
           <slot name="sidebar-header" @slotchange=${this.#onHeaderSlot}></slot>
           ${trigger
             ? html`<button class="trigger" part="trigger" type="button" aria-expanded=${String(this.open)}
-                aria-label=${this.heading || this.label} @click=${this.#onTrigger}>${sidebarIcon}</button>`
+                aria-label=${this.heading || (this.label ?? this.#i18n.t.sidebar)} @click=${this.#onTrigger}>${sidebarIcon}</button>`
             : nothing}
         </div>
         <div class="content" part="content"><slot name="sidebar-content"></slot><slot></slot></div>
@@ -395,7 +402,7 @@ export class PfSidebar extends PfComponent {
           <slot name="sidebar-footer" @slotchange=${this.#onFooterSlot}></slot>
         </div>
         ${handle
-          ? html`<div class="resize" part="resize" role="separator" aria-orientation="vertical" aria-label=${`Resize ${this.label}`}
+          ? html`<div class="resize" part="resize" role="separator" aria-orientation="vertical" aria-label=${format(this.#i18n.t.resizeLabel, { label: this.label ?? this.#i18n.t.sidebar })}
               tabindex="0" @pointerdown=${this.#onPointerDown} @keydown=${this.#onHandleKey}></div>`
           : nothing}
       </nav>
@@ -799,6 +806,7 @@ export class PfSidebar extends PfComponent {
  * @csspart button
  */
 export class PfSidebarTrigger extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     target: { type: String, reflect: true },
     label: { type: String },
@@ -806,7 +814,7 @@ export class PfSidebarTrigger extends PfComponent {
     side: { type: String, reflect: true },
   };
   declare target: string | undefined;
-  declare label: string;
+  declare label: string | undefined;
   declare expanded: boolean;
   declare side: SidebarSide;
 
@@ -845,7 +853,6 @@ export class PfSidebarTrigger extends PfComponent {
 
   constructor() {
     super();
-    this.label = 'Toggle sidebar';
     this.expanded = false;
     this.side = 'left';
   }
@@ -867,7 +874,7 @@ export class PfSidebarTrigger extends PfComponent {
   }
 
   protected override render() {
-    return html`<button part="button" type="button" aria-expanded=${String(this.expanded)} aria-label=${this.label}
+    return html`<button part="button" type="button" aria-expanded=${String(this.expanded)} aria-label=${(this.label ?? this.#i18n.t.toggleSidebar)}
       @click=${this.#onClick}><slot>${sidebarIcon}</slot></button>`;
   }
 

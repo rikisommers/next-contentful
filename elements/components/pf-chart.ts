@@ -15,6 +15,13 @@ import {
 } from './chart-math';
 import { chartColor, type ChartPalette } from './chart-palette';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { chart } from './messages/chart';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...chart };
+
 export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'donut';
 export type ChartLegend = 'auto' | 'top' | 'bottom' | 'left' | 'right' | 'none';
 export type ChartHeight = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
@@ -52,7 +59,6 @@ const parseDate = (label: string): Date | null => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const NAMES: Record<ChartType, string> = { line: 'Line', area: 'Area', bar: 'Bar', pie: 'Pie', donut: 'Donut' };
 
 interface Item {
   name: string;
@@ -110,6 +116,7 @@ interface Item {
  * @cssprop --pf-chart-point-radius - Dot radius (3px); `--pf-chart-point-active-radius` (5px), `--pf-chart-point-border` and `--pf-chart-point-border-width` (2px).
  */
 export class PfChart extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
   static cellValue = 'data';
 
@@ -351,7 +358,7 @@ export class PfChart extends PfComponent {
     if (!this.labelFormat) return label;
     const date = parseDate(label);
     if (!date) return label;
-    const lang = this.closest('[lang]')?.getAttribute('lang') || undefined;
+    const lang = this.#i18n.lang;
     const options: Intl.DateTimeFormatOptions =
       this.labelFormat === 'time' ? { hour: 'numeric', minute: '2-digit' }
         : this.labelFormat === 'datetime' ? { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
@@ -445,7 +452,7 @@ export class PfChart extends PfComponent {
     };
     let text: string;
     try {
-      text = new Intl.NumberFormat(undefined, options).format(value);
+      text = new Intl.NumberFormat(this.#i18n.lang, options).format(value);
     } catch {
       text = String(value);
     }
@@ -612,7 +619,13 @@ export class PfChart extends PfComponent {
         : this.legend;
     const side = legendAt === 'left' || legendAt === 'right';
     const n = this.#data.labels.length;
-    const summary = `${NAMES[this.type] ?? 'Bar'} chart${n ? `, ${n} ${n === 1 ? 'label' : 'labels'}` : ''}${!this.#isPie && this.#data.series.length > 1 ? `, ${this.#data.series.length} series` : ''}`;
+    const t = this.#i18n.t;
+    const names = { line: t.chartLine, area: t.chartArea, bar: t.chartBar, pie: t.chartPie, donut: t.chartDonut };
+    const summary = [
+      names[this.type] ?? t.chartBar,
+      n ? this.#i18n.plural(n, t.chartLabelsOne, t.chartLabelsOther) : '',
+      !this.#isPie && this.#data.series.length > 1 ? format(t.chartSeriesCount, { n: this.#data.series.length }) : '',
+    ].filter(Boolean).join(t.listSeparator);
     return html`<div class="frame ${side ? 'side' : ''}">
       ${legendAt === 'top' || legendAt === 'left' ? this.#renderLegend() : nothing}
       <div class="plot" part="plot" tabindex=${this.sparkline ? nothing : '0'} role="img"
@@ -631,7 +644,7 @@ export class PfChart extends PfComponent {
   }
 
   #renderLegend(): TemplateResult {
-    return html`<div class="legend" part="legend" role="group" aria-label="Series">
+    return html`<div class="legend" part="legend" role="group" aria-label=${this.#i18n.t.series}>
       ${this.#items.map((item) => html`<button type="button" aria-pressed=${String(!this._hidden.has(item.name))} @click=${() => this.#toggle(item)}>
         <span class="swatch" style="background:${item.color}"></span>${this.#isPie ? this.labelText(item.name) : item.name}</button>`)}
       ${this.#isPie ? nothing : (this.thresholds ?? []).map((t) => html`<span class="item"><span class="rule ${t.dashed === false ? 'solid' : ''}"

@@ -26,6 +26,14 @@ import {
 } from './time-range';
 import { groupCorners, groupCornersReset } from './group-corners';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { timeRange } from './messages/time-range';
+import { timeRangePicker } from './messages/time-range-picker';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...timeRange, ...timeRangePicker };
+
 /** Before a shortest range was set: relative ranges were at least 5 minutes, custom ones 1 minute. */
 const RELATIVE_MIN_SECONDS = 300;
 const CUSTOM_MIN_SECONDS = 60;
@@ -68,6 +76,7 @@ const GAP = 4;
  * @csspart label, trigger, panel, presets, preset, custom, input, apply, summary
  */
 export class PfTimeRangePicker extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static formAssociated = true;
 
   static override properties = {
@@ -320,7 +329,7 @@ export class PfTimeRangePicker extends PfComponent {
       return (now.getTime() - start.getTime()) / 1000 >= shortest && (!earliest || start >= earliest);
     });
     if (this.showAllTime && !shown.some((p) => p.value === 'all')) {
-      shown.push({ value: 'all', label: this.rangeLimit ? `All time (since ${formatDate(earliest!)})` : 'All time' });
+      shown.push({ value: 'all', label: this.rangeLimit ? format(this.#i18n.t.allTimeSince, { date: formatDate(earliest!, this.#i18n.lang) }) : this.#i18n.t.allTime });
     }
     return shown;
   }
@@ -357,10 +366,10 @@ export class PfTimeRangePicker extends PfComponent {
       .map((o) => {
         const value = (o.getAttribute('value') ?? o.textContent ?? '').trim();
         const text = (o.getAttribute('label') ?? o.textContent ?? '').trim();
-        return { value, label: text || presetLabel(value), selected: o.hasAttribute('selected') };
+        return { value, label: text || presetLabel(value, this.#i18n.t), selected: o.hasAttribute('selected') };
       })
       .filter((p) => isPreset(p.value));
-    this.#presets = (presets.length ? presets : DEFAULT_PRESETS.map((value) => ({ value, label: presetLabel(value), selected: false })))
+    this.#presets = (presets.length ? presets : DEFAULT_PRESETS.map((value) => ({ value, label: presetLabel(value, this.#i18n.t), selected: false })))
       .map(({ value, label }) => ({ value, label }));
     // The parser may connect the element before its options arrive: until some do, a default preset
     // stands in, and the first read that finds options takes the initial choice from them.
@@ -472,7 +481,7 @@ export class PfTimeRangePicker extends PfComponent {
     this.hide();
     if (changed || !isPreset(value)) {
       this.dispatchEvent(new CustomEvent('pf-change', {
-        detail: { value, start: range.start.toISOString(), end: range.end.toISOString(), label: valueLabel(value, this.presets) },
+        detail: { value, start: range.start.toISOString(), end: range.end.toISOString(), label: valueLabel(value, this.presets, this.#i18n.lang, this.#i18n.t) },
         bubbles: true,
       }));
     }
@@ -489,7 +498,7 @@ export class PfTimeRangePicker extends PfComponent {
 
   get #error(): string | null {
     const { start, end } = this.#custom();
-    return rangeError(start, end, this.#earliest(), this.max ? fromLocalInput(this.max) : null, this.minSeconds ?? CUSTOM_MIN_SECONDS);
+    return rangeError(start, end, this.#earliest(), this.max ? fromLocalInput(this.max) : null, this.minSeconds ?? CUSTOM_MIN_SECONDS, this.#i18n.t, this.#i18n.lang);
   }
 
   #apply(): void {
@@ -508,14 +517,14 @@ export class PfTimeRangePicker extends PfComponent {
   /** Why the typed relative range can't be used, or null. */
   get #relError(): string | null {
     const amount = Number(this._amount);
-    if (!Number.isInteger(amount) || amount < 1) return this.errorMessage || 'Enter a whole number of at least 1.';
+    if (!Number.isInteger(amount) || amount < 1) return this.errorMessage || this.#i18n.t.wholeNumber;
     const now = new Date();
     const seconds = (now.getTime() - subtract(now, amount, this._unit).getTime()) / 1000;
     const shortest = this.minSeconds ?? RELATIVE_MIN_SECONDS;
-    if (seconds < shortest) return this.errorMessage || `The range must be at least ${formatSeconds(shortest)}.`;
+    if (seconds < shortest) return this.errorMessage || format(this.#i18n.t.rangeAtLeast, { duration: formatSeconds(shortest, this.#i18n.t) });
     const earliest = this.#earliest(now);
     if (earliest && subtract(now, amount, this._unit) < earliest) {
-      return this.errorMessage || (this.rangeLimit ? `The range can't be longer than ${this.rangeLimit} ${this.rangeLimit === 1 ? 'day' : 'days'}.` : `The start can't be before ${formatDate(earliest)}.`);
+      return this.errorMessage || (this.rangeLimit ? format(this.#i18n.t.rangeNoLonger, { duration: format(this.#i18n.t.amountUnit, { n: this.rangeLimit, unit: unitName('d', this.rangeLimit, this.#i18n.t) }) }) : format(this.#i18n.t.startNotBefore, { date: formatDate(earliest, this.#i18n.lang) }));
     }
     return null;
   }
@@ -542,7 +551,7 @@ export class PfTimeRangePicker extends PfComponent {
   /** The range resolved now, for the button's hover text. */
   #resolved(range: TimeRange | null): string {
     if (!range) return '';
-    return isPreset(this.value) || this.value.endsWith('/now') ? `${formatDate(range.start)} – Now` : formatRange(range, undefined, isDateOnly(this.value));
+    return isPreset(this.value) || this.value.endsWith('/now') ? format(this.#i18n.t.untilNow, { start: formatDate(range.start, this.#i18n.lang) }) : formatRange(range, this.#i18n.lang, isDateOnly(this.value));
   }
 
   #stop = (e: Event) => e.stopPropagation();
@@ -551,15 +560,15 @@ export class PfTimeRangePicker extends PfComponent {
     const error = this._relTried ? this.#relError : null;
     return html`<form class="relative" part="relative" aria-labelledby="relative-heading" novalidate
       @submit=${(e: Event) => { e.preventDefault(); this.#applyRelative(); }}>
-      <p class="heading" id="relative-heading">Last</p>
+      <p class="heading" id="relative-heading">${this.#i18n.t.last}</p>
       <div class="row">
-        <input id="amount" part="input" type="number" min="1" step="1" inputmode="numeric" aria-label="Amount" .value=${live(this._amount)}
+        <input id="amount" part="input" type="number" min="1" step="1" inputmode="numeric" aria-label=${this.#i18n.t.amount} .value=${live(this._amount)}
           aria-invalid=${error ? 'true' : nothing} aria-describedby=${error ? 'relative-error' : nothing}
           @input=${(e: Event) => { this.#stop(e); this._amount = (e.target as HTMLInputElement).value; }} @change=${this.#stop} />
-        <select id="unit" part="input" aria-label="Unit" @change=${(e: Event) => { this.#stop(e); this._unit = (e.target as HTMLSelectElement).value as TimeUnit; }} @input=${this.#stop}>
-          ${TIME_UNITS.map((unit) => html`<option value=${unit} ?selected=${unit === this._unit}>${unitName(unit, Number(this._amount))}</option>`)}
+        <select id="unit" part="input" aria-label=${this.#i18n.t.unit} @change=${(e: Event) => { this.#stop(e); this._unit = (e.target as HTMLSelectElement).value as TimeUnit; }} @input=${this.#stop}>
+          ${TIME_UNITS.map((unit) => html`<option value=${unit} ?selected=${unit === this._unit}>${unitName(unit, Number(this._amount), this.#i18n.t)}</option>`)}
         </select>
-        <button class="apply" part="apply" type="submit">Apply</button>
+        <button class="apply" part="apply" type="submit">${this.#i18n.t.apply}</button>
       </div>
       ${error ? html`<p class="error" id="relative-error">${error}</p>` : nothing}
     </form>`;
@@ -568,7 +577,8 @@ export class PfTimeRangePicker extends PfComponent {
   #customForm() {
     const error = this._tried ? this.#error : null;
     // Which field the error is about: a missing or too early start is the From field's, the rest the To field's.
-    const fromBad = !!error && (error === 'Enter a start.' || error.startsWith("The start can't"));
+    const earliest = this.#earliest();
+    const fromBad = !!error && (error === this.#i18n.t.enterStart || (!!earliest && error === format(this.#i18n.t.startNotBefore, { date: formatDate(earliest, this.#i18n.lang) })));
     const toBad = !!error && !fromBad;
     const type = this.dateOnly ? 'date' : 'datetime-local';
     const min = this.#earliest();
@@ -576,25 +586,25 @@ export class PfTimeRangePicker extends PfComponent {
     const maxText = this.max ? (this.dateOnly ? this.max.slice(0, 10) : this.max) : undefined;
     return html`<form class="custom" part="custom" aria-labelledby="custom-heading" novalidate
       @submit=${(e: Event) => { e.preventDefault(); this.#apply(); }}>
-      <p class="heading" id="custom-heading">Custom range</p>
-      <label class="field"><span>From</span>
+      <p class="heading" id="custom-heading">${this.#i18n.t.customRange}</p>
+      <label class="field"><span>${this.#i18n.t.from_}</span>
         <input id="from" part="input" type=${type} .value=${live(this._from)} min=${minText ?? nothing} max=${maxText ?? nothing}
           aria-invalid=${fromBad ? 'true' : nothing} aria-describedby=${fromBad ? 'error' : nothing}
           @input=${(e: Event) => { this.#stop(e); this._from = (e.target as HTMLInputElement).value; }} @change=${this.#stop} /></label>
-      <label class="field"><span>To</span>
+      <label class="field"><span>${this.#i18n.t.to}</span>
         <input id="to" part="input" type=${type} .value=${live(this._to)} min=${minText ?? nothing} max=${maxText ?? nothing} ?disabled=${this._lockEnd}
           aria-invalid=${toBad ? 'true' : nothing} aria-describedby=${toBad ? 'error' : nothing}
           @input=${(e: Event) => { this.#stop(e); this._to = (e.target as HTMLInputElement).value; }} @change=${this.#stop} /></label>
       <label class="check"><input id="now" part="now" type="checkbox" .checked=${live(this._lockEnd)}
-        @change=${(e: Event) => { this.#stop(e); this._lockEnd = (e.target as HTMLInputElement).checked; }} @input=${this.#stop} /> End is now</label>
+        @change=${(e: Event) => { this.#stop(e); this._lockEnd = (e.target as HTMLInputElement).checked; }} @input=${this.#stop} /> ${this.#i18n.t.endIsNow}</label>
       ${error ? html`<p class="error" id="error">${error}</p>` : nothing}
-      <button class="apply" part="apply" type="submit">Apply</button>
+      <button class="apply" part="apply" type="submit">${this.#i18n.t.apply}</button>
     </form>`;
   }
 
   protected override render() {
     const presets = this.presets;
-    const label = valueLabel(this.value, presets);
+    const label = valueLabel(this.value, presets, this.#i18n.lang, this.#i18n.t);
     const range = this.range;
     const buttons = this.variant === 'buttons';
     const custom = !!range && !isPreset(this.value);
@@ -602,11 +612,11 @@ export class PfTimeRangePicker extends PfComponent {
     const showCustom = !this.noCustom;
     const clock = html`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.25 1.5"/></svg>`;
     const trigger = buttons
-      ? html`<div class="segments" part="segments" role="group" aria-labelledby=${this.label ? 'label' : nothing} aria-label=${this.label ? nothing : 'Time range'}>
+      ? html`<div class="segments" part="segments" role="group" aria-labelledby=${this.label ? 'label' : nothing} aria-label=${this.label ? nothing : this.#i18n.t.timeRange}>
           ${presets.map((p) => html`<button class="segment preset" part="preset" type="button" aria-pressed=${String(p.value === this.value)}
             title=${p.value === this.value ? this.#resolved(range) : nothing} ?disabled=${this.disabled} @click=${() => this.#choose(p.value)}>${p.label}</button>`)}
           ${this.noCustom ? nothing : html`<button class="segment trigger" part="trigger" type="button" aria-haspopup="dialog" aria-expanded=${String(this._open)}
-            aria-pressed=${String(custom)} aria-label=${custom ? `Custom range: ${label}` : 'Custom range'} title=${custom ? this.#resolved(range) : nothing}
+            aria-pressed=${String(custom)} aria-label=${custom ? format(this.#i18n.t.customRangeValue, { range: label }) : this.#i18n.t.customRange} title=${custom ? this.#resolved(range) : nothing}
             ?disabled=${this.disabled} @click=${() => (this._open ? this.hide() : this.show(true))}>${clock}${custom ? html`<span class="text">${label}</span>` : nothing}</button>`}
         </div>`
       : html`<button class="trigger" part="trigger" type="button" aria-haspopup="dialog" aria-expanded=${String(this._open)}
@@ -614,16 +624,16 @@ export class PfTimeRangePicker extends PfComponent {
           @pointerenter=${() => this.requestUpdate()} @focus=${() => this.requestUpdate()}
           @click=${() => (this._open ? this.hide() : this.show())}>
           ${clock}
-          <span class="text" id="value">${label || 'Choose a time range'}</span>
+          <span class="text" id="value">${label || this.#i18n.t.chooseTimeRange}</span>
           <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
         </button>`;
     return html`
       ${this.label ? html`<span class="label" part="label" id="label">${this.label}</span>` : nothing}
       ${trigger}
-      <div class="panel" part="panel" popover="auto" role="dialog" aria-label=${this.label || 'Time range'} @toggle=${this.#onToggle}>
+      <div class="panel" part="panel" popover="auto" role="dialog" aria-label=${this.label || this.#i18n.t.timeRange} @toggle=${this.#onToggle}>
         <div class="body">
           ${showPresets ? html`<div class="presets" part="presets" role="group" aria-labelledby="presets-heading" @keydown=${this.#onPresetKey}>
-            <p class="heading" id="presets-heading">Relative</p>
+            <p class="heading" id="presets-heading">${this.#i18n.t.relative}</p>
             ${presets.map((p) => html`<button class="preset" part="preset" type="button"
               aria-pressed=${String(p.value === this.value)} @click=${() => this.#choose(p.value)}>${p.label}</button>`)}
             ${this.noRelativeInput ? nothing : this.#relative()}

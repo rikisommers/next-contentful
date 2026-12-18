@@ -1,6 +1,13 @@
 import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { message } from './messages/message';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...message };
+
 export type MessageType = 'default' | 'info' | 'success' | 'warning' | 'error';
 export type MessageImpact = 'low' | 'high';
 
@@ -36,6 +43,7 @@ const CLOSE =
  * @csspart box, icon, body, heading, close
  */
 export class PfMessage extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     type: { reflect: true },
     impact: { reflect: true },
@@ -48,7 +56,7 @@ export class PfMessage extends PfComponent {
   declare impact: MessageImpact;
   declare heading: string;
   declare dismissible: boolean;
-  declare closeLabel: string;
+  declare closeLabel: string | undefined;
   declare _slottedHeading: boolean;
 
   static override styles = css`
@@ -106,7 +114,6 @@ export class PfMessage extends PfComponent {
     this.impact = 'high';
     this.heading = '';
     this.dismissible = false;
-    this.closeLabel = 'Dismiss message';
     this._slottedHeading = false;
   }
 
@@ -137,7 +144,7 @@ export class PfMessage extends PfComponent {
           </div>
         </div>
         ${this.dismissible
-          ? html`<button class="close" part="close" type="button" aria-label=${this.closeLabel} @click=${this.#close}>
+          ? html`<button class="close" part="close" type="button" aria-label=${(this.closeLabel ?? this.#i18n.t.dismissMessage)} @click=${this.#close}>
               <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d=${CLOSE} /></svg>
             </button>`
           : nothing}

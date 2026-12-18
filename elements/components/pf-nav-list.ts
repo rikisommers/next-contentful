@@ -3,6 +3,13 @@ import { PfComponent } from './component';
 import { nextIndex } from './keys';
 import './pf-tooltip';
 
+import { LocaleController, format } from './i18n';
+import { common } from './messages/common';
+import { navList } from './messages/nav-list';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...navList };
+
 /** One entry in a `<pf-nav-list>`. */
 export interface NavListItem {
   value: string;
@@ -65,6 +72,7 @@ function readItems(host: Element): NavListItem[] {
  * @csspart list, row, item, icon, prefix, label, subtitle, badge, info
  */
 export class PfNavList extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     options: { attribute: false },
     value: { type: String, reflect: true },
@@ -78,7 +86,7 @@ export class PfNavList extends PfComponent {
   declare value: string | undefined;
   declare label: string | undefined;
   declare bordered: boolean;
-  declare infoLabel: string;
+  declare infoLabel: string | undefined;
   declare _items: NavListItem[];
   /** The row holding the Tab stop. */
   declare _focus: string | undefined;
@@ -152,7 +160,6 @@ export class PfNavList extends PfComponent {
   constructor() {
     super();
     this.bordered = false;
-    this.infoLabel = 'More about';
     this._items = [];
   }
 
@@ -248,7 +255,7 @@ export class PfNavList extends PfComponent {
               : nothing}
             ${item.info
               ? html`<button class="info" part="info" type="button" tabindex=${tabbable ? 0 : -1}
-                  aria-label=${`${this.infoLabel} ${item.label}`} @click=${() => this.#onInfo(item)}>${infoIcon}</button>`
+                  aria-label=${format(this.#i18n.t.moreAboutItem, { label: this.infoLabel ?? this.#i18n.t.moreAbout, item: item.label })} @click=${() => this.#onInfo(item)}>${infoIcon}</button>`
               : nothing}
           </li>`;
         })}

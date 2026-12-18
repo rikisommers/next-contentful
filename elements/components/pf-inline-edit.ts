@@ -2,6 +2,13 @@ import { css, html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { PfComponent } from './component';
 
+import { LocaleController } from './i18n';
+import { common } from './messages/common';
+import { inlineEdit } from './messages/inline-edit';
+
+/** The English text this element uses; another language's comes from its registered catalogue. */
+const MESSAGES = { ...common, ...inlineEdit };
+
 /** A validator's answer: `true` (or nothing) when valid, else `false` or the message to show. */
 export type InlineEditValidator = (value: string) => boolean | string | void;
 
@@ -25,6 +32,7 @@ export type InlineEditValidator = (value: string) => boolean | string | void;
  * @csspart text, edit, input, error
  */
 export class PfInlineEdit extends PfComponent {
+  readonly #i18n = new LocaleController(this, MESSAGES);
   static override properties = {
     value: { type: String },
     label: { type: String },
@@ -45,7 +53,7 @@ export class PfInlineEdit extends PfComponent {
   declare required: boolean;
   declare maxlength: number | undefined;
   declare placeholder: string | undefined;
-  declare editLabel: string;
+  declare editLabel: string | undefined;
   declare validator: InlineEditValidator | undefined;
   declare _editing: boolean;
   declare _draft: string;
@@ -96,7 +104,6 @@ export class PfInlineEdit extends PfComponent {
     this.label = '';
     this.readonly = false;
     this.required = false;
-    this.editLabel = 'Edit';
     this._editing = false;
     this._draft = '';
     this._error = '';
@@ -135,9 +142,9 @@ export class PfInlineEdit extends PfComponent {
 
   /** The message for a value that can't be saved, or '' when it can. */
   #problem(value: string): string {
-    if (this.required && !value.trim()) return 'Enter a value';
+    if (this.required && !value.trim()) return this.#i18n.t.enterValue;
     const answer = this.validator?.(value);
-    if (answer === false) return 'Not a valid value';
+    if (answer === false) return this.#i18n.t.notValid;
     if (typeof answer === 'string' && answer) return answer;
     return '';
   }
@@ -159,7 +166,7 @@ export class PfInlineEdit extends PfComponent {
     const event = new CustomEvent('pf-change', { detail: { value, previous }, bubbles: true, cancelable: true });
     const accepted = this.dispatchEvent(event);
     if (accepted) this.value = value;
-    this._announcement = accepted ? 'Saved' : 'Not saved';
+    this._announcement = accepted ? this.#i18n.t.saved : this.#i18n.t.notSaved;
     this._editing = false;
     this._error = '';
     if (refocus) await this.#refocus();
@@ -195,7 +202,7 @@ export class PfInlineEdit extends PfComponent {
     const name = this.label || this.#current;
     const status = html`<span class="sr" role="status">${this._announcement}</span>`;
     if (this._editing) {
-      return html`<input part="input" aria-label=${this.label || 'Value'} .value=${live(this._draft)}
+      return html`<input part="input" aria-label=${this.label || this.#i18n.t.value} .value=${live(this._draft)}
           maxlength=${this.maxlength ?? nothing} placeholder=${this.placeholder ?? nothing} ?required=${this.required}
           aria-invalid=${this._error ? 'true' : 'false'} aria-describedby=${this._error ? 'error' : nothing}
           @input=${(e: Event) => { e.stopPropagation(); this._draft = (e.target as HTMLInputElement).value; this._error = ''; }}
@@ -207,7 +214,7 @@ export class PfInlineEdit extends PfComponent {
         <span class="text" part="text">${this.value !== undefined ? this.value : html`<slot></slot>`}</span>
         ${this.readonly
           ? nothing
-          : html`<button type="button" class="edit" part="edit" aria-label=${`${this.editLabel} ${name}`.trim()} @click=${() => this.edit()}>
+          : html`<button type="button" class="edit" part="edit" aria-label=${`${(this.editLabel ?? this.#i18n.t.edit)} ${name}`.trim()} @click=${() => this.edit()}>
               <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5z"/></svg></button>`}
       </span>${status}`;
   }
