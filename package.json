@@ -46,7 +46,7 @@
     "lit": "^3.3.3",
     "motion": "^14",
     "next": "^16.4",
-    "pf-elements": "workspace:*",
+    "pf-elements": "*",
     "postprocessing": "^6.39",
     "prismjs": "^1.29.0",
     "prop-types": "^15.8.1",

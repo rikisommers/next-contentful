@@ -7935,7 +7935,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pf-elements@workspace:*, pf-elements@workspace:packages/elements":
+"pf-elements@npm:*, pf-elements@workspace:packages/elements":
   version: 0.0.0-use.local
   resolution: "pf-elements@workspace:packages/elements"
   dependencies:
@@ -8519,7 +8519,7 @@ __metadata:
     lit: "npm:^3.3.3"
     motion: "npm:^14"
     next: "npm:^16.4"
-    pf-elements: "workspace:*"
+    pf-elements: "npm:*"
     postcss: "npm:^8.5.3"
     postprocessing: "npm:^6.39"
     prettier: "npm:^3.8.1"
