@@ -404,6 +404,13 @@ declare module 'react' {
         min?: string;
         max?: string;
         'no-custom'?: boolean;
+        'no-relative-input'?: boolean;
+        'range-limit'?: number;
+        'min-seconds'?: number;
+        'show-all-time'?: boolean;
+        'error-message'?: string;
+        'date-only'?: boolean;
+        variant?: 'menu' | 'buttons';
         name?: string;
         disabled?: boolean;
         'onpf-change'?: Handler<{ value: string; start: string; end: string; label: string }>;

@@ -938,18 +938,20 @@ A time range picker: a button showing the range, and a panel (a native popover b
 
 | | |
 |---|---|
-| Content | `<option>`s: `value` a duration (`<n>m`, `h`, `d` or `w`) or `today`, `yesterday`; the text is the label (default "Last 7 days"); `selected` marks the initial one. Not rendered |
-| Attributes | `label` (visible; names the button), `hide-label`, `value` (a preset, or an absolute range as an ISO 8601 interval of local times: `2026-12-01T09:00/2026-12-02T17:00`), `min`, `max` (the earliest start and latest end of a custom range, `datetime-local` values), `no-custom` (presets only), `name`, `disabled` |
+| Content | `<option>`s: `value` a duration (`<n>m`, `h`, `d`, `w`, `mo` or `y`) or `today`, `yesterday`, `all`; the text is the label (default "Last 7 days"); `selected` marks the initial one. Not rendered |
+| Attributes | `label` (visible; names the button), `hide-label`, `value` (a preset, or an absolute range as an ISO 8601 interval of local times: `2026-12-01T09:00/2026-12-02T17:00`), `min`, `max` (the earliest start and latest end of a custom range, `datetime-local` values), `no-custom` (presets only), `no-relative-input`, `range-limit` (days back at most, default 7, `0` for none: longer presets aren't offered, typed and custom ranges are checked, `all` starts there), `min-seconds` (the shortest range; default 300 for relative ranges, 60 for custom ones; shorter presets aren't offered), `show-all-time` (adds "All time", value `all`, "All time (since …)" with a limit), `error-message` (replaces the message for a typed relative range), `date-only` (the custom range is whole days in date fields; the value is `2026-12-01/2026-12-03`, end day included), `variant` (`menu`, the default; `buttons`: the presets in a row of toggle buttons and a button that opens the custom range alone), `name`, `disabled` |
 | Properties | `range` (`{ start, end }` as `Date`s, resolved now: a preset ends at this moment), `presets` |
-| Methods | `show()`, `hide()` |
+| Methods | `show(customOnly?)`, `hide()` |
+| Typed relative range | Under the presets, "Last [n] [unit]" (minutes to years) with its own Apply: checked against `min-seconds`, `range-limit` and `min`; the value is the duration (`2w`, `3mo`) |
+| Ends now | "End is now" in the custom range disables To; the value ends in `/now` and the button reads "… – Now" |
 | Keyboard | The button opens the panel, focusing the chosen preset (or From for a custom range); Up/Down, Home/End move through the presets; Enter or Space chooses one; Enter in the custom fields or Apply applies them; Esc (or a click outside) closes. Focus returns to the button |
-| Custom range | Checked on Apply: both ends, the end after the start, within `min` and `max`. The error shows under the fields and the wrong field gets `aria-invalid` and focus |
+| Custom range | Checked on Apply: both ends, the end after the start, within `min` (or the range limit) and `max`, at least `min-seconds` long. The error shows under the fields and the wrong field gets `aria-invalid` and focus |
 | Events | `pf-change` (`{ value, start, end, label }`; `start` and `end` ISO strings resolved now), bubbles |
 | Form | Form-associated: submits `name` with the value (the preset, or the interval); resets to the `value` attribute or the `selected` option |
-| Accessibility | The button is named by the label and the range ("Traffic for Last 24 hours"), with `aria-haspopup="dialog"` and `aria-expanded`; the panel is a dialog; presets are buttons with `aria-pressed`; the panel ends with the resolved range in words |
-| Parts | `label`, `trigger`, `panel`, `presets`, `preset`, `custom`, `input`, `apply`, `summary` |
+| Accessibility | The button is named by the label and the range ("Traffic for Last 24 hours"), with `aria-haspopup="dialog"` and `aria-expanded`; the panel is a dialog; presets are buttons with `aria-pressed`; the panel ends with the resolved range in words, and hovering the button shows it too (`title`). The typed range's and custom range's forms are named "Last" and "Custom range" |
+| Parts | `label`, `trigger`, `segments`, `panel`, `presets`, `preset`, `relative`, `custom`, `input`, `now`, `apply`, `summary` |
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--surface1`, `--pf-field-bg`, `--pf-time-range-error` |
-| Helpers | `time-range.ts`: `resolveRange()`, `presetLabel()`, `intervalValue()`, `formatRange()`, `rangeError()` |
+| Helpers | `time-range.ts`: `resolveRange()`, `presetLabel()`, `intervalValue()`, `formatRange()`, `rangeError()`, `subtract()`, `formatSeconds()`, `isDateOnly()`, `TIME_UNITS` |
 
 ### `pf-gauge`
 
