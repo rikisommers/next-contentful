@@ -255,6 +255,78 @@ describe('pf-sidebar behaviour', () => {
     expect(sidebar('inner').open).toBe(true);
     expect(sidebar('outer').open).toBe(true);
   });
+
+  it('a nested sidebar opened over the page with a backdrop makes the outer panel inert too', async () => {
+    render(
+      <pf-sidebar id="outer" open>
+        <p>Outer</p>
+        <pf-sidebar id="inner" slot="page-content" side="right" mode="over" backdrop collapsible="offcanvas">
+          <p>Inner</p>
+          <p slot="page-content">Page</p>
+        </pf-sidebar>
+      </pf-sidebar>,
+    );
+    await settle();
+    expect(panel('outer').inert).toBe(false);
+    sidebar('inner').show();
+    await settle();
+    expect(panel('outer').inert).toBe(true);
+    sidebar('inner').close();
+    await settle();
+    expect(panel('outer').inert).toBe(false);
+  });
+
+  it('size="auto" reflects', async () => {
+    render(<pf-sidebar id="nav" open size="auto"><p>Content</p></pf-sidebar>);
+    await settle();
+    expect(sidebar().getAttribute('size')).toBe('auto');
+  });
+});
+
+describe('pf-sidebar items and submenus, more', () => {
+  it("an item's actions sit beside its link, shown only when given and not on the rail", async () => {
+    render(
+      <pf-sidebar id="nav" open collapsible="icon">
+        <pf-sidebar-menu>
+          <pf-sidebar-item href="#a" label="A"><button slot="actions" aria-label="A options">…</button></pf-sidebar-item>
+          <pf-sidebar-item href="#b" label="B" />
+        </pf-sidebar-menu>
+      </pf-sidebar>,
+    );
+    await settle();
+    const actions = (label: string) => shadow(item(label)).querySelector<HTMLElement>('[part="actions"]')!;
+    expect(actions('A').hidden).toBe(false);
+    expect(actions('B').hidden).toBe(true);
+    expect(link('A').querySelector('slot[name="actions"]')).toBeNull();
+    sidebar().close();
+    await settle();
+    expect(item('A').hasAttribute('rail')).toBe(true);
+  });
+
+  it('on the rail a mouse opens a submenu by hovering and leaving closes it; touch does not', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      render(
+        <pf-sidebar id="nav" collapsible="icon">
+          <pf-sidebar-menu>
+            <pf-sidebar-submenu label="Reports"><pf-sidebar-item href="#d" label="Daily" /></pf-sidebar-submenu>
+          </pf-sidebar-menu>
+        </pf-sidebar>,
+      );
+      await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+      const reports = submenu('Reports');
+      expect(reports.hasAttribute('rail')).toBe(true);
+      reports.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+      expect(reports.open).toBe(false);
+      reports.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      expect(reports.open).toBe(true);
+      reports.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(400); });
+      expect(reports.open).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('pf-sidebar and the page', () => {

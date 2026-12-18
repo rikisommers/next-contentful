@@ -7,7 +7,7 @@ export type SidebarSide = 'left' | 'right';
 export type SidebarMode = 'push' | 'over';
 export type SidebarCollapsible = 'icon' | 'offcanvas' | 'none';
 /** Sidebar widths: `menu` (16rem) for navigation, `xs`–`xl` (320–700px) for panels. */
-export type SidebarSize = 'menu' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type SidebarSize = 'menu' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
 
 /** Below this width a push sidebar overlays the page, with a backdrop. */
 const NARROW = '(max-width: 40rem)';
@@ -46,7 +46,8 @@ export const sidebarIcon = svg`<svg viewBox="0 0 20 20" fill="none" stroke="curr
  * @prop collapsible - `icon` (default), `offcanvas` or `none`.
  * @prop backdrop - In `over` mode, a backdrop behind the open sidebar: the page goes inert and Esc
  * or a click outside closes it.
- * @prop size - `menu` (16rem, default), `xs` (320px), `sm`, `md`, `lg`, `xl` (700px). `--pf-sidebar-width` overrides it.
+ * @prop size - `menu` (16rem, default), `xs` (320px), `sm`, `md`, `lg`, `xl` (700px), `auto` (as wide as its
+ * content). `--pf-sidebar-width` overrides it.
  * @prop label - The navigation landmark's name. Default "Sidebar".
  * @prop heading - Text at the top of the panel, beside the toggle.
  * @prop hide-trigger - No toggle in the header.
@@ -108,6 +109,7 @@ export class PfSidebar extends PfComponent {
     :host([size='md']) { --_size: 500px; }
     :host([size='lg']) { --_size: 600px; }
     :host([size='xl']) { --_size: 700px; }
+    :host([size='auto']) { --_size: max-content; }
 
     .panel {
       --_open: var(--pf-sidebar-width, var(--_size));
@@ -339,6 +341,11 @@ export class PfSidebar extends PfComponent {
     return this.open && this.collapsible !== 'none' && (this.mode === 'over' ? this.backdrop : !!this.#narrow?.matches);
   }
 
+  /** A sidebar in this one's page content is open modally: this panel goes inert with the page. */
+  #nestedModal(): boolean {
+    return !!this.querySelector('pf-sidebar[data-modal]');
+  }
+
   /** Collapsed to the icon rail. */
   get #rail(): boolean {
     return !this.open && this.collapsible === 'icon';
@@ -381,7 +388,7 @@ export class PfSidebar extends PfComponent {
     const header = Boolean(this.heading) || trigger || this._header;
     const handle = this.resizable && this.open;
     return html`
-      <nav class="panel" part="panel" aria-label=${this.label} ?inert=${offcanvas}>
+      <nav class="panel" part="panel" aria-label=${this.label} ?inert=${offcanvas || this.#nestedModal()}>
         <div class="header" part="header" ?hidden=${!header}>
           ${this.heading ? html`<span class="title">${this.heading}</span>` : nothing}
           <slot name="sidebar-header" @slotchange=${this.#onHeaderSlot}></slot>
@@ -454,7 +461,11 @@ export class PfSidebar extends PfComponent {
         if (this.id) trigger.setAttribute('aria-controls', this.id);
       }
     }
-    this.toggleAttribute('data-modal', this.modal);
+    if (this.hasAttribute('data-modal') !== this.modal) {
+      this.toggleAttribute('data-modal', this.modal);
+      // Sidebars this one sits in (two sidebars on a page: one in the other's page content) go inert too.
+      for (let outer = this.parentElement?.closest('pf-sidebar'); outer; outer = outer.parentElement?.closest('pf-sidebar')) outer.requestUpdate();
+    }
     this.#syncChildren();
     this.#syncHandle();
     this.#syncRoom();

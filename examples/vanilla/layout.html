@@ -12,18 +12,23 @@
     <p>A sidebar, resizable panels and tiles.</p>
     <section id="sidebar">
       <h2>Sidebar <code>&lt;pf-sidebar&gt;</code></h2>
-      <p>An icon rail that collapses; the trigger lives in the page content.</p>
-      <div style="height:24rem;position:relative;overflow:hidden;border:1px solid color-mix(in srgb, currentColor 15%, transparent)">
+      <p>An icon rail that collapses (hover a submenu on the rail to fly it out); the trigger lives in the page content, and a details sidebar nests in it on the right.</p>
+      <div style="height:24rem;position:relative;overflow:hidden;--pf-sidebar-height:24rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent)">
         <pf-sidebar id="docs-sidebar" open label="Docs" heading="Docs" collapsible="icon" resizable>
           <pf-sidebar-menu label="Guides">
             <pf-sidebar-item href="#sidebar" label="Start" badge="3" active><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
             <pf-sidebar-submenu label="Tokens" open><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg>
               <pf-sidebar-item href="#sidebar" label="Colour"></pf-sidebar-item>
-              <pf-sidebar-item href="#sidebar" label="Type"></pf-sidebar-item>
+              <pf-sidebar-item href="#sidebar" label="Type"><button slot="actions" type="button" aria-label="Type options" style="border:0;background:none;color:inherit;cursor:pointer">⋯</button></pf-sidebar-item>
             </pf-sidebar-submenu>
             <pf-sidebar-item label="Settings"><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
           </pf-sidebar-menu>
-          <div slot="page-content" style="padding:1rem"><pf-sidebar-trigger target="docs-sidebar" label="Docs"></pf-sidebar-trigger><p>The page.</p></div>
+          <div slot="page-content">
+            <pf-sidebar id="details-sidebar" side="right" mode="over" backdrop collapsible="offcanvas" label="Details" heading="Details" size="xs">
+              <p style="margin:0">Details of the selection. While this is open the nav is inert too.</p>
+              <div slot="page-content" style="padding:1rem"><pf-sidebar-trigger target="docs-sidebar" label="Docs"></pf-sidebar-trigger> <button type="button" data-sidebar="details-sidebar">Open details</button><p>The page.</p></div>
+            </pf-sidebar>
+          </div>
         </pf-sidebar>
       </div>
     </section>
