@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-checkbox-group</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-checkbox-group.ts"></script>
+  </head>
+  <body>
+    <form id="form">
+      <pf-checkbox-group id="toppings" name="toppings" label="Toppings" hint-text="Pick any" value="cheese" required error-text="Pick one">
+        <pf-checkbox value="cheese" label="Cheese"></pf-checkbox>
+        <pf-checkbox value="olives" label="Olives"></pf-checkbox>
+        <pf-checkbox value="basil" label="Basil" hint-text="Fresh"></pf-checkbox>
+      </pf-checkbox-group>
+      <pf-checkbox-group id="data" name="sizes" label="Sizes" layout="row"></pf-checkbox-group>
+    </form>
+    <script type="module">
+      const group = document.getElementById('data');
+      group.options = [{ value: 's', label: 'Small' }, { value: 'm', label: 'Medium', checked: true }, { value: 'l', label: 'Large', disabled: true }];
+    </script>
+  </body>
+</html>

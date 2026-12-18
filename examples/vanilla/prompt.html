@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prompt · pf elements</title>
+    <script type="module" src="./src/main.ts"></script>
+    <script type="module" src="./src/prompt.ts"></script>
+  </head>
+  <body>
+    <main>
+    <h1>Prompt</h1>
+    <p>A conversation with an assistant: the container, and its thread, message box and messages on their own. The answers here are canned and streamed in a word at a time.</p>
+    <section id="container">
+      <h2>Container <code>&lt;pf-prompt-container&gt;</code></h2>
+      <p>Send a message: it joins the thread, the assistant types, then streams a Markdown answer. Stop ends it; New thread clears it.</p>
+      <pf-prompt-container id="chat" assistant-name="Guide" editable style="height:32rem;max-width:44rem">
+        <p slot="empty">Ask about the components, a layout or the tokens.</p>
+        <p slot="footer" style="font-size:.75rem;margin:0">Answers here are examples, not advice.</p>
+      </pf-prompt-container>
+    </section>
+    <section id="thread">
+      <h2>Thread <code>&lt;pf-prompt-thread&gt;</code></h2>
+      <p>Messages from <code>messages</code>: names, votes, copy, an error with retry, and the assistant typing.</p>
+      <pf-prompt-thread id="thread-demo" loading editable style="height:24rem;max-width:44rem"></pf-prompt-thread>
+    </section>
+    <section id="input">
+      <h2>Message box <code>&lt;pf-prompt-input&gt;</code></h2>
+      <p>Grows with its text; Enter sends, Shift+Enter adds a line; too long is refused.</p>
+      <div class="stack" style="max-width:44rem">
+        <pf-prompt-input label="Message" hint-text="Up to 80 characters." max-length="80"></pf-prompt-input>
+        <pf-prompt-input accessible-label="Message while answering" in-progress value="Stop me"></pf-prompt-input>
+      </div>
+    </section>
+    <section id="message">
+      <h2>Message <code>&lt;pf-prompt-message&gt;</code></h2>
+      <p>A user's message as plain text; an assistant's as Markdown, from the server HTML or <code>content</code>.</p>
+      <div class="stack" style="max-width:44rem">
+        <pf-prompt-message name="You" editable>Can a table sort by date?</pf-prompt-message>
+        <pf-prompt-message sender="assistant" name="Guide" animation="none" votable copyable content="Yes: give the column **`type=&quot;date&quot;`** and the header sorts it.&#10;&#10;- Click a header to sort&#10;- Click again to reverse"></pf-prompt-message>
+      </div>
+    </section>
+    </main>
+  </body>
+</html>

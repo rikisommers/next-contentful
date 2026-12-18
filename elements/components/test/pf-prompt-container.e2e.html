@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-prompt-container</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-prompt-container.ts"></script>
+  </head>
+  <body>
+    <pf-prompt-container id="chat" assistant-name="Guide" editable animation="none" style="height: 24rem">
+      <p slot="empty">Ask about the components.</p>
+    </pf-prompt-container>
+    <pf-prompt-input id="box" label="Note" max-height="120" max-length="30"></pf-prompt-input>
+    <pf-prompt-message id="streamed" sender="assistant" message-id="s1" votable copyable></pf-prompt-message>
+  </body>
+</html>

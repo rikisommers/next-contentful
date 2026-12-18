@@ -9,24 +9,7 @@
   <body>
     <main>
     <h1>Layout</h1>
-    <p>A sidebar, resizable panels and tiles.</p>
-    <section id="sidebar">
-      <h2>Sidebar <code>&lt;pf-sidebar&gt;</code></h2>
-      <p>An icon rail that collapses; the trigger lives in the page content.</p>
-      <div style="height:24rem;position:relative;overflow:hidden;border:1px solid color-mix(in srgb, currentColor 15%, transparent)">
-        <pf-sidebar id="docs-sidebar" open label="Docs" heading="Docs" collapsible="icon" resizable>
-          <pf-sidebar-menu label="Guides">
-            <pf-sidebar-item href="#sidebar" label="Start" badge="3" active><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
-            <pf-sidebar-submenu label="Tokens" open><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg>
-              <pf-sidebar-item href="#sidebar" label="Colour"></pf-sidebar-item>
-              <pf-sidebar-item href="#sidebar" label="Type"></pf-sidebar-item>
-            </pf-sidebar-submenu>
-            <pf-sidebar-item label="Settings"><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
-          </pf-sidebar-menu>
-          <div slot="page-content" style="padding:1rem"><pf-sidebar-trigger target="docs-sidebar" label="Docs"></pf-sidebar-trigger><p>The page.</p></div>
-        </pf-sidebar>
-      </div>
-    </section>
+    <p>Cards, headers, accordions, description lists, list items, source and destination, page layouts, resizable panels, tiles and a dashboard.</p>
     <section id="resizable">
       <h2>Resizable <code>&lt;pf-resizable&gt;</code></h2>
       <p>Drag or use the keys on a handle; the files panel collapses.</p>
@@ -40,9 +23,109 @@
       <h2>Tile <code>&lt;pf-tile&gt;</code></h2>
       <p>Its content enters when it scrolls into view.</p>
       <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))">
-        <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 1</h3></a></pf-tile>
-        <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 2</h3></a></pf-tile>
-        <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 3</h3></a></pf-tile>
+        <pf-tile><a href="#tile" style="display:block;padding:1rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:.5rem;color:inherit;text-decoration:none"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 1</h3></a></pf-tile>
+        <pf-tile><a href="#tile" style="display:block;padding:1rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:.5rem;color:inherit;text-decoration:none"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 2</h3></a></pf-tile>
+        <pf-tile><a href="#tile" style="display:block;padding:1rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:.5rem;color:inherit;text-decoration:none"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 3</h3></a></pf-tile>
+      </div>
+    </section>
+    <section id="dashboard">
+      <h2>Dashboard <code>&lt;pf-dashboard&gt;</code></h2>
+      <p>Drag a widget to move it, drag its corner to resize it, or focus it and use the arrow keys (Shift to resize). Its events show in the log.</p>
+      <pf-dashboard label="Example dashboard">
+        <section slot="traffic" data-x="0" data-y="0" data-w="16" data-h="2" style="padding:.75rem"><h3>Traffic</h3><p>Peak 34 Mbps</p></section>
+        <section slot="clients" data-x="16" data-y="0" data-w="8" data-h="2" style="padding:.75rem"><h3>Clients</h3><p>248</p></section>
+        <section slot="alerts" data-x="0" data-y="2" data-w="24" data-h="2" style="padding:.75rem"><h3>Alerts</h3><p>None in the last 24 hours.</p></section>
+      </pf-dashboard>
+    </section>
+    <section id="accordion-element">
+      <h2>Accordion <code>&lt;pf-accordion&gt;</code></h2>
+      <p>Items that open and close, one at a time with <code>exclusive</code>; buttons call its methods. (The CSS-only accordion, for markup that must work without script, is on the CSS page.)</p>
+      <div class="row">
+        <pf-button id="acc-open" variant="secondary">Open all</pf-button>
+        <pf-button id="acc-close" variant="secondary">Close all</pf-button>
+        <pf-button id="acc-toggle" variant="secondary">Toggle shipping</pf-button>
+      </div>
+      <pf-accordion id="acc">
+        <pf-accordion-item item-id="what" label="What is this?" open>A component library on plain HTML.</pf-accordion-item>
+        <pf-accordion-item item-id="shipping" label="How long does shipping take?">Two to four days.</pf-accordion-item>
+        <pf-accordion-item item-id="returns"><span slot="accordion-trigger"><strong>Returns</strong> (30 days)</span>Send it back within 30 days.</pf-accordion-item>
+        <pf-accordion-item item-id="legacy" label="Legacy plans" disabled>No longer offered.</pf-accordion-item>
+      </pf-accordion>
+      <pf-accordion exclusive id="acc-exclusive"></pf-accordion>
+      <script type="module">
+        const acc = document.getElementById('acc');
+        document.getElementById('acc-open').addEventListener('click', () => acc.openAll());
+        document.getElementById('acc-close').addEventListener('click', () => acc.closeAll());
+        document.getElementById('acc-toggle').addEventListener('click', () => acc.toggleById('shipping'));
+        document.getElementById('acc-exclusive').items = [
+          { itemId: 'a', label: 'One at a time', content: 'Opening another closes this one.', open: true },
+          { itemId: 'b', label: 'Second', content: 'Now the first is closed.' },
+          { itemId: 'c', label: 'Third', content: 'And so on.' },
+        ];
+      </script>
+    </section>
+    <section id="header-element">
+      <h2>Header <code>&lt;pf-header&gt;</code></h2>
+      <p>A page header with an eyebrow and actions, and a smaller section header.</p>
+      <pf-header eyebrow="Work" header-title="Case studies" subtitle="Selected projects, newest first." border>
+        <pf-button slot="actions" variant="secondary">Filter</pf-button>
+        <pf-button slot="actions">New</pf-button>
+      </pf-header>
+      <pf-header size="h3" header-title="Related work" subtitle="More like this."><pf-badge slot="title-suffix">3</pf-badge></pf-header>
+    </section>
+    <section id="card-element">
+      <h2>Card <code>&lt;pf-card&gt;</code></h2>
+      <p>A linked card with media, one with header actions and a footer, and one of bounded height whose content scrolls between a pinned header and footer.</p>
+      <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));align-items:start">
+        <pf-card card-title="Design system" subtitle="2025" href="#card-element" shadow="sm">
+          <div slot="media" style="background:var(--surface2)"></div>
+          <p>Tokens, components and a token editor.</p>
+          <pf-badge slot="card-footer">Case study</pf-badge>
+        </pf-card>
+        <pf-card card-title="Settings" variant="outline">
+          <pf-button slot="card-header-actions" variant="secondary">Edit</pf-button>
+          <p>An outline card with an action in its header.</p>
+          <pf-button slot="card-footer">Save</pf-button>
+        </pf-card>
+        <pf-card card-title="Release notes" overflow-content style="max-height: 14rem">
+          <p>Version 2.0 adds design tokens.</p><p>Version 1.9 adds the tree.</p><p>Version 1.8 adds the chart.</p><p>Version 1.7 adds the table.</p><p>Version 1.6 adds the select.</p>
+          <span slot="card-footer">Scroll for more</span>
+        </pf-card>
+      </div>
+    </section>
+    <section id="description-list">
+      <h2>Description list <code>&lt;pf-description-list&gt;</code></h2>
+      <p>Terms and their details: rows, stacked or a grid.</p>
+      <div class="stack" style="max-width:36rem">
+        <pf-description-list label="Project">
+          <pf-description-item term="Client">A studio</pf-description-item>
+          <pf-description-item term="Role">Design and front end</pf-description-item>
+          <pf-description-item term="Stack">Next.js, Lit, Contentful</pf-description-item>
+        </pf-description-list>
+        <pf-description-list layout="grid" label="Facts">
+          <pf-description-item term="Year">2026</pf-description-item>
+          <pf-description-item term="Duration">6 weeks</pf-description-item>
+          <pf-description-item term="Team">3</pf-description-item>
+        </pf-description-list>
+      </div>
+    </section>
+    <section id="list-item">
+      <h2>List item <code>&lt;pf-list-item&gt;</code></h2>
+      <p>Rows of details: a title on the left, its value on the right.</p>
+      <div role="list" aria-label="Device" style="max-width:32rem">
+        <pf-list-item item-title="Status"><pf-badge type="success">Online</pf-badge></pf-list-item>
+        <pf-list-item item-prefix="IP" item-title="10.0.0.12" subtitle="Office LAN" content="Static"></pf-list-item>
+        <pf-list-item selectable item-title="Open the device page" content="›"></pf-list-item>
+      </div>
+    </section>
+    <section id="layout">
+      <h2>Layout <code>&lt;pf-layout&gt;</code></h2>
+      <p>A master list beside its detail; in a narrow container the master stacks above.</p>
+      <div style="height:16rem;border:1px solid color-mix(in srgb,currentColor 15%,transparent)">
+        <pf-layout>
+          <nav slot="master" style="padding:1rem">Projects</nav>
+          <section slot="detail" style="padding:1rem">The chosen project, scrolling on its own.</section>
+        </pf-layout>
       </div>
     </section>
     </main>

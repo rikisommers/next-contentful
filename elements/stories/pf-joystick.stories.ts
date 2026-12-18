@@ -5,7 +5,7 @@ import '../components/pf-joystick';
 interface JoystickArgs { label: string; x: number; y: number; hideValue: boolean; disabled: boolean }
 
 const meta: Meta<JoystickArgs> = {
-  title: 'Forms/Joystick',
+  title: 'Form Controls/Joystick',
   component: 'pf-joystick',
   args: { label: 'Gradient position', x: 50, y: 50, hideValue: false, disabled: false },
   parameters: { actions: { handles: ['pf-change'] } },

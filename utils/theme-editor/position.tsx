@@ -3,7 +3,6 @@
  * grid, dot and legend), fed from the theme's position options. Loaded in `utils/themeEditor.tsx`.
  */
 import React from "react";
-import SelectInput from "../../components/base/form/select-input";
 import type { GridHighlight } from "../../elements/components/pf-grid-picker";
 import type { SelectOption } from "./types";
 import { heroSubtextRow, spanCount } from "../themes/config/hero-layouts";
@@ -176,19 +175,19 @@ export function PositionWithSpans({
       {editableSpanKey && (
         <div className="w-full mt-2 flex flex-col gap-2">
           {onColSpanChange && colSpanOptions && (
-            <SelectInput
+            <pf-select
               label="Col Span"
               value={String(colSpanValue ?? editable?.colSpan ?? 12)}
               options={colSpanOptions}
-              onChange={(val) => onColSpanChange(editableSpanKey, Number(val))}
+              onpf-change={(e) => onColSpanChange(editableSpanKey, Number(e.detail.value))}
             />
           )}
           {onRowSpanChange && rowSpanOptions && (
-            <SelectInput
+            <pf-select
               label="Row Span"
               value={String(rowSpanValue ?? editable?.rowSpan ?? 1)}
               options={rowSpanOptions}
-              onChange={(val) => onRowSpanChange(editableSpanKey, val === "auto" ? "auto" : Number(val))}
+              onpf-change={(e) => onRowSpanChange(editableSpanKey, e.detail.value === "auto" ? "auto" : Number(e.detail.value))}
             />
           )}
         </div>

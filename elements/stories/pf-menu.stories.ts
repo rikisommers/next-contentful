@@ -18,7 +18,7 @@ interface MenuArgs {
 }
 
 const meta: Meta<MenuArgs> = {
-  title: 'Navigation/Menu',
+  title: 'Overlays/Menu',
   component: 'pf-menu',
   args: {
     label: 'Actions',

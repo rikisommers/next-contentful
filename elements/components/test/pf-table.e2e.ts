@@ -133,6 +133,17 @@ test.describe('pf-table', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(start);
   });
 
+  test('elements in cells upgrade once, without the table copying them again and again', async ({ page }) => {
+    const statuses = page.locator('#statuses');
+    await expect(statuses.locator('[data-pf-table-cell] pf-badge')).toHaveCount(2);
+    await expect(statuses.locator('[data-pf-table-cell] pf-badge').first()).toBeVisible();
+    await expect(statuses.locator('[data-pf-table-cell] pf-badge').first()).toHaveAttribute('impact', 'low');
+    // The copies stay the same nodes: nothing reads the table again.
+    await statuses.locator('[data-pf-table-cell] pf-badge').first().evaluate((el) => { (el as HTMLElement).dataset.marked = 'yes'; });
+    await page.waitForTimeout(300);
+    await expect(statuses.locator('[data-pf-table-cell] pf-badge[data-marked]')).toHaveCount(1);
+  });
+
   test('a column\'s render draws script cells, and sorting still uses the value', async ({ page }) => {
     await page.evaluate(() => {
       const table = document.createElement('pf-table') as unknown as HTMLElement & Record<string, unknown>;

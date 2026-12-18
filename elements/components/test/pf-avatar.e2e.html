@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-avatar</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-avatar.ts"></script>
+  </head>
+  <body>
+    <pf-avatar id="named" initials="AL" alt="Ana Lima"></pf-avatar>
+    <pf-avatar id="plain" initials="BO"></pf-avatar>
+    <pf-avatar id="broken" src="/does-not-exist.png" initials="CJ"></pf-avatar>
+    <pf-avatar id="sm" size="sm" initials="S"></pf-avatar>
+    <pf-avatar id="lg" size="lg" initials="L"></pf-avatar>
+    <pf-avatar-group id="team" label="Team" max="2">
+      <pf-avatar initials="EM" alt="Eve Moss"></pf-avatar>
+      <pf-avatar initials="FN" alt="Finn Nash"></pf-avatar>
+      <pf-avatar initials="CJ" alt="Cai Jones"></pf-avatar>
+      <pf-avatar initials="DK" alt="Dee Kim"></pf-avatar>
+    </pf-avatar-group>
+  </body>
+</html>

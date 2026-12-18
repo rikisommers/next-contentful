@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-health-dot</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-health-dot.ts"></script>
+    <script type="module" src="../pf-table.ts"></script>
+  </head>
+  <body>
+    <p><pf-health-dot id="good"></pf-health-dot> <pf-health-dot id="warn" status="warning" size="lg"></pf-health-dot> <pf-health-dot id="bad" status="bad" size="sm"></pf-health-dot> <pf-health-dot id="off" status="disabled"></pf-health-dot></p>
+    <pf-table id="devices">
+      <table>
+        <caption>Devices</caption>
+        <thead><tr><th>Device</th><th>Model</th></tr></thead>
+        <tbody>
+          <tr><td><pf-health-dot display="bar" status="bad"></pf-health-dot>Gateway</td><td>Edge 2</td></tr>
+          <tr><td><pf-health-dot display="bar"></pf-health-dot>Switch</td><td>Core 8</td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+  </body>
+</html>

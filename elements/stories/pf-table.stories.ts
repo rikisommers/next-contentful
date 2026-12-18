@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit';
 import '../components/pf-table';
+import '../components/pf-badge';
 import '../components/pf-relative-time';
 
 interface TableArgs { caption: string; selection: 'none' | 'single' | 'multiple'; searchable: boolean; pageSize: number; density: '' | 'compact' | 'comfortable'; striped: boolean }
@@ -18,11 +19,11 @@ const ROWS = [
 const table = html`<table>
   <caption>Projects</caption>
   <thead><tr><th data-key="name">Name</th><th data-key="area">Area</th><th data-key="users" data-type="number" data-align="end">Users</th><th data-key="status">Status</th></tr></thead>
-  <tbody>${ROWS.map(([id, name, area, users, status]) => html`<tr data-id=${id}><td>${name}</td><td>${area}</td><td>${users}</td><td><span class="pf-badge pf-badge--low">${status}</span></td></tr>`)}</tbody>
+  <tbody>${ROWS.map(([id, name, area, users, status]) => html`<tr data-id=${id}><td>${name}</td><td>${area}</td><td>${users}</td><td><pf-badge>${status}</pf-badge></td></tr>`)}</tbody>
 </table>`;
 
 const meta: Meta<TableArgs> = {
-  title: 'Data/Table',
+  title: 'Data Tables/Table',
   component: 'pf-table',
   args: { caption: 'Projects', selection: 'none', searchable: false, pageSize: 0, density: '', striped: false },
   argTypes: {

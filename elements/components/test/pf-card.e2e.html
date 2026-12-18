@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-card</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-card.ts"></script>
+  </head>
+  <body style="width: 360px">
+    <pf-card id="linked" card-title="Design system" subtitle="2025" href="#project" title-size="h3">
+      <div slot="media" style="background: #ccc"></div>
+      <p>Tokens and components. <a href="#other">Another link</a></p>
+      <span slot="card-footer">Case study</span>
+    </pf-card>
+    <pf-card id="bare">Just content.</pf-card>
+    <pf-card id="scroll" card-title="Release notes" overflow-content style="max-height: 200px">
+      <p>One</p><p>Two</p><p>Three</p><p>Four</p><p>Five</p><p>Six</p><p>Seven</p><p>Eight</p>
+      <span slot="card-footer">Footer</span>
+    </pf-card>
+  </body>
+</html>
