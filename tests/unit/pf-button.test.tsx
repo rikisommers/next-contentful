@@ -142,3 +142,55 @@ describe('pf-button', () => {
     expect(playSound).not.toHaveBeenCalled();
   });
 });
+
+describe('pf-button, more', () => {
+  it('in-progress: a spinner, aria-busy, presses ignored, held for spinner-delay once cleared', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    try {
+      const el = await mount('<pf-button in-progress spinner-delay="500">Save</pf-button>');
+      const onClick = vi.fn();
+      el.addEventListener('click', onClick);
+      const control = controlOf(el);
+      expect(el.shadowRoot!.querySelector('[part="spinner"]')).not.toBeNull();
+      expect(control.getAttribute('aria-busy')).toBe('true');
+      control.click();
+      expect(onClick).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(200);
+      el.inProgress = false;
+      await settle();
+      // 300 ms of the 500 left: still spinning.
+      expect(el.shadowRoot!.querySelector('[part="spinner"]')).not.toBeNull();
+      await act(async () => { vi.advanceTimersByTime(300); await el.updateComplete; });
+      expect(el.shadowRoot!.querySelector('[part="spinner"]')).toBeNull();
+      expect(controlOf(el).hasAttribute('aria-busy')).toBe(false);
+      controlOf(el).click();
+      expect(onClick).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a spinner shown long enough goes at once; set again it stays', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    try {
+      const el = await mount('<pf-button in-progress spinner-delay="100">Save</pf-button>');
+      vi.advanceTimersByTime(150);
+      el.inProgress = false;
+      await settle();
+      expect(el.shadowRoot!.querySelector('[part="spinner"]')).toBeNull();
+      el.inProgress = true;
+      await settle();
+      expect(el.shadowRoot!.querySelector('[part="spinner"]')).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reflects the destructive variant and the appearance', async () => {
+    const el = await mount('<pf-button variant="destructive" appearance="outline">Delete</pf-button>');
+    expect(el.getAttribute('variant')).toBe('destructive');
+    expect(el.getAttribute('appearance')).toBe('outline');
+    const plain = await mount('<pf-button>Plain</pf-button>');
+    expect(plain.getAttribute('appearance')).toBe('solid');
+  });
+});

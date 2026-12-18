@@ -45,3 +45,6 @@ export const CssClasses: Story = {
 export const CssGroup: Story = {
   render: () => html`<div class="pf-avatar-group"><span class="pf-avatar" role="img" aria-label="Ana Lima">AL</span><span class="pf-avatar" role="img" aria-label="Ben Okafor">BO</span><span class="pf-avatar" role="img" aria-label="Cai Jones">CJ</span></div>`,
 };
+export const Colours: Story = {
+  render: () => html`<span class="pf-avatar">RS</span> <span class="pf-avatar pf-avatar--secondary">AB</span> <span class="pf-avatar pf-avatar--muted">CD</span>`,
+};

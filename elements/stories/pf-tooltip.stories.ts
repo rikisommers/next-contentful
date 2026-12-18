@@ -24,3 +24,18 @@ type Story = StoryObj<TooltipArgs>;
 export const Default: Story = {};
 export const Bottom: Story = { args: { position: 'bottom' } };
 export const Delayed: Story = { args: { delay: 500 } };
+export const SharedByTriggers: Story = {
+  render: () => html`<div style="padding:3rem 6rem;display:flex;gap:1rem">
+    <button type="button" data-tooltip="story-shared">Edit</button>
+    <button type="button" data-tooltip="story-shared">Delete</button>
+    <pf-tooltip id="story-shared"><span>Needs edit rights</span></pf-tooltip>
+  </div>`,
+};
+export const PersistOnClick: Story = {
+  render: () => html`<div style="padding:3rem 6rem">
+    <pf-tooltip persist-on-click offset="12"><button slot="trigger" type="button" @click=${(e: Event) => {
+      const tip = (e.target as HTMLElement).closest('pf-tooltip')!;
+      tip.querySelector('span')!.textContent = 'Copied';
+    }}>Copy link</button><span>Copy the link</span></pf-tooltip>
+  </div>`,
+};

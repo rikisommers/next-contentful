@@ -39,7 +39,7 @@ interface Cell {
 }
 
 /**
- * @category Form
+ * @category Form Controls
  * @description A position picker: a grid of radio cells with a dot that slides to the selected one.
  * Renders its label, the grid and an optional legend in shadow DOM. One Tab stop; arrow keys move in
  * two dimensions, Home and End to the ends of the row (with Ctrl, of the grid). Fires `pf-change`;
