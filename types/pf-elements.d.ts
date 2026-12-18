@@ -366,6 +366,18 @@ declare module 'react' {
         'onpf-edit'?: (event: CustomEvent<{ item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
         'onpf-remove'?: (event: CustomEvent<{ item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
       }>;
+      'pf-chip-list': ElementProps<{
+        chips?: string[];
+        size?: 'sm' | 'lg';
+        overflow?: boolean;
+        'no-clear-all'?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        label?: string;
+        'remove-label'?: string;
+        'clear-label'?: string;
+        'onpf-remove'?: (event: CustomEvent<{ values: string[] }>) => void;
+      }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';

@@ -94,6 +94,12 @@
         <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
       </ul>
     </section>
+    <section id="chip-list">
+      <h2>Chip list <code>&lt;pf-chip-list&gt;</code></h2>
+      <p>Remove a chip, or Clear all. The second list is one line with a counter for the rest.</p>
+      <pf-chip-list label="Filters"><option>Site: Office</option><option>Status: Online</option><option>Floor 2</option></pf-chip-list>
+      <div style="width:16rem;margin-top:1rem"><pf-chip-list label="Tags" overflow size="sm" readonly><option>networking</option><option>security</option><option>monitoring</option><option>wireless</option></pf-chip-list></div>
+    </section>
     </main>
     <script type="module">
       const wait = (ms, fail) => new Promise((ok, no) => setTimeout(() => (fail ? no(new Error('failed')) : ok()), ms));

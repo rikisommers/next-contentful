@@ -1087,6 +1087,28 @@ Widgets on a 24-column grid that people drag to move and resize from their corne
 | Reads | `--pf-dashboard-widget-bg`, `--surface1`, `--text-color`, `--accent-pri` |
 | Helpers (`dashboard-layout.ts`) | `settle`, `moveItem`, `clampItem`, `collides`, `reflow` |
 
+### `pf-chip-list`
+
+A list of chips people can remove: filters applied, values picked. The chips are the page's `<option>`s, so they're in the server HTML (styled as chips before the script loads, by `pf-chip.css`).
+
+```html
+<pf-chip-list label="Filters">
+  <option>Site: Office</option>
+  <option>Status: Online</option>
+  <a href="/filters">Edit filters</a>
+</pf-chip-list>
+```
+
+| | |
+|---|---|
+| Content | `<option>`s: the chips (the text, or `label`); not rendered. Anything else goes after the chips |
+| Attributes | `size` (`lg`, the default, or `sm`), `overflow` (one line; the chips that don't fit become a `+N` counter whose tooltip lists them; it follows the width), `no-clear-all`, `readonly` (no buttons; the chips stay readable), `disabled` (no buttons, dimmed), `label` (names the list), `remove-label` ("Remove"), `clear-label` ("Clear all") |
+| Properties | `chips` (`string[]`; replaces the page's) |
+| Events | `pf-remove` (`{ values }`: one chip, or all of them from Clear all). Bubbles and is cancelable: cancel it to keep them (a page that holds the list) |
+| Accessibility | A list named by `label`; each chip's button is named "Remove <chip>"; Clear all shows with two or more chips. After a removal focus moves to the next chip's button (or the previous one's), and the removal is announced. The counter is a button named "3 more: a, b, c" |
+| Parts | `list`, `chip`, `remove`, `counter`, `clear` |
+| Reads | `--text-color`, `--accent-pri` |
+
 ### `pf-tree`
 
 A tree: nodes that open and close, with one chosen node, cascading checkboxes or links. The page writes nested `<ul>`s, so the tree is in the server HTML (and shows as nested lists, closed nodes hidden, before the script loads: `pf-tree.css`); the element reads them (and watches for changes) and renders its own `role="tree"` in shadow DOM. Or set `items` from script.
