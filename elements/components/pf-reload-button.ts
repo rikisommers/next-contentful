@@ -58,10 +58,10 @@ export class PfReloadButton extends PfComponent {
     :host { display: inline-flex; }
     button {
       align-items: center;
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
-      border-radius: 0.375rem;
-      color: var(--text-color, inherit);
+      background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
+      border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
+      border-radius: var(--token-input-radius, 0.375rem);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       cursor: pointer;
       display: inline-flex;
       font: inherit;
@@ -72,8 +72,8 @@ export class PfReloadButton extends PfComponent {
       justify-content: center;
       padding: 0.25rem 0.75rem;
     }
-    button:hover { background: color-mix(in srgb, var(--text-color, currentColor) 12%, var(--body-background-color, transparent)); }
-    button:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    button:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, var(--token-surface-background, var(--body-background-color, transparent))); }
+    button:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     button[aria-disabled='true'] { cursor: progress; }
     :host([disabled]) button { cursor: not-allowed; opacity: 0.5; }
     :host([icon-only]) button { padding: 0.25rem; }

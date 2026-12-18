@@ -57,9 +57,9 @@ export class PfTooltip extends PfComponent {
       padding: 0.125rem 0.375rem;
       border: 0;
       border-radius: 0.375rem;
-      background: var(--pf-tooltip-bg, color-mix(in srgb, var(--text-color, #111) 90%, transparent));
-      color: var(--pf-tooltip-fg, var(--body-background-color, #fff)); /* the page colour on the text colour */
-      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+      background: var(--pf-tooltip-bg, var(--token-surface-overlay, color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 90%, transparent)));
+      color: var(--pf-tooltip-fg, var(--token-text-inv, var(--body-background-color, #fff))); /* the page colour on the text colour */
+      box-shadow: var(--token-shadow-2, 0 4px 6px -1px rgb(0 0 0 / 0.1));
       font: inherit;
       font-size: 0.75rem;
       line-height: 1.25;

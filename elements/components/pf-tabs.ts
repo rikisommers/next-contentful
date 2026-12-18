@@ -155,9 +155,9 @@ export class PfTabs extends PfComponent {
       align-items: center;
       justify-content: center;
       padding: 0.25rem 0.5rem;
-      border: 1px solid var(--surface3, rgb(0 0 0 / 0.15));
-      background: var(--surface2, transparent);
-      color: var(--text-color, inherit);
+      border: 1px solid var(--token-border-muted, var(--surface3, rgb(0 0 0 / 0.15)));
+      background: var(--token-surface-0, var(--surface2, transparent));
+      color: var(--token-text-foreground, var(--text-color, inherit));
       font: inherit;
       font-size: 0.75rem;
       line-height: 1rem;
@@ -170,20 +170,20 @@ export class PfTabs extends PfComponent {
     .tab:first-child { border-radius: 0.5rem 0 0 0.5rem; }
     .tab:last-child { border-radius: 0 0.5rem 0.5rem 0; }
     .tab:only-child { border-radius: 0.5rem; }
-    :host([layout='vertical']) .tab + .tab { border-left: 1px solid var(--surface3, rgb(0 0 0 / 0.15)); border-top: 0; }
+    :host([layout='vertical']) .tab + .tab { border-left: 1px solid var(--token-border-muted, var(--surface3, rgb(0 0 0 / 0.15))); border-top: 0; }
     :host([layout='vertical']) .tab:first-child { border-radius: 0.5rem 0.5rem 0 0; }
     :host([layout='vertical']) .tab:last-child { border-radius: 0 0 0.5rem 0.5rem; }
     :host([layout='vertical']) .tab:only-child { border-radius: 0.5rem; }
-    .tab:hover:not(:disabled, [aria-selected='true']) { background: var(--surface3, rgb(0 0 0 / 0.08)); }
+    .tab:hover:not(:disabled, [aria-selected='true']) { background: var(--token-border-muted, var(--surface3, rgb(0 0 0 / 0.08))); }
     .tab[aria-selected='true'] {
-      border-color: var(--accent-pri, currentColor);
-      background: var(--accent-pri, currentColor);
-      color: var(--text-on-accent, var(--text-color-inv, var(--text-color, Canvas)));
+      border-color: var(--token-state-active-accent, var(--accent-pri, currentColor));
+      background: var(--token-state-active-accent, var(--accent-pri, currentColor));
+      color: var(--token-color-brand-primary-foreground, var(--text-on-accent, var(--token-text-inv, var(--text-color-inv, var(--token-text-foreground, var(--text-color, Canvas))))));
     }
     .tab:disabled { opacity: 0.5; cursor: not-allowed; }
     .tab:focus-visible {
       position: relative;
-      outline: 2px solid var(--accent-pri, currentColor);
+      outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
       outline-offset: 2px;
     }
     :host([hide-nav]) .nav { display: none; }
@@ -230,11 +230,11 @@ export class PfTabs extends PfComponent {
       flex: 1 1 auto;
       min-width: 0;
       padding: var(--pf-tabs-panel-padding, 0.75rem);
-      border: 1px solid var(--surface3, rgb(0 0 0 / 0.15));
+      border: 1px solid var(--token-border-muted, var(--surface3, rgb(0 0 0 / 0.15)));
       border-radius: 0.5rem;
-      background: var(--surface2, transparent);
+      background: var(--token-surface-0, var(--surface2, transparent));
     }
-    .panel:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .panel:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
   `;
 
   constructor() {

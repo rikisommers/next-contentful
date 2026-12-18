@@ -82,11 +82,11 @@ export class PfButton extends PfComponent {
       gap: 0.5rem;
       box-sizing: border-box;
       width: 100%;
-      padding: 0.5rem 0.75rem;
+      padding: var(--token-button-py-md, 0.5rem) var(--token-button-px-md, 0.75rem);
       border: 0;
-      border-radius: 0.5rem;
-      background-color: var(--button-default-bg);
-      color: var(--button-default-text);
+      border-radius: var(--token-button-radius, 0.5rem);
+      background-color: var(--token-surface-foreground, var(--button-default-bg));
+      color: var(--token-text-foreground, var(--button-default-text));
       font: inherit;
       font-size: 0.875rem;
       line-height: 1.25rem;
@@ -100,35 +100,35 @@ export class PfButton extends PfComponent {
     .icon[hidden], .icon-after[hidden] { display: none; }
     ::slotted(:is(svg, img)) { width: 1em; height: 1em; }
 
-    :host([size='sm']) .control { padding: 0.25rem 0.5rem; font-size: 0.75rem; line-height: 1rem; }
-    :host([size='lg']) .control { padding: 0.75rem 1rem; font-size: 1rem; line-height: 1.5rem; }
+    :host([size='sm']) .control { padding: var(--token-button-py-sm, 0.25rem) var(--token-button-px-sm, 0.5rem); font-size: 0.75rem; line-height: 1rem; }
+    :host([size='lg']) .control { padding: var(--token-button-py-lg, 0.75rem) var(--token-button-px-lg, 1rem); font-size: 1rem; line-height: 1.5rem; }
 
-    :host([variant='primary']) .control { background-color: var(--button-primary-bg); color: var(--button-primary-text); }
-    :host([variant='secondary']) .control { background-color: var(--button-secondary-bg); color: var(--button-secondary-text); }
-    :host([variant='transparent']) .control { background-color: transparent; color: var(--text-color); }
+    :host([variant='primary']) .control { background-color: var(--token-button-primary-background, var(--button-primary-bg)); color: var(--token-button-foreground-inv, var(--button-primary-text)); }
+    :host([variant='secondary']) .control { background-color: var(--token-surface-1, var(--button-secondary-bg)); color: var(--token-text-foreground, var(--button-secondary-text)); }
+    :host([variant='transparent']) .control { background-color: transparent; color: var(--token-text-foreground, var(--text-color)); }
 
     /* Wipe: a highlight rises behind the label on hover, and the button gives a small bounce. */
     :host([effect='wipe']) .control {
       isolation: isolate;
       overflow: hidden;
       padding: 0.75rem;
-      background-color: var(--surface1);
-      color: var(--text-color);
+      background-color: var(--token-surface-1, var(--surface1));
+      color: var(--token-text-foreground, var(--text-color));
       font-size: 0.75rem;
       line-height: 1rem;
     }
     :host([effect='wipe'][variant='primary']) .control {
-      background-color: var(--accent-pri);
-      color: var(--text-on-accent, var(--text-color-inv, var(--text-color)));
+      background-color: var(--token-state-active-accent, var(--accent-pri));
+      color: var(--token-color-brand-primary-foreground, var(--text-on-accent, var(--token-text-inv, var(--text-color-inv, var(--token-text-foreground, var(--text-color))))));
     }
     :host([effect='wipe'][variant='secondary']) .control {
-      border: 1px solid var(--accent-sec);
+      border: 1px solid var(--token-color-brand-primary, var(--accent-sec));
       background-color: transparent;
-      color: var(--accent-sec);
+      color: var(--token-color-brand-primary, var(--accent-sec));
     }
     /* The label takes the highlight's colour as it rises. */
     :host([effect='wipe'][variant='secondary']) .control:hover {
-      color: var(--text-color-inv, var(--body-background-color, Canvas));
+      color: var(--token-text-inv, var(--text-color-inv, var(--token-surface-background, var(--body-background-color, Canvas))));
     }
     :host([effect='wipe']) .control::before {
       content: '';
@@ -138,7 +138,7 @@ export class PfButton extends PfComponent {
       z-index: -1;
       height: 2rem;
       border-radius: 0;
-      background-color: var(--accent-sec);
+      background-color: var(--token-color-brand-primary, var(--accent-sec));
       transform: translateY(100%);
       pointer-events: none;
     }

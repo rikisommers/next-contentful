@@ -1,6 +1,19 @@
-/* The page around a story: the theme's background, text colour and font, as the site sets them. */
+/* The page around a story, from the design tokens. */
 body {
-  background: var(--body-background-color);
-  color: var(--text-color);
-  font-family: var(--font-family-primary, system-ui, sans-serif);
+  background: var(--token-surface-background);
+  color: var(--token-text-foreground);
+  font-family: var(--token-font-family-base);
+  font-size: var(--token-font-size-root);
 }
+/* The token editor (toolbar: Token editor on), at the side; the story narrows beside it. */
+#sb-tokens {
+  border-inline-start: 1px solid var(--token-border-muted);
+  display: flex;
+  flex-direction: column;
+  inset: 0 0 0 auto;
+  position: fixed;
+  width: min(26rem, 60vw);
+  z-index: 1000;
+}
+#sb-tokens pf-token-editor { flex: 1; min-height: 0; }
+body.sb--tokens { padding-inline-end: min(26rem, 60vw); }
