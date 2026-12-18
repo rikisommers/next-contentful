@@ -239,6 +239,8 @@ export class PfTable extends PfComponent {
       width: 1px;
     }
     th, td { border-bottom: 1px solid var(--_line); padding: var(--_pad-y) 0.75rem; text-align: start; vertical-align: middle; }
+    /* A positioned box, so a cell's content can sit on its edge (pf-health-dot display="bar"). */
+    tbody td { position: relative; }
     tbody tr:last-child > * { border-bottom: 0; }
     thead th {
       background: var(--token-surface-1, var(--surface1, var(--token-surface-background, var(--body-background-color, Canvas))));

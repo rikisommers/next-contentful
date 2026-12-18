@@ -89,7 +89,7 @@ export { PfTree, type TreeSelection } from './pf-tree';
 export { PfButtonGroup, PfButtonSwitch, type ButtonGroupOption, type ButtonGroupChangeDetail } from './pf-button-group';
 export { PfGauge, type GaugeStatus, type GaugeHeight } from './pf-gauge';
 export { PfTrend, type TrendDirection, type TrendStatus } from './pf-trend';
-export { PfHealthDot, type HealthStatus } from './pf-health-dot';
+export { PfHealthDot, type HealthStatus, type HealthDisplay } from './pf-health-dot';
 export { PfSignalStrength, signalLevel, SIGNAL_THRESHOLDS, SIGNAL_NAMES, type SignalLevel } from './pf-signal-strength';
 export { PfStatusBar, inkFor, type StatusBarSegment } from './pf-status-bar';
 export { PfIcon } from './pf-icon';
