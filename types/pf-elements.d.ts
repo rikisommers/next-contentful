@@ -330,6 +330,23 @@ declare module 'react' {
         status?: 'good' | 'warning' | 'bad' | 'unreachable';
         height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
       }>;
+      'pf-health-dot': ElementProps<{ status?: 'good' | 'warning' | 'warn' | 'bad'; size?: 'sm' | 'md' | 'lg'; label?: string }>;
+      'pf-signal-strength': ElementProps<{
+        rssi?: number | string;
+        thresholds?: number[] | string;
+        variant?: 'status' | 'mono';
+        size?: 'sm' | 'md' | 'lg';
+        'show-value'?: boolean;
+      }>;
+      'pf-status-bar': ElementProps<{
+        segments?: import('../elements/components/pf-status-bar').StatusBarSegment[];
+        size?: 'sm' | 'md' | 'lg';
+        'tooltip-mode'?: 'segment' | 'summary';
+        'no-tooltip'?: boolean;
+        'show-values'?: boolean;
+        'segment-gap'?: number;
+        label?: string;
+      }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';

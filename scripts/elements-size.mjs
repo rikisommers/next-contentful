@@ -24,6 +24,7 @@ const COMPONENTS = [
   'pf-menu', 'pf-removable-chip', 'pf-reload-button', 'pf-search', 'pf-select', 'pf-table', 'pf-chart', 'pf-tree', 'pf-list-selector', 'pf-nav-list', 'pf-stepper', 'pf-time-range-picker', 'pf-token-editor',
   'pf-button-group',
   'pf-gauge', 'pf-trend',
+  'pf-health-dot', 'pf-signal-strength', 'pf-status-bar',
 ];
 const entries = {
   ...Object.fromEntries(COMPONENTS.map((name) => [name, `elements/components/${name}.ts`])),
