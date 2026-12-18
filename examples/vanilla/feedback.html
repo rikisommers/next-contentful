@@ -9,7 +9,7 @@
   <body>
     <main>
     <h1>Feedback</h1>
-    <p>Messages, a ticker and relative times.</p>
+    <p>Messages, badges, loading states, empty states, a ticker and relative times.</p>
     <section id="message">
       <h2>Message <code>&lt;pf-message&gt;</code></h2>
       <p>An inline message by type and impact; dismissible.</p>
@@ -33,6 +33,38 @@
         <li>Published <pf-relative-time><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
         <li>Founded <pf-relative-time threshold="30"><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
       </ul>
+    </section>
+    <section id="badge">
+      <h2>Badge <code>pf-badge.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Types</h3>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap"><span class="pf-badge">Accent</span><span class="pf-badge pf-badge--info">Info</span><span class="pf-badge pf-badge--success">Success</span><span class="pf-badge pf-badge--warning">Warning</span><span class="pf-badge pf-badge--error">Error</span><span class="pf-badge pf-badge--disabled">Disabled</span></div>
+      <h3>Low impact</h3>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap"><span class="pf-badge pf-badge--low">Accent</span><span class="pf-badge pf-badge--low pf-badge--info">Info</span><span class="pf-badge pf-badge--low pf-badge--success">Success</span><span class="pf-badge pf-badge--low pf-badge--warning">Warning</span><span class="pf-badge pf-badge--low pf-badge--error">Error</span></div>
+      <h3>Sizes and shapes</h3>
+      <div style="display:flex;gap:.5rem;align-items:center"><span class="pf-badge">Small</span><span class="pf-badge pf-badge--lg">Large</span><span class="pf-badge pf-badge--rounded">Rounded</span><span class="pf-badge pf-badge--low pf-badge--success"><svg class="pf-badge__icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="currentColor"/></svg>Live</span></div>
+    </section>
+    <section id="loading">
+      <h2>Loading <code>pf-loading.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Skeletons</h3>
+      <div aria-busy="true" style="display:grid;gap:.75rem;max-width:24rem">
+        <div class="pf-skeleton pf-skeleton--circle" aria-hidden="true"></div>
+        <div class="pf-skeleton pf-skeleton--heading" aria-hidden="true"></div>
+        <div class="pf-skeleton pf-skeleton--text" aria-hidden="true"></div>
+        <div class="pf-skeleton pf-skeleton--text" aria-hidden="true"></div>
+        <div class="pf-skeleton pf-skeleton--block" aria-hidden="true"></div>
+      </div>
+      <h3>Spinner</h3>
+      <div style="display:flex;gap:1rem;align-items:center">
+        <span class="pf-spinner pf-spinner--sm" role="status"><span class="pf-visually-hidden">Loading</span></span>
+        <span class="pf-spinner" role="status"><span class="pf-visually-hidden">Loading</span></span>
+        <span class="pf-spinner pf-spinner--lg" role="status"><span class="pf-visually-hidden">Loading</span></span>
+      </div>
+    </section>
+    <section id="empty-state">
+      <h2>Empty state <code>pf-empty-state.css</code></h2>
+      <div class="pf-empty-state pf-empty-state--sm pf-empty-state--no-results"><p class="pf-empty-state__title">No matches</p><p class="pf-empty-state__text">Try fewer filters.</p></div>
     </section>
     </main>
     <script type="module">
