@@ -2,7 +2,7 @@ import { css, html } from 'lit';
 import { PfComponent } from './component';
 
 /**
- * @category Display
+ * @category Feedback
  * @description Text scrolling sideways in a loop, self-contained. The text is the tag's content,
  * so it is in the page's HTML (crawlers, no-JS) and read once by assistive technology; the element
  * draws the scrolling copies (hidden from assistive technology) and the pause button in shadow

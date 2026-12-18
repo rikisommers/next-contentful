@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
 /** CSS only: classes on native elements (`elements/components/pf-accordion.css`, loaded by the preview). */
-const meta: Meta = { title: 'CSS/Accordion' };
+const meta: Meta = { title: 'Layout/Accordion' };
 export default meta;
 type Story = StoryObj;
 

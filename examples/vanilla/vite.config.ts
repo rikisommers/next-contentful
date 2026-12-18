@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
  * with no framework would. `yarn examples` serves it on :5180, `yarn build-examples` builds it.
  */
 const root = __dirname;
-const PAGES = ['index', 'forms', 'navigation', 'overlays', 'data', 'feedback', 'layout', 'css'];
+const PAGES = ['index', 'forms', 'navigation', 'overlays', 'data', 'feedback', 'layout', 'decoration'];
 
 export default defineConfig({
   root,

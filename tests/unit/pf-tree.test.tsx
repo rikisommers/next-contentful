@@ -198,3 +198,40 @@ describe('pf-tree', () => {
     expect(labels()).toEqual(['Design', 'Tokens', 'Components', 'Button', 'Card', 'Chip', 'Build', 'Research', 'Testing']);
   });
 });
+
+describe('pf-tree, more', () => {
+  const TIPPED = `<h3 slot="header">Files</h3><ul><li title="The design files" data-expanded>Design<ul><li>Tokens</li></ul></li><li>Build</li></ul>`;
+
+  it('reads a node tooltip from title, and describes its row with it', async () => {
+    expect(readTree(new DOMParser().parseFromString(`<ul><li title="Note">A</li></ul>`, 'text/html').querySelector('ul')!)[0].tooltip).toBe('Note');
+    const { items } = await mount('', TIPPED);
+    expect(items()[0].getAttribute('aria-description')).toBe('The design files');
+    expect(items()[1].hasAttribute('aria-description')).toBe(false);
+  });
+
+  it('shows the tooltip while a mouse is over the row, and not for nodes without one', async () => {
+    const { el, root, items } = await mount('', TIPPED);
+    const tip = () => root.querySelector<HTMLElement>('[part="tooltip"]')!;
+    const enter = (row: HTMLElement) => {
+      const event = new MouseEvent('pointerenter');
+      Object.defineProperty(event, 'pointerType', { value: 'mouse' });
+      row.dispatchEvent(event);
+    };
+    enter(items()[0]);
+    await el.updateComplete;
+    expect(tip().textContent).toBe('The design files');
+    items()[0].dispatchEvent(new MouseEvent('pointerleave'));
+    await el.updateComplete;
+    expect(tip().textContent).toBe('');
+    enter(items()[1]);
+    await el.updateComplete;
+    expect(tip().textContent).toBe('');
+  });
+
+  it('has a header slot above the tree, and a size that reflects', async () => {
+    const { el, root } = await mount('size="sm"', TIPPED);
+    const slot = root.querySelector('slot[name="header"]')!;
+    expect(slot.compareDocumentPosition(root.querySelector('[role="tree"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(el.getAttribute('size')).toBe('sm');
+  });
+});

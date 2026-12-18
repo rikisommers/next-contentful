@@ -2,8 +2,10 @@
  * The example app's shell, shared by every page: registers the library, loads its CSS (the design
  * tokens included), draws the group navigation and the token editor, and logs the components' `pf-*` events.
  */
-import '../../../elements/components/index';
+import { registerIcons, BASE_ICONS } from '../../../elements/components/index';
 import './app.css';
+
+registerIcons(BASE_ICONS);
 
 // The CSS-only components and the elements' pre-upgrade styles, as a page would link them.
 import.meta.glob('../../../elements/components/*.css', { eager: true });
@@ -17,7 +19,7 @@ export const GROUPS = [
   ['data', 'Data'],
   ['feedback', 'Feedback'],
   ['layout', 'Layout'],
-  ['css', 'CSS only'],
+  ['decoration', 'Decoration and utilities'],
 ] as const;
 
 /**
@@ -65,7 +67,7 @@ function drawHeader(): void {
 const EVENTS = [
   'pf-change', 'pf-toggle', 'pf-close', 'pf-select', 'pf-search', 'pf-remove', 'pf-reload', 'pf-reloaded', 'pf-sort', 'pf-filter',
   'pf-page', 'pf-selection-change', 'pf-expand', 'pf-finish', 'pf-in-view', 'pf-resize', 'pf-collapse', 'pf-navigate',
-  'pf-dismiss', 'pf-select-point', 'pf-toggle-series',
+  'pf-dismiss', 'pf-select-point', 'pf-toggle-series', 'pf-activate', 'pf-submit', 'pf-cancel',
 ];
 
 /** A collapsible log of the latest events (the element, the event and its detail); closed, it shows a count. */
