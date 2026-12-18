@@ -4,6 +4,16 @@
  */
 pf-chart { display: block; height: var(--pf-chart-height, 16rem); }
 pf-chart[sparkline] { height: var(--pf-chart-height, 2.5rem); }
+pf-chart[height='xs'] { height: 70px; }
+pf-chart[height='sm'] { height: 160px; }
+pf-chart[height='md'] { height: 235px; }
+pf-chart[height='lg'] { height: 330px; }
+pf-chart[height='xl'] { height: 440px; }
+pf-chart[height='auto'] { height: 100%; }
+pf-chart[sparkline][height='xs'] { height: 40px; }
+pf-chart[sparkline][height='sm'] { height: 70px; }
+pf-chart[sparkline][height='md'] { height: 120px; }
+pf-chart[sparkline][height='lg'] { height: 180px; }
 pf-chart:not(:defined) > table {
   clip-path: inset(50%);
   height: 1px;
