@@ -583,7 +583,7 @@ A date said relative to now ("3 days ago", "yesterday"), kept current while the 
 
 | | |
 |---|---|
-| Attributes | `datetime` (ISO 8601; or the content's `<time datetime>`), `format` (`auto`, the default: relative within `threshold` days, then the date; `relative`; `date`), `threshold` (days, default 30) |
+| Attributes | `datetime` (ISO 8601, or epoch milliseconds; or the content's `<time datetime>`; from script also a `Date`), `update-interval` (ms between refreshes; by default every 15 s within the hour, 5 min within the day, then hourly), `format` (`auto`, the default: relative within `threshold` days, then the date; `relative`; `date`), `threshold` (days, default 30) |
 | Slots | default: the fallback, shown until the element runs and whenever the date can't be read |
 | Parts | `time` |
 | Helpers | `relative-time.ts` (Lit-free): `formatDate(date, locale, timeZone)` for the server's fallback (pass `'UTC'` so it hydrates the same everywhere), `formatRelative`, `formatTime`, `relativeParts` |
@@ -671,12 +671,13 @@ button.addEventListener('pf-reload', (e) => e.detail.waitUntil(load())); // Reac
 | | |
 |---|---|
 | Slots | default (the label; empty for an icon button named by `label`), `icon` (replaces the circular arrow) |
-| Attributes | `label`, `busy-label` ("Loading"), `done-label` ("Updated"), `error-label` ("Couldn't update"), `disabled`; `state` (reflected: `idle`, `busy`, `done`, `error`) |
+| Attributes | `label`, `busy-label` ("Loading"), `done-label` ("Updated"), `error-label` ("Couldn't update"), `disabled`; `state` (reflected: `idle`, `busy`, `done`, `error`); `has-updates` (a dot on the button: the data changed since it was loaded; the page sets it and clears it after reloading), `updates-severity` (`info`, the default, `warning`, `error`: the dot's colour), `updates-label` ("Updates available": added to the name while there are updates) |
+| Tooltip | An icon-only button shows its name (with the updates) in a `pf-tooltip` on hover and keyboard focus |
 | Properties | `action`: a function returning a promise |
 | Events | `pf-reload` (`{ waitUntil(promise) }`; bubbles), `pf-reloaded` (`{ error }`; bubbles) |
 | Methods | `reload()` (as a press; resolves when done) |
-| Parts | `button`, `icon` |
-| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri` |
+| Parts | `button`, `icon`, `dot`, `tooltip` |
+| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri`; the dot: `--pf-reload-updates-info` (default `--accent-pri`), `--pf-reload-updates-warning`, `--pf-reload-updates-error` |
 
 ### `pf-search`
 
@@ -688,11 +689,11 @@ A search field that reports what to search for once typing pauses: label, native
 
 | | |
 |---|---|
-| Attributes | `value`, `label` ("Search"), `hide-label` (screen readers only), `placeholder`, `delay` (ms, default 250), `clear-label` ("Clear search"), `name`, `disabled` |
+| Attributes | `value`, `label` ("Search"), `hide-label` (screen readers only), `placeholder`, `delay` (ms, default 250), `clear-label` ("Clear search"), `name`, `disabled`, `hint-text` (help under the field; describes it), `info-text` (more about it, in a tooltip on an info button at the end of the field), `info-label` (the info button's name, "More information") |
 | Events | `pf-search` (`{ value }`; bubbles). The native `input` and `change` stay inside |
 | Methods | `clear()`, `focus()` (the input) |
-| Parts | `label`, `field`, `input`, `clear` |
-| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri` |
+| Parts | `label`, `field`, `input`, `clear`, `info`, `hint` |
+| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri`, `--subtext-color` |
 
 ### `pf-select`
 

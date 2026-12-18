@@ -134,7 +134,7 @@ declare module 'react' {
         'persist-on-click'?: boolean;
         'onpf-toggle'?: Handler<{ open: boolean }>;
       }>;
-      'pf-relative-time': ElementProps<{ datetime?: string; format?: 'auto' | 'relative' | 'date'; threshold?: number }>;
+      'pf-relative-time': ElementProps<{ datetime?: string | number | Date; format?: 'auto' | 'relative' | 'date'; threshold?: number; 'update-interval'?: number }>;
       'pf-section-nav': ElementProps<{
         label?: string;
         side?: 'left' | 'right';
@@ -174,6 +174,9 @@ declare module 'react' {
         'done-label'?: string;
         'error-label'?: string;
         disabled?: boolean;
+        'has-updates'?: boolean;
+        'updates-severity'?: 'info' | 'warning' | 'error';
+        'updates-label'?: string;
         'onpf-reload'?: Handler<{ waitUntil(work: Promise<unknown>): void }>;
         'onpf-reloaded'?: Handler<{ error?: unknown }>;
       }>;
@@ -337,6 +340,9 @@ declare module 'react' {
         'clear-label'?: string;
         name?: string;
         disabled?: boolean;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
         'onpf-search'?: Handler<{ value: string }>;
       }>;
       'pf-sidebar': ElementProps<{
