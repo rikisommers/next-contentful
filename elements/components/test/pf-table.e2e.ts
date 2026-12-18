@@ -40,7 +40,7 @@ test.describe('pf-table', () => {
   test('selects rows one by one and all at once', async ({ page }) => {
     await page.getByRole('checkbox', { name: 'Select Beacon' }).check();
     expect((await lastEvent(page, 'pf-selection-change')).detail).toMatchObject({ selected: ['b'] });
-    const all = page.getByRole('checkbox', { name: 'Select all rows' });
+    const all = page.locator('#projects').getByRole('checkbox', { name: 'Select all rows' });
     expect(await all.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true);
     await all.check();
     expect(((await lastEvent(page, 'pf-selection-change')).detail as { selected: string[] }).selected.length).toBeGreaterThanOrEqual(3);
@@ -91,5 +91,36 @@ test.describe('pf-table', () => {
     await page.locator('#tools').getByRole('combobox', { name: 'Rows per page' }).selectOption('5');
     await expect(teams.getByRole('row')).toHaveCount(4);
     expect((await lastEvent(page, 'pf-page-size')).detail).toMatchObject({ pageSize: 5 });
+  });
+
+  test('resizes a column by dragging its handle', async ({ page }) => {
+    const wide = page.locator('#wide');
+    const heading = wide.getByRole('columnheader', { name: 'Region' });
+    const before = (await heading.boundingBox())!.width;
+    const handle = wide.getByRole('separator', { name: 'Resize Region' });
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(async () => Math.round((await heading.boundingBox())!.width)).toBe(Math.round(before + 60));
+    expect((await lastEvent(page, 'pf-column-resize')).detail).toMatchObject({ key: 'region', width: Math.round(before + 60) });
+    await handle.focus();
+    await page.keyboard.press('Enter');
+    await expect(handle).toHaveAttribute('aria-valuetext', 'Fits its content');
+  });
+
+  test('keeps pinned columns in place when scrolling sideways', async ({ page }) => {
+    const wide = page.locator('#wide');
+    const region = wide.getByRole('cell', { name: 'North', exact: true });
+    const q1 = wide.getByRole('cell', { name: '1,200' });
+    const start = (await region.boundingBox())!.x;
+    const q1Start = (await q1.boundingBox())!.x;
+    await wide.getByRole('region', { name: 'Regions' }).evaluate((el) => { el.scrollLeft = 120; });
+    await expect.poll(async () => Math.round((await region.boundingBox())!.x)).toBe(Math.round(start));
+    expect(Math.round((await q1.boundingBox())!.x)).toBeLessThan(Math.round(q1Start));
+    // The checkbox column is pinned too, and the region sits right after it.
+    const box = (await wide.getByRole('checkbox', { name: 'Select North' }).boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(start);
   });
 });

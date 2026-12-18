@@ -243,12 +243,16 @@ declare module 'react' {
         'page-sizes'?: string;
         export?: string;
         'export-filename'?: string;
+        resizable?: boolean;
+        columnWidths?: Record<string, number>;
+        'pinned-columns'?: number;
         'onpf-sort'?: Handler<{ key: string; direction: 'ascending' | 'descending' | null }>;
         'onpf-filter'?: Handler<{ filter: string }>;
         'onpf-page'?: Handler<{ page: number }>;
         'onpf-selection-change'?: Handler<{ selected: string[] }>;
         'onpf-columns-change'?: Handler<{ hidden: string[]; order: string[] }>;
         'onpf-page-size'?: Handler<{ pageSize: number }>;
+        'onpf-column-resize'?: Handler<{ key: string; width: number | null }>;
         'onpf-export'?: Handler<{
           format: 'csv' | 'pdf';
           columns: import('../elements/components/table-data').TableColumn[];
