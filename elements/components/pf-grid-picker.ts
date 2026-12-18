@@ -39,7 +39,7 @@ interface Cell {
 }
 
 /**
- * @category Form
+ * @category Form Controls
  * @description A position picker: a grid of radio cells with a dot that slides to the selected one.
  * Renders its label, the grid and an optional legend in shadow DOM. One Tab stop; arrow keys move in
  * two dimensions, Home and End to the ends of the row (with Ctrl, of the grid). Fires `pf-change`;
@@ -90,7 +90,7 @@ export class PfGridPicker extends PfComponent {
       flex-direction: column;
       align-items: flex-start;
       gap: 0.5rem;
-      color: var(--text-color, inherit);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       font-size: 0.75rem;
       line-height: 1rem;
     }
@@ -103,7 +103,7 @@ export class PfGridPicker extends PfComponent {
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; padding: 0; list-style: none; color: var(--text-accent, inherit); }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; padding: 0; list-style: none; color: var(--token-text-active, var(--text-accent, inherit)); }
     .legend li { display: flex; align-items: center; gap: 0.25rem; }
     .swatch { width: 0.5rem; height: 0.5rem; border-radius: 2px; background: var(--tint); }
     .grid {
@@ -117,9 +117,9 @@ export class PfGridPicker extends PfComponent {
       max-width: 400px;
       aspect-ratio: var(--cols) / var(--rows);
       overflow: hidden;
-      border: 1px solid var(--surface3, #ccc);
+      border: 1px solid var(--token-border-muted, var(--surface3, #ccc));
       border-radius: 4px;
-      background: var(--surface3, #ccc);
+      background: var(--token-border-muted, var(--surface3, #ccc));
     }
     .grid.row { max-width: 600px; }
     .cell {
@@ -127,16 +127,16 @@ export class PfGridPicker extends PfComponent {
       min-height: 0;
       padding: 0;
       border: 0;
-      background: var(--surface1, Canvas);
+      background: var(--token-surface-1, var(--surface1, Canvas));
       cursor: pointer;
     }
     .cell.tinted {
-      background: color-mix(in srgb, var(--tint) 30%, var(--surface1, Canvas));
+      background: color-mix(in srgb, var(--tint) 30%, var(--token-surface-1, var(--surface1, Canvas)));
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 50%, transparent);
     }
-    .cell:hover:not(:disabled) { background: var(--surface2, #eee); }
+    .cell:hover:not(:disabled) { background: var(--token-surface-0, var(--surface2, #eee)); }
     .cell:disabled { cursor: not-allowed; }
-    .cell:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: -2px; }
+    .cell:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: -2px; }
     .indicator {
       position: absolute;
       top: calc((var(--row) + 0.5) / var(--rows) * 100%);
@@ -144,7 +144,7 @@ export class PfGridPicker extends PfComponent {
       width: calc(60% / var(--cols));
       aspect-ratio: 1;
       border-radius: 50%;
-      background: var(--accent-pri, currentColor);
+      background: var(--token-state-active-accent, var(--accent-pri, currentColor));
       transform: translate(-50%, -50%);
       pointer-events: none;
     }

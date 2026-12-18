@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { GetStaticProps } from "next";
 import Layout from "../../components/layout";
 import ScrollContainer from "../../components/utils/scroll-container";
@@ -29,6 +29,9 @@ const surfaceIdOf = (messages: A2uiMessage[]) =>
  * question. Development only: 404 when deployed.
  */
 export default function A2uiPreview({ messages: sample, articles, id }: A2uiPreviewProps) {
+  useEffect(() => {
+    import("../../elements/components/pf-accordion");
+  }, []);
   const [messages, setMessages] = useState(sample);
   const [applied, setApplied] = useState(sample.length);
   const [question, setQuestion] = useState("");
@@ -103,12 +106,11 @@ export default function A2uiPreview({ messages: sample, articles, id }: A2uiPrev
             )}
           </div>
           {blocks.length > 0 && <PostBody blocks={blocks} firstHeading="h2" />}
-          <details className="pf-accordion__item mx-auto w-[min(65ch,calc(100%-4rem))]">
-            <summary className="pf-accordion__trigger">Messages</summary>
-            <div className="pf-accordion__content">
+          <pf-accordion className="mx-auto w-[min(65ch,calc(100%-4rem))]">
+            <pf-accordion-item label="Messages">
               <pre className="overflow-x-auto p-4 text-xs rounded-lg bg-[var(--surface1)]">{JSON.stringify(messages.slice(0, applied), null, 2)}</pre>
-            </div>
-          </details>
+            </pf-accordion-item>
+          </pf-accordion>
         </main>
       </ScrollContainer>
     </Layout>

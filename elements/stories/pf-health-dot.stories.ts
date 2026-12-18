@@ -6,7 +6,7 @@ import '../components/pf-table';
 interface DotArgs { status: 'good' | 'warning' | 'bad' | 'disabled'; size: 'sm' | 'md' | 'lg'; label: string }
 
 const meta: Meta<DotArgs> = {
-  title: 'Display/Health dot',
+  title: 'Feedback/Health dot',
   component: 'pf-health-dot',
   args: { status: 'good', size: 'md', label: '' },
   argTypes: {

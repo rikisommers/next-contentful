@@ -28,14 +28,6 @@ function registeredTags(): string[] {
   return [...tags].sort();
 }
 
-/** CSS-only components: stylesheets whose header says so, and the classes they're named after. */
-function cssOnly(): { file: string; className: string }[] {
-  return readdirSync(COMPONENTS)
-    .filter((f) => f.endsWith('.css'))
-    .filter((f) => /css only/i.test(readFileSync(join(COMPONENTS, f), 'utf8').split('\n').slice(0, 10).join('\n')))
-    .map((file) => ({ file, className: file.replace(/\.css$/, '').replace('pf-description-list', 'pf-dl').replace('pf-loading', 'pf-skeleton') }));
-}
-
 describe('Storybook coverage', () => {
   it('finds the library’s tags', () => {
     expect(registeredTags()).toContain('pf-menu');
@@ -44,9 +36,5 @@ describe('Storybook coverage', () => {
 
   it.each(registeredTags())('%s has a story', (tag) => {
     expect(stories.includes(`<${tag}`) || stories.includes(`'${tag}'`), `${tag} appears in no story`).toBe(true);
-  });
-
-  it.each(cssOnly())('$file (CSS only) has a story', ({ className }) => {
-    expect(stories.includes(`class="${className}`), `${className} appears in no story`).toBe(true);
   });
 });

@@ -7,7 +7,7 @@ export type HealthDisplay = 'dot' | 'bar';
 const NAMES: Record<HealthStatus, string> = { good: 'Healthy', warning: 'Warning', bad: 'Critical', disabled: 'Disabled' };
 
 /**
- * @category Display
+ * @category Feedback
  * @description A health status as a small glyph, self-contained: a circle for good, a triangle for a
  * warning, a diamond for bad and a ring for disabled, so the state reads from the shape as well as
  * the colour. It's an image named by the state ("Healthy", "Warning", "Critical", "Disabled", or

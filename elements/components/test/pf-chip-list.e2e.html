@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-chip-list</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-chip-list.ts"></script>
+  </head>
+  <body>
+    <pf-chip-list id="filters" label="Filters">
+      <option>Site: Office</option>
+      <option>Status: Online</option>
+      <option>Floor 2</option>
+    </pf-chip-list>
+    <div id="cell" style="width: 260px; margin-top: 4rem">
+      <pf-chip-list id="tags" label="Tags" overflow size="sm" no-clear-all readonly>
+        <option>networking</option><option>security</option><option>monitoring</option>
+        <option>wireless</option><option>switching</option><option>routing</option>
+      </pf-chip-list>
+    </div>
+  </body>
+</html>

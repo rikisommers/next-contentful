@@ -1,5 +1,7 @@
 /** JSX types for the pf-* elements React renders on the server (React 19 sets their properties). */
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+import type { NavListItem } from '../elements/components/pf-nav-list';
+import type { StepItem } from '../elements/components/pf-stepper';
 
 type ElementProps<P> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & P;
 
@@ -29,7 +31,10 @@ declare module 'react' {
         target?: string;
         rel?: string;
         navigation?: 'browser' | 'router';
-        variant?: 'default' | 'primary' | 'secondary' | 'transparent';
+        variant?: 'default' | 'primary' | 'secondary' | 'destructive' | 'transparent';
+        appearance?: 'solid' | 'outline' | 'text';
+        'in-progress'?: boolean;
+        'spinner-delay'?: number;
         size?: 'sm' | 'md' | 'lg';
         effect?: 'wipe';
         type?: 'button' | 'submit' | 'reset';
@@ -49,6 +54,19 @@ declare module 'react' {
         name?: string;
         suffix?: string;
         'hide-value'?: boolean;
+        'decimal-places'?: number;
+        'show-minmax'?: boolean;
+        ticks?: boolean;
+        'number-input'?: boolean;
+        'input-position'?: 'before' | 'after';
+        readonly?: boolean;
+        required?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'warning-text'?: string;
+        'error-text'?: string;
+        'info-label'?: string;
         'onpf-change'?: Handler<{ value: number }>;
       }>;
       'pf-tabs': ElementProps<{
@@ -57,9 +75,21 @@ declare module 'react' {
         layout?: 'horizontal' | 'vertical';
         size?: 'sm' | 'md' | 'lg';
         fill?: boolean;
+        variant?: 'segmented' | 'line';
+        'hide-nav'?: boolean;
+        /** The tabs as data instead of from the panels (a property; React 19 sets it). */
+        tabs?: { value: string; label: string; disabled?: boolean }[];
         'onpf-change'?: Handler<{ value: string }>;
+        'onpf-activate'?: Handler<{ value: string }>;
       }>;
-      'pf-tab-panel': ElementProps<{ value?: string; label?: string; disabled?: boolean; active?: boolean }>;
+      'pf-tab-panel': ElementProps<{
+        value?: string;
+        label?: string;
+        disabled?: boolean;
+        active?: boolean;
+        activated?: boolean;
+        'onpf-activate'?: Handler<{ value: string }>;
+      }>;
       'pf-grid-picker': ElementProps<{
         label?: string;
         'hide-label'?: boolean;
@@ -103,9 +133,11 @@ declare module 'react' {
         delay?: number;
         disabled?: boolean;
         open?: boolean;
+        offset?: number;
+        'persist-on-click'?: boolean;
         'onpf-toggle'?: Handler<{ open: boolean }>;
       }>;
-      'pf-relative-time': ElementProps<{ datetime?: string; format?: 'auto' | 'relative' | 'date'; threshold?: number }>;
+      'pf-relative-time': ElementProps<{ datetime?: string | number | Date; format?: 'auto' | 'relative' | 'date'; threshold?: number; 'update-interval'?: number }>;
       'pf-section-nav': ElementProps<{
         label?: string;
         side?: 'left' | 'right';
@@ -145,6 +177,9 @@ declare module 'react' {
         'done-label'?: string;
         'error-label'?: string;
         disabled?: boolean;
+        'has-updates'?: boolean;
+        'updates-severity'?: 'info' | 'warning' | 'error';
+        'updates-label'?: string;
         'onpf-reload'?: Handler<{ waitUntil(work: Promise<unknown>): void }>;
         'onpf-reloaded'?: Handler<{ error?: unknown }>;
       }>;
@@ -192,6 +227,7 @@ declare module 'react' {
         'sort-key'?: string;
         'sort-direction'?: 'ascending' | 'descending';
         filter?: string;
+        filters?: import('../elements/components/filter-tree').FilterGroup | null;
         searchable?: boolean;
         'search-label'?: string;
         'page-size'?: number;
@@ -201,10 +237,50 @@ declare module 'react' {
         density?: 'comfortable' | 'compact';
         striped?: boolean;
         'empty-label'?: string;
+        'hidden-columns'?: string;
+        'column-order'?: string;
+        'column-manager'?: boolean;
+        'page-sizes'?: string;
+        export?: string;
+        'export-filename'?: string;
+        resizable?: boolean;
+        columnWidths?: Record<string, number>;
+        'pinned-columns'?: number;
         'onpf-sort'?: Handler<{ key: string; direction: 'ascending' | 'descending' | null }>;
         'onpf-filter'?: Handler<{ filter: string }>;
         'onpf-page'?: Handler<{ page: number }>;
-        'onpf-selection-change'?: Handler<{ selected: string[] }>;
+        'onpf-selection-change'?: Handler<import('../elements/components/pf-table').TableSelectionState>;
+        rowSelectable?: (row: import('../elements/components/table-data').TableRow) => boolean;
+        'row-noun'?: string;
+        'row-noun-plural'?: string;
+        'onpf-columns-change'?: Handler<{ hidden: string[]; order: string[] }>;
+        'onpf-page-size'?: Handler<{ pageSize: number }>;
+        'onpf-column-resize'?: Handler<{ key: string; width: number | null }>;
+        'onpf-export'?: Handler<{
+          format: 'csv' | 'pdf';
+          columns: import('../elements/components/table-data').TableColumn[];
+          rows: import('../elements/components/table-data').TableRow[];
+        }>;
+      }>;
+      'pf-token-editor': ElementProps<{
+        target?: string;
+        'storage-key'?: string;
+        label?: string;
+        overrides?: import('../elements/components/token-overrides').TokenOverrides;
+        'onpf-change'?: Handler<{ overrides: import('../elements/components/token-overrides').TokenOverrides }>;
+      }>;
+      'pf-filter-form': ElementProps<{
+        value?: import('../elements/components/filter-tree').FilterGroup;
+        fields?: import('../elements/components/filter-tree').FilterField[];
+        label?: string;
+        'max-depth'?: number;
+        'submit-label'?: string;
+        'cancel-label'?: string;
+        'clear-label'?: string;
+        'no-cancel'?: boolean;
+        'onpf-submit'?: Handler<{ filters: import('../elements/components/filter-tree').FilterGroup }>;
+        'onpf-change'?: Handler<{ filters: import('../elements/components/filter-tree').FilterGroup }>;
+        'onpf-cancel'?: Handler<undefined>;
       }>;
       'pf-chart': ElementProps<{
         type?: 'line' | 'area' | 'bar' | 'pie' | 'donut';
@@ -212,8 +288,20 @@ declare module 'react' {
         label?: string;
         stacked?: boolean;
         horizontal?: boolean;
-        legend?: 'auto' | 'top' | 'bottom' | 'none';
+        legend?: 'auto' | 'top' | 'bottom' | 'left' | 'right' | 'none';
+        palette?: import('../elements/components/chart-palette').ChartPalette;
         sparkline?: boolean;
+        thresholds?: import('../elements/components/pf-chart').ChartThreshold[] | string;
+        height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
+        status?: 'good' | 'warning' | 'bad' | 'unreachable';
+        'label-format'?: 'date' | 'time' | 'datetime' | 'month';
+        'x-min'?: string;
+        'x-max'?: string;
+        points?: 'auto' | 'always' | 'none';
+        'center-value'?: string;
+        'center-text'?: string;
+        cutout?: number;
+        'segment-gap'?: number;
         'hide-grid'?: boolean;
         'y-min'?: number;
         'y-max'?: number;
@@ -222,6 +310,59 @@ declare module 'react' {
         decimals?: number;
         'onpf-select-point'?: Handler<{ index: number; label: string; values: { series: string; value: number | null }[] }>;
         'onpf-toggle-series'?: Handler<{ series: string; visible: boolean }>;
+      }>;
+      'pf-button-group': ElementProps<{
+        value?: string;
+        multiple?: boolean;
+        label?: string;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
+        'error-text'?: string;
+        invalid?: boolean;
+        disabled?: boolean;
+        name?: string;
+        options?: import('../elements/components/pf-button-group').ButtonGroupOption[];
+        values?: string[];
+        'onpf-change'?: Handler<import('../elements/components/pf-button-group').ButtonGroupChangeDetail>;
+      }>;
+      'pf-button-switch': ElementProps<{
+        checked?: boolean;
+        'on-label'?: string;
+        'off-label'?: string;
+        label?: string;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
+        'error-text'?: string;
+        invalid?: boolean;
+        disabled?: boolean;
+        name?: string;
+        'onpf-change'?: Handler<{ checked: boolean }>;
+      }>;
+      'pf-gauge': ElementProps<{
+        value?: number;
+        min?: number;
+        max?: number;
+        thresholds?: number[] | string;
+        status?: 'good' | 'warning' | 'bad' | 'unreachable';
+        'center-value'?: string;
+        'center-text'?: string;
+        unit?: string;
+        label?: string;
+        cutout?: number;
+        height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
+      }>;
+      'pf-trend': ElementProps<{
+        value?: string;
+        unit?: string;
+        data?: number[] | string;
+        delta?: number;
+        'delta-direction'?: 'up-is-bad' | 'up-is-good';
+        label?: string;
+        mode?: 'line' | 'area';
+        status?: 'good' | 'warning' | 'bad' | 'unreachable';
+        height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
       }>;
       'pf-health-dot': ElementProps<{ status?: 'good' | 'warning' | 'warn' | 'bad' | 'disabled'; size?: 'sm' | 'md' | 'lg'; label?: string; display?: 'dot' | 'bar' }>;
       'pf-signal-strength': ElementProps<{
@@ -240,9 +381,41 @@ declare module 'react' {
         'segment-gap'?: number;
         label?: string;
       }>;
+      'pf-icon': ElementProps<{ name?: string; size?: number | string; label?: string }>;
+      'pf-dashboard': ElementProps<{
+        items?: import('../elements/components/dashboard-layout').DashboardItem[];
+        readonly?: boolean;
+        'drag-handle'?: string;
+        'no-animation'?: boolean;
+        'fixed-columns'?: boolean;
+        'row-height'?: number;
+        gap?: number;
+        label?: string;
+        'edit-label'?: string;
+        'remove-label'?: string;
+        'actions-label'?: string;
+        'keys-hint'?: string;
+        'onpf-layout-change'?: (event: CustomEvent<{ items: import('../elements/components/dashboard-layout').DashboardItem[]; item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
+        'onpf-item-change'?: (event: CustomEvent<{ item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
+        'onpf-edit'?: (event: CustomEvent<{ item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
+        'onpf-remove'?: (event: CustomEvent<{ item: import('../elements/components/dashboard-layout').DashboardItem }>) => void;
+      }>;
+      'pf-chip-list': ElementProps<{
+        chips?: string[];
+        size?: 'sm' | 'lg';
+        overflow?: boolean;
+        'no-clear-all'?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        label?: string;
+        'remove-label'?: string;
+        'clear-label'?: string;
+        'onpf-remove'?: (event: CustomEvent<{ values: string[] }>) => void;
+      }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';
+        size?: 'sm' | 'md' | 'lg';
         items?: import('../elements/components/tree-data').TreeNode[];
         value?: string;
         'onpf-change'?: Handler<{ value: string; values: string[] }>;
@@ -261,6 +434,15 @@ declare module 'react' {
         required?: boolean;
         'onpf-change'?: Handler<{ values: string[] }>;
       }>;
+      'pf-nav-list': ElementProps<{
+        options?: NavListItem[];
+        value?: string;
+        label?: string;
+        bordered?: boolean;
+        'info-label'?: string;
+        'onpf-change'?: Handler<{ value: string; item: NavListItem }>;
+        'onpf-info'?: Handler<{ value: string; item: NavListItem }>;
+      }>;
       'pf-time-range-picker': ElementProps<{
         label?: string;
         'hide-label'?: boolean;
@@ -268,6 +450,13 @@ declare module 'react' {
         min?: string;
         max?: string;
         'no-custom'?: boolean;
+        'no-relative-input'?: boolean;
+        'range-limit'?: number;
+        'min-seconds'?: number;
+        'show-all-time'?: boolean;
+        'error-message'?: string;
+        'date-only'?: boolean;
+        variant?: 'menu' | 'buttons';
         name?: string;
         disabled?: boolean;
         'onpf-change'?: Handler<{ value: string; start: string; end: string; label: string }>;
@@ -281,7 +470,10 @@ declare module 'react' {
         'back-label'?: string;
         'next-label'?: string;
         'finish-label'?: string;
-        'onpf-change'?: Handler<{ value: string; previous: string | undefined }>;
+        'next-disabled'?: boolean;
+        items?: StepItem[];
+        'onpf-change'?: Handler<{ value: string; previous: string | undefined; via: 'next' | 'back' | 'step' }>;
+        readonly?: boolean;
         'onpf-finish'?: Handler<{ values: string[] }>;
       }>;
       'pf-step': ElementProps<{
@@ -291,8 +483,421 @@ declare module 'react' {
         optional?: boolean;
         complete?: boolean;
         invalid?: boolean;
+        success?: boolean;
+        skipped?: boolean;
         disabled?: boolean;
         active?: boolean;
+      }>;
+      'pf-inline-edit': ElementProps<{
+        value?: string;
+        label?: string;
+        readonly?: boolean;
+        required?: boolean;
+        maxlength?: number;
+        placeholder?: string;
+        'edit-label'?: string;
+        validator?: import('../elements/components/pf-inline-edit').InlineEditValidator;
+        'onpf-change'?: Handler<{ value: string; previous: string }>;
+      }>;
+      'pf-badge': ElementProps<{
+        label?: string;
+        type?: 'default' | 'info' | 'success' | 'warning' | 'error' | 'disabled';
+        impact?: 'low' | 'high';
+        size?: 'sm' | 'lg';
+        rounded?: boolean;
+      }>;
+      'pf-empty-state': ElementProps<{
+        heading?: string;
+        content?: string;
+        type?: 'none' | 'chart-no-data' | 'no-data' | 'no-results' | 'no-access';
+        size?: 'xs' | 'sm' | 'md' | 'lg';
+        loading?: boolean;
+        level?: number;
+      }>;
+      'pf-list-item': ElementProps<{
+        'item-title'?: string;
+        'item-prefix'?: string;
+        subtitle?: string;
+        content?: string;
+        size?: 'xs' | 'sm' | 'md' | 'lg';
+        selectable?: boolean;
+      }>;
+      'pf-layout': ElementProps<{
+        template?: 'master-detail' | 'tabset' | 'content-container';
+        clip?: boolean;
+      }>;
+      'pf-src-dest': ElementProps<{
+        'src-title'?: string;
+        'src-text'?: string;
+        'src-subtitle'?: string;
+        'dest-title'?: string;
+        'dest-text'?: string;
+        'dest-subtitle'?: string;
+        align?: 'left' | 'center';
+        'one-way'?: boolean;
+        'arrows-label'?: string;
+      }>;
+      'pf-truncate': ElementProps<{ 'full-text'?: string }>;
+      'pf-title-subtitle': ElementProps<{ text?: string; subtitle?: string; datetime?: string; locale?: string }>;
+      'pf-badge-count': ElementProps<{
+        segments?: { count: number; label?: string; type?: 'default' | 'info' | 'success' | 'warning' | 'error' | 'disabled' }[];
+        label?: string;
+        'show-zero'?: boolean;
+        impact?: 'low' | 'high';
+      }>;
+      'pf-avatar-group': ElementProps<{
+        label?: string;
+        max?: number;
+        'more-label'?: string;
+      }>;
+      'pf-avatar': ElementProps<{
+        src?: string;
+        alt?: string;
+        initials?: string;
+        size?: 'sm' | 'md' | 'lg';
+        variant?: 'primary' | 'secondary' | 'muted';
+        shape?: 'round' | 'square';
+      }>;
+      'pf-prompt-message': ElementProps<{
+        sender?: 'user' | 'assistant';
+        content?: string;
+        name?: string;
+        loading?: boolean;
+        error?: boolean;
+        'error-message'?: string;
+        score?: -1 | 0 | 1;
+        votable?: boolean;
+        copyable?: boolean;
+        editable?: boolean;
+        'message-id'?: string;
+        animation?: 'none' | 'fade' | 'words';
+        'onpf-copy'?: Handler<{ messageId?: string; content: string }>;
+        'onpf-vote'?: Handler<{ messageId?: string; score: -1 | 0 | 1 }>;
+        'onpf-retry'?: Handler<{ messageId?: string }>;
+        'onpf-edit'?: Handler<{ messageId?: string; content: string }>;
+      }>;
+      'pf-prompt-input': ElementProps<{
+        label?: string;
+        'accessible-label'?: string;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'error-text'?: string;
+        placeholder?: string;
+        'max-height'?: number;
+        'max-length'?: number;
+        'in-progress'?: boolean;
+        value?: string;
+        disabled?: boolean;
+        'onpf-change'?: Handler<{ value: string }>;
+        'onpf-submit'?: Handler<{ value: string }>;
+        'onpf-stop'?: Handler<undefined>;
+      }>;
+      'pf-prompt-thread': ElementProps<{
+        messages?: import('../elements/components/pf-prompt-message').PromptMessage[];
+        loading?: boolean;
+        'no-auto-scroll'?: boolean;
+        'assistant-name'?: string;
+        'no-vote'?: boolean;
+        'no-copy'?: boolean;
+        editable?: boolean;
+        animation?: 'none' | 'fade' | 'words';
+        'conversation-id'?: string;
+        'onpf-vote'?: Handler<{ messageId: string; score: -1 | 0 | 1 }>;
+      }>;
+      'pf-prompt-container': ElementProps<{
+        messages?: import('../elements/components/pf-prompt-message').PromptMessage[];
+        placeholder?: string;
+        'assistant-name'?: string;
+        'error-text'?: string;
+        loading?: boolean;
+        disabled?: boolean;
+        'no-new-thread'?: boolean;
+        'new-thread-label'?: string;
+        'max-message-length'?: number;
+        'no-vote'?: boolean;
+        'no-copy'?: boolean;
+        editable?: boolean;
+        animation?: 'none' | 'fade' | 'words';
+        'onpf-submit'?: Handler<{ value: string }>;
+        'onpf-stop'?: Handler<undefined>;
+        'onpf-new-thread'?: Handler<undefined>;
+      }>;
+      'pf-chip': ElementProps<{
+        href?: string;
+        target?: string;
+        rel?: string;
+        toggle?: boolean;
+        selected?: boolean;
+        size?: 'md' | 'sm';
+        disabled?: boolean;
+        'onpf-change'?: Handler<{ selected: boolean }>;
+      }>;
+      'pf-chip-group': ElementProps<{ label?: string }>;
+      'pf-description-list': ElementProps<{ layout?: 'rows' | 'stacked' | 'grid'; label?: string }>;
+      'pf-description-item': ElementProps<{ term?: string }>;
+      'pf-skeleton': ElementProps<{
+        shape?: 'text' | 'heading' | 'circle' | 'block';
+        lines?: number;
+        width?: string;
+        height?: string;
+        ratio?: string;
+      }>;
+      'pf-control-group': ElementProps<{
+        direction?: 'horizontal' | 'vertical';
+        label?: string;
+      }>;
+      'pf-card': ElementProps<{
+        'card-title'?: string;
+        subtitle?: string;
+        content?: string;
+        'title-size'?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+        href?: string;
+        'overflow-content'?: boolean;
+        'header-scrolls'?: boolean;
+        'footer-scrolls'?: boolean;
+        flush?: boolean;
+        shadow?: 'none' | 'sm' | 'lg';
+        variant?: 'filled' | 'outline';
+      }>;
+      'pf-header': ElementProps<{
+        'header-title'?: string;
+        subtitle?: string;
+        eyebrow?: string;
+        size?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+        level?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+        border?: boolean;
+        flush?: boolean;
+      }>;
+      'pf-accordion': ElementProps<{
+        items?: import('../elements/components/pf-accordion').PfAccordionItemData[];
+        'default-open'?: boolean;
+        exclusive?: boolean;
+      }>;
+      'pf-accordion-item': ElementProps<{
+        'item-id'?: string;
+        label?: string;
+        content?: string;
+        open?: boolean;
+        disabled?: boolean;
+        'onpf-toggle'?: Handler<{ open: boolean }>;
+      }>;
+      'pf-loading': ElementProps<{
+        variant?: 'spinner' | 'dots' | 'typing' | 'wave';
+        type?: 'default' | 'error' | 'secondary' | 'current';
+        size?: 'sm' | 'md' | 'lg';
+        label?: string;
+      }>;
+      'pf-breadcrumb': ElementProps<{
+        label?: string;
+        values?: string[];
+        getPrefix?: (index: number) => string;
+        'prefix-delimiter'?: string;
+        'onpf-select'?: Handler<{ index: number; label: string; href: string | null }>;
+      }>;
+      'pf-breadcrumb-item': ElementProps<{
+        label?: string;
+        href?: string;
+        current?: boolean;
+      }>;
+      'pf-progress-bar': ElementProps<{
+        value?: number;
+        indeterminate?: boolean;
+        type?: 'info' | 'success' | 'warning' | 'error';
+        status?: 'good' | 'warning' | 'bad' | 'unreachable';
+        size?: 'sm' | 'lg';
+        label?: string;
+        steps?: number;
+        'current-step'?: number;
+      }>;
+      'pf-checkbox': ElementProps<{
+        label?: string;
+        'hint-text'?: string;
+        value?: string;
+        checked?: boolean;
+        indeterminate?: boolean;
+        disabled?: boolean;
+        required?: boolean;
+        name?: string;
+        'onpf-change'?: Handler<{ checked: boolean; value: string }>;
+      }>;
+      'pf-checkbox-group': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        'info-text'?: string;
+        'info-label'?: string;
+        'hint-text'?: string;
+        'error-text'?: string;
+        invalid?: boolean;
+        required?: boolean;
+        disabled?: boolean;
+        layout?: 'column' | 'row' | 'grid';
+        name?: string;
+        options?: import('../elements/components/choice-group-base').PfChoiceOption[];
+        value?: string | string[];
+        'onpf-change'?: Handler<{ value: string[] }>;
+      }>;
+      'pf-radio': ElementProps<{
+        label?: string;
+        'hint-text'?: string;
+        value?: string;
+        checked?: boolean;
+        disabled?: boolean;
+        readonly?: boolean;
+      }>;
+      'pf-radio-group': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        'info-text'?: string;
+        'info-label'?: string;
+        'hint-text'?: string;
+        'error-text'?: string;
+        invalid?: boolean;
+        required?: boolean;
+        disabled?: boolean;
+        layout?: 'column' | 'row' | 'grid';
+        name?: string;
+        options?: import('../elements/components/choice-group-base').PfChoiceOption[];
+        value?: string;
+        readonly?: boolean;
+        'onpf-change'?: Handler<{ value: string }>;
+      }>;
+      'pf-toggle-switch': ElementProps<{
+        checked?: boolean;
+        label?: string;
+        'hint-text'?: string;
+        'label-position'?: 'before' | 'after';
+        'hide-label'?: boolean;
+        disabled?: boolean;
+        required?: boolean;
+        name?: string;
+        value?: string;
+        'onpf-change'?: Handler<{ checked: boolean }>;
+      }>;
+      'pf-input-color': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        name?: string;
+        value?: string;
+        placeholder?: string;
+        required?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'error-text'?: string;
+        'info-text'?: string;
+        'contrast-against'?: string;
+        'contrast-label'?: string;
+        'picker-label'?: string;
+        'onpf-change'?: Handler<{ value: string }>;
+      }>;
+      'pf-input': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        name?: string;
+        value?: string;
+        placeholder?: string;
+        required?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'error-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
+        type?: 'text' | 'email' | 'password' | 'url' | 'tel';
+        autocomplete?: string;
+        minlength?: number;
+        maxlength?: number;
+        pattern?: string;
+        clearable?: boolean;
+        'clear-label'?: string;
+        'onpf-change'?: Handler<{ value: string }>;
+      }>;
+      'pf-input-number': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        name?: string;
+        value?: string;
+        placeholder?: string;
+        required?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'error-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
+        min?: number;
+        max?: number;
+        step?: number;
+        'decimal-places'?: number;
+        'hide-buttons'?: boolean;
+        'decrease-label'?: string;
+        'increase-label'?: string;
+        'onpf-change'?: Handler<{ value: number | null }>;
+      }>;
+      'pf-input-date': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        name?: string;
+        value?: string;
+        placeholder?: string;
+        required?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'error-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
+        min?: string;
+        max?: string;
+        'range-error-before'?: string;
+        'range-error-after'?: string;
+        'onpf-change'?: Handler<{ value: string; date: Date | null }>;
+      }>;
+      'pf-input-time': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        name?: string;
+        value?: string;
+        placeholder?: string;
+        required?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'error-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
+        min?: string;
+        max?: string;
+        step?: number;
+        'range-error-before'?: string;
+        'range-error-after'?: string;
+        'onpf-change'?: Handler<{ value: string | null }>;
+      }>;
+      'pf-textarea': ElementProps<{
+        label?: string;
+        'hide-label'?: boolean;
+        name?: string;
+        value?: string;
+        placeholder?: string;
+        required?: boolean;
+        readonly?: boolean;
+        disabled?: boolean;
+        invalid?: boolean;
+        'hint-text'?: string;
+        'error-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
+        'min-rows'?: number;
+        'max-rows'?: number;
+        autocomplete?: string;
+        minlength?: number;
+        maxlength?: number;
+        'onpf-change'?: Handler<{ value: string }>;
       }>;
       'pf-search': ElementProps<{
         value?: string;
@@ -303,6 +908,9 @@ declare module 'react' {
         'clear-label'?: string;
         name?: string;
         disabled?: boolean;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
         'onpf-search'?: Handler<{ value: string }>;
       }>;
       'pf-sidebar': ElementProps<{

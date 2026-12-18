@@ -4,10 +4,6 @@
 import React from "react";
 import { heroShaderEffectThemes } from "../theme";
 import { themeControlConfig } from "../themeControlConfig";
-import TextInput from "../../components/base/form/TextInput";
-import SelectInput from "../../components/base/form/select-input";
-import CheckboxInput from "../../components/base/form/checkbox-input";
-import ColorInputContrast from "../../components/base/form/color-input-contrast";
 import { PositionPicker, PositionWithSpans } from "./position";
 import GradientStopsInput from "./gradient-stops";
 import FontCatalogue from "./font-catalogue";
@@ -232,11 +228,11 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
   switch (config.type) {
     case "text":
       return (
-        <TextInput
+        <pf-input
           key={key}
           label={config.label}
-          value={value ?? ""}
-          onChange={(val: unknown) => updateThemeProp(key, val)}
+          value={String(value ?? "")}
+          onpf-change={(e) => updateThemeProp(key, e.detail.value)}
         />
       );
     case "select":
@@ -310,23 +306,23 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
         );
       }
       return (
-        <SelectInput
+        <pf-select
           key={key}
           label={config.label}
-          value={value ?? ((options && options[0]?.value) || "")}
-          options={options || []}
-          onChange={(val: unknown) => updateThemeProp(key, val)}
+          value={String(value ?? ((options && options[0]?.value) || ""))}
+          options={(options as SelectOption[] | undefined) || []}
+          onpf-change={(e) => updateThemeProp(key, e.detail.value)}
         />
       );
     case "font":
       // A registry font, or one added from the catalogue (which joins the registry).
       return (
         <div key={key} className="flex min-w-0 flex-col gap-1">
-          <SelectInput
+          <pf-select
             label={config.label}
-            value={value ?? ""}
+            value={String(value ?? "")}
             options={toOptions(config.options) ?? []}
-            onChange={(val: unknown) => updateThemeProp(key, val)}
+            onpf-change={(e) => updateThemeProp(key, e.detail.value)}
           />
           {isFontKey(value) && FONTS[value].license === "trial" && (
             <p className="text-xs opacity-70">
@@ -357,22 +353,22 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
       );
     case "boolean":
       return (
-        <CheckboxInput
+        <pf-checkbox
           key={key}
           label={config.label}
           checked={!!value}
-          onChange={(val: unknown) => updateThemeProp(key, val)}
+          onpf-change={(e) => updateThemeProp(key, e.detail.checked)}
         />
       );
     case "color":
       return (
-        <ColorInputContrast
+        <pf-input-color
           key={key}
           label={config.label}
-          value={value ?? "#000000"}
-          onChange={(val: unknown) => updateThemeProp(key, val)}
-          contrastAgainst={getContrastPair(key, currentTheme) ?? undefined}
-          contrastLabel={getContrastLabel(key) ?? undefined}
+          value={String(value ?? "#000000")}
+          onpf-change={(e) => updateThemeProp(key, e.detail.value)}
+          contrast-against={getContrastPair(key, currentTheme) ?? undefined}
+          contrast-label={getContrastLabel(key) ?? undefined}
         />
       );
     case "slider":
@@ -404,7 +400,7 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
       // Applies a bundle of values (e.g. hero layout: positions, spans and alignment per breakpoint).
       const presets = (config.presets ?? {}) as Record<string, { label: string; values: Record<string, unknown> }>;
       return (
-        <SelectInput
+        <pf-select
           key={key}
           label={config.label}
           value={typeof value === "string" && value in presets ? value : ""}
@@ -412,8 +408,9 @@ export const renderControl = (key: string, config: ControlConfig, value: any, ct
             ...(typeof value === "string" && value in presets ? [] : [{ value: "", label: "Custom" }]),
             ...Object.entries(presets).map(([name, preset]) => ({ value: name, label: preset.label })),
           ]}
-          onChange={(name: unknown) => {
-            const preset = presets[String(name)];
+          onpf-change={(e) => {
+            const name = e.detail.value;
+            const preset = presets[name];
             if (!preset) return;
             for (const [k, v] of Object.entries(preset.values)) updateThemeProp(k, v);
             updateThemeProp(key, name);

@@ -1,6 +1,7 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { PfComponent } from './component';
 import { hasAnchorPositioning, placePanel, safeMatches, type Align, type Side } from './place';
+import { groupCorners, groupCornersReset } from './group-corners';
 
 const GAP = 4;
 /** How long typed letters keep adding to one typeahead search. */
@@ -14,7 +15,7 @@ export type MenuRole = 'menu' | 'listbox' | 'presentation';
 export type MenuTrigger = 'click' | 'hover';
 
 /**
- * @category Navigation
+ * @category Overlays
  * @description One item in a `<pf-menu>`. Its text is the page's (in the server HTML); `label`
  * gives it text from an attribute instead. It renders an icon slot, the label and its content, and an
  * actions slot at the far end. It takes the menu's item role (`menuitem`, or `option` in a
@@ -43,7 +44,7 @@ export class PfMenuItem extends PfComponent {
     :host { align-items: center; display: flex; gap: 0.5rem; text-align: start; }
     .label { flex: 1 1 auto; min-width: 0; }
     ::slotted([slot='icon']) { display: inline-flex; flex: none; }
-    ::slotted([slot='actions']) { color: var(--subtext-color, inherit); flex: none; font-size: 0.75rem; margin-left: auto; }
+    ::slotted([slot='actions']) { color: var(--token-text-muted, var(--subtext-color, inherit)); flex: none; font-size: 0.75rem; margin-left: auto; }
   `;
 
   constructor() {
@@ -97,7 +98,7 @@ export class PfMenuItem extends PfComponent {
 }
 
 /**
- * @category Navigation
+ * @category Overlays
  * @description A menu button: a button that opens a list of actions, self-contained. The
  * button and the popover are in shadow DOM; the trigger's content and the `<pf-menu-item>`s are the
  * page's, in slots (so they're in the server HTML). The popover sits in the top layer beside the
@@ -166,7 +167,7 @@ export class PfMenu extends PfComponent {
   declare open: boolean;
   declare _iconOnly: boolean;
 
-  static override styles = css`
+  static override styles = [css`
     :host { display: inline-block; }
     :host([trigger-id]) { display: contents; }
     :host([trigger-id]) .trigger { display: none; }
@@ -174,8 +175,8 @@ export class PfMenu extends PfComponent {
       anchor-name: --pf-menu-trigger;
       align-items: center;
       background: var(--pf-menu-trigger-bg, transparent);
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
-      border-radius: 0.375rem;
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent);
+      ${groupCorners('0.375rem')}
       color: inherit;
       cursor: pointer;
       display: inline-flex;
@@ -183,8 +184,8 @@ export class PfMenu extends PfComponent {
       gap: 0.375rem;
       padding: 0.375rem 0.75rem;
     }
-    .trigger:hover:not(:disabled) { background: color-mix(in srgb, var(--text-color, currentColor) 8%, transparent); }
-    .trigger:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .trigger:hover:not(:disabled) { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 8%, transparent); }
+    .trigger:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     .trigger:disabled { cursor: not-allowed; opacity: 0.5; }
     .menu {
       --_ox: 0px;
@@ -200,11 +201,11 @@ export class PfMenu extends PfComponent {
       max-height: min(var(--_max-height, 20rem), calc(100vh - 2rem));
       overflow-y: auto;
       padding: 0.25rem;
-      border: 1px solid color-mix(in srgb, var(--text-color, #111) 15%, transparent);
-      border-radius: 0.5rem;
-      background: var(--surface1, #fff);
-      color: var(--text-color, #111);
-      box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 15%, transparent);
+      border-radius: var(--token-menu-radius, 0.5rem);
+      background: var(--token-menu-background, var(--surface1, #fff));
+      color: var(--token-text-foreground, var(--text-color, #111));
+      box-shadow: var(--token-shadow-lg, 0 0.5rem 1.5rem rgb(0 0 0 / 0.15));
       font: inherit;
       font-size: 0.875rem;
       text-align: start;
@@ -235,7 +236,7 @@ export class PfMenu extends PfComponent {
      */
     ::slotted(pf-menu-item) {
       align-items: center;
-      border-radius: 0.25rem;
+      border-radius: var(--token-menu-item-radius, 0.25rem);
       cursor: pointer;
       display: flex !important;
       gap: 0.5rem;
@@ -246,14 +247,14 @@ export class PfMenu extends PfComponent {
     }
     ::slotted(pf-menu-item:hover),
     ::slotted(pf-menu-item:focus) {
-      background: color-mix(in srgb, var(--accent-pri, currentColor) 15%, transparent);
+      background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 15%, transparent);
     }
     ::slotted(pf-menu-item[active]) {
-      background: color-mix(in srgb, var(--accent-pri, currentColor) 22%, transparent);
+      background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 22%, transparent);
       font-weight: 600;
     }
     ::slotted(pf-menu-item:focus-visible) {
-      outline: 2px solid var(--accent-pri, currentColor);
+      outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
       outline-offset: -2px;
     }
     ::slotted(pf-menu-item[disabled]) {
@@ -263,14 +264,14 @@ export class PfMenu extends PfComponent {
     ::slotted(pf-menu-item[disabled]:hover) { background: none; }
     ::slotted(hr) {
       border: 0 !important;
-      border-top: 1px solid color-mix(in srgb, var(--text-color, currentColor) 12%, transparent) !important;
+      border-top: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent) !important;
       height: 0 !important;
       margin: 0.25rem 0 !important;
     }
     @media (prefers-reduced-motion: reduce) {
       .menu { transition: none; }
     }
-  `;
+  `, groupCornersReset];
 
   #typed = '';
   #typedTimer: ReturnType<typeof setTimeout> | null = null;

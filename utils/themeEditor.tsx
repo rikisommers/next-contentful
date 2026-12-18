@@ -5,7 +5,6 @@ import { useThemeContext } from "../components/context/themeContext";
 import { toCamelCase } from "../components/utils/toCamelCase";
 import { useToast } from "../lib/toast";
 import { themeControlConfig } from "./themeControlConfig";
-import SelectInput from "../components/base/form/select-input";
 import { ThemeSection } from "./theme-editor/sections";
 import { mergeWithDefaults } from "./theme-editor/theme-helpers";
 import type { ThemeEditorData } from "./theme-editor/types";
@@ -25,6 +24,14 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
   const [themeName, setThemeName] = useState("");
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   // <pf-dialog> opens, closes and asks to close by itself; the page only mirrors its state.
+  // The editor's form controls are elements; load them with the (dev-only) editor.
+  useEffect(() => {
+    import("../elements/components/pf-input");
+    import("../elements/components/pf-select");
+    import("../elements/components/pf-checkbox");
+    import("../elements/components/pf-input-color");
+  }, []);
+
   useEffect(() => {
     import("../elements/components/pf-dialog");
     import("../elements/components/pf-tabs");
@@ -290,24 +297,26 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
           <span className="text-xs">User</span>
         </div>
         <div className="grid grid-cols-2 gap-4 items-center mb-0">
-          <SelectInput
-            aria-label="Preset theme"
+          <pf-select
+            label="Preset theme"
+            hide-label
             value={currentTheme.data.key}
             options={Object.keys(presetThemes).map((key) => ({
               value: key,
               label: key,
             }))}
-            onChange={(val: string) => handleThemeChange(val, presetThemes)}
+            onpf-change={(e) => handleThemeChange(e.detail.value, presetThemes)}
           />
           {customThemes && customThemes.length > 0 && (
-            <SelectInput
-              aria-label="Custom theme"
+            <pf-select
+              label="Custom theme"
+              hide-label
               value={currentTheme.data.key}
               options={customThemes.map((theme) => ({
                 value: theme.data.key,
                 label: theme.data.key,
               }))}
-              onChange={(val: string) => handleThemeChange(val, customThemes)}
+              onpf-change={(e) => handleThemeChange(e.detail.value, customThemes)}
             />
           )}
         </div>
@@ -348,14 +357,15 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
         handleTagClick={setActiveCategory}
       /> */}
 
-      <SelectInput
-      aria-label="Settings category"
+      <pf-select
+      label="Settings category"
+      hide-label
       value={activeCategory}
       options={categoryTabs.map((key) => ({
           value: key,
           label: key,
         }))}
-        onChange={(val: string) => setActiveCategory(val)}
+        onpf-change={(e) => setActiveCategory(e.detail.value)}
       />
 
 

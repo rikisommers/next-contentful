@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-dashboard</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-dashboard.ts"></script>
+    <style>
+      body { width: 1200px; }
+      section { padding: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <pf-dashboard id="board" label="Network" no-animation>
+      <section slot="traffic" data-x="0" data-y="0" data-w="12" data-h="2"><h3>Traffic</h3><button type="button">Details</button></section>
+      <section slot="clients" data-x="12" data-y="0" data-w="12" data-h="2"><h3>Clients</h3></section>
+      <section slot="alerts" data-x="0" data-y="2" data-w="24" data-h="2"><h3>Alerts</h3></section>
+    </pf-dashboard>
+  </body>
+</html>

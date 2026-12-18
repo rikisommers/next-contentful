@@ -9,7 +9,7 @@
   <body>
     <main>
     <h1>Data</h1>
-    <p>Tables and charts drawn from the page’s own tables, which stay readable without script.</p>
+    <p>A table, charts and progress bars from the page’s own markup.</p>
     <section id="table">
       <h2>Table <code>&lt;pf-table&gt;</code></h2>
       <p>Sorting, a filter field, row selection and pages.</p>
@@ -18,16 +18,30 @@
         <caption>Projects</caption>
         <thead><tr><th data-key="name">Name</th><th data-key="area">Area</th><th data-key="users" data-type="number" data-align="end">Users</th><th data-key="status">Status</th></tr></thead>
         <tbody>
-          <tr data-id="r1"><td>Atlas</td><td>Design system</td><td>1240</td><td><span class="pf-badge pf-badge--low">Live</span></td></tr>
-          <tr data-id="r2"><td>Beacon</td><td>Marketing site</td><td>310</td><td><span class="pf-badge pf-badge--low">Live</span></td></tr>
-          <tr data-id="r3"><td>Cobalt</td><td>Analytics</td><td>5120</td><td><span class="pf-badge pf-badge--low">Beta</span></td></tr>
-          <tr data-id="r4"><td>Delta</td><td>Mobile app</td><td>0</td><td><span class="pf-badge pf-badge--low">Planned</span></td></tr>
-          <tr data-id="r5"><td>Ember</td><td>Checkout</td><td>880</td><td><span class="pf-badge pf-badge--low">Live</span></td></tr>
-          <tr data-id="r6"><td>Fjord</td><td>Data pipeline</td><td>2210</td><td><span class="pf-badge pf-badge--low">Beta</span></td></tr>
-          <tr data-id="r7"><td>Garnet</td><td>Search</td><td>1530</td><td><span class="pf-badge pf-badge--low">Live</span></td></tr>
+          <tr data-id="r1"><td>Atlas</td><td>Design system</td><td>1240</td><td><pf-badge>Live</pf-badge></td></tr>
+          <tr data-id="r2"><td>Beacon</td><td>Marketing site</td><td>310</td><td><pf-badge>Live</pf-badge></td></tr>
+          <tr data-id="r3"><td>Cobalt</td><td>Analytics</td><td>5120</td><td><pf-badge>Beta</pf-badge></td></tr>
+          <tr data-id="r4"><td>Delta</td><td>Mobile app</td><td>0</td><td><pf-badge>Planned</pf-badge></td></tr>
+          <tr data-id="r5"><td>Ember</td><td>Checkout</td><td>880</td><td><pf-badge>Live</pf-badge></td></tr>
+          <tr data-id="r6"><td>Fjord</td><td>Data pipeline</td><td>2210</td><td><pf-badge>Beta</pf-badge></td></tr>
+          <tr data-id="r7"><td>Garnet</td><td>Search</td><td>1530</td><td><pf-badge>Live</pf-badge></td></tr>
         </tbody>
         </table>
       </pf-table>
+    </section>
+    <section id="filters">
+      <h2>Filter form <code>&lt;pf-filter-form&gt;</code></h2>
+      <p>Conditions in groups, applied to the table above with its <code>filters</code>.</p>
+      <pf-filter-form id="project-filters" no-cancel>
+        <option value="name">Name</option>
+        <option value="area">Area</option>
+        <optgroup label="Status" data-key="status"><option>Live</option><option>Beta</option><option>Planned</option></optgroup>
+      </pf-filter-form>
+      <script type="module">
+        document.getElementById('project-filters').addEventListener('pf-submit', (e) => {
+          document.getElementById('projects').filters = e.detail.filters;
+        });
+      </script>
     </section>
     <section id="chart-bar">
       <h2>Bar chart <code>&lt;pf-chart&gt;</code></h2>
@@ -83,6 +97,15 @@
         </table>
       </pf-chart>
     </section>
+    <section id="gauge-trend">
+      <h2>Gauge <code>&lt;pf-gauge&gt;</code> and trend <code>&lt;pf-trend&gt;</code></h2>
+      <p>One value against a scale, and one metric with its change and recent shape.</p>
+      <div class="row">
+        <pf-gauge value="72" unit="%" center-text="CPU" thresholds="60, 85" status="warning" height="sm" style="width:14rem"></pf-gauge>
+        <pf-trend label="p95 latency" value="182" unit="ms" data="120, 150, 140, 182" height="sm" style="width:14rem"></pf-trend>
+        <pf-trend label="Uptime" value="99.2" unit="%" delta-direction="up-is-good" data="99.8, 99.6, 99.4, 99.2" mode="area" status="good" height="sm" style="width:14rem"></pf-trend>
+      </div>
+    </section>
     <section id="status">
       <h2>Health dot <code>&lt;pf-health-dot&gt;</code>, signal strength <code>&lt;pf-signal-strength&gt;</code> and status bar <code>&lt;pf-status-bar&gt;</code></h2>
       <p>Small status displays: a state by shape and colour, an RSSI as bars, and shares as a segmented bar.</p>
@@ -98,6 +121,43 @@
         <data value="23" data-color="#f59e0b">Degraded</data>
         <data value="15" data-color="#dc2626">Offline</data>
       </pf-status-bar>
+    </section>
+    <section id="icon">
+      <h2>Icon <code>&lt;pf-icon&gt;</code></h2>
+      <p>Icons from the registry (<code>registerIcons(BASE_ICONS)</code> in this app's shell), in the text colour.</p>
+      <div class="row"><pf-icon name="search" size="20"></pf-icon><pf-icon name="settings" size="20"></pf-icon><pf-icon name="warning" size="20" label="Warning"></pf-icon><pf-icon name="external-link" size="20"></pf-icon></div>
+    </section>
+    <section id="progress">
+      <h2>Progress bar <code>&lt;pf-progress-bar&gt;</code></h2>
+      <p>A value, an unknown amount, types, statuses and steps.</p>
+      <div class="stack">
+        <pf-progress-bar value="40"><span slot="label-before">Uploading</span><span slot="label-after">40%</span></pf-progress-bar>
+        <pf-progress-bar value="100" type="success" size="lg" label="Done"></pf-progress-bar>
+        <pf-progress-bar value="85" type="warning" label="Disk"></pf-progress-bar>
+        <pf-progress-bar value="30" status="bad" label="Health"></pf-progress-bar>
+        <pf-progress-bar indeterminate label="Loading"></pf-progress-bar>
+        <pf-progress-bar steps="4" current-step="3" label="Firmware update"></pf-progress-bar>
+      </div>
+    </section>
+    <section id="src-dest">
+      <h2>Source and destination <code>&lt;pf-src-dest&gt;</code></h2>
+      <p>Two ends and the arrows between them, read in order.</p>
+      <pf-src-dest src-text="10.0.0.12" src-subtitle="Office LAN" dest-text="203.0.113.8" dest-subtitle="Data centre"></pf-src-dest>
+      <pf-src-dest one-way align="center" src-title="From" src-text="Draft" dest-text="Published" dest-title="To" style="margin-top:1rem"></pf-src-dest>
+    </section>
+    <section id="cells">
+      <h2>Cell content <code>&lt;pf-title-subtitle&gt;</code> <code>&lt;pf-badge-count&gt;</code> <code>&lt;pf-truncate&gt;</code></h2>
+      <p>Elements made for table cells: two lines, a distribution, cut text.</p>
+      <pf-table>
+        <table>
+          <caption>Sites</caption>
+          <thead><tr><th>Site</th><th>Devices</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td><pf-title-subtitle>North<span slot="subtitle"> Building A</span></pf-title-subtitle></td><td data-value="5"><pf-badge-count label="North devices"><data value="4" data-type="success">4 healthy</data><data value="1" data-type="error">1 critical</data></pf-badge-count></td><td style="max-width:10rem"><pf-truncate>Replace the switch in the east wing comms room before Friday</pf-truncate></td></tr>
+            <tr><td><pf-title-subtitle>South<span slot="subtitle"> Building B</span></pf-title-subtitle></td><td data-value="11"><pf-badge-count label="South devices"><data value="9" data-type="success">9 healthy</data><data value="2" data-type="warning">2 warning</data></pf-badge-count></td><td style="max-width:10rem"><pf-truncate>All clear</pf-truncate></td></tr>
+          </tbody>
+        </table>
+      </pf-table>
     </section>
     </main>
   </body>

@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-select`, `pf-table`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-stepper`, `pf-time-range-picker`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-inline-edit`, `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-input-color`, `pf-textarea`, `pf-checkbox`, `pf-checkbox-group`, `pf-radio`, `pf-radio-group`, `pf-toggle-switch`, `pf-breadcrumb`, `pf-progress-bar`, `pf-accordion`, `pf-loading`, `pf-card`, `pf-header`, `pf-badge`, `pf-avatar`, `pf-avatar-group`, `pf-empty-state`, `pf-list-item`, `pf-layout`, `pf-src-dest`, `pf-truncate`, `pf-title-subtitle`, `pf-badge-count`, `pf-control-group`, `pf-select`, `pf-table`, `pf-filter-form`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-nav-list`, `pf-stepper`, `pf-time-range-picker`, `pf-icon`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`, `pf-gauge`, `pf-trend`, `pf-button-group`, `pf-button-switch`, `pf-chip`, `pf-chip-group`, `pf-description-list`, `pf-description-item`, `pf-skeleton`, `pf-prompt-container`, `pf-prompt-thread`, `pf-prompt-input`, `pf-prompt-message`, `pf-token-editor`, `pf-dashboard`, `pf-chip-list`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -10,6 +10,10 @@ export { PfEnhancer, composedClosest, composedContains, deepActiveElement, cssVa
 export { setSoundPlayer, playThemeSound, type SoundPlayer } from './sound';
 export { nextIndex } from './keys';
 export * from './motion';
+export * from './tokens';
+export * from './chart-palette';
+export * from './token-overrides';
+export { PfTokenEditor } from './pf-token-editor';
 export { PfButton } from './pf-button';
 export { PfSlider } from './pf-slider';
 export { rangeProgress } from './pf-slider-progress';
@@ -30,17 +34,69 @@ export { PfMenu, PfMenuItem } from './pf-menu';
 export { PfRemovableChip } from './pf-removable-chip';
 export { PfReloadButton, type ReloadState, type ReloadDetail } from './pf-reload-button';
 export { PfSearch } from './pf-search';
+export { PfInlineEdit, type InlineEditValidator } from './pf-inline-edit';
+export { PfInputBase, type PfInputChangeDetail } from './input-base';
+export { PfInput, type PfInputType } from './pf-input';
+export { PfInputColor, normalizeHex, contrastRatio } from './pf-input-color';
+export { PfInputNumber, effectiveDecimals, normalizeNumber } from './pf-input-number';
+export { PfInputDate, parseIsoDate, toIsoDate } from './pf-input-date';
+export { PfInputTime, normalizeTime } from './pf-input-time';
+export { PfTextarea } from './pf-textarea';
+export { choiceStyles, choiceGroupStyles, type ChoiceLayout } from './choice';
+export { PfChoiceGroupBase, type PfChoiceOption } from './choice-group-base';
+export { PfCheckbox } from './pf-checkbox';
+export { PfCheckboxGroup } from './pf-checkbox-group';
+export { PfRadio } from './pf-radio';
+export { PfRadioGroup } from './pf-radio-group';
+export { PfToggleSwitch } from './pf-toggle-switch';
+export { PfCard } from './pf-card';
+export { PfBadge } from './pf-badge';
+export { PfAvatar, PfAvatarGroup } from './pf-avatar';
+export { PfEmptyState, type PfEmptyStateSize, type PfEmptyStateType } from './pf-empty-state';
+export { PfListItem, type PfListItemSize } from './pf-list-item';
+export { PfLayout, type PfLayoutTemplate } from './pf-layout';
+export { PfSrcDest, type PfSrcDestAlign } from './pf-src-dest';
+export { PfTruncate } from './pf-truncate';
+export { PfTitleSubtitle } from './pf-title-subtitle';
+export { PfBadgeCount, type PfBadgeCountSegment, type PfBadgeCountType } from './pf-badge-count';
+export { PfChip, PfChipGroup } from './pf-chip';
+export { PfDescriptionList, PfDescriptionItem, type DescriptionLayout } from './pf-description-list';
+export { PfSkeleton, type SkeletonShape } from './pf-skeleton';
+export { PfPromptMessage, copyText, type PromptMessage, type PromptRole, type PromptAnimation, type PromptScore } from './pf-prompt-message';
+export { PfPromptInput } from './pf-prompt-input';
+export { PfPromptThread } from './pf-prompt-thread';
+export { PfPromptContainer } from './pf-prompt-container';
+export { renderMarkdown, renderInline, safeHref } from './markdown';
+export { PfControlGroup, squaredCorners } from './pf-control-group';
+export { groupCorners, groupCornersReset } from './group-corners';
+export { PfHeader } from './pf-header';
+export { headingLevel, type PfHeadingLevel } from './heading';
+export { PfAccordion, PfAccordionItem, type PfAccordionItemData } from './pf-accordion';
+export { PfLoading, type PfLoadingVariant, type PfLoadingType } from './pf-loading';
+export { PfBreadcrumb, PfBreadcrumbItem, type PfBreadcrumbSelectDetail } from './pf-breadcrumb';
+export { PfProgressBar, stepStates, type PfProgressType, type PfProgressStatus, type PfProgressStepState } from './pf-progress-bar';
 export { PfSelect } from './pf-select';
 export { readOptions, fold, type SelectOption } from './options';
 export { PfListSelector } from './pf-list-selector';
-export { PfTable, type TableSelection, type TableDensity } from './pf-table';
+export { PfNavList, type NavListItem } from './pf-nav-list';
+export { PfTable, type TableSelection, type TableDensity, type SelectionScope, type TableSelectionState } from './pf-table';
+export { PfFilterForm, readFilterFields } from './pf-filter-form';
+export * from './filter-tree';
 export { PfTimeRangePicker } from './pf-time-range-picker';
 export { resolveRange, presetLabel, intervalValue, formatRange, isPreset, DEFAULT_PRESETS, type TimeRange, type TimePreset } from './time-range';
 export { PfStepper, PfStep, type StepperOrientation, type StepState } from './pf-stepper';
 export { PfTree, type TreeSelection } from './pf-tree';
+export { PfButtonGroup, PfButtonSwitch, type ButtonGroupOption, type ButtonGroupChangeDetail } from './pf-button-group';
+export { PfGauge, type GaugeStatus, type GaugeHeight } from './pf-gauge';
+export { PfTrend, type TrendDirection, type TrendStatus } from './pf-trend';
 export { PfHealthDot, type HealthStatus, type HealthDisplay } from './pf-health-dot';
 export { PfSignalStrength, signalLevel, SIGNAL_THRESHOLDS, SIGNAL_NAMES, type SignalLevel } from './pf-signal-strength';
 export { PfStatusBar, inkFor, type StatusBarSegment } from './pf-status-bar';
+export { PfIcon } from './pf-icon';
+export { registerIcon, registerIcons, getIcon, iconNames, BASE_ICONS, ICON_REGISTERED_EVENT, type IconDefinition } from './icons';
+export { PfDashboard } from './pf-dashboard';
+export { clampItem, collides, moveItem, reflow, settle, type DashboardItem } from './dashboard-layout';
+export { PfChipList } from './pf-chip-list';
 export { readTree, indexTree, visibleIds, cascade, checkState, type TreeNode, type TreeEntry } from './tree-data';
 export { PfChart, type ChartType, type ChartLegend } from './pf-chart';
 export { chartDataFromTable, niceScale, niceStep, stack, extent, arcPath, pieAngles, linePath, type ChartData, type ChartSeries, type Scale } from './chart-math';

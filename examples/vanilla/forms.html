@@ -9,7 +9,7 @@
   <body>
     <main>
     <h1>Forms and actions</h1>
-    <p>Buttons and the form controls. The form-associated ones submit with the form below: press Submit to see what it sends.</p>
+    <p>Buttons and every form control, submitting one form.</p>
     <section id="button">
       <h2>Button <code>&lt;pf-button&gt;</code></h2>
       <p>A native button or link, by mode; variants, sizes and states.</p>
@@ -33,11 +33,43 @@
         <pf-reload-button disabled>Disabled</pf-reload-button>
       </div>
     </section>
+    <section id="button-group">
+      <h2>Button group <code>&lt;pf-button-group&gt;</code> and switch <code>&lt;pf-button-switch&gt;</code></h2>
+      <p>Joined buttons: one choice (arrows move and choose) or several; the switch is the Off/On form.</p>
+      <div class="row">
+        <pf-button-group label="View" hint-text="How results are laid out">
+          <option value="list">List</option><option value="grid" selected>Grid</option><option value="map" disabled>Map</option>
+        </pf-button-group>
+        <pf-button-group label="Style" multiple>
+          <option value="b" selected>Bold</option><option value="i">Italic</option><option value="u">Underline</option>
+        </pf-button-group>
+        <pf-button-switch label="Notifications" info-text="Emails when someone replies"></pf-button-switch>
+      </div>
+    </section>
     <section id="form">
       <h2>A form <code>&lt;form&gt;</code></h2>
       <p>The form-associated controls in one form.</p>
       <form id="demo-form" class="stack">
         <search><pf-search name="q" label="Search" placeholder="Search projects"></pf-search></search>
+        <pf-input name="name" label="Name" required clearable info-text="As you'd like to be addressed"></pf-input>
+        <pf-input name="email" type="email" label="Email" hint-text="We never share it"></pf-input>
+        <pf-input-number name="seats" label="Seats" value="2" min="1" max="10"></pf-input-number>
+        <pf-input-date name="start" label="Start" min="2026-01-01" max="2026-12-31"></pf-input-date>
+        <pf-input-time name="opens" label="Opens" min="08:00" max="18:30" value="09:00"></pf-input-time>
+        <pf-input-color name="accent" label="Accent" value="#3b82f6" contrast-against="#ffffff" contrast-label="accent on the page"></pf-input-color>
+        <pf-checkbox-group name="toppings" label="Toppings" value="cheese" layout="row" hint-text="Pick any">
+          <pf-checkbox value="cheese" label="Cheese"></pf-checkbox>
+          <pf-checkbox value="olives" label="Olives"></pf-checkbox>
+          <pf-checkbox value="basil" label="Basil"></pf-checkbox>
+        </pf-checkbox-group>
+        <pf-radio-group name="plan" label="Plan" value="team" required info-text="You can change it later">
+          <pf-radio value="solo" label="Solo"></pf-radio>
+          <pf-radio value="team" label="Team" hint-text="Up to 10 people"></pf-radio>
+          <pf-radio value="business" label="Business"></pf-radio>
+        </pf-radio-group>
+        <pf-toggle-switch name="updates" label="Email me updates"></pf-toggle-switch>
+        <pf-checkbox name="terms" value="yes" label="I agree to the terms" required></pf-checkbox>
+        <pf-textarea name="notes" label="Notes" min-rows="2" max-rows="6" placeholder="Anything else"></pf-textarea>
         <pf-select name="fruit" label="Fruit" placeholder="Choose a fruit">
           <option value="apple">Apple</option>
           <option value="banana" selected>Banana</option>
@@ -51,6 +83,7 @@
           <option value="a11y">Accessibility</option>
         </pf-select>
         <pf-slider name="volume" label="Volume" value="40" min="0" max="100" step="5" suffix="%"></pf-slider>
+        <pf-slider name="opacity" label="Opacity" value="60" min="0" max="100" step="10" number-input show-minmax ticks hint-text="Type or drag" style="--pf-slider-width:200px"></pf-slider>
         <pf-grid-picker name="position" label="Position" cols="3" rows="3" value="1-1"></pf-grid-picker>
         <pf-joystick name="offset" label="Offset" x="0" y="0"></pf-joystick>
         <pf-time-range-picker name="period" label="Period">
@@ -70,15 +103,37 @@
         <output id="form-output" aria-live="polite"></output>
       </form>
     </section>
+    <section id="chip-list">
+      <h2>Chip list <code>&lt;pf-chip-list&gt;</code></h2>
+      <p>Remove a chip, or Clear all. The second list is one line with a counter for the rest.</p>
+      <pf-chip-list label="Filters"><option>Site: Office</option><option>Status: Online</option><option>Floor 2</option></pf-chip-list>
+      <div style="width:16rem;margin-top:1rem"><pf-chip-list label="Tags" overflow size="sm" readonly><option>networking</option><option>security</option><option>monitoring</option><option>wireless</option></pf-chip-list></div>
+    </section>
+    <section id="inline-edit">
+      <h2>Inline edit <code>&lt;pf-inline-edit&gt;</code></h2>
+      <p>Text edited in place: Enter or leaving the field saves, Esc cancels.</p>
+      <p>Project: <pf-inline-edit label="Project name" required maxlength="40">Atlas</pf-inline-edit></p>
+      <p>Owner: <pf-inline-edit label="Owner" readonly>Design</pf-inline-edit></p>
+    </section>
     <section id="removable-chip">
       <h2>Removable chip <code>&lt;pf-removable-chip&gt;</code></h2>
       <p>A chip with a remove button; focus moves to the next chip.</p>
-      <ul class="pf-chips" aria-label="Filters" id="chips">
-        <li><pf-removable-chip value="ts">TypeScript</pf-removable-chip></li>
-        <li><pf-removable-chip value="lit">Lit</pf-removable-chip></li>
-        <li><pf-removable-chip value="css">CSS</pf-removable-chip></li>
-        <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
-      </ul>
+      <pf-chip-group label="Filters" id="chips">
+        <pf-removable-chip value="ts">TypeScript</pf-removable-chip>
+        <pf-removable-chip value="lit">Lit</pf-removable-chip>
+        <pf-removable-chip value="css">CSS</pf-removable-chip>
+        <pf-removable-chip disabled>Locked</pf-removable-chip>
+      </pf-chip-group>
+    </section>
+    <section id="control-group">
+      <h2>Control group <code>&lt;pf-control-group&gt;</code></h2>
+      <p>The library's controls and native ones joined into bars; one vertical.</p>
+      <div style="display:grid;gap:1rem;max-width:28rem">
+        <pf-control-group label="Search"><pf-search data-grow label="Search" hide-label></pf-search><pf-button>Go</pf-button></pf-control-group>
+        <pf-control-group label="Width"><pf-input-number data-grow label="Width" hide-label value="320" hide-buttons></pf-input-number><span data-addon>px</span></pf-control-group>
+        <pf-control-group label="Align"><button type="button" aria-pressed="true">Left</button><button type="button" aria-pressed="false">Centre</button><button type="button" aria-pressed="false">Right</button></pf-control-group>
+        <pf-control-group label="Zoom" direction="vertical" style="width:fit-content"><pf-button variant="secondary">+</pf-button><pf-button variant="secondary">−</pf-button></pf-control-group>
+      </div>
     </section>
     </main>
     <script type="module">

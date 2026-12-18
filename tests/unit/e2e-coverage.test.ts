@@ -11,7 +11,12 @@ const COMPONENTS = join(__dirname, '../../elements/components');
 const TESTS = join(COMPONENTS, 'test');
 
 /** Modules tested through another module's spec. */
-const TESTED_WITH: Record<string, string> = { 'pf-sidebar-menu': 'pf-sidebar' };
+const TESTED_WITH: Record<string, string> = {
+  'pf-sidebar-menu': 'pf-sidebar',
+  'pf-prompt-thread': 'pf-prompt-container',
+  'pf-prompt-input': 'pf-prompt-container',
+  'pf-prompt-message': 'pf-prompt-container',
+};
 
 /** The library's modules that register an element. */
 const modules = readdirSync(COMPONENTS)

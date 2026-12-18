@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="./fixture.css" />
     <link rel="stylesheet" href="../pf-table.css" />
     <script type="module" src="../pf-table.ts"></script>
+    <script type="module" src="../pf-badge.ts"></script>
   </head>
   <body>
     <pf-table id="projects" selection="multiple" searchable page-size="3">
@@ -18,6 +19,37 @@
           <tr data-id="c"><td>Cobalt</td><td>5120</td></tr>
           <tr data-id="d"><td>Delta</td><td>0</td></tr>
           <tr data-id="e"><td>Ember</td><td>880</td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+    <pf-table id="tools" column-manager export="csv" page-size="2" page-sizes="2, 5">
+      <table>
+        <caption>Teams</caption>
+        <thead><tr><th data-key="team">Team</th><th data-key="lead">Lead</th><th data-key="size" data-type="number">Size</th></tr></thead>
+        <tbody>
+          <tr data-id="t1"><td>Design</td><td>Ana</td><td>6</td></tr>
+          <tr data-id="t2"><td>Platform, "core"</td><td>Ben</td><td>9</td></tr>
+          <tr data-id="t3"><td>Growth</td><td>Cai</td><td>4</td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+    <pf-table id="wide" resizable pinned-columns="1" selection="multiple" style="width: 320px">
+      <table>
+        <caption>Regions</caption>
+        <thead><tr><th data-key="region">Region</th><th data-key="a">Q1 revenue</th><th data-key="b">Q2 revenue</th><th data-key="c">Q3 revenue</th><th data-key="d">Q4 revenue</th></tr></thead>
+        <tbody>
+          <tr data-id="n"><td>North</td><td>1,200</td><td>1,340</td><td>1,410</td><td>1,520</td></tr>
+          <tr data-id="s"><td>South</td><td>980</td><td>1,020</td><td>1,100</td><td>1,180</td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+    <pf-table id="statuses">
+      <table>
+        <caption>Statuses</caption>
+        <thead><tr><th>Name</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr data-id="a"><td>Atlas</td><td><pf-badge type="success">Live</pf-badge></td></tr>
+          <tr data-id="b"><td>Beacon</td><td><pf-badge>Planned</pf-badge></td></tr>
         </tbody>
       </table>
     </pf-table>

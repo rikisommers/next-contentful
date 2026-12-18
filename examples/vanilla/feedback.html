@@ -9,7 +9,7 @@
   <body>
     <main>
     <h1>Feedback</h1>
-    <p>Messages, a ticker and relative times.</p>
+    <p>Messages, badges, loading states, empty states, a ticker and relative times.</p>
     <section id="message">
       <h2>Message <code>&lt;pf-message&gt;</code></h2>
       <p>An inline message by type and impact; dismissible.</p>
@@ -33,6 +33,52 @@
         <li>Published <pf-relative-time><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
         <li>Founded <pf-relative-time threshold="30"><time datetime="2026-01-01T00:00:00Z">1 January 2026</time></pf-relative-time></li>
       </ul>
+    </section>
+    <section id="loading">
+      <h2>Loading <code>&lt;pf-loading&gt;</code></h2>
+      <p>A spinner, dots, a typing indicator and a wave, in three sizes and four colours.</p>
+      <div class="row">
+        <pf-loading size="sm"></pf-loading>
+        <pf-loading>Loading results</pf-loading>
+        <pf-loading size="lg"></pf-loading>
+        <pf-loading variant="dots"></pf-loading>
+        <pf-loading variant="typing" type="secondary"></pf-loading>
+        <pf-loading variant="wave" type="error" label="Retrying"></pf-loading>
+      </div>
+    </section>
+    <section id="badge-element">
+      <h2>Badge <code>&lt;pf-badge&gt;</code></h2>
+      <p>Each type at low and high impact, a large one and a rounded one with an icon.</p>
+      <div class="row">
+        <pf-badge label="Default"></pf-badge><pf-badge type="info" label="Info"></pf-badge><pf-badge type="success" label="Success"></pf-badge><pf-badge type="warning" label="Warning"></pf-badge><pf-badge type="error" label="Error"></pf-badge><pf-badge type="disabled" label="Disabled"></pf-badge>
+      </div>
+      <div class="row">
+        <pf-badge impact="high" label="Default"></pf-badge><pf-badge impact="high" type="info" label="Info"></pf-badge><pf-badge impact="high" type="success" label="Success"></pf-badge><pf-badge impact="high" type="warning" label="Warning"></pf-badge><pf-badge impact="high" type="error" label="Error"></pf-badge><pf-badge impact="high" type="disabled" label="Disabled"></pf-badge>
+      </div>
+      <div class="row">
+        <pf-badge size="lg" label="Large"></pf-badge>
+        <pf-badge rounded type="success" label="Live"><svg slot="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="currentColor"/></svg></pf-badge>
+      </div>
+    </section>
+    <section id="skeleton">
+      <h2>Skeleton <code>&lt;pf-skeleton&gt;</code></h2>
+      <p>Placeholders in the shape of content while it loads; the region around them is busy.</p>
+      <div aria-busy="true" aria-label="Loading a profile" style="display:flex;gap:1rem;max-width:24rem">
+        <pf-skeleton shape="circle"></pf-skeleton>
+        <div style="flex:1;display:grid;gap:.75rem"><pf-skeleton shape="heading"></pf-skeleton><pf-skeleton lines="3"></pf-skeleton></div>
+      </div>
+      <div aria-busy="true" style="max-width:24rem;margin-top:1rem"><pf-skeleton shape="block"></pf-skeleton></div>
+    </section>
+    <section id="empty-state">
+      <h2>Empty state <code>&lt;pf-empty-state&gt;</code></h2>
+      <p>What shows where content would be, with a picture for the cause and an action.</p>
+      <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))">
+        <pf-empty-state size="sm" type="no-data" heading="No projects yet" content="Projects you create show here."><pf-button variant="primary" size="sm">New project</pf-button></pf-empty-state>
+        <pf-empty-state size="sm" type="no-results" heading="No matches" content="Try fewer filters."></pf-empty-state>
+        <pf-empty-state size="sm" type="no-access" heading="Not shared with you" content="Ask the owner for access."></pf-empty-state>
+      </div>
+      <pf-empty-state size="sm" type="chart-no-data" heading="No data for this period" style="margin-top:1rem"></pf-empty-state>
+      <pf-empty-state size="xs" loading heading="Loading projects" style="margin-top:1rem"></pf-empty-state>
     </section>
     </main>
     <script type="module">
