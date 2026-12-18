@@ -3,6 +3,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { live } from 'lit/directives/live.js';
 import { PfComponent } from './component';
 import { placePanel } from './place';
+import { matchesFilters, type FilterGroup } from './filter-tree';
 import {
   columnType,
   filterRows,
@@ -63,6 +64,7 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @prop selected - The selected rows' ids.
  * @prop sortKey, sortDirection - The sorted column and direction (`sort-key`, `sort-direction`).
  * @prop filter - Shows only rows with a cell containing it. `searchable` shows a field for it.
+ * @prop filters - Structured filters (a `FilterGroup` from `filter-tree.ts`, e.g. `pf-filter-form`'s `pf-submit`): only matching rows show. Field keys are column keys; values compare as shown.
  * @prop pageSize - Rows per page (`page-size`; 0, the default, shows every row). `page` is 1-based.
  * @prop total - With `manual`: how many rows there are in all, for the page count.
  * @prop density - `comfortable` (default) or `compact`. `striped` shades alternate rows.
@@ -91,6 +93,7 @@ export class PfTable extends PfComponent {
     sortKey: { type: String, attribute: 'sort-key', reflect: true },
     sortDirection: { type: String, attribute: 'sort-direction', reflect: true },
     filter: { type: String },
+    filters: { attribute: false },
     searchable: { type: Boolean, reflect: true },
     searchLabel: { type: String, attribute: 'search-label' },
     pageSize: { type: Number, attribute: 'page-size' },
@@ -115,6 +118,7 @@ export class PfTable extends PfComponent {
   declare sortKey: string | undefined;
   declare sortDirection: SortDirection | undefined;
   declare filter: string;
+  declare filters: FilterGroup | null;
   declare searchable: boolean;
   declare searchLabel: string;
   declare pageSize: number;
@@ -413,7 +417,13 @@ export class PfTable extends PfComponent {
   /** The rows that match the filter, sorted: what the pages are cut from. */
   get visibleRows(): TableRow[] {
     if (this.manual) return this.#rows;
-    let rows = filterRows(this.#rows, this.#typedColumns, this.filter);
+    const columns = this.#typedColumns;
+    let rows = filterRows(this.#rows, columns, this.filter);
+    if (this.filters?.children.length) {
+      const types = new Map(columns.map((column) => [column.key, column.type]));
+      const filters = this.filters;
+      rows = rows.filter((row) => matchesFilters(row, filters, (key, value) => formatValue(value, types.get(key))));
+    }
     if (this.sortKey && this.sortDirection) rows = sortRows(rows, this.sortKey, this.sortDirection);
     return rows;
   }
@@ -430,7 +440,7 @@ export class PfTable extends PfComponent {
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     // Keep the page in range when the data or page size changes.
-    if (!this.manual && (changed.has('rows' as keyof PfTable) || changed.has('pageSize') || changed.has('filter'))) {
+    if (!this.manual && (changed.has('rows' as keyof PfTable) || changed.has('pageSize') || changed.has('filter') || changed.has('filters'))) {
       this.page = Math.min(Math.max(1, this.page || 1), this.#pageCount);
     }
   }
