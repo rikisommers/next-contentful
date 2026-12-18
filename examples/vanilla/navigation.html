@@ -80,14 +80,6 @@
         <a href="#section-nav">Section nav</a>
       </pf-section-nav>
     </section>
-    <section id="stepper-list">
-      <h2>Stepper list <code>pf-stepper.css</code></h2>
-      <p>Classes on native elements; no script.</p>
-      <h3>Across</h3>
-      <ol class="pf-stepper" aria-label="Checkout"><li class="pf-stepper__step pf-stepper__step--done">Cart <span class="pf-visually-hidden">(done)</span></li><li class="pf-stepper__step" aria-current="step">Details</li><li class="pf-stepper__step">Payment</li></ol>
-      <h3>Vertical</h3>
-      <ol class="pf-stepper pf-stepper--vertical" aria-label="Onboarding"><li class="pf-stepper__step pf-stepper__step--done">Account <span class="pf-visually-hidden">(done)</span></li><li class="pf-stepper__step" aria-current="step">Invite</li><li class="pf-stepper__step">Billing</li></ol>
-    </section>
     <section id="sidebar">
       <h2>Sidebar <code>&lt;pf-sidebar&gt;</code></h2>
       <p>An icon rail that collapses; the trigger lives in the page content.</p>
@@ -117,6 +109,15 @@
       <script type="module">
         document.getElementById('crumbs-values').values = ['Network', 'Site A', 'Core switch'];
       </script>
+    </section>
+    <section id="stepper-readonly">
+      <h2>Progress steps <code>&lt;pf-stepper readonly&gt;</code></h2>
+      <p>Where a process is at, with nothing to press.</p>
+      <pf-stepper label="Checkout" readonly value="details">
+        <pf-step value="cart" label="Cart" complete></pf-step>
+        <pf-step value="details" label="Details"></pf-step>
+        <pf-step value="payment" label="Payment"></pf-step>
+      </pf-stepper>
     </section>
     </main>
     <script type="module">

@@ -5,7 +5,7 @@ import { PfComponent } from './component';
  * @category Utilities
  * @description A chip with a remove button (an applied filter, a picked tag), self-contained:
  * the chip and its button are in shadow DOM, the text is the tag's content (in the server HTML). It
- * looks like the CSS-only `.pf-chip`, so the two sit together in a `ul.pf-chips`.
+ * looks like `pf-chip`, so the two sit together in a `pf-chip-group`.
  *
  * The button is named "Remove" and the chip's text ("Remove TypeScript"). Enter, Space, Delete or
  * Backspace on it remove the chip. Removing fires `pf-remove`; unless the page cancels it the chip

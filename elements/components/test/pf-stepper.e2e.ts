@@ -16,7 +16,7 @@ test.describe('pf-stepper', () => {
     await page.locator('#checkout').getByRole('button', { name: 'Next' }).click();
     await page.locator('#checkout').getByRole('button', { name: 'Next' }).click();
     await expect(page.getByRole('group', { name: 'Step 2 of 4: Details' })).toBeVisible();
-    await expect(page.locator('pf-step[value="details"]')).toHaveAttribute('invalid', '');
+    await expect(page.locator('#checkout pf-step[value="details"]')).toHaveAttribute('invalid', '');
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Ana');
     await page.locator('#checkout').getByRole('button', { name: 'Next' }).click();
     await expect(page.getByRole('group', { name: 'Step 3 of 4: Extras' })).toBeVisible();
@@ -34,6 +34,14 @@ test.describe('pf-stepper', () => {
     await page.locator('#checkout').getByRole('button', { name: 'Place order' }).click();
     expect((await lastEvent(page, 'pf-finish')).detail).toMatchObject({ values: ['cart', 'details', 'extras', 'pay'] });
     expect((await events(page, 'pf-change')).map((e) => (e.detail as { value: string }).value)).toEqual(['details', 'cart', 'details', 'extras', 'pay']);
+  });
+
+  test('readonly shows where the process is at, with nothing to press', async ({ page }) => {
+    const progress = page.locator('#progress');
+    await expect(progress.getByRole('list', { name: 'Progress' }).getByRole('listitem')).toHaveCount(3);
+    await expect(progress.getByRole('button')).toHaveCount(0);
+    await expect(progress.locator('[aria-current="step"]')).toContainText('Details');
+    await expect(progress.getByText('(complete)')).toHaveCount(1);
   });
 });
 

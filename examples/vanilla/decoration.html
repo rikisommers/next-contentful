@@ -23,22 +23,6 @@
       <h3>Group</h3>
       <div class="pf-avatar-group"><span class="pf-avatar" role="img" aria-label="Ana Lima">AL</span><span class="pf-avatar" role="img" aria-label="Ben Okafor">BO</span><span class="pf-avatar" role="img" aria-label="Cai Jones">CJ</span></div>
     </section>
-    <section id="chip">
-      <h2>Chip <code>pf-chip.css</code></h2>
-      <p>Classes on native elements; no script.</p>
-      <h3>Default</h3>
-      <ul class="pf-chips" aria-label="Skills"><li class="pf-chip">TypeScript</li><li class="pf-chip pf-chip--selected">Lit</li><li class="pf-chip"><a href="#css">CSS</a></li></ul>
-    </section>
-    <section id="removable-chip">
-      <h2>Removable chip <code>&lt;pf-removable-chip&gt;</code></h2>
-      <p>A chip with a remove button; focus moves to the next chip.</p>
-      <ul class="pf-chips" aria-label="Filters" id="chips">
-        <li><pf-removable-chip value="ts">TypeScript</pf-removable-chip></li>
-        <li><pf-removable-chip value="lit">Lit</pf-removable-chip></li>
-        <li><pf-removable-chip value="css">CSS</pf-removable-chip></li>
-        <li><pf-removable-chip disabled>Locked</pf-removable-chip></li>
-      </ul>
-    </section>
     <section id="avatar-element">
       <h2>Avatar <code>&lt;pf-avatar&gt;</code></h2>
       <p>Sizes and variants, a square one, a picture that fails to load (initials instead) and an overlapping group.</p>
@@ -50,6 +34,18 @@
         <pf-avatar src="/missing.jpg" initials="DK" alt="Dee Kay"></pf-avatar>
       </div>
       <div class="pf-avatar-group"><pf-avatar initials="AL"></pf-avatar><pf-avatar initials="BO" variant="primary"></pf-avatar><pf-avatar initials="CJ" variant="muted"></pf-avatar></div>
+    </section>
+    <section id="chip">
+      <h2>Chip <code>&lt;pf-chip&gt;</code> and <code>&lt;pf-chip-group&gt;</code></h2>
+      <p>Plain, linked, selected and toggle chips in a named group, beside a removable chip.</p>
+      <pf-chip-group label="Skills">
+        <pf-chip>TypeScript</pf-chip>
+        <pf-chip href="#chip">Lit</pf-chip>
+        <pf-chip selected>CSS</pf-chip>
+        <pf-chip toggle>Accessibility</pf-chip>
+        <pf-chip size="sm">Small</pf-chip>
+        <pf-removable-chip>Design systems</pf-removable-chip>
+      </pf-chip-group>
     </section>
     </main>
   </body>

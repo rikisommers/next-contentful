@@ -473,6 +473,7 @@ declare module 'react' {
         'next-disabled'?: boolean;
         items?: StepItem[];
         'onpf-change'?: Handler<{ value: string; previous: string | undefined; via: 'next' | 'back' | 'step' }>;
+        readonly?: boolean;
         'onpf-finish'?: Handler<{ values: string[] }>;
       }>;
       'pf-step': ElementProps<{
@@ -576,6 +577,26 @@ declare module 'react' {
         'onpf-submit'?: Handler<{ value: string }>;
         'onpf-stop'?: Handler<undefined>;
         'onpf-new-thread'?: Handler<undefined>;
+      }>;
+      'pf-chip': ElementProps<{
+        href?: string;
+        target?: string;
+        rel?: string;
+        toggle?: boolean;
+        selected?: boolean;
+        size?: 'md' | 'sm';
+        disabled?: boolean;
+        'onpf-change'?: Handler<{ selected: boolean }>;
+      }>;
+      'pf-chip-group': ElementProps<{ label?: string }>;
+      'pf-description-list': ElementProps<{ layout?: 'rows' | 'stacked' | 'grid'; label?: string }>;
+      'pf-description-item': ElementProps<{ term?: string }>;
+      'pf-skeleton': ElementProps<{
+        shape?: 'text' | 'heading' | 'circle' | 'block';
+        lines?: number;
+        width?: string;
+        height?: string;
+        ratio?: string;
       }>;
       'pf-control-group': ElementProps<{
         direction?: 'horizontal' | 'vertical';

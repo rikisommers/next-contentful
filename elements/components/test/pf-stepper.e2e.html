@@ -39,5 +39,10 @@
         } else details.invalid = false;
       });
     </script>
+    <pf-stepper id="progress" label="Progress" readonly value="details">
+      <pf-step value="cart" label="Cart" complete></pf-step>
+      <pf-step value="details" label="Details"></pf-step>
+      <pf-step value="payment" label="Payment"></pf-step>
+    </pf-stepper>
   </body>
 </html>

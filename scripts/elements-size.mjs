@@ -21,7 +21,7 @@ const BUDGET_KB = { 'light-dom': 8, component: 20, 'pf-page': 30 };
 const COMPONENTS = [
   'pf-button', 'pf-slider', 'pf-tabs', 'pf-grid-picker', 'pf-joystick', 'pf-dialog', 'pf-toaster',
   'pf-ticker', 'pf-popover', 'pf-tile', 'pf-message', 'pf-tooltip', 'pf-relative-time', 'pf-section-nav', 'pf-sidebar', 'pf-resizable',
-  'pf-menu', 'pf-removable-chip', 'pf-reload-button', 'pf-search', 'pf-input', 'pf-input-number', 'pf-input-date', 'pf-input-time', 'pf-textarea', 'pf-inline-edit', 'pf-checkbox', 'pf-checkbox-group', 'pf-radio', 'pf-radio-group', 'pf-toggle-switch', 'pf-breadcrumb', 'pf-progress-bar', 'pf-accordion', 'pf-loading', 'pf-card', 'pf-header', 'pf-badge', 'pf-avatar', 'pf-control-group', 'pf-select', 'pf-table', 'pf-filter-form', 'pf-chart', 'pf-tree', 'pf-list-selector', 'pf-nav-list', 'pf-stepper', 'pf-time-range-picker', 'pf-prompt-container', 'pf-prompt-thread', 'pf-prompt-input', 'pf-prompt-message', 'pf-token-editor',
+  'pf-menu', 'pf-removable-chip', 'pf-reload-button', 'pf-search', 'pf-input', 'pf-input-number', 'pf-input-date', 'pf-input-time', 'pf-textarea', 'pf-inline-edit', 'pf-checkbox', 'pf-checkbox-group', 'pf-radio', 'pf-radio-group', 'pf-toggle-switch', 'pf-breadcrumb', 'pf-progress-bar', 'pf-accordion', 'pf-loading', 'pf-card', 'pf-header', 'pf-badge', 'pf-avatar', 'pf-chip', 'pf-description-list', 'pf-skeleton', 'pf-control-group', 'pf-select', 'pf-table', 'pf-filter-form', 'pf-chart', 'pf-tree', 'pf-list-selector', 'pf-nav-list', 'pf-stepper', 'pf-time-range-picker', 'pf-prompt-container', 'pf-prompt-thread', 'pf-prompt-input', 'pf-prompt-message', 'pf-token-editor',
   'pf-button-group',
   'pf-gauge', 'pf-trend',
   'pf-health-dot', 'pf-signal-strength', 'pf-status-bar',
