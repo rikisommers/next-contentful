@@ -12,7 +12,7 @@
  * screen readers: the tick is decoration. Layouts: across (default) or --vertical.
  */
 .pf-stepper {
-  color: var(--text-color, inherit);
+  color: var(--token-text-foreground, var(--text-color, inherit));
   counter-reset: pf-step;
   display: flex;
   font-size: 0.875rem;
@@ -22,10 +22,10 @@
   padding: 0;
 }
 .pf-stepper__step {
-  --_dot: color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
-  --_dot-fg: var(--text-color, inherit);
+  --_dot: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
+  --_dot-fg: var(--token-text-foreground, var(--text-color, inherit));
   align-items: center;
-  color: var(--subtext-color, inherit);
+  color: var(--token-text-muted, var(--subtext-color, inherit));
   counter-increment: pf-step;
   display: flex;
   flex: 1;
@@ -48,28 +48,28 @@
 }
 /* The line to the next step. */
 .pf-stepper__step:not(:last-child)::after {
-  background: color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+  background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
   content: '';
   flex: 1;
   height: 2px;
   min-width: 1rem;
 }
 .pf-stepper__step[aria-current='step'] {
-  --_dot: var(--accent-pri, #111);
-  --_dot-fg: var(--text-on-accent, var(--text-color-inv, #fff));
-  color: var(--text-color, inherit);
+  --_dot: var(--token-state-active-accent, var(--accent-pri, #111));
+  --_dot-fg: var(--token-color-brand-primary-foreground, var(--text-on-accent, var(--token-text-inv, var(--text-color-inv, #fff))));
+  color: var(--token-text-foreground, var(--text-color, inherit));
   font-weight: 600;
 }
 .pf-stepper__step--done {
-  --_dot: color-mix(in srgb, var(--accent-pri, #111) 20%, transparent);
-  --_dot-fg: var(--accent-pri, inherit);
-  color: var(--text-color, inherit);
+  --_dot: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, #111)) 20%, transparent);
+  --_dot-fg: var(--token-state-active-accent, var(--accent-pri, inherit));
+  color: var(--token-text-foreground, var(--text-color, inherit));
 }
 .pf-stepper__step--done::before {
   content: '✓' / '';
 }
 .pf-stepper__step--done:not(:last-child)::after {
-  background: var(--accent-pri, currentColor);
+  background: var(--token-state-active-accent, var(--accent-pri, currentColor));
 }
 
 .pf-stepper--vertical {

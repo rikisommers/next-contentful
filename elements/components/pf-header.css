@@ -15,8 +15,8 @@
  */
 .pf-header {
   align-items: end;
-  border-bottom: 1px solid color-mix(in srgb, var(--text-color, currentColor) 10%, transparent);
-  color: var(--text-color, inherit);
+  border-bottom: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 10%, transparent);
+  color: var(--token-text-foreground, var(--text-color, inherit));
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 2rem;
@@ -31,7 +31,7 @@
   min-width: 0;
 }
 .pf-header__eyebrow {
-  color: var(--accent-pri, inherit);
+  color: var(--token-state-active-accent, var(--accent-pri, inherit));
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -46,7 +46,7 @@
   text-wrap: balance;
 }
 .pf-header__description {
-  color: var(--subtext-color, inherit);
+  color: var(--token-text-muted, var(--subtext-color, inherit));
   margin: 0;
   max-width: 65ch;
 }

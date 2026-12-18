@@ -325,3 +325,43 @@ describe('pf-search', () => {
     expect(el.value).toBe('');
   });
 });
+
+describe('pf-reload-button and pf-search, more', () => {
+  it('reload button: a dot while there are updates, named in the label, coloured by severity', async () => {
+    document.body.innerHTML = '<pf-reload-button label="Reload" has-updates updates-severity="warning"></pf-reload-button>';
+    const el = document.querySelector('pf-reload-button') as PfReloadButton;
+    await el.updateComplete;
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    expect(root.querySelector('[part="dot"]')).not.toBeNull();
+    expect(el.getAttribute('updates-severity')).toBe('warning');
+    expect(root.querySelector('button')!.getAttribute('aria-label')).toBe('Reload, Updates available');
+    // Icon-only: its name in a tooltip.
+    expect(root.querySelector('pf-tooltip')!.textContent!.trim()).toBe('Reload, Updates available');
+    el.hasUpdates = false;
+    await el.updateComplete;
+    expect(root.querySelector('[part="dot"]')).toBeNull();
+    expect(root.querySelector('button')!.getAttribute('aria-label')).toBe('Reload');
+  });
+
+  it('reload button with text: no tooltip, and the updates are read after the text', async () => {
+    document.body.innerHTML = '<pf-reload-button has-updates>Refresh</pf-reload-button>';
+    const el = document.querySelector('pf-reload-button') as PfReloadButton;
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('pf-tooltip')).toBeNull();
+    expect(el.shadowRoot!.querySelector('button .sr')!.textContent).toBe(', Updates available');
+  });
+
+  it('search: hint text describes the input; info text sits in a tooltip on an info button', async () => {
+    document.body.innerHTML = '<pf-search hint-text="Names or tags" info-text="Searches published work only"></pf-search>';
+    const el = document.querySelector('pf-search') as PfSearch;
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    const input = root.querySelector('input')!;
+    expect(root.getElementById(input.getAttribute('aria-describedby')!)!.textContent).toBe('Names or tags');
+    const info = root.querySelector<HTMLButtonElement>('[part="info"]')!;
+    expect(info.getAttribute('aria-label')).toBe('More information');
+    expect(info.closest('pf-tooltip')!.textContent).toContain('Searches published work only');
+  });
+});
