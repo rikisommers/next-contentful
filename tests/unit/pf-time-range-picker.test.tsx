@@ -94,10 +94,14 @@ describe('pf-time-range-picker', () => {
     expect(root.querySelector('.summary')!.textContent).toMatch(/^Last day: /);
   });
 
-  it('offers the common presets when the page writes none', async () => {
+  it('offers the common presets within 7 days when the page writes none', async () => {
     const { presets, el } = await mount('', '');
-    expect(presets().map((b) => b.textContent)).toEqual(['Last 15 minutes', 'Last hour', 'Last 24 hours', 'Last 7 days', 'Last 30 days', 'Today', 'Yesterday']);
+    expect(el.rangeLimit).toBe(7);
+    expect(presets().map((b) => b.textContent)).toEqual(['Last 15 minutes', 'Last hour', 'Last 24 hours', 'Last 7 days', 'Today', 'Yesterday']);
     expect(el.value).toBe('15m');
+    el.rangeLimit = 0;
+    await el.updateComplete;
+    expect(presets().map((b) => b.textContent)).toContain('Last 30 days');
   });
 
   it('opens on the button, chooses a preset and closes, firing pf-change', async () => {
@@ -129,7 +133,7 @@ describe('pf-time-range-picker', () => {
   });
 
   it('applies a custom range, and explains an invalid one', async () => {
-    const { el, root, trigger, open } = await mount('max="2026-12-31T23:59"');
+    const { el, root, trigger, open } = await mount('max="2026-12-31T23:59" range-limit="0"');
     await open();
     const from = root.querySelector<HTMLInputElement>('#from')!;
     const to = root.querySelector<HTMLInputElement>('#to')!;
@@ -140,13 +144,13 @@ describe('pf-time-range-picker', () => {
     };
     await type(from, '2026-12-02T09:00');
     await type(to, '2026-12-01T17:00');
-    root.querySelector<HTMLButtonElement>('.apply')!.click();
+    root.querySelector<HTMLButtonElement>('.custom .apply')!.click();
     await el.updateComplete;
     expect(root.querySelector('.error')!.textContent).toBe('The end must be after the start.');
     expect(to.getAttribute('aria-invalid')).toBe('true');
     expect(el.value).toBe('24h');
     await type(to, '2026-12-03T17:00');
-    root.querySelector<HTMLButtonElement>('.apply')!.click();
+    root.querySelector<HTMLButtonElement>('.custom .apply')!.click();
     await el.updateComplete;
     expect(el.value).toBe('2026-12-02T09:00/2026-12-03T17:00');
     expect(trigger.textContent).toMatch(/Dec 2.*9:00.*Dec 3.*5:00/);
@@ -164,5 +168,118 @@ describe('pf-time-range-picker', () => {
   it('can offer presets only', async () => {
     const { root } = await mount('no-custom');
     expect(root.querySelector('.custom')).toBeNull();
+  });
+});
+
+describe('time ranges: months, years, all time, ends at now, whole days', () => {
+  it('months and years go by the calendar; all time starts at the limit or 1985', () => {
+    expect(presetLabel('3mo')).toBe('Last 3 months');
+    expect(presetLabel('1y')).toBe('Last year');
+    expect(presetLabel('all')).toBe('All time');
+    expect(resolveRange('1mo', new Date(2026, 2, 31))!.start).toEqual(new Date(2026, 1, 28));
+    expect(resolveRange('2y', NOW)!.start).toEqual(new Date(2024, 11, 16, 14, 30));
+    expect(resolveRange('all', NOW)!.start).toEqual(new Date(1985, 0, 1));
+    expect(resolveRange('all', NOW, new Date(2026, 11, 9))!.start).toEqual(new Date(2026, 11, 9));
+  });
+
+  it('an end of now is now; dates alone include the end day', () => {
+    expect(resolveRange('2026-12-10T08:00/now', NOW)).toEqual({ start: new Date(2026, 11, 10, 8), end: NOW });
+    expect(resolveRange('2026-12-01/2026-12-03', NOW)).toEqual({ start: new Date(2026, 11, 1), end: new Date(2026, 11, 4) });
+    expect(valueLabel('2026-12-01/2026-12-03', [])).toMatch(/Dec 1.*3, 2026/);
+    expect(valueLabel('2026-12-10T08:00/now', [])).toMatch(/Dec 10, 2026.*8:00.*– Now$/);
+  });
+
+  it('a range shorter than the shortest is refused', () => {
+    expect(rangeError(new Date(2026, 0, 1, 9), new Date(2026, 0, 1, 9, 2), null, null, 300)).toBe('The range must be at least 5 minutes.');
+  });
+});
+
+describe('pf-time-range-picker: limits, typed ranges and the buttons variant', () => {
+  const PRESETS = '<option value="5m"></option><option value="1h" selected></option><option value="7d"></option><option value="30d"></option>';
+
+  it('range-limit and min-seconds hide presets outside them; show-all-time adds All time from the limit', async () => {
+    const { el, presets } = await mount('range-limit="7" min-seconds="600" show-all-time', PRESETS);
+    expect(presets().map((p) => p.textContent!.trim())).toEqual(['Last hour', 'Last 7 days', expect.stringMatching(/^All time \(since .+\)$/)]);
+    el.rangeLimit = undefined;
+    await el.updateComplete;
+    expect(presets().map((p) => p.textContent!.trim())).toContain('All time');
+  });
+
+  it('takes a typed relative range, and explains one it can’t use', async () => {
+    const changes: string[] = [];
+    const { el, root, open } = await mount('range-limit="30" error-message="Pick up to 30 days."', PRESETS);
+    el.addEventListener('pf-change', (e) => changes.push((e as CustomEvent).detail.value));
+    await open();
+    const amount = root.querySelector<HTMLInputElement>('#amount')!;
+    const unit = root.querySelector<HTMLSelectElement>('#unit')!;
+    expect(amount.value).toBe('1');
+    expect(unit.value).toBe('h');
+    amount.value = '2';
+    amount.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    unit.value = 'mo';
+    unit.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    root.querySelector<HTMLButtonElement>('.relative .apply')!.click();
+    await el.updateComplete;
+    expect(root.querySelector('#relative-error')!.textContent).toBe('Pick up to 30 days.');
+    expect(amount.getAttribute('aria-invalid')).toBe('true');
+    unit.value = 'w';
+    unit.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    root.querySelector<HTMLButtonElement>('.relative .apply')!.click();
+    await el.updateComplete;
+    expect(el.value).toBe('2w');
+    expect(changes).toEqual(['2w']);
+  });
+
+  it('a custom range can end now', async () => {
+    const { el, root, open } = await mount('range-limit="0"', PRESETS);
+    await open();
+    const from = root.querySelector<HTMLInputElement>('#from')!;
+    from.value = '2026-12-01T08:00';
+    from.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    const now = root.querySelector<HTMLInputElement>('#now')!;
+    now.checked = true;
+    now.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(root.querySelector<HTMLInputElement>('#to')!.disabled).toBe(true);
+    root.querySelector<HTMLButtonElement>('.custom .apply')!.click();
+    await el.updateComplete;
+    expect(el.value).toBe('2026-12-01T08:00/now');
+    expect(root.querySelector('.trigger')!.textContent).toMatch(/– Now/);
+  });
+
+  it('date-only: date fields, and the end day is included', async () => {
+    const { el, root, open } = await mount('date-only range-limit="0"', PRESETS);
+    await open();
+    const from = root.querySelector<HTMLInputElement>('#from')!;
+    const to = root.querySelector<HTMLInputElement>('#to')!;
+    expect(from.type).toBe('date');
+    from.value = '2026-12-01';
+    from.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    to.value = '2026-12-01';
+    to.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    root.querySelector<HTMLButtonElement>('.custom .apply')!.click();
+    await el.updateComplete;
+    expect(el.value).toBe('2026-12-01/2026-12-01');
+    expect(el.range).toEqual({ start: new Date(2026, 11, 1), end: new Date(2026, 11, 2) });
+  });
+
+  it('variant="buttons": the presets in a row, and a button opening the custom range alone', async () => {
+    const { el, root } = await mount('variant="buttons" range-limit="0"', PRESETS);
+    const segments = [...root.querySelectorAll<HTMLButtonElement>('.segment')];
+    expect(segments.map((b) => b.textContent!.trim())).toEqual(['Last 5 minutes', 'Last hour', 'Last 7 days', 'Last 30 days', '']);
+    expect(segments[1].getAttribute('aria-pressed')).toBe('true');
+    segments[2].click();
+    await el.updateComplete;
+    expect(el.value).toBe('7d');
+    const custom = root.querySelector<HTMLButtonElement>('.segment.trigger')!;
+    expect(custom.getAttribute('aria-label')).toBe('Custom range');
+    root.querySelector<HTMLElement>('.panel')!.showPopover = vi.fn();
+    custom.click();
+    await el.updateComplete;
+    expect(root.querySelector('.panel .presets')).toBeNull();
+    expect(root.querySelector('.panel .custom')).not.toBeNull();
   });
 });

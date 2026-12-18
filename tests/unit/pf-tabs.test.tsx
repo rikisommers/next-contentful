@@ -130,4 +130,104 @@ describe('pf-tabs', () => {
     expect(tabsOf(host).map((t) => t.textContent)).toEqual(['A!', 'B']);
     expect(panels().map((p) => p.active)).toEqual([true, false]);
   });
+  it('marks a panel activated before pf-change, and fires pf-activate once, on its first selection', async () => {
+    const { container } = render(<Harness />);
+    await settle();
+    const host = container.querySelector('pf-tabs')!;
+    const order: string[] = [];
+    host.addEventListener('pf-activate', (e) => order.push(`activate:${(e as CustomEvent).detail.value}`));
+    host.addEventListener('pf-change', () => order.push(`change:activated=${panels()[2].activated}`));
+    tabsOf(host)[2].click();
+    await settle();
+    tabsOf(host)[0].click();
+    await settle();
+    tabsOf(host)[2].click();
+    await settle();
+    expect(order).toEqual(['activate:lg', 'change:activated=true', 'change:activated=true', 'change:activated=true']);
+  });
+
+  it('a value set by the page after load shows and activates its panel', async () => {
+    const { container } = render(<Harness />);
+    await settle();
+    const host = container.querySelector('pf-tabs')! as PfTabs;
+    const activated = vi.fn();
+    host.addEventListener('pf-activate', activated);
+    host.value = 'lg';
+    await settle();
+    expect(panels()[2].active).toBe(true);
+    expect(panels()[2].activated).toBe(true);
+    expect(activated).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes its tabs as data: panels match by value, and a tab needs no panel', async () => {
+    const host = document.createElement('pf-tabs') as PfTabs;
+    host.label = 'Filter';
+    host.innerHTML = '<pf-tab-panel value="open">Open items</pf-tab-panel>';
+    host.tabs = [
+      { value: 'all', label: 'All' },
+      { value: 'open', label: 'Open' },
+      { value: 'closed', label: 'Closed', disabled: true },
+    ];
+    document.body.append(host);
+    await settle();
+    expect(tabsOf(host).map((t) => t.textContent)).toEqual(['All', 'Open', 'Closed']);
+    expect(tabsOf(host)[2].disabled).toBe(true);
+    // "All" has no panel: nothing is shown, and the tab controls nothing.
+    expect(tabsOf(host)[0].hasAttribute('aria-controls')).toBe(false);
+    expect(host.shadowRoot!.querySelector('.panel')!.hasAttribute('hidden')).toBe(true);
+    expect(panels()[0].active).toBe(false);
+    tabsOf(host)[1].click();
+    await settle();
+    expect(tabsOf(host)[1].getAttribute('aria-controls')).toBe('panel');
+    expect(panels()[0].active).toBe(true);
+    expect(panelOf(host).getAttribute('aria-labelledby')).toBe(tabsOf(host)[1].id);
+  });
+
+  it('hide-nav: no tab list, the page drives value', async () => {
+    const { container } = render(
+      <pf-tabs label="Steps" hide-nav value="b">
+        <pf-tab-panel value="a">A</pf-tab-panel>
+        <pf-tab-panel value="b">B</pf-tab-panel>
+      </pf-tabs>,
+    );
+    await settle();
+    const host = container.querySelector('pf-tabs')!;
+    expect(host.hasAttribute('hide-nav')).toBe(true);
+    expect(panels().map((p) => p.active)).toEqual([false, true]);
+  });
+
+  it('puts content slotted as tab-<value> inside that tab, after its label', async () => {
+    const { container } = render(
+      <pf-tabs label="Mail">
+        <pf-tab-panel value="inbox" label="Inbox">Inbox</pf-tab-panel>
+        <span slot="tab-inbox">3</span>
+      </pf-tabs>,
+    );
+    await settle();
+    const host = container.querySelector('pf-tabs')!;
+    const slot = tabsOf(host)[0].querySelector('slot')!;
+    expect(slot.name).toBe('tab-inbox');
+    expect(tabsOf(host).length).toBe(1);
+  });
+
+  it('line: renders the indicator part', async () => {
+    const { container } = render(
+      <pf-tabs label="Views" variant="line">
+        <pf-tab-panel value="a" label="A">A</pf-tab-panel>
+      </pf-tabs>,
+    );
+    await settle();
+    expect(container.querySelector('pf-tabs')!.shadowRoot!.querySelector('[part="indicator"]')).not.toBeNull();
+  });
+  it('tabs set after its panels connect start on their own first tab', async () => {
+    const host = document.createElement('pf-tabs') as PfTabs;
+    host.innerHTML = '<pf-tab-panel value="open">Open</pf-tab-panel>';
+    document.body.append(host);
+    await settle();
+    expect(panels()[0].active).toBe(true);
+    host.tabs = [{ value: 'all', label: 'All' }, { value: 'open', label: 'Open' }];
+    await settle();
+    expect(tabsOf(host).map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false']);
+    expect(panels()[0].active).toBe(false);
+  });
 });

@@ -1,17 +1,21 @@
 # Example app
 
 The component library on plain HTML pages, with no framework, the way a page that only loads the
-elements would use them. There is one page per component group:
+elements would use them. There is one page per category.
+
+Pages follow the library's categories (the `@category` in each element's JSDoc, and Storybook's groups):
 
 | Page | Components |
 | --- | --- |
-| `forms.html` | Button, reload button, search, select, slider, grid picker, joystick, time range picker, list selector and removable chip, in one form that submits |
-| `navigation.html` | Menu (click, hover, listbox, persistent, a trigger elsewhere on the page), tabs, tree, stepper, section nav |
-| `overlays.html` | Dialog, side panel, popover, tooltip, toaster |
-| `data.html` | Table and charts, drawn from the page's own tables |
-| `feedback.html` | Message, ticker, relative time |
-| `layout.html` | Sidebar, resizable panels, tile |
-| `css.html` | The CSS-only components (field, badge, card, accordion and the rest) |
+| `forms.html` | Actions and form controls: button, reload button, field, search, select, slider, grid picker, joystick, time range picker and list selector, in one form that submits |
+| `navigation.html` | Breadcrumb, sidebar, tabs, tree, stepper, stepper list, section nav |
+| `overlays.html` | Dialog, side panel, menu (click, hover, listbox, persistent, a trigger elsewhere on the page), popover, tooltip, toaster |
+| `data.html` | Table, charts and progress bars, drawn from the page's own markup |
+| `feedback.html` | Message, badge, loading, ticker, relative time |
+| `layout.html` | Card, header, accordion, control group, description list, resizable panels, tile |
+| `decoration.html` | Avatar, chip, removable chip |
+
+Some components are a stylesheet on native elements (their headings name the `.css` file) and the rest are custom elements; the page they're on depends only on what they're for.
 
 ```bash
 yarn examples        # http://localhost:5180

@@ -61,3 +61,13 @@ export const CssOnly: Story = {
   </article>`)}
 </div>`,
 };
+export const HeaderAndScroll: Story = {
+  render: () => html`<article class="pf-card pf-card--scroll pf-card--shadow-lg" style="height:18rem;max-width:22rem">
+    <div class="pf-card__header">
+      <div class="pf-card__heading"><div><h3 class="pf-card__title">Clients</h3><p class="pf-card__subtitle">Last 24 hours</p></div></div>
+      <div class="pf-card__actions"><button type="button" class="pf-button pf-button--ghost">Export</button></div>
+    </div>
+    <div class="pf-card__body">${Array.from({ length: 14 }, (_, i) => html`<p style="margin:0">Client ${i + 1}</p>`)}</div>
+    <div class="pf-card__footer">14 clients</div>
+  </article>`,
+};

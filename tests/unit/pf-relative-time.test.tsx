@@ -80,3 +80,27 @@ describe('pf-relative-time', () => {
     expect(el.shadowRoot!.querySelector('time')).toBeNull();
   });
 });
+
+describe('pf-relative-time, more', () => {
+  it('takes epoch milliseconds or a Date, and refreshes on a pinned update-interval', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(NOW);
+    document.body.innerHTML = `<div lang="en"><pf-relative-time datetime="${ago(3 * 86400).getTime()}" update-interval="1000"></pf-relative-time></div>`;
+    const el = document.querySelector('pf-relative-time') as PfRelativeTime;
+    await act(async () => { await el.updateComplete; });
+    expect(el.shadowRoot!.querySelector('time')!.textContent).toBe('3 days ago');
+    // Days old: the default would wait an hour; the pinned interval refreshes after a second.
+    vi.setSystemTime(new Date(NOW.getTime() + 86400 * 1000));
+    await act(async () => { vi.advanceTimersByTime(1000); await el.updateComplete; });
+    expect(el.shadowRoot!.querySelector('time')!.textContent).toBe('4 days ago');
+    await act(async () => { el.datetime = new Date(Date.now() + 86400 * 1000); await el.updateComplete; });
+    expect(el.shadowRoot!.querySelector('time')!.textContent).toMatch(/tomorrow|in 1 day/);
+  });
+
+  it('reads a year-only date as a year, not as milliseconds', async () => {
+    document.body.innerHTML = '<pf-relative-time datetime="2024" format="date">2024</pf-relative-time>';
+    const el = document.querySelector('pf-relative-time') as PfRelativeTime;
+    await act(async () => { await el.updateComplete; });
+    expect(el.shadowRoot!.querySelector('time')!.getAttribute('datetime')).toMatch(/^2024-/);
+  });
+});

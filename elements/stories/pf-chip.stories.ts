@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
 /** CSS only: classes on native elements (`elements/components/pf-chip.css`, loaded by the preview). */
-const meta: Meta = { title: 'CSS/Chip' };
+const meta: Meta = { title: 'Utilities/Chip' };
 export default meta;
 type Story = StoryObj;
 

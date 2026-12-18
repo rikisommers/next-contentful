@@ -16,6 +16,8 @@ export interface TreeNode {
   disabled?: boolean;
   /** A link: Enter and clicks follow it. */
   href?: string;
+  /** A short note shown beside the node on hover and keyboard focus (and its description). */
+  tooltip?: string;
 }
 
 /** A node with its place in the tree. `id` is its path of indexes (`0-2-1`), unique. */
@@ -49,6 +51,7 @@ export function readTree(list: Element): TreeNode[] {
     if (item.hasAttribute('data-selected')) node.selected = true;
     if (item.hasAttribute('data-disabled')) node.disabled = true;
     if (link) node.href = link.getAttribute('href') ?? undefined;
+    if (item.title) node.tooltip = item.title;
     return node;
   });
 }
