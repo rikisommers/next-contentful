@@ -43,3 +43,15 @@ export const InfoAndError: Story = {
     <p class="pf-field__error" id="ssid-error">Enter a network name.</p>
   </div>`,
 };
+export const ReadOnlyRowsAndOptionHints: Story = {
+  render: () => html`<div style="display:grid;gap:1.25rem;max-width:36rem">
+    <label class="pf-field"><span>Serial</span><input class="pf-field__control" readonly value="AP-2041-77" /></label>
+    <label class="pf-field pf-field--stack"><span>Notes (1 to 4 rows)</span><textarea class="pf-field__control" style="--pf-textarea-min-rows:1;--pf-textarea-max-rows:4"></textarea></label>
+    <fieldset class="pf-fieldset pf-fieldset--grid" aria-describedby="bands-hint">
+      <legend class="pf-fieldset__legend">Bands</legend>
+      <p class="pf-fieldset__hint" id="bands-hint">Pick every band the access point broadcasts on.</p>
+      ${['2.4 GHz', '5 GHz', '6 GHz', '60 GHz'].map((band, i) => html`<label class="pf-fieldset__option"><input type="checkbox" ?checked=${i < 2} aria-describedby=${`band-${i}`} />
+        <span class="pf-fieldset__option-text">${band}<span class="pf-fieldset__hint" id=${`band-${i}`}>${['Longest range', 'Most devices', 'Least crowded', 'Short range, very fast'][i]}</span></span></label>`)}
+    </fieldset>
+  </div>`,
+};
