@@ -1,0 +1,72 @@
+/*
+ * pf-empty-state: what shows where content would be: no data yet, no results, no access, still
+ * loading. CSS only. Imported in pages/_app.tsx.
+ *
+ *   <div class="pf-empty-state pf-empty-state--no-results">
+ *     <svg class="pf-empty-state__icon" aria-hidden="true">…</svg>
+ *     <p class="pf-empty-state__title">No matches</p>
+ *     <p class="pf-empty-state__text">Try fewer filters.</p>
+ *     <a href="…">Clear filters</a>
+ *   </div>
+ *
+ * Sizes: --xs (a row: icon and text side by side, left-aligned), --sm, --md (default), --lg (more
+ * room around it). Pictures, drawn faintly behind or above the text: --chart-no-data (empty axes
+ * behind), --no-data, --no-results, --no-access. While loading, put a `pf-spinner` (pf-loading.css)
+ * before the title inside `pf-empty-state__status`, and mark the region `aria-busy="true"`.
+ */
+.pf-empty-state {
+  align-items: center;
+  background: var(--pf-empty-state-bg, color-mix(in srgb, var(--text-color, currentColor) 4%, transparent));
+  border-radius: var(--pf-empty-state-radius, 0.75rem);
+  box-sizing: border-box;
+  color: var(--subtext-color, inherit);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  justify-content: center;
+  padding: 10vh 1.5rem;
+  position: relative;
+  text-align: center;
+  width: 100%;
+}
+.pf-empty-state--xs { flex-direction: row; justify-content: flex-start; padding: 1rem; text-align: left; }
+.pf-empty-state--sm { padding: 5vh 1rem; }
+.pf-empty-state--lg { padding: 15vh 2rem; }
+.pf-empty-state > * { margin: 0; position: relative; z-index: 1; }
+.pf-empty-state__icon { color: color-mix(in srgb, currentColor 55%, transparent); height: 2rem; width: 2rem; }
+.pf-empty-state--xs .pf-empty-state__icon { height: 1.25rem; width: 1.25rem; }
+.pf-empty-state__status { align-items: center; display: flex; gap: 0.5rem; }
+.pf-empty-state__title { color: var(--text-color, inherit); font-size: 0.875rem; font-weight: 600; }
+.pf-empty-state__text { font-size: 0.875rem; max-width: 40ch; }
+
+/* The pictures: drawn in the text colour, faintly. */
+.pf-empty-state:is(.pf-empty-state--no-data, .pf-empty-state--no-results, .pf-empty-state--no-access)::before {
+  background: currentColor;
+  content: '';
+  height: 4rem;
+  mask: var(--_picture) center / contain no-repeat;
+  opacity: 0.35;
+  width: 4rem;
+}
+.pf-empty-state--xs::before { height: 2rem; width: 2rem; }
+.pf-empty-state--no-data {
+  --_picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M8 24 32 12l24 12v24L32 60 8 48Z'/%3E%3Cpath d='m8 24 24 12 24-12M32 36v24'/%3E%3C/svg%3E");
+}
+.pf-empty-state--no-results {
+  --_picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='27' cy='27' r='17'/%3E%3Cpath d='m40 40 16 16M21 27h12'/%3E%3C/svg%3E");
+}
+.pf-empty-state--no-access {
+  --_picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linejoin='round'%3E%3Crect x='12' y='28' width='40' height='30' rx='4'/%3E%3Cpath d='M20 28v-8a12 12 0 0 1 24 0v8M32 40v8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* Empty axes behind the text, as where a chart would be. */
+.pf-empty-state--chart-no-data::after {
+  background:
+    linear-gradient(currentColor, currentColor) left 1.5rem bottom 1.5rem / calc(100% - 3rem) 2px no-repeat,
+    linear-gradient(currentColor, currentColor) left 1.5rem top 1.5rem / 2px calc(100% - 3rem) no-repeat,
+    repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), color-mix(in srgb, currentColor 40%, transparent) calc(25% - 1px) 25%) left 1.5rem top 1.5rem / calc(100% - 3rem) calc(100% - 3rem) no-repeat;
+  content: '';
+  inset: 0;
+  opacity: 0.2;
+  pointer-events: none;
+  position: absolute;
+}

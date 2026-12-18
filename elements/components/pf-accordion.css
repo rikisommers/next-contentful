@@ -21,9 +21,9 @@
 }
 
 .pf-accordion__item {
-  border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
   border-radius: 0.5rem;
-  color: var(--text-color, inherit);
+  color: var(--token-text-foreground, var(--text-color, inherit));
   interpolate-size: allow-keywords;
 }
 
@@ -42,10 +42,10 @@
   display: none;
 }
 .pf-accordion__trigger:hover {
-  background: color-mix(in srgb, var(--text-color, currentColor) 5%, transparent);
+  background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 5%, transparent);
 }
 .pf-accordion__trigger:focus-visible {
-  outline: 2px solid var(--accent-pri, currentColor);
+  outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
   outline-offset: 2px;
 }
 /* The chevron: a rotated border, pointing down when closed and up when open. */

@@ -143,3 +143,69 @@ describe('pf-stepper', () => {
     expect(el.shadowRoot!.querySelector('li')!.dataset.state).toBe('complete');
   });
 });
+
+describe('pf-stepper, more', () => {
+  it('success and skipped steps have their own marks and count as done for linear and Finish', async () => {
+    const { el, states, buttons, settle } = await mount('linear controls');
+    const steps = [...el.querySelectorAll<PfStep>('pf-step')];
+    steps[0].success = true;
+    steps[1].skipped = true;
+    steps[2].complete = true;
+    el.value = 'pay';
+    await settle();
+    expect(states()).toEqual(['success', 'skipped', 'complete', 'current']);
+    expect(buttons()[0].textContent).toContain('succeeded');
+    expect(buttons()[1].textContent).toContain('skipped');
+    expect(el.isComplete).toBe(false);
+    const finished = vi.fn();
+    el.addEventListener('pf-finish', finished);
+    expect(el.finish()).toBe(true);
+    expect(el.isComplete).toBe(true);
+    expect(finished.mock.calls[0][0].detail.values).toEqual(['cart', 'extras', 'pay']);
+  });
+
+  it('pf-change says how the person moved: next, back or a step in the list', async () => {
+    const { el, buttons, control, settle } = await mount('controls');
+    const via: string[] = [];
+    el.addEventListener('pf-change', (e) => via.push((e as CustomEvent).detail.via));
+    control('Next').click();
+    await settle();
+    control('Back').click();
+    await settle();
+    buttons()[3].click();
+    await settle();
+    expect(via).toEqual(['next', 'back', 'step']);
+  });
+
+  it('next-disabled disables Next and Finish', async () => {
+    const { el, control, settle } = await mount('controls next-disabled');
+    expect(control('Next').disabled).toBe(true);
+    el.value = 'pay';
+    await settle();
+    expect(control('Finish').disabled).toBe(true);
+    el.nextDisabled = false;
+    await settle();
+    expect(control('Finish').disabled).toBe(false);
+  });
+
+  it('takes its steps as data: the list without content, values by position unless given', async () => {
+    document.body.innerHTML = '<pf-stepper label="Setup" controls></pf-stepper>';
+    const el = document.querySelector('pf-stepper') as PfStepper;
+    el.items = [
+      { label: 'Account', success: true },
+      { label: 'Network', description: 'Wi-Fi or cable' },
+      { value: 'done', label: 'Done' },
+    ];
+    await el.updateComplete;
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    expect([...root.querySelectorAll('li')].map((li) => li.dataset.state)).toEqual(['success', 'current', 'upcoming']);
+    expect(root.querySelector<HTMLElement>('.panel')!.hidden).toBe(true);
+    expect(root.querySelector('li:nth-child(2) .description')!.textContent).toBe('Wi-Fi or cable');
+    [...root.querySelectorAll<HTMLButtonElement>('.controls button')].find((b) => b.textContent!.trim() === 'Next')!.click();
+    await el.updateComplete;
+    expect(el.value).toBe('done');
+    expect([...root.querySelectorAll('li')].map((li) => li.dataset.state)).toEqual(['success', 'complete', 'current']);
+  });
+});
+
