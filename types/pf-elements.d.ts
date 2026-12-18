@@ -506,6 +506,37 @@ declare module 'react' {
         size?: 'sm' | 'lg';
         rounded?: boolean;
       }>;
+      'pf-empty-state': ElementProps<{
+        heading?: string;
+        content?: string;
+        type?: 'none' | 'chart-no-data' | 'no-data' | 'no-results' | 'no-access';
+        size?: 'xs' | 'sm' | 'md' | 'lg';
+        loading?: boolean;
+        level?: number;
+      }>;
+      'pf-list-item': ElementProps<{
+        'item-title'?: string;
+        'item-prefix'?: string;
+        subtitle?: string;
+        content?: string;
+        size?: 'xs' | 'sm' | 'md' | 'lg';
+        selectable?: boolean;
+      }>;
+      'pf-layout': ElementProps<{
+        template?: 'master-detail' | 'tabset' | 'content-container';
+        clip?: boolean;
+      }>;
+      'pf-src-dest': ElementProps<{
+        'src-title'?: string;
+        'src-text'?: string;
+        'src-subtitle'?: string;
+        'dest-title'?: string;
+        'dest-text'?: string;
+        'dest-subtitle'?: string;
+        align?: 'left' | 'center';
+        'one-way'?: boolean;
+        'arrows-label'?: string;
+      }>;
       'pf-avatar-group': ElementProps<{
         label?: string;
         max?: number;

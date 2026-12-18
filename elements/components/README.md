@@ -212,6 +212,74 @@ A card with a header (title, subtitle, icon, actions), content, a footer and opt
 | Parts | `card`, `media`, `header`, `title`, `subtitle`, `content`, `footer`, `link`; `data-name` `card-header`, `card-title`, `card-subtitle`, `card-content`, `card-footer` |
 | Reads | `--pf-card-bg`, `--pf-card-media-ratio`, `--token-card-background`, `--token-card-border`, `--token-card-radius`, `--token-shadow-1`, `--token-shadow-3`, then `--surface1`, `--text-color` |
 
+### `pf-empty-state`
+
+What shows where content would be: nothing yet, nothing matched, no access, or still loading. A faint picture for the cause, a heading, a line of text and actions. A failed load is not an empty state: use `pf-message` with a retry.
+
+```html
+<pf-empty-state type="no-results" heading="No matches" content="Try fewer filters.">
+  <pf-button size="sm">Clear filters</pf-button>
+</pf-empty-state>
+```
+
+| | |
+|---|---|
+| Attributes | `heading`, `content`, `type` (`none` default, `no-data`, `no-results`, `no-access`, `chart-no-data`: empty axes behind the text), `size` (`xs`: a row; `sm`, `md` default, `lg`), `loading` (a spinner; the text becomes a `role="status"`, the box `aria-busy`), `level` (2–6 renders the heading as `h2`…`h6`; default a paragraph, outside the page outline) |
+| Slots | `icon` (your own, instead of the picture), default (actions, below the text) |
+| Parts | `container`, `picture` (decorative), `heading`, `content`, `spinner` |
+| Reads | `--pf-empty-state-bg`, `--pf-empty-state-radius`, `--token-text-muted`, `--token-state-active-accent` |
+
+### `pf-list-item`
+
+A row of details: a title (with a prefix, a subtitle and an icon) on the left, its content on the right. The title takes at most 60% and is cut with an ellipsis; hovering a cut title shows it whole. It is a list item only inside a list (`role="list"`, `ul`, `ol`).
+
+```html
+<div role="list" aria-label="Device">
+  <pf-list-item item-prefix="IP" item-title="10.0.0.12" subtitle="Office LAN" content="Static"></pf-list-item>
+  <pf-list-item item-title="Status"><pf-badge type="success">Online</pf-badge></pf-list-item>
+</div>
+```
+
+| | |
+|---|---|
+| Attributes | `item-title`, `item-prefix`, `subtitle`, `content`, `size` (`xs`, `sm` default, `md`, `lg`), `selectable` (focusable with a hover state; Enter and Space click it; outside a list it is a `button`) |
+| Slots | `icon`, `title` (after the title text), default (on the right, before `content`) |
+| Parts | `item`, `details`, `prefix`, `title`, `subtitle`, `content` |
+| Reads | `--pf-list-item-border`, `--token-border-muted`, `--token-surface-1` (hover) |
+
+### `pf-layout`
+
+Page templates. `master-detail` fills its container's height: the master is a fixed width and each side scrolls on its own; in a container narrower than 40rem the master stacks over the detail. `tabset` puts tabs over a scrolling content area; `content-container` centres a column.
+
+```html
+<pf-layout>
+  <nav slot="master">…</nav>
+  <section slot="detail">…</section>
+</pf-layout>
+<pf-layout template="content-container"><article>…</article></pf-layout>
+```
+
+| | |
+|---|---|
+| Attributes | `template` (`master-detail` default, `tabset`, `content-container`), `clip` (the detail clips instead of scrolling, for a detail that scrolls inside itself) |
+| Slots | `master`, `detail`; `tabset-navigation`, `tabset-content`; default (content-container) |
+| Parts | `layout`, `master`, `detail`, `navigation`, `content` |
+| Reads | `--pf-layout-master-width` (16rem), `--pf-layout-content-width` (48rem), `--pf-layout-content-padding` (4rem), `--token-border-muted` |
+
+### `pf-src-dest`
+
+A source and a destination with arrows between them: a connection, a transfer, a route. The arrows are an image named "to and from" (or "to"), so the row reads in order. The titles are styled text, not headings.
+
+```html
+<pf-src-dest src-text="10.0.0.12" src-subtitle="Office LAN" dest-text="203.0.113.8" dest-subtitle="Data centre"></pf-src-dest>
+```
+
+| | |
+|---|---|
+| Attributes | `src-title`, `src-text`, `src-subtitle`, `dest-title`, `dest-text`, `dest-subtitle`, `align` (`left` default, `center`), `one-way` (one arrow), `arrows-label` (the arrows' name) |
+| Parts | `row`, `src-title`, `src`, `arrows`, `dest`, `dest-title` |
+| Reads | `--token-text-muted`, `--token-text-foreground` |
+
 ### `pf-header`
 
 A page or section header: an eyebrow, the title (an icon in it, things before and after it), a subtitle, and actions at the end of the title row that wrap below on narrow screens.
@@ -285,84 +353,6 @@ A list of items with one current, self-contained: a master list beside its detai
 | Events | `pf-change` when the user chooses a row, `{ value, item }`; `pf-info` when an info button is pressed, `{ value, item }`. Both bubble. |
 | Parts | `list`, `row`, `item`, `icon`, `prefix`, `label`, `subtitle`, `badge`, `info` |
 | Reads | `--pf-nav-list-current-bg`, `--pf-nav-list-current-fg`; `--accent-pri`, `--surface3`, `--text-color`, `--text-color-inv`, `--subtext-color` |
-
-### `pf-empty-state` (CSS only)
-
-What shows where content would be: no data yet, no results, no access, or still loading.
-
-```html
-<div class="pf-empty-state pf-empty-state--no-results">
-  <p class="pf-empty-state__title">No matches</p>
-  <p class="pf-empty-state__text">Try fewer filters.</p>
-  <a href="…">Clear filters</a>
-</div>
-```
-
-| | |
-|---|---|
-| Classes | `pf-empty-state`; `__icon` (an icon of your own), `__title`, `__text`, `__status` (a `<pf-loading>` and the title side by side, while loading: mark the region `aria-busy="true"`) |
-| Sizes | `--xs` (a row, left-aligned), `--sm`, default, `--lg` (more room) |
-| Pictures | `--no-data`, `--no-results`, `--no-access` (drawn faintly above the text, in the text colour), `--chart-no-data` (empty axes behind the text) |
-| Reads | `--pf-empty-state-bg`, `--pf-empty-state-radius`, `--text-color`, `--subtext-color` |
-
-### `pf-list-item` (CSS only)
-
-A row of a list of things with details: a title (with a prefix, subtitle and icon) on the left, its content (values, badges, actions) on the right.
-
-```html
-<ul class="pf-list">
-  <li class="pf-list-item">
-    <span class="pf-list-item__details">
-      <span class="pf-list-item__prefix">AP</span>
-      <span class="pf-list-item__text"><span class="pf-list-item__title">Office</span><span class="pf-list-item__subtitle">Floor 2</span></span>
-    </span>
-    <span class="pf-list-item__content">42 clients</span>
-  </li>
-</ul>
-```
-
-| | |
-|---|---|
-| Classes | `pf-list` (the `<ul>`), `pf-list-item`; `__details`, `__icon`, `__prefix`, `__text`, `__title` (cut with an ellipsis at 60%: give it a `title` with the full text), `__subtitle`, `__content` |
-| Variants | `--md`, `--lg` (taller); `--selectable` on a link or button inside the `<li>` (hover, focus ring; `aria-current="true"` marks the chosen one) |
-| Reads | `--text-color`, `--subtext-color`, `--accent-pri` |
-
-### `pf-src-dest` (CSS only)
-
-A source and a destination side by side, with arrows between them.
-
-```html
-<div class="pf-src-dest">
-  <div class="pf-src-dest__end"><p class="pf-src-dest__title">Source</p><p class="pf-src-dest__text">10.0.0.12</p></div>
-  <span class="pf-src-dest__arrows" role="img" aria-label="to and from"></span>
-  <div class="pf-src-dest__end"><p class="pf-src-dest__title">Destination</p><p class="pf-src-dest__text">172.16.4.9</p></div>
-</div>
-```
-
-| | |
-|---|---|
-| Classes | `pf-src-dest`; `__end`, `__title`, `__text`, `__subtitle` (each optional), `__arrows` (an image: name it "to" or "to and from") |
-| Variants | `--center` (centred), `--one-way` (one arrow) |
-| Reads | `--text-color`, `--subtext-color` |
-
-### `pf-layout` (CSS only)
-
-Page templates: a master list beside its detail, a tab set over its content, a centred content column.
-
-```html
-<div class="pf-layout pf-layout--master-detail">
-  <nav class="pf-layout__master">…</nav>
-  <section class="pf-layout__detail">…</section>
-</div>
-```
-
-| | |
-|---|---|
-| Templates | `--master-detail` (`__master`, a fixed width, and `__detail`; each scrolls on its own; the master stacks over the detail below 40rem), `--tabset` (`__nav` over `__content`, which scrolls), `--content` (a centred `__content` column) |
-| Variants | `--clip` (the detail clips instead of scrolling) |
-| Reads | `--pf-layout-master-width` (16rem), `--pf-layout-content-width` (48rem), `--pf-layout-content-padding` (4rem), `--text-color` |
-
-
 
 ### `pf-stepper`
 

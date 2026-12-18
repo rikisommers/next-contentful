@@ -37,30 +37,6 @@
         <section slot="alerts" data-x="0" data-y="2" data-w="24" data-h="2" style="padding:.75rem"><h3>Alerts</h3><p>None in the last 24 hours.</p></section>
       </pf-dashboard>
     </section>
-    <section id="list-item">
-      <h2>List item <code>pf-list-item.css</code></h2>
-      <ul class="pf-list" style="max-width:28rem">
-        <li class="pf-list-item"><span class="pf-list-item__details"><span class="pf-list-item__prefix">AP</span><span class="pf-list-item__text"><span class="pf-list-item__title">Office</span><span class="pf-list-item__subtitle">Floor 2</span></span></span><span class="pf-list-item__content">42 clients</span></li>
-        <li><button type="button" class="pf-list-item pf-list-item--selectable"><span class="pf-list-item__details"><span class="pf-list-item__text"><span class="pf-list-item__title">Gateway</span></span></span><span class="pf-list-item__content">Online</span></button></li>
-      </ul>
-    </section>
-    <section id="src-dest">
-      <h2>Source and destination <code>pf-src-dest.css</code></h2>
-      <div class="pf-src-dest">
-        <div class="pf-src-dest__end"><p class="pf-src-dest__title">Source</p><p class="pf-src-dest__text">10.0.0.12</p></div>
-        <span class="pf-src-dest__arrows" role="img" aria-label="to and from"></span>
-        <div class="pf-src-dest__end"><p class="pf-src-dest__title">Destination</p><p class="pf-src-dest__text">172.16.4.9</p></div>
-      </div>
-    </section>
-    <section id="layout">
-      <h2>Layout <code>pf-layout.css</code></h2>
-      <div style="height:14rem;border:1px dashed #ccc">
-        <div class="pf-layout pf-layout--master-detail">
-          <nav class="pf-layout__master" aria-label="Devices"><p>Gateway</p><p>Switch 2</p><p>AP 4</p></nav>
-          <section class="pf-layout__detail"><p>Detail</p></section>
-        </div>
-      </div>
-    </section>
     <section id="accordion-element">
       <h2>Accordion <code>&lt;pf-accordion&gt;</code></h2>
       <p>Items that open and close, one at a time with <code>exclusive</code>; buttons call its methods. (The CSS-only accordion, for markup that must work without script, is on the CSS page.)</p>
@@ -131,6 +107,25 @@
           <pf-description-item term="Duration">6 weeks</pf-description-item>
           <pf-description-item term="Team">3</pf-description-item>
         </pf-description-list>
+      </div>
+    </section>
+    <section id="list-item">
+      <h2>List item <code>&lt;pf-list-item&gt;</code></h2>
+      <p>Rows of details: a title on the left, its value on the right.</p>
+      <div role="list" aria-label="Device" style="max-width:32rem">
+        <pf-list-item item-title="Status"><pf-badge type="success">Online</pf-badge></pf-list-item>
+        <pf-list-item item-prefix="IP" item-title="10.0.0.12" subtitle="Office LAN" content="Static"></pf-list-item>
+        <pf-list-item selectable item-title="Open the device page" content="›"></pf-list-item>
+      </div>
+    </section>
+    <section id="layout">
+      <h2>Layout <code>&lt;pf-layout&gt;</code></h2>
+      <p>A master list beside its detail; in a narrow container the master stacks above.</p>
+      <div style="height:16rem;border:1px solid color-mix(in srgb,currentColor 15%,transparent)">
+        <pf-layout>
+          <nav slot="master" style="padding:1rem">Projects</nav>
+          <section slot="detail" style="padding:1rem">The chosen project, scrolling on its own.</section>
+        </pf-layout>
       </div>
     </section>
     </main>

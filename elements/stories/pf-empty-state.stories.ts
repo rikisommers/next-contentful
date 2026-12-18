@@ -1,25 +1,47 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import { html } from 'lit';
-import '../components/pf-loading';
+import { html, nothing } from 'lit';
+import '../components/pf-empty-state';
+import '../components/pf-button';
 
-/** CSS only: classes on native elements (`elements/components/pf-empty-state.css`, loaded by the preview). */
-const meta: Meta = { title: 'Feedback/Empty state' };
+type EmptyType = 'none' | 'chart-no-data' | 'no-data' | 'no-results' | 'no-access';
+interface EmptyArgs { heading: string; content: string; type: EmptyType; size: 'xs' | 'sm' | 'md' | 'lg'; loading: boolean }
+
+const meta: Meta<EmptyArgs> = {
+  title: 'Feedback/Empty state',
+  component: 'pf-empty-state',
+  args: { heading: 'No projects yet', content: 'Projects you create show here.', type: 'no-data', size: 'md', loading: false },
+  argTypes: {
+    type: { control: 'select', options: ['none', 'chart-no-data', 'no-data', 'no-results', 'no-access'] },
+    size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
+  },
+  render: (a) => html`<pf-empty-state heading=${a.heading || nothing} content=${a.content || nothing} type=${a.type} size=${a.size} ?loading=${a.loading}>
+    <pf-button variant="primary">New project</pf-button>
+  </pf-empty-state>`,
+};
 export default meta;
-type Story = StoryObj;
+type Story = StoryObj<EmptyArgs>;
 
-export const Pictures: Story = {
-  render: () => html`<div style="display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,22rem))">
-    <div class="pf-empty-state pf-empty-state--sm pf-empty-state--no-data"><p class="pf-empty-state__title">No data yet</p><p class="pf-empty-state__text">Devices report every five minutes.</p></div>
-    <div class="pf-empty-state pf-empty-state--sm pf-empty-state--no-results"><p class="pf-empty-state__title">No matches</p><p class="pf-empty-state__text">Try fewer filters.</p><a href="#clear">Clear filters</a></div>
-    <div class="pf-empty-state pf-empty-state--sm pf-empty-state--no-access"><p class="pf-empty-state__title">No access</p><p class="pf-empty-state__text">Ask an admin to add you to this site.</p></div>
-    <div class="pf-empty-state pf-empty-state--sm pf-empty-state--chart-no-data" style="min-height:12rem"><p class="pf-empty-state__title">Nothing to chart</p><p class="pf-empty-state__text">Pick a longer time range.</p></div>
-  </div>`,
+export const Default: Story = {};
+
+/** One per cause: nothing yet, nothing matched, no access. */
+export const Types: Story = {
+  render: () => html`<div style="display:grid;gap:1rem;grid-template-columns:repeat(3,minmax(0,1fr))">
+  <pf-empty-state size="sm" type="no-data" heading="No projects yet" content="Projects you create show here."></pf-empty-state>
+  <pf-empty-state size="sm" type="no-results" heading="No matches" content="Try fewer filters."><pf-button size="sm">Clear filters</pf-button></pf-empty-state>
+  <pf-empty-state size="sm" type="no-access" heading="Not shared with you" content="Ask the owner for access."></pf-empty-state>
+</div>`,
 };
+
+/** Behind an empty chart. */
+export const ChartNoData: Story = {
+  render: () => html`<pf-empty-state type="chart-no-data" size="sm" heading="No data for this period" content="Pick a longer range."></pf-empty-state>`,
+};
+
 export const Loading: Story = {
-  render: () => html`<div class="pf-empty-state pf-empty-state--sm" aria-busy="true">
-    <div class="pf-empty-state__status"><pf-loading size="sm" label="Loading devices"></pf-loading><p class="pf-empty-state__title">Loading devices</p></div>
-  </div>`,
+  render: () => html`<pf-empty-state loading size="sm" heading="Loading projects"></pf-empty-state>`,
 };
-export const Inline: Story = {
-  render: () => html`<div class="pf-empty-state pf-empty-state--xs pf-empty-state--no-results"><p class="pf-empty-state__text">No alerts in the last 24 hours.</p></div>`,
+
+/** `xs`: a row, for inside a card or a panel. */
+export const Compact: Story = {
+  render: () => html`<pf-empty-state size="xs" type="no-results" heading="No matches" content="Nothing in this folder matches."></pf-empty-state>`,
 };

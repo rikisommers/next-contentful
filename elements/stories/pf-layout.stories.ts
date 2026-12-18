@@ -1,26 +1,36 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import '../components/pf-layout';
+import '../components/pf-tabs';
 
-/** CSS only: classes on native elements (`elements/components/pf-layout.css`, loaded by the preview). */
-const meta: Meta = { title: 'Layout/Layout' };
+type Template = 'master-detail' | 'tabset' | 'content-container';
+const box = 'padding:1rem;background:color-mix(in srgb, currentColor 5%, transparent)';
+
+const meta: Meta<{ template: Template; clip: boolean }> = {
+  title: 'Layout/Layout',
+  component: 'pf-layout',
+  args: { template: 'master-detail', clip: false },
+  argTypes: { template: { control: 'inline-radio', options: ['master-detail', 'tabset', 'content-container'] } },
+  render: (a) => html`<div style="height: 20rem; border: 1px solid color-mix(in srgb, currentColor 15%, transparent)">
+    <pf-layout template=${a.template} ?clip=${a.clip}>
+      <nav slot="master" style=${box}>Master: a list</nav>
+      <section slot="detail" style=${box}>${Array.from({ length: 20 }, (_, i) => html`<p>Detail line ${i + 1}</p>`)}</section>
+      <div slot="tabset-navigation" style=${box}>Tabs</div>
+      <div slot="tabset-content" style=${box}>Tab content</div>
+      <div style=${box}>A centred column of content.</div>
+    </pf-layout>
+  </div>`,
+};
 export default meta;
-type Story = StoryObj;
+type Story = StoryObj<{ template: Template; clip: boolean }>;
 
-const box = 'border:1px dashed color-mix(in srgb,currentColor 30%,transparent);height:24rem';
-const lines = (n: number) => Array.from({ length: n }, (_, i) => html`<p style="margin:.5rem 1rem">Row ${i + 1}</p>`);
-
-export const MasterDetail: Story = {
-  render: () => html`<div style=${box}><div class="pf-layout pf-layout--master-detail">
-    <nav class="pf-layout__master" aria-label="Devices">${lines(30)}</nav>
-    <section class="pf-layout__detail"><h2 style="margin:1rem">Detail</h2>${lines(40)}</section>
-  </div></div>`,
-};
+export const MasterDetail: Story = {};
 export const Tabset: Story = {
-  render: () => html`<div style=${box}><div class="pf-layout pf-layout--tabset" style="height:100%">
-    <div class="pf-layout__nav" style="border-bottom:1px solid color-mix(in srgb,currentColor 15%,transparent);padding:.5rem 1rem">Overview · Clients · Settings</div>
-    <div class="pf-layout__content">${lines(30)}</div>
-  </div></div>`,
+  render: () => html`<pf-layout template="tabset" style="height: 16rem">
+    <pf-tabs slot="tabset-navigation" label="Sections"><pf-tab-panel label="Overview" active></pf-tab-panel><pf-tab-panel label="Settings"></pf-tab-panel></pf-tabs>
+    <div slot="tabset-content" style=${box}>${Array.from({ length: 12 }, (_, i) => html`<p>Content line ${i + 1}</p>`)}</div>
+  </pf-layout>`,
 };
-export const Content: Story = {
-  render: () => html`<div class="pf-layout pf-layout--content"><div class="pf-layout__content" style="background:color-mix(in srgb,currentColor 5%,transparent)"><h2>Centred column</h2><p>The content template centres a column of at most 48rem.</p></div></div>`,
+export const ContentContainer: Story = {
+  render: () => html`<pf-layout template="content-container"><div style=${box}>A column at most 48rem wide, centred, with room above and below.</div></pf-layout>`,
 };
