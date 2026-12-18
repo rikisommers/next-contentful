@@ -129,6 +129,25 @@
         </pf-description-list>
       </div>
     </section>
+    <section id="list-item">
+      <h2>List item <code>&lt;pf-list-item&gt;</code></h2>
+      <p>Rows of details: a title on the left, its value on the right.</p>
+      <div role="list" aria-label="Device" style="max-width:32rem">
+        <pf-list-item item-title="Status"><pf-badge type="success">Online</pf-badge></pf-list-item>
+        <pf-list-item item-prefix="IP" item-title="10.0.0.12" subtitle="Office LAN" content="Static"></pf-list-item>
+        <pf-list-item selectable item-title="Open the device page" content="›"></pf-list-item>
+      </div>
+    </section>
+    <section id="layout">
+      <h2>Layout <code>&lt;pf-layout&gt;</code></h2>
+      <p>A master list beside its detail; in a narrow container the master stacks above.</p>
+      <div style="height:16rem;border:1px solid color-mix(in srgb,currentColor 15%,transparent)">
+        <pf-layout>
+          <nav slot="master" style="padding:1rem">Projects</nav>
+          <section slot="detail" style="padding:1rem">The chosen project, scrolling on its own.</section>
+        </pf-layout>
+      </div>
+    </section>
     </main>
   </body>
 </html>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-layout</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-layout.ts"></script>
+  </head>
+  <body>
+    <div style="height: 300px; width: 900px"><pf-layout id="wide"><nav slot="master">Master</nav><section slot="detail" style="height: 900px; flex: none">Detail</section></pf-layout></div>
+    <div style="height: 300px; width: 400px"><pf-layout id="narrow"><nav slot="master">Master</nav><section slot="detail">Detail</section></pf-layout></div>
+  </body>
+</html>

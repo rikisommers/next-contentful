@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-list-item</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-list-item.ts"></script>
+  </head>
+  <body>
+    <div role="list" aria-label="Device" style="width: 30rem">
+      <pf-list-item item-prefix="IP" item-title="10.0.0.12" subtitle="Office LAN" content="Static"></pf-list-item>
+      <pf-list-item id="long" item-title="A very long title that will certainly be cut with an ellipsis before it ends" content="Value"></pf-list-item>
+    </div>
+    <pf-list-item id="action" selectable item-title="Open the project"></pf-list-item>
+  </body>
+</html>

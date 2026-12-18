@@ -69,6 +69,17 @@
       </div>
       <div aria-busy="true" style="max-width:24rem;margin-top:1rem"><pf-skeleton shape="block"></pf-skeleton></div>
     </section>
+    <section id="empty-state">
+      <h2>Empty state <code>&lt;pf-empty-state&gt;</code></h2>
+      <p>What shows where content would be, with a picture for the cause and an action.</p>
+      <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))">
+        <pf-empty-state size="sm" type="no-data" heading="No projects yet" content="Projects you create show here."><pf-button variant="primary" size="sm">New project</pf-button></pf-empty-state>
+        <pf-empty-state size="sm" type="no-results" heading="No matches" content="Try fewer filters."></pf-empty-state>
+        <pf-empty-state size="sm" type="no-access" heading="Not shared with you" content="Ask the owner for access."></pf-empty-state>
+      </div>
+      <pf-empty-state size="sm" type="chart-no-data" heading="No data for this period" style="margin-top:1rem"></pf-empty-state>
+      <pf-empty-state size="xs" loading heading="Loading projects" style="margin-top:1rem"></pf-empty-state>
+    </section>
     </main>
     <script type="module">
       // Dates relative to the moment the page opens: two minutes, three days and three months ago.

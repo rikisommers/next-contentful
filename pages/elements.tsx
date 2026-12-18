@@ -918,12 +918,16 @@ function CssDisplaySection() {
     import("../elements/components/pf-description-list");
     import("../elements/components/pf-skeleton");
     import("../elements/components/pf-stepper");
+    import("../elements/components/pf-empty-state");
+    import("../elements/components/pf-list-item");
+    import("../elements/components/pf-src-dest");
+    import("../elements/components/pf-layout");
   }, []);
   return (
     <section aria-labelledby="css-display" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="css-display" className="text-2xl font-bold">Layout and status</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        Header, cards, chips, avatars, description list, a read-only stepper, skeletons, a spinner, the breadcrumb and the progress bar.
+        Header, cards, chips, avatars, description list, a read-only stepper, skeletons, a spinner, the breadcrumb, the progress bar, an empty state, list items, a source and destination, and a master-detail layout.
       </p>
       <pf-breadcrumb label="Breadcrumb (demo)">
         <pf-breadcrumb-item href="/">Home</pf-breadcrumb-item>
@@ -1004,6 +1008,20 @@ function CssDisplaySection() {
           <pf-skeleton lines={2} />
         </div>
         <pf-loading size="sm">Loading</pf-loading>
+      </div>
+      <pf-empty-state size="sm" type="no-results" heading="No matches" content="Try fewer filters.">
+        <pf-button size="sm">Clear filters</pf-button>
+      </pf-empty-state>
+      <div role="list" aria-label="Device (demo)">
+        <pf-list-item item-title="Status"><pf-badge type="success">Online</pf-badge></pf-list-item>
+        <pf-list-item item-prefix="IP" item-title="10.0.0.12" subtitle="Office LAN" content="Static" />
+      </div>
+      <pf-src-dest src-text="10.0.0.12" src-subtitle="Office LAN" dest-text="203.0.113.8" dest-subtitle="Data centre" />
+      <div className="h-48 border border-[var(--subtext-color)]/20">
+        <pf-layout>
+          <nav slot="master" className="p-4 text-sm">Projects</nav>
+          <section slot="detail" className="p-4 text-sm">The chosen project, scrolling on its own.</section>
+        </pf-layout>
       </div>
     </section>
   );

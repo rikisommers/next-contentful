@@ -183,6 +183,74 @@ A card with a header (title, subtitle, icon, actions), content, a footer and opt
 | Parts | `card`, `media`, `header`, `title`, `subtitle`, `content`, `footer`, `link`; `data-name` `card-header`, `card-title`, `card-subtitle`, `card-content`, `card-footer` |
 | Reads | `--pf-card-bg`, `--pf-card-media-ratio`, `--token-card-background`, `--token-card-border`, `--token-card-radius`, `--token-shadow-1`, `--token-shadow-3`, then `--surface1`, `--text-color` |
 
+### `pf-empty-state`
+
+What shows where content would be: nothing yet, nothing matched, no access, or still loading. A faint picture for the cause, a heading, a line of text and actions. A failed load is not an empty state: use `pf-message` with a retry.
+
+```html
+<pf-empty-state type="no-results" heading="No matches" content="Try fewer filters.">
+  <pf-button size="sm">Clear filters</pf-button>
+</pf-empty-state>
+```
+
+| | |
+|---|---|
+| Attributes | `heading`, `content`, `type` (`none` default, `no-data`, `no-results`, `no-access`, `chart-no-data`: empty axes behind the text), `size` (`xs`: a row; `sm`, `md` default, `lg`), `loading` (a spinner; the text becomes a `role="status"`, the box `aria-busy`), `level` (2–6 renders the heading as `h2`…`h6`; default a paragraph, outside the page outline) |
+| Slots | `icon` (your own, instead of the picture), default (actions, below the text) |
+| Parts | `container`, `picture` (decorative), `heading`, `content`, `spinner` |
+| Reads | `--pf-empty-state-bg`, `--pf-empty-state-radius`, `--token-text-muted`, `--token-state-active-accent` |
+
+### `pf-list-item`
+
+A row of details: a title (with a prefix, a subtitle and an icon) on the left, its content on the right. The title takes at most 60% and is cut with an ellipsis; hovering a cut title shows it whole. It is a list item only inside a list (`role="list"`, `ul`, `ol`).
+
+```html
+<div role="list" aria-label="Device">
+  <pf-list-item item-prefix="IP" item-title="10.0.0.12" subtitle="Office LAN" content="Static"></pf-list-item>
+  <pf-list-item item-title="Status"><pf-badge type="success">Online</pf-badge></pf-list-item>
+</div>
+```
+
+| | |
+|---|---|
+| Attributes | `item-title`, `item-prefix`, `subtitle`, `content`, `size` (`xs`, `sm` default, `md`, `lg`), `selectable` (focusable with a hover state; Enter and Space click it; outside a list it is a `button`) |
+| Slots | `icon`, `title` (after the title text), default (on the right, before `content`) |
+| Parts | `item`, `details`, `prefix`, `title`, `subtitle`, `content` |
+| Reads | `--pf-list-item-border`, `--token-border-muted`, `--token-surface-1` (hover) |
+
+### `pf-layout`
+
+Page templates. `master-detail` fills its container's height: the master is a fixed width and each side scrolls on its own; in a container narrower than 40rem the master stacks over the detail. `tabset` puts tabs over a scrolling content area; `content-container` centres a column.
+
+```html
+<pf-layout>
+  <nav slot="master">…</nav>
+  <section slot="detail">…</section>
+</pf-layout>
+<pf-layout template="content-container"><article>…</article></pf-layout>
+```
+
+| | |
+|---|---|
+| Attributes | `template` (`master-detail` default, `tabset`, `content-container`), `clip` (the detail clips instead of scrolling, for a detail that scrolls inside itself) |
+| Slots | `master`, `detail`; `tabset-navigation`, `tabset-content`; default (content-container) |
+| Parts | `layout`, `master`, `detail`, `navigation`, `content` |
+| Reads | `--pf-layout-master-width` (16rem), `--pf-layout-content-width` (48rem), `--pf-layout-content-padding` (4rem), `--token-border-muted` |
+
+### `pf-src-dest`
+
+A source and a destination with arrows between them: a connection, a transfer, a route. The arrows are an image named "to and from" (or "to"), so the row reads in order. The titles are styled text, not headings.
+
+```html
+<pf-src-dest src-text="10.0.0.12" src-subtitle="Office LAN" dest-text="203.0.113.8" dest-subtitle="Data centre"></pf-src-dest>
+```
+
+| | |
+|---|---|
+| Attributes | `src-title`, `src-text`, `src-subtitle`, `dest-title`, `dest-text`, `dest-subtitle`, `align` (`left` default, `center`), `one-way` (one arrow), `arrows-label` (the arrows' name) |
+| Parts | `row`, `src-title`, `src`, `arrows`, `dest`, `dest-title` |
+| Reads | `--token-text-muted`, `--token-text-foreground` |
+
 ### `pf-header`
 
 A page or section header: an eyebrow, the title (an icon in it, things before and after it), a subtitle, and actions at the end of the title row that wrap below on narrow screens.

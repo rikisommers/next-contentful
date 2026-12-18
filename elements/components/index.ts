@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-input-color`, `pf-textarea`, `pf-checkbox`, `pf-checkbox-group`, `pf-radio`, `pf-radio-group`, `pf-toggle-switch`, `pf-breadcrumb`, `pf-progress-bar`, `pf-accordion`, `pf-loading`, `pf-card`, `pf-header`, `pf-badge`, `pf-avatar`, `pf-avatar-group`, `pf-control-group`, `pf-select`, `pf-table`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-stepper`, `pf-time-range-picker`, `pf-chip`, `pf-chip-group`, `pf-description-list`, `pf-description-item`, `pf-skeleton`, `pf-prompt-container`, `pf-prompt-thread`, `pf-prompt-input`, `pf-prompt-message`, `pf-token-editor`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-input-color`, `pf-textarea`, `pf-checkbox`, `pf-checkbox-group`, `pf-radio`, `pf-radio-group`, `pf-toggle-switch`, `pf-breadcrumb`, `pf-progress-bar`, `pf-accordion`, `pf-loading`, `pf-card`, `pf-header`, `pf-badge`, `pf-avatar`, `pf-avatar-group`, `pf-empty-state`, `pf-list-item`, `pf-layout`, `pf-src-dest`, `pf-control-group`, `pf-select`, `pf-table`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-stepper`, `pf-time-range-picker`, `pf-chip`, `pf-chip-group`, `pf-description-list`, `pf-description-item`, `pf-skeleton`, `pf-prompt-container`, `pf-prompt-thread`, `pf-prompt-input`, `pf-prompt-message`, `pf-token-editor`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -51,6 +51,10 @@ export { PfToggleSwitch } from './pf-toggle-switch';
 export { PfCard } from './pf-card';
 export { PfBadge } from './pf-badge';
 export { PfAvatar, PfAvatarGroup } from './pf-avatar';
+export { PfEmptyState, type PfEmptyStateSize, type PfEmptyStateType } from './pf-empty-state';
+export { PfListItem, type PfListItemSize } from './pf-list-item';
+export { PfLayout, type PfLayoutTemplate } from './pf-layout';
+export { PfSrcDest, type PfSrcDestAlign } from './pf-src-dest';
 export { PfChip, PfChipGroup } from './pf-chip';
 export { PfDescriptionList, PfDescriptionItem, type DescriptionLayout } from './pf-description-list';
 export { PfSkeleton, type SkeletonShape } from './pf-skeleton';
