@@ -347,6 +347,7 @@ declare module 'react' {
         'segment-gap'?: number;
         label?: string;
       }>;
+      'pf-icon': ElementProps<{ name?: string; size?: number | string; label?: string }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';

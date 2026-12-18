@@ -382,6 +382,23 @@ A source and a destination side by side, with arrows between them.
 | Variants | `--center` (centred), `--one-way` (one arrow) |
 | Reads | `--text-color`, `--subtext-color` |
 
+### `pf-layout` (CSS only)
+
+Page templates: a master list beside its detail, a tab set over its content, a centred content column.
+
+```html
+<div class="pf-layout pf-layout--master-detail">
+  <nav class="pf-layout__master">…</nav>
+  <section class="pf-layout__detail">…</section>
+</div>
+```
+
+| | |
+|---|---|
+| Templates | `--master-detail` (`__master`, a fixed width, and `__detail`; each scrolls on its own; the master stacks over the detail below 40rem), `--tabset` (`__nav` over `__content`, which scrolls), `--content` (a centred `__content` column) |
+| Variants | `--clip` (the detail clips instead of scrolling) |
+| Reads | `--pf-layout-master-width` (16rem), `--pf-layout-content-width` (48rem), `--pf-layout-content-padding` (4rem), `--text-color` |
+
 ### `pf-stepper` (CSS only)
 
 The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too). For a stepper that keeps its own state (current step, completed steps, moving between them), use the `<pf-stepper>` element below.
@@ -1020,6 +1037,28 @@ A bar split into coloured segments by share: devices by state, storage by type. 
 | Parts | `bar`, `segment`, `tooltip` |
 | Reads | `--pf-chart-1` to `--pf-chart-8` (segments without a colour), `--surface1`, `--text-color`, `--accent-pri` |
 | Helpers | `inkFor(color)` (dark or light text for a hex or `rgb()` background) |
+
+### `pf-icon`
+
+An icon from the registry, drawn as inline SVG in the text colour.
+
+```js
+import { registerIcons, BASE_ICONS } from './elements/components/icons';
+registerIcons(BASE_ICONS);
+registerIcons({ star: '<svg viewBox="0 0 24 24"><path d="…"/></svg>' });
+```
+
+```html
+<pf-icon name="search"></pf-icon>
+<pf-icon name="warning" size="1.5rem" label="Warning"></pf-icon>
+```
+
+| | |
+|---|---|
+| Attributes | `name`, `size` (a number in px, default 16; a CSS length; or `xs` 24, `sm` 48, `md` 64, `lg` 72), `label` |
+| Registry (`icons.ts`) | `registerIcon(name, svg)`, `registerIcons({ name: svg })` (SVG markup, or `{ viewBox, body }`), `getIcon`, `iconNames`, `BASE_ICONS` (chevrons, arrows, close, check, add, subtract, search, menu, overflow-menu, info, warning, error, settings, external-link, filter, refresh, download, edit, trash; not registered until the app asks). An icon registered after a `pf-icon` asked for it still arrives (`pf-icon-registered` on `window`). The markup is trusted: register only the app's own icons |
+| Accessibility | Hidden from screen readers unless it has a `label`, which makes it an image with that name |
+| Parts | `svg` |
 
 ### `pf-tree`
 
