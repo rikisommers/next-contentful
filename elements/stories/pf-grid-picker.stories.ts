@@ -5,7 +5,7 @@ import '../components/pf-grid-picker';
 interface GridArgs { label: string; cols: number; rows: number; value: string; options: string; disabled: boolean }
 
 const meta: Meta<GridArgs> = {
-  title: 'Forms/Grid picker',
+  title: 'Form Controls/Grid picker',
   component: 'pf-grid-picker',
   args: { label: 'Text position', cols: 6, rows: 6, value: '3-4', options: '', disabled: false },
   parameters: { actions: { handles: ['pf-change'] } },

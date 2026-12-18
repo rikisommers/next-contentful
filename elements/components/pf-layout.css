@@ -1,0 +1,48 @@
+/*
+ * pf-layout: page templates: a master list beside its detail, a tab set over its content, and a
+ * centred content column. CSS only. Imported in pages/_app.tsx.
+ *
+ *   <div class="pf-layout pf-layout--master-detail">
+ *     <nav class="pf-layout__master">…</nav>
+ *     <section class="pf-layout__detail">…</section>
+ *   </div>
+ *
+ *   <div class="pf-layout pf-layout--tabset">
+ *     <div class="pf-layout__nav">…tabs…</div>
+ *     <div class="pf-layout__content">…</div>
+ *   </div>
+ *
+ *   <div class="pf-layout pf-layout--content"><div class="pf-layout__content">…</div></div>
+ *
+ * The master-detail layout fills its container's height; the master is a fixed width
+ * (`--pf-layout-master-width`) and each side scrolls on its own. `pf-layout--clip` stops the detail
+ * scrolling (it clips instead), for a detail that scrolls inside itself. Below 40rem the master
+ * stacks over the detail. The content template centres a column of `--pf-layout-content-width`.
+ */
+.pf-layout { box-sizing: border-box; display: flex; min-height: 0; }
+.pf-layout--master-detail { flex: 1 1 auto; height: 100%; overflow: hidden; }
+.pf-layout__master {
+  border-inline-end: 1px solid color-mix(in srgb, var(--text-color, currentColor) 12%, transparent);
+  display: flex;
+  flex: 0 0 var(--pf-layout-master-width, 16rem);
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.pf-layout__detail { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; min-width: 0; overflow: auto; }
+.pf-layout--clip .pf-layout__detail { overflow: hidden; }
+@media (max-width: 40rem) {
+  .pf-layout--master-detail { flex-direction: column; height: auto; overflow: visible; }
+  .pf-layout__master { border-block-end: 1px solid color-mix(in srgb, var(--text-color, currentColor) 12%, transparent); border-inline-end: 0; flex-basis: auto; }
+}
+.pf-layout--tabset { flex-direction: column; width: 100%; }
+.pf-layout--tabset > .pf-layout__nav { flex: none; }
+.pf-layout--tabset > .pf-layout__content { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: auto; width: 100%; }
+.pf-layout--content { flex: 1 1 auto; justify-content: center; padding-block: var(--pf-layout-content-padding, 4rem); }
+.pf-layout--content > .pf-layout__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  max-width: var(--pf-layout-content-width, 48rem);
+  padding-inline: 1rem;
+}

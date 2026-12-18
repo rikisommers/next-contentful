@@ -3,7 +3,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import '../../elements/components/pf-table';
 import type { PfTable } from '../../elements/components/pf-table';
-import { compareValues, filterRows, parseNumber, readTable, sortRows, type TableRow } from '../../elements/components/table-data';
+import { compareValues, filterRows, parseNumber, readTable, sortRows, toCsv, type TableRow } from '../../elements/components/table-data';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -155,7 +155,7 @@ describe('pf-table', () => {
     expect(root.querySelector('tbody .empty')!.textContent).toContain('No rows to show');
   });
 
-  it('selects rows with checkboxes, and all the filtered rows at once', async () => {
+  it('selects rows with checkboxes, and the page at once', async () => {
     const { el, root } = await mount('selection="multiple"');
     const onChange = vi.fn();
     el.addEventListener('pf-selection-change', (e) => onChange((e as CustomEvent).detail));
@@ -163,7 +163,7 @@ describe('pf-table', () => {
     expect(boxes()[0].getAttribute('aria-label')).toBe('Select Atlas');
     boxes()[1].click();
     await el.updateComplete;
-    expect(onChange).toHaveBeenLastCalledWith({ selected: ['b'] });
+    expect(onChange).toHaveBeenLastCalledWith({ selected: ['b'], scope: 'explicit', excluded: [], count: 1, countIsEstimate: false });
     expect(root.querySelector('tr[data-id="b"]')!.getAttribute('aria-selected')).toBe('true');
     const all = root.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!;
     expect(all.indeterminate).toBe(true);
@@ -246,5 +246,216 @@ describe('pf-table cell copies', () => {
     expect(el.querySelectorAll('[data-pf-table-cell]').length).toBe(before);
     expect(el.querySelector('[data-pf-table-cell]')!.textContent).toBe('Aurora');
     expect(el.querySelector(':scope > table tbody td')!.textContent).toBe('Aurora');
+  });
+});
+
+describe('pf-table columns, export and page sizes', () => {
+  /** The page's table is read once its children are in (a tick later in happy-dom). */
+  const settle = async (el: PfTable) => {
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+  };
+  const headings = (el: PfTable) => [...el.shadowRoot!.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
+
+  it('hides and reorders columns from attributes', async () => {
+    document.body.innerHTML = `<pf-table hidden-columns="owner, notes" column-order="users,name">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    expect(headings(el)).toEqual(['Users', 'Name', 'Released']);
+  });
+
+  it('shows, hides and moves columns from the manager, keeping one shown', async () => {
+    document.body.innerHTML = `<pf-table column-manager>${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    const changes: unknown[] = [];
+    el.addEventListener('pf-columns-change', (e) => changes.push((e as CustomEvent).detail));
+    const panel = el.shadowRoot!.querySelector('#columns-panel')!;
+    const box = (i: number) => panel.querySelectorAll<HTMLInputElement>('input[type=checkbox]')[i];
+    box(1).checked = false;
+    box(1).dispatchEvent(new Event('change'));
+    await el.updateComplete;
+    expect(headings(el)).toEqual(['Name', 'Users', 'Released', 'Notes']);
+    expect(changes.at(-1)).toMatchObject({ hidden: ['owner'] });
+    // Past the hidden Owner column (the panel lists it), then past Name.
+    panel.querySelector<HTMLButtonElement>('[aria-label="Move Users up"]')!.click();
+    await el.updateComplete;
+    expect(changes.at(-1)).toMatchObject({ order: ['name', 'users', 'owner', 'released', 'notes'] });
+    panel.querySelector<HTMLButtonElement>('[aria-label="Move Users up"]')!.click();
+    await el.updateComplete;
+    expect(headings(el)).toEqual(['Users', 'Name', 'Released', 'Notes']);
+    el.hiddenColumns = ['name', 'owner', 'released', 'notes'];
+    await el.updateComplete;
+    expect(panel.querySelector<HTMLInputElement>('li:has([aria-label="Move Users up"]) input')!.disabled).toBe(true);
+    panel.querySelector<HTMLButtonElement>('.item')!.click();
+    await el.updateComplete;
+    expect(headings(el)).toEqual(['Name', 'Owner', 'Users', 'Released', 'Notes']);
+  });
+
+  it('exports the matching rows in the columns shown, and the page can take over', async () => {
+    document.body.innerHTML = `<pf-table export="csv" hidden-columns="notes,released,users">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    el.filter = 'platform';
+    await settle(el);
+    let detail: { format: string; columns: { key: string }[]; rows: TableRow[] } | undefined;
+    el.addEventListener('pf-export', (e) => { detail = (e as CustomEvent).detail; e.preventDefault(); });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click');
+    el.shadowRoot!.querySelector<HTMLButtonElement>('.tool')!.click();
+    expect(detail?.format).toBe('csv');
+    expect(detail?.columns.map((c) => c.key)).toEqual(['name', 'owner']);
+    expect(detail?.rows.map((r) => r.id)).toEqual(['b', 'd']);
+    expect(click).not.toHaveBeenCalled();
+    click.mockRestore();
+  });
+
+  it('writes CSV with quotes where needed', () => {
+    const csv = toCsv(
+      [{ key: 'name', label: 'Name' }, { key: 'n', label: 'Count', type: 'number' }, { key: 'd', label: 'Day', type: 'date' }],
+      [{ id: '1', name: 'Atlas, "the first"', n: 1200.5, d: Date.UTC(2026, 2, 14) }, { id: '2', name: 'Beacon', n: null, d: null }],
+    );
+    expect(csv).toBe('Name,Count,Day\r\n"Atlas, ""the first""",1200.5,2026-03-14\r\nBeacon,,\r\n');
+  });
+
+  it('offers page sizes and fires pf-page-size', async () => {
+    document.body.innerHTML = `<pf-table page-size="2" page-sizes="2, 10">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    el.page = 2;
+    await el.updateComplete;
+    const sizes: number[] = [];
+    el.addEventListener('pf-page-size', (e) => sizes.push((e as CustomEvent).detail.pageSize));
+    const select = el.shadowRoot!.querySelector('select')!;
+    expect([...select.options].map((o) => o.value)).toEqual(['2', '10']);
+    select.value = '10';
+    select.dispatchEvent(new Event('change'));
+    await el.updateComplete;
+    expect(sizes).toEqual([10]);
+    expect(el.page).toBe(1);
+    expect(el.shadowRoot!.querySelectorAll('tbody tr')).toHaveLength(4);
+  });
+});
+
+describe('pf-table column widths and pinning', () => {
+  const settle = async (el: PfTable) => {
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+  };
+
+  it('reads widths from the markup and lays out by them', async () => {
+    document.body.innerHTML = `<pf-table resizable><table><thead><tr><th data-width="200" data-min-width="80">Name</th><th>Owner</th></tr></thead>
+      <tbody><tr><td>Atlas</td><td>Design</td></tr></tbody></table></pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    const root = el.shadowRoot!;
+    expect(root.querySelector('table')!.classList.contains('fixed')).toBe(true);
+    expect(root.querySelector<HTMLElement>('col')!.style.width).toBe('200px');
+    const handle = root.querySelector<HTMLElement>('[role="separator"][aria-label="Resize Name"]')!;
+    expect(handle.getAttribute('aria-valuenow')).toBe('200');
+    expect(handle.getAttribute('aria-valuemin')).toBe('80');
+  });
+
+  it('resizes with the keys, never below the minimum, and back to auto', async () => {
+    document.body.innerHTML = `<pf-table resizable>${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    const widths: unknown[] = [];
+    el.addEventListener('pf-column-resize', (e) => widths.push((e as CustomEvent).detail));
+    const handle = () => el.shadowRoot!.querySelector<HTMLElement>('[aria-label="Resize Name"]')!;
+    el.columnWidths = { name: 120 };
+    await el.updateComplete;
+    handle().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await el.updateComplete;
+    expect(el.columnWidths.name).toBe(136);
+    handle().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true }));
+    await el.updateComplete;
+    expect(el.columnWidths.name).toBe(72);
+    handle().dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    await el.updateComplete;
+    expect(el.columnWidths.name).toBe(48);
+    handle().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await el.updateComplete;
+    expect(el.columnWidths.name).toBeUndefined();
+    expect(widths).toEqual([{ key: 'name', width: 136 }, { key: 'name', width: 72 }, { key: 'name', width: 48 }, { key: 'name', width: null }]);
+    expect(el.shadowRoot!.querySelector('[role="status"]')!.textContent).toBe('Name fits its content');
+  });
+
+  it('pins the selection column and the leading columns', async () => {
+    document.body.innerHTML = `<pf-table selection="multiple" pinned-columns="1">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    const header = [...el.shadowRoot!.querySelectorAll('thead th')];
+    expect(header.map((th) => th.classList.contains('pinned'))).toEqual([true, true, false, false, false, false]);
+    expect(header[1].classList.contains('edge')).toBe(true);
+    const cells = [...el.shadowRoot!.querySelectorAll('tbody tr:first-child > td')];
+    expect(cells.filter((td) => td.classList.contains('pinned'))).toHaveLength(2);
+  });
+});
+
+describe('pf-table selecting every match', () => {
+  const settle = async (el: PfTable) => {
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+  };
+  const bar = (el: PfTable) => el.shadowRoot!.querySelector<HTMLElement>('.bar')!;
+  const barButton = (el: PfTable, name: RegExp) => [...bar(el).querySelectorAll('button')].find((b) => name.test(b.textContent!))!;
+  const pageBox = (el: PfTable) => el.shadowRoot!.querySelector<HTMLInputElement>('thead input')!;
+
+  it('offers every match once the page is selected, client-side', async () => {
+    document.body.innerHTML = `<pf-table selection="multiple" page-size="2" row-noun="release" row-noun-plural="releases">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    await settle(el);
+    expect(bar(el).hidden).toBe(true);
+    pageBox(el).click();
+    await el.updateComplete;
+    expect(el.selected).toEqual(['a', 'b']);
+    expect(bar(el).textContent).toContain('2 releases selected');
+    barButton(el, /Select all 4 releases/).click();
+    await el.updateComplete;
+    expect(el.getSelection()).toMatchObject({ scope: 'all-matching', selected: ['a', 'b', 'c', 'd'], count: 4 });
+    expect(bar(el).textContent).toContain('All 4 releases selected');
+    barButton(el, /Clear selection/).click();
+    await el.updateComplete;
+    expect(el.getSelection()).toMatchObject({ scope: 'none', selected: [], count: 0 });
+  });
+
+  it('selects the query itself with manual data, tracking rows unticked since', async () => {
+    document.body.innerHTML = `<pf-table selection="multiple" manual page-size="2">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    el.total = 40;
+    await settle(el);
+    const states: unknown[] = [];
+    el.addEventListener('pf-selection-change', (e) => states.push((e as CustomEvent).detail));
+    // The page holds 4 rows (manual shows what it is given).
+    pageBox(el).click();
+    await el.updateComplete;
+    barButton(el, /Select all 40 rows/).click();
+    await el.updateComplete;
+    expect(el.getSelection()).toEqual({ scope: 'all-matching', selected: [], excluded: [], count: 40, countIsEstimate: true });
+    const rowBox = el.shadowRoot!.querySelector<HTMLInputElement>('tr[data-id="c"] input')!;
+    expect(rowBox.checked).toBe(true);
+    rowBox.click();
+    await el.updateComplete;
+    expect(states.at(-1)).toEqual({ scope: 'all-matching', selected: [], excluded: ['c'], count: 39, countIsEstimate: true });
+    expect(bar(el).textContent).toContain('39 rows selected');
+    // A new query ends it.
+    el.searchable = true;
+    await el.updateComplete;
+    const search = el.shadowRoot!.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'x';
+    search.dispatchEvent(new Event('input'));
+    await el.updateComplete;
+    expect(el.getSelection().scope).toBe('none');
+  });
+
+  it('skips rows that cannot be selected', async () => {
+    document.body.innerHTML = `<pf-table selection="multiple">${TABLE}</pf-table>`;
+    const el = document.querySelector('pf-table') as PfTable;
+    el.rowSelectable = (row) => row.owner !== 'Platform';
+    await settle(el);
+    expect(el.shadowRoot!.querySelector<HTMLInputElement>('tr[data-id="b"] input')!.disabled).toBe(true);
+    pageBox(el).click();
+    await el.updateComplete;
+    expect(el.selected).toEqual(['a', 'c']);
+    expect(pageBox(el).checked).toBe(true);
   });
 });

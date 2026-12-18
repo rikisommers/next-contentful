@@ -9,7 +9,7 @@
   <body>
     <main>
     <h1>Overlays</h1>
-    <p>Dialogs, panels, popovers, tooltips and toasts.</p>
+    <p>Dialogs, a side panel, menus, popovers, tooltips and toasts.</p>
     <section id="dialog">
       <h2>Dialog <code>&lt;pf-dialog&gt;</code></h2>
       <p>A native dialog: opened by a data-dialog trigger, closed by data-close, Esc or the close button.</p>
@@ -56,6 +56,43 @@
         <button type="button" data-toast="undo">Warning with Undo</button>
         <button type="button" data-toast="error">Error (stays)</button>
         <button type="button" data-toast="clear">Clear</button>
+      </div>
+    </section>
+    <section id="menu">
+      <h2>Menu <code>&lt;pf-menu&gt;</code></h2>
+      <p>A menu button: arrows, Home/End and typeahead; hover, listbox and persistent menus; a trigger elsewhere on the page.</p>
+      <div class="row">
+        <pf-menu label="Actions">
+          <span slot="trigger">Actions</span>
+          <pf-menu-item value="edit">Edit</pf-menu-item>
+          <pf-menu-item value="duplicate">Duplicate</pf-menu-item>
+          <pf-menu-item value="delete" disabled>Delete</pf-menu-item>
+          <hr />
+          <pf-menu-item value="copy">Copy<kbd slot="actions">⌘C</kbd></pf-menu-item>
+        </pf-menu>
+        <pf-menu label="More" trigger="hover" align="end">
+          <span slot="trigger">Hover me</span>
+          <pf-menu-item value="share">Share</pf-menu-item>
+          <pf-menu-item value="download">Download</pf-menu-item>
+        </pf-menu>
+        <pf-menu id="sort" label="Sort by" menu-role="listbox">
+          <span slot="trigger">Sort by</span>
+          <pf-menu-item value="name" active>Name</pf-menu-item>
+          <pf-menu-item value="date">Date</pf-menu-item>
+          <pf-menu-item value="size">Size</pf-menu-item>
+        </pf-menu>
+        <pf-menu label="Columns" persistent keep-open max-height="10rem">
+          <span slot="trigger">Columns</span>
+          <pf-menu-item value="name">Name</pf-menu-item>
+          <pf-menu-item value="area">Area</pf-menu-item>
+          <pf-menu-item value="users">Users</pf-menu-item>
+          <pf-menu-item value="status">Status</pf-menu-item>
+        </pf-menu>
+        <button type="button" data-menu="row-actions">Row actions</button>
+        <pf-menu id="row-actions" trigger-id="row-actions" label="Row actions">
+          <pf-menu-item value="open">Open</pf-menu-item>
+          <pf-menu-item value="archive">Archive</pf-menu-item>
+        </pf-menu>
       </div>
     </section>
     </main>

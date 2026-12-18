@@ -8,7 +8,7 @@ interface SidebarArgs { side: 'left' | 'right'; mode: 'push' | 'over'; collapsib
 const icon = html`<svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg>`;
 
 const meta: Meta<SidebarArgs> = {
-  title: 'Layout/Sidebar',
+  title: 'Navigation/Sidebar',
   component: 'pf-sidebar',
   args: { side: 'left', mode: 'push', collapsible: 'icon', backdrop: false, resizable: false, size: 'menu' },
   argTypes: {

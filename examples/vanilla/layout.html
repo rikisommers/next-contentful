@@ -9,24 +9,7 @@
   <body>
     <main>
     <h1>Layout</h1>
-    <p>A sidebar, resizable panels and tiles.</p>
-    <section id="sidebar">
-      <h2>Sidebar <code>&lt;pf-sidebar&gt;</code></h2>
-      <p>An icon rail that collapses; the trigger lives in the page content.</p>
-      <div style="height:24rem;position:relative;overflow:hidden;border:1px solid color-mix(in srgb, currentColor 15%, transparent)">
-        <pf-sidebar id="docs-sidebar" open label="Docs" heading="Docs" collapsible="icon" resizable>
-          <pf-sidebar-menu label="Guides">
-            <pf-sidebar-item href="#sidebar" label="Start" badge="3" active><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
-            <pf-sidebar-submenu label="Tokens" open><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg>
-              <pf-sidebar-item href="#sidebar" label="Colour"></pf-sidebar-item>
-              <pf-sidebar-item href="#sidebar" label="Type"></pf-sidebar-item>
-            </pf-sidebar-submenu>
-            <pf-sidebar-item label="Settings"><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
-          </pf-sidebar-menu>
-          <div slot="page-content" style="padding:1rem"><pf-sidebar-trigger target="docs-sidebar" label="Docs"></pf-sidebar-trigger><p>The page.</p></div>
-        </pf-sidebar>
-      </div>
-    </section>
+    <p>Cards, headers, accordions, control groups, description lists, list items, source and destination, page layouts, resizable panels, tiles and a dashboard.</p>
     <section id="resizable">
       <h2>Resizable <code>&lt;pf-resizable&gt;</code></h2>
       <p>Drag or use the keys on a handle; the files panel collapses.</p>
@@ -43,6 +26,99 @@
         <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 1</h3></a></pf-tile>
         <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 2</h3></a></pf-tile>
         <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 3</h3></a></pf-tile>
+      </div>
+    </section>
+    <section id="dashboard">
+      <h2>Dashboard <code>&lt;pf-dashboard&gt;</code></h2>
+      <p>Drag a widget to move it, drag its corner to resize it, or focus it and use the arrow keys (Shift to resize). Its events show in the log.</p>
+      <pf-dashboard label="Example dashboard">
+        <section slot="traffic" data-x="0" data-y="0" data-w="16" data-h="2" style="padding:.75rem"><h3>Traffic</h3><p>Peak 34 Mbps</p></section>
+        <section slot="clients" data-x="16" data-y="0" data-w="8" data-h="2" style="padding:.75rem"><h3>Clients</h3><p>248</p></section>
+        <section slot="alerts" data-x="0" data-y="2" data-w="24" data-h="2" style="padding:.75rem"><h3>Alerts</h3><p>None in the last 24 hours.</p></section>
+      </pf-dashboard>
+    </section>
+    <section id="accordion">
+      <h2>Accordion <code>pf-accordion.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Default</h3>
+      <div class="pf-accordion">
+        <details class="pf-accordion__item" name="faq" open><summary class="pf-accordion__trigger">What is this?</summary><div class="pf-accordion__content">A component library.</div></details>
+        <details class="pf-accordion__item" name="faq"><summary class="pf-accordion__trigger">Does it need JavaScript?</summary><div class="pf-accordion__content">Not this one: it is native details and summary.</div></details>
+        <details class="pf-accordion__item" name="faq"><summary class="pf-accordion__trigger">Can several be open?</summary><div class="pf-accordion__content">Not with a shared name.</div></details>
+      </div>
+    </section>
+    <section id="card">
+      <h2>Card <code>pf-card.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Variants</h3>
+      <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))">
+        <article class="pf-card ">
+          <div class="pf-card__media" style="aspect-ratio:16/9;background:var(--surface2)"></div>
+          <div class="pf-card__body"><h3 class="pf-card__title"><a class="pf-card__link" href="#card">Default</a></h3><p>A short description of the project.</p></div>
+          <div class="pf-card__footer"><span class="pf-badge pf-badge--low">Case study</span></div>
+        </article>
+        <article class="pf-card pf-card--outline">
+          <div class="pf-card__media" style="aspect-ratio:16/9;background:var(--surface2)"></div>
+          <div class="pf-card__body"><h3 class="pf-card__title"><a class="pf-card__link" href="#card">pf-card--outline</a></h3><p>A short description of the project.</p></div>
+          <div class="pf-card__footer"><span class="pf-badge pf-badge--low">Case study</span></div>
+        </article>
+        <article class="pf-card pf-card--flat">
+          <div class="pf-card__media" style="aspect-ratio:16/9;background:var(--surface2)"></div>
+          <div class="pf-card__body"><h3 class="pf-card__title"><a class="pf-card__link" href="#card">pf-card--flat</a></h3><p>A short description of the project.</p></div>
+          <div class="pf-card__footer"><span class="pf-badge pf-badge--low">Case study</span></div>
+        </article>
+      </div>
+    </section>
+    <section id="control-group">
+      <h2>Control group <code>pf-control-group.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Default</h3>
+      <div style="display:grid;gap:1rem;max-width:24rem">
+        <div class="pf-control-group" role="group" aria-label="Search"><input class="pf-control-group__grow" type="search" aria-label="Search"><button type="submit">Go</button></div>
+        <div class="pf-control-group" role="group" aria-label="Width"><input type="number" aria-label="Width" value="320"><span class="pf-control-group__addon">px</span></div>
+        <div class="pf-control-group" role="group" aria-label="Align"><button type="button" aria-pressed="true">Left</button><button type="button" aria-pressed="false">Centre</button><button type="button" aria-pressed="false">Right</button></div>
+      </div>
+    </section>
+    <section id="description-list">
+      <h2>Description list <code>pf-description-list.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Rows</h3>
+      <dl class="pf-dl"><div class="pf-dl__item"><dt>Client</dt><dd>Studio</dd></div><div class="pf-dl__item"><dt>Role</dt><dd>Design and build</dd></div><div class="pf-dl__item"><dt>Year</dt><dd>2026</dd></div></dl>
+      <h3>Stacked</h3>
+      <dl class="pf-dl pf-dl--stacked"><div class="pf-dl__item"><dt>Client</dt><dd>Studio</dd></div><div class="pf-dl__item"><dt>Role</dt><dd>Design and build</dd></div></dl>
+      <h3>Grid</h3>
+      <dl class="pf-dl pf-dl--grid"><div class="pf-dl__item"><dt>Client</dt><dd>Studio</dd></div><div class="pf-dl__item"><dt>Role</dt><dd>Design and build</dd></div><div class="pf-dl__item"><dt>Year</dt><dd>2026</dd></div></dl>
+    </section>
+    <section id="header">
+      <h2>Header <code>pf-header.css</code></h2>
+      <p>Classes on native elements; no script.</p>
+      <h3>Page</h3>
+      <header class="pf-header"><div class="pf-header__text"><p class="pf-header__eyebrow">Work</p><h1 class="pf-header__title">Case studies</h1><p class="pf-header__description">Selected projects from the last few years.</p></div><div class="pf-header__actions"><button type="button">Filter</button></div></header>
+      <h3>Section</h3>
+      <header class="pf-header pf-header--section"><div class="pf-header__text"><h2 class="pf-header__title">Related work</h2><p class="pf-header__description">More like this.</p></div></header>
+    </section>
+    <section id="list-item">
+      <h2>List item <code>pf-list-item.css</code></h2>
+      <ul class="pf-list" style="max-width:28rem">
+        <li class="pf-list-item"><span class="pf-list-item__details"><span class="pf-list-item__prefix">AP</span><span class="pf-list-item__text"><span class="pf-list-item__title">Office</span><span class="pf-list-item__subtitle">Floor 2</span></span></span><span class="pf-list-item__content">42 clients</span></li>
+        <li><button type="button" class="pf-list-item pf-list-item--selectable"><span class="pf-list-item__details"><span class="pf-list-item__text"><span class="pf-list-item__title">Gateway</span></span></span><span class="pf-list-item__content">Online</span></button></li>
+      </ul>
+    </section>
+    <section id="src-dest">
+      <h2>Source and destination <code>pf-src-dest.css</code></h2>
+      <div class="pf-src-dest">
+        <div class="pf-src-dest__end"><p class="pf-src-dest__title">Source</p><p class="pf-src-dest__text">10.0.0.12</p></div>
+        <span class="pf-src-dest__arrows" role="img" aria-label="to and from"></span>
+        <div class="pf-src-dest__end"><p class="pf-src-dest__title">Destination</p><p class="pf-src-dest__text">172.16.4.9</p></div>
+      </div>
+    </section>
+    <section id="layout">
+      <h2>Layout <code>pf-layout.css</code></h2>
+      <div style="height:14rem;border:1px dashed #ccc">
+        <div class="pf-layout pf-layout--master-detail">
+          <nav class="pf-layout__master" aria-label="Devices"><p>Gateway</p><p>Switch 2</p><p>AP 4</p></nav>
+          <section class="pf-layout__detail"><p>Detail</p></section>
+        </div>
       </div>
     </section>
     <section id="accordion-element">

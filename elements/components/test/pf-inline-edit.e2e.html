@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-inline-edit</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-inline-edit.ts"></script>
+    <script type="module" src="../pf-table.ts"></script>
+  </head>
+  <body>
+    <p>Project: <pf-inline-edit id="name" label="Project name" required maxlength="12">Atlas</pf-inline-edit></p>
+    <button type="button" id="after">After</button>
+    <pf-table id="projects">
+      <table>
+        <caption>Projects</caption>
+        <thead><tr><th data-key="name">Name</th><th data-key="owner">Owner</th></tr></thead>
+        <tbody>
+          <tr data-id="a"><td><pf-inline-edit label="Name for Atlas" data-row="a">Atlas</pf-inline-edit></td><td>Design</td></tr>
+          <tr data-id="b"><td><pf-inline-edit label="Name for Beacon" data-row="b">Beacon</pf-inline-edit></td><td>Platform</td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+    <script type="module">
+      // The table shows copies of its cells: update the source cell and the table reads it again.
+      document.getElementById('projects').addEventListener('pf-change', (e) => {
+        const source = e.currentTarget.querySelector(`tr[data-id="${e.target.dataset.row}"] pf-inline-edit`);
+        source.textContent = e.detail.value;
+      });
+    </script>
+  </body>
+</html>
