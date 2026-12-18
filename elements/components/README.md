@@ -785,6 +785,28 @@ button.addEventListener('pf-reload', (e) => e.detail.waitUntil(load())); // Reac
 | Parts | `button`, `icon`, `dot`, `tooltip` |
 | Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri`; the dot: `--pf-reload-updates-info` (default `--accent-pri`), `--pf-reload-updates-warning`, `--pf-reload-updates-error` |
 
+### `pf-inline-edit`
+
+Text edited in place: the text (the tag's content, so it's in the server HTML) with an Edit button; editing swaps in a text field. For a value people change now and then where it's shown, such as a name in a table row.
+
+```html
+<pf-inline-edit label="Name for Atlas" required maxlength="40">Atlas</pf-inline-edit>
+```
+
+| | |
+|---|---|
+| Content | The text, shown until a value is set |
+| Attributes | `value` (default: the text; set when saved), `label` (names the field, and the Edit button "Edit <label>"), `readonly` (the text only), `required`, `maxlength`, `placeholder`, `edit-label` ("Edit") |
+| Properties | `validator` (`(value) => true \| false \| message`, run before saving) |
+| Methods | `edit()` (opens the field, its text selected), `cancel()` |
+| Keys | Enter saves, Esc cancels (and doesn't reach a dialog around it); leaving the field saves a valid value and drops an invalid one, focus staying where it went |
+| Validation | An empty `required` value or the validator's refusal keeps the field open with the message below it (`aria-invalid`, `aria-describedby`) |
+| Events | `pf-change` (`{ value, previous }`; bubbles; cancelable: cancel it to refuse the value, and the old text stays) |
+| In a table | `pf-table` shows a copy of each cell, so on `pf-change` update the source cell (or the row): the table reads it again. Give the element `data-*` attributes to find its row (`e.target.dataset`) |
+| Accessibility | After saving or cancelling focus returns to the Edit button; "Saved" or "Not saved" is announced |
+| Parts | `text`, `edit`, `input`, `error` |
+| Reads | `--pf-inline-edit-width` (the field, default 12rem), `--pf-inline-edit-error`, `--pf-field-bg`, `--accent-pri` |
+
 ### `pf-search`
 
 A search field that reports what to search for once typing pauses: label, native `input type="search"`, icon and clear button in shadow DOM. `pf-search` fires `delay` ms after the last keystroke, at once on Enter or when cleared, and never twice in a row for the same text. The first Esc clears; the next goes on to whatever is around it. Form-associated (submits as `name`). Wrap it in `<search>` to make it a landmark.
