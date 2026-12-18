@@ -315,16 +315,21 @@ declare module 'react' {
         'center-value'?: string;
         'center-text'?: string;
         unit?: string;
+        label?: string;
         cutout?: number;
         height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
+      }>;
       'pf-trend': ElementProps<{
+        value?: string;
         unit?: string;
         data?: number[] | string;
         delta?: number;
         'delta-direction'?: 'up-is-bad' | 'up-is-good';
+        label?: string;
         mode?: 'line' | 'area';
         status?: 'good' | 'warning' | 'bad' | 'unreachable';
         height?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
+      }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';
