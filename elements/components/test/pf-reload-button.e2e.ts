@@ -21,3 +21,22 @@ test.describe('pf-reload-button', () => {
     await expect(page.locator('#fail').getByRole('status')).toHaveText("Couldn't update");
   });
 });
+
+test.describe('pf-reload-button, more', () => {
+  test.beforeEach(async ({ page }) => open(page, 'pf-reload-button'));
+
+  test('icon-only: named with its updates, a dot in the severity colour, and its name in a tooltip', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Reload data, Updates available' });
+    await expect(button).toBeVisible();
+    const dot = page.locator('#icon').locator('[part="dot"]');
+    await expect(dot).toBeVisible();
+    expect(await dot.evaluate((d) => getComputedStyle(d).backgroundColor)).toBe('rgb(220, 38, 38)');
+    const tip = page.locator('#icon [part="tooltip"]');
+    await button.hover();
+    await expect(tip).toBeVisible();
+    await expect(page.locator('#icon pf-tooltip > span[id]')).toHaveText('Reload data, Updates available');
+    await page.locator('#icon').evaluate((el) => { (el as HTMLElement & { hasUpdates: boolean }).hasUpdates = false; });
+    await expect(page.getByRole('button', { name: 'Reload data', exact: true })).toBeVisible();
+    await expect(dot).toHaveCount(0);
+  });
+});
