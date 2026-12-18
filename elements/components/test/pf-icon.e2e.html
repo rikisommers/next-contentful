@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-icon</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-icon.ts"></script>
+    <script type="module">
+      import { registerIcons, BASE_ICONS } from '../icons.ts';
+      registerIcons(BASE_ICONS);
+      window.registerLater = () => registerIcons({ later: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>' });
+    </script>
+  </head>
+  <body>
+    <p style="color: rgb(0, 128, 0)">
+      <pf-icon id="plain" name="search"></pf-icon>
+      <pf-icon id="named" name="warning" size="1.5rem" label="Warning"></pf-icon>
+      <pf-icon id="preset" name="check" size="xs"></pf-icon>
+      <pf-icon id="later" name="later" size="20"></pf-icon>
+    </p>
+  </body>
+</html>
