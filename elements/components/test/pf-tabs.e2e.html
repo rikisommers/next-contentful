@@ -13,5 +13,28 @@
       <pf-tab-panel value="xl" label="Extra large" disabled>Not yet</pf-tab-panel>
       <pf-tab-panel value="lg" label="Large">Large panel</pf-tab-panel>
     </pf-tabs>
+    <pf-tabs id="line" label="Views" variant="line" style="margin-top:2rem">
+      <pf-tab-panel value="list" label="List" active>List view</pf-tab-panel>
+      <pf-tab-panel value="board" label="Board with a long name">Board view</pf-tab-panel>
+      <span slot="tab-board">12</span>
+    </pf-tabs>
+    <pf-tabs id="outer" label="Outer" style="margin-top:2rem">
+      <pf-tab-panel value="one" label="Outer one" active>
+        <pf-tabs id="inner" label="Inner">
+          <pf-tab-panel value="x" label="Inner x" active>Inner x panel</pf-tab-panel>
+          <pf-tab-panel value="y" label="Inner y">Inner y panel</pf-tab-panel>
+        </pf-tabs>
+      </pf-tab-panel>
+      <pf-tab-panel value="two" label="Outer two">Outer two panel</pf-tab-panel>
+    </pf-tabs>
+    <pf-tabs id="data" label="Filter" style="margin-top:2rem;margin-bottom:150vh">
+      <pf-tab-panel value="open">Open items</pf-tab-panel>
+    </pf-tabs>
+    <script type="module">
+      document.getElementById("data").tabs = [
+        { value: "all", label: "All" },
+        { value: "open", label: "Open" },
+      ];
+    </script>
   </body>
 </html>

@@ -170,6 +170,16 @@ function EditorControlsSection() {
         </pf-tab-panel>
       </pf-tabs>
       <p className="text-xs text-[var(--subtext-color)]">Selected: {breakpoint}</p>
+      <pf-tabs label="Mail" variant="line" size="md">
+        <pf-tab-panel value="inbox" label="Inbox" active>
+          <p className="text-sm">The line variant: an indicator slides to the selected tab.</p>
+        </pf-tab-panel>
+        <pf-tab-panel value="drafts" label="Drafts">
+          <p className="text-sm">The counts come in the <code>tab-inbox</code> and <code>tab-drafts</code> slots.</p>
+        </pf-tab-panel>
+        <span slot="tab-inbox" className="pf-badge pf-badge--low">12</span>
+        <span slot="tab-drafts" className="pf-badge pf-badge--low">2</span>
+      </pf-tabs>
       <pf-tabs label="Settings" layout="vertical" size="md">
         <pf-tab-panel label="General">
           <p className="text-sm">Vertical tabs sit beside the panel; Up and Down move between them.</p>
@@ -691,7 +701,7 @@ function TimeRangeSection() {
       </p>
       <div className="flex flex-wrap gap-6 items-start">
         <form className="flex flex-col gap-2" onSubmit={(e) => e.preventDefault()}>
-          <pf-time-range-picker label="Traffic for" name="period"
+          <pf-time-range-picker label="Traffic for" name="period" range-limit={30}
             onpf-change={(e: CustomEvent<{ label: string }>) => setPicked(e.detail.label)}>
             <option value="1h">Last hour</option>
             <option value="24h" selected>Last 24 hours</option>
