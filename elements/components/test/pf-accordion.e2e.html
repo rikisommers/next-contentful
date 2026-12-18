@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-accordion</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-accordion.ts"></script>
+  </head>
+  <body>
+    <pf-accordion id="acc">
+      <pf-accordion-item item-id="what" label="What is this?" open>A component library.</pf-accordion-item>
+      <pf-accordion-item item-id="ship" label="Shipping">Two to four days, by courier.</pf-accordion-item>
+      <pf-accordion-item item-id="old" label="Legacy" disabled>Gone.</pf-accordion-item>
+    </pf-accordion>
+    <pf-accordion id="one" exclusive></pf-accordion>
+    <script type="module">
+      document.getElementById('one').items = [
+        { itemId: 'a', label: 'Alpha', content: 'First', open: true },
+        { itemId: 'b', label: 'Beta', content: 'Second' },
+      ];
+    </script>
+  </body>
+</html>

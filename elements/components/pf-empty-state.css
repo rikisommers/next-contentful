@@ -11,7 +11,7 @@
  *
  * Sizes: --xs (a row: icon and text side by side, left-aligned), --sm, --md (default), --lg (more
  * room around it). Pictures, drawn faintly behind or above the text: --chart-no-data (empty axes
- * behind), --no-data, --no-results, --no-access. While loading, put a `pf-spinner` (pf-loading.css)
+ * behind), --no-data, --no-results, --no-access. While loading, put a `<pf-loading>`
  * before the title inside `pf-empty-state__status`, and mark the region `aria-busy="true"`.
  */
 .pf-empty-state {

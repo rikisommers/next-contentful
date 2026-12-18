@@ -121,6 +121,33 @@
         </div>
       </div>
     </section>
+    <section id="accordion-element">
+      <h2>Accordion <code>&lt;pf-accordion&gt;</code></h2>
+      <p>Items that open and close, one at a time with <code>exclusive</code>; buttons call its methods. (The CSS-only accordion, for markup that must work without script, is on the CSS page.)</p>
+      <div class="row">
+        <pf-button id="acc-open" variant="secondary">Open all</pf-button>
+        <pf-button id="acc-close" variant="secondary">Close all</pf-button>
+        <pf-button id="acc-toggle" variant="secondary">Toggle shipping</pf-button>
+      </div>
+      <pf-accordion id="acc">
+        <pf-accordion-item item-id="what" label="What is this?" open>A component library on plain HTML.</pf-accordion-item>
+        <pf-accordion-item item-id="shipping" label="How long does shipping take?">Two to four days.</pf-accordion-item>
+        <pf-accordion-item item-id="returns"><span slot="accordion-trigger"><strong>Returns</strong> (30 days)</span>Send it back within 30 days.</pf-accordion-item>
+        <pf-accordion-item item-id="legacy" label="Legacy plans" disabled>No longer offered.</pf-accordion-item>
+      </pf-accordion>
+      <pf-accordion exclusive id="acc-exclusive"></pf-accordion>
+      <script type="module">
+        const acc = document.getElementById('acc');
+        document.getElementById('acc-open').addEventListener('click', () => acc.openAll());
+        document.getElementById('acc-close').addEventListener('click', () => acc.closeAll());
+        document.getElementById('acc-toggle').addEventListener('click', () => acc.toggleById('shipping'));
+        document.getElementById('acc-exclusive').items = [
+          { itemId: 'a', label: 'One at a time', content: 'Opening another closes this one.', open: true },
+          { itemId: 'b', label: 'Second', content: 'Now the first is closed.' },
+          { itemId: 'c', label: 'Third', content: 'And so on.' },
+        ];
+      </script>
+    </section>
     </main>
   </body>
 </html>

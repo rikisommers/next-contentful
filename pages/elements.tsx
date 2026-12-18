@@ -879,6 +879,8 @@ function CssDisplaySection() {
   useEffect(() => {
     import("../elements/components/pf-breadcrumb");
     import("../elements/components/pf-progress-bar");
+    import("../elements/components/pf-loading");
+    import("../elements/components/pf-accordion");
   }, []);
   return (
     <section aria-labelledby="css-display" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -976,7 +978,7 @@ function CssDisplaySection() {
           <div className="pf-skeleton pf-skeleton--text" />
           <div className="pf-skeleton pf-skeleton--text" />
         </div>
-        <span className="pf-spinner" role="status"><span className="pf-visually-hidden">Loading</span></span>
+        <pf-loading size="sm">Loading</pf-loading>
       </div>
     </section>
   );

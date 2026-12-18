@@ -1,36 +1,37 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import { html } from 'lit';
+import { html, nothing } from 'lit';
+import '../components/pf-loading';
 
-/** CSS only: classes on native elements (`elements/components/pf-loading.css`, loaded by the preview). */
-const meta: Meta = { title: 'Feedback/Loading' };
+interface LoadingArgs { variant: 'spinner' | 'dots' | 'typing' | 'wave'; type: 'default' | 'error' | 'secondary' | 'current'; size: 'sm' | 'md' | 'lg'; label: string; text: string }
+
+const meta: Meta<LoadingArgs> = {
+  title: 'Feedback/Loading',
+  component: 'pf-loading',
+  args: { variant: 'spinner', type: 'default', size: 'md', label: '', text: '' },
+  argTypes: {
+    variant: { control: 'inline-radio', options: ['spinner', 'dots', 'typing', 'wave'] },
+    type: { control: 'inline-radio', options: ['default', 'error', 'secondary', 'current'] },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+  },
+  render: (a) => html`<pf-loading variant=${a.variant} type=${a.type} size=${a.size} label=${a.label || nothing}>${a.text}</pf-loading>`,
+};
 export default meta;
-type Story = StoryObj;
+type Story = StoryObj<LoadingArgs>;
 
-export const Skeletons: Story = {
-  render: () => html`<div aria-busy="true" style="display:grid;gap:.75rem;max-width:24rem">
-  <div class="pf-skeleton pf-skeleton--circle" aria-hidden="true"></div>
-  <div class="pf-skeleton pf-skeleton--heading" aria-hidden="true"></div>
-  <div class="pf-skeleton pf-skeleton--text" aria-hidden="true"></div>
-  <div class="pf-skeleton pf-skeleton--text" aria-hidden="true"></div>
-  <div class="pf-skeleton pf-skeleton--block" aria-hidden="true"></div>
-</div>`,
+export const Default: Story = {};
+export const WithText: Story = { args: { text: 'Loading results' } };
+export const Variants: Story = {
+  render: () => html`<div style="display: flex; gap: 2rem; align-items: center">
+    ${(['spinner', 'dots', 'typing', 'wave'] as const).map((v) => html`<pf-loading variant=${v}></pf-loading>`)}
+  </div>`,
 };
-
-export const Spinner: Story = {
-  render: () => html`<div style="display:flex;gap:1rem;align-items:center">
-  <span class="pf-spinner pf-spinner--sm" role="status"><span class="pf-visually-hidden">Loading</span></span>
-  <span class="pf-spinner" role="status"><span class="pf-visually-hidden">Loading</span></span>
-  <span class="pf-spinner pf-spinner--lg" role="status"><span class="pf-visually-hidden">Loading</span></span>
-</div>`,
+export const Sizes: Story = {
+  render: () => html`<div style="display: flex; gap: 2rem; align-items: center">
+    ${(['sm', 'md', 'lg'] as const).map((s) => html`<pf-loading size=${s}></pf-loading>`)}
+  </div>`,
 };
-export const Loaders: Story = {
-  render: () => html`<div style="display:grid;gap:1rem">
-    ${['', '--secondary', '--current', '--error'].map((tone) => html`<div style="align-items:center;display:flex;gap:1.5rem">
-      <span class="pf-spinner ${tone ? `pf-spinner${tone}` : ''}" role="status"><span class="pf-visually-hidden">Loading</span></span>
-      <span class="pf-dots ${tone ? `pf-dots${tone}` : ''}" role="status"><i></i><i></i><i></i><span class="pf-visually-hidden">Loading</span></span>
-      <span class="pf-dots pf-dots--typing ${tone ? `pf-dots${tone}` : ''}" role="status"><i></i><i></i><i></i><span class="pf-visually-hidden">Typing</span></span>
-      <span class="pf-wave ${tone ? `pf-wave${tone}` : ''}" role="status"><i></i><i></i><i></i><i></i><span class="pf-visually-hidden">Loading</span></span>
-      <span>${tone || 'default'}</span></div>`)}
-    <span class="pf-loading"><span class="pf-dots pf-dots--sm" aria-hidden="true"><i></i><i></i><i></i></span><span role="status">Fetching devices…</span></span>
+export const Types: Story = {
+  render: () => html`<div style="display: flex; gap: 2rem; align-items: center; color: #7c3aed">
+    ${(['default', 'error', 'secondary', 'current'] as const).map((t) => html`<pf-loading type=${t} variant="dots">${t}</pf-loading>`)}
   </div>`,
 };

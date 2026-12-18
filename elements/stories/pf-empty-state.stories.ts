@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import '../components/pf-loading';
 
 /** CSS only: classes on native elements (`elements/components/pf-empty-state.css`, loaded by the preview). */
 const meta: Meta = { title: 'Feedback/Empty state' };
@@ -16,7 +17,7 @@ export const Pictures: Story = {
 };
 export const Loading: Story = {
   render: () => html`<div class="pf-empty-state pf-empty-state--sm" aria-busy="true">
-    <div class="pf-empty-state__status"><span class="pf-spinner" role="status"><span class="pf-visually-hidden">Loading</span></span><p class="pf-empty-state__title">Loading devices</p></div>
+    <div class="pf-empty-state__status"><pf-loading size="sm" label="Loading devices"></pf-loading><p class="pf-empty-state__title">Loading devices</p></div>
   </div>`,
 };
 export const Inline: Story = {
