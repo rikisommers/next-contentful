@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-canvas</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-canvas.ts"></script>
+  </head>
+  <body>
+    <div id="frame" style="width: 900px">
+      <pf-canvas id="grid" heading="Design systems work" layout="grid">
+        <pf-canvas-tile id="wide" heading="Component library" span="2">A library.</pf-canvas-tile>
+        <pf-canvas-tile id="one" heading="Design tokens">Tokens.</pf-canvas-tile>
+        <pf-canvas-tile id="two" heading="Documentation">Docs.</pf-canvas-tile>
+        <pf-canvas-tile id="full" heading="In common" span="full"><button slot="actions" type="button">Open</button>One source.</pf-canvas-tile>
+      </pf-canvas>
+    </div>
+    <pf-canvas id="streaming" label="Streaming answer"><p slot="empty">Answers show here.</p></pf-canvas>
+  </body>
+</html>

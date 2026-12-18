@@ -107,4 +107,37 @@ test.describe('pf-prompt-message', () => {
     await expect(message.locator('code')).toHaveText('links');
     await expect(message).toContainText('Use cards and links.');
   });
+
+  test('a message-<id> slot puts the page’s own content inside that message, before its text', async ({ page }) => {
+    await chat(page).evaluate((el) => {
+      (el as unknown as { messages: unknown[] }).messages = [
+        { id: 'q1', role: 'user', content: 'Show me tiles' },
+        { id: 'a1', role: 'assistant', content: '' },
+        { id: 'a2', role: 'assistant', content: 'And some text.' },
+      ];
+      const rich = document.createElement('section');
+      rich.slot = 'message-a1';
+      rich.setAttribute('aria-label', 'Rich answer');
+      rich.textContent = 'Tiles go here.';
+      const second = document.createElement('p');
+      second.slot = 'message-a2';
+      second.textContent = 'Before the text.';
+      el.append(rich, second);
+    });
+    const messages = chat(page).locator('pf-prompt-message');
+    // The content stays the page's (a child of the container) and shows inside the message.
+    const rich = page.getByRole('region', { name: 'Rich answer' });
+    await expect(rich).toHaveText('Tiles go here.');
+    const inner = (await rich.boundingBox())!;
+    const outer = (await messages.nth(1).boundingBox())!;
+    expect(inner.y).toBeGreaterThanOrEqual(outer.y);
+    expect(inner.y + inner.height).toBeLessThanOrEqual(outer.y + outer.height + 1);
+    // An answer with no text has nothing to copy; one with text keeps its button.
+    await expect(messages.nth(1).getByRole('button', { name: 'Copy' })).toHaveCount(0);
+    await expect(messages.nth(2).getByRole('button', { name: 'Copy' })).toBeVisible();
+    await expect(messages.nth(2)).toContainText('And some text.');
+    const before = await page.getByText('Before the text.').boundingBox();
+    const text = await messages.nth(2).getByText('And some text.').boundingBox();
+    expect(before!.y).toBeLessThan(text!.y);
+  });
 });

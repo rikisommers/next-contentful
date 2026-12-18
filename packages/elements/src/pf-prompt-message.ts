@@ -62,7 +62,8 @@ export async function copyText(text: string): Promise<void> {
  * in a bubble; an assistant's is Markdown (rendered safely: no HTML from the text), revealed word
  * by word as it streams in. It can show a typing indicator while waiting, an error with a retry
  * button, and actions: copy and vote on an assistant's message, edit on a user's.
- * @slot - The message's own content, in the server HTML, instead of (or before) `content`.
+ * @slot - The message's own content, in the server HTML or a rich answer, instead of (or before)
+ * `content`. An assistant's message with no `content` has no copy button.
  * @prop sender - `user` (default) or `assistant`. Reflected.
  * @prop content - The text; Markdown for an assistant. Set it again with more text to stream.
  * @prop name - The sender's name, above the message.
@@ -280,7 +281,7 @@ export class PfPromptMessage extends PfComponent {
       !assistant && this.editable ? this.#action('edit', this.#i18n.t.edit, icon(ICONS.edit), () => this.#emit('pf-edit', { messageId: this.messageId, content: this.content })) : nothing,
       assistant && this.votable && !this.error ? this.#action('vote-up', this.#i18n.t.helpful, icon(ICONS.up, this.score === 1), () => this.#vote(1), this.score === 1) : nothing,
       assistant && this.votable && !this.error ? this.#action('vote-down', this.#i18n.t.notHelpful, icon(ICONS.up, this.score === -1, true), () => this.#vote(-1), this.score === -1) : nothing,
-      assistant && this.copyable && !this.error ? this.#action('copy', this._copied ? this.#i18n.t.copied : this.#i18n.t.copy, icon(this._copied ? ICONS.check : ICONS.copy), this.#copy) : nothing,
+      assistant && this.copyable && !this.error && this.content ? this.#action('copy', this._copied ? this.#i18n.t.copied : this.#i18n.t.copy, icon(this._copied ? ICONS.check : ICONS.copy), this.#copy) : nothing,
       assistant && this.error ? this.#action('retry', this.#i18n.t.retry, icon(ICONS.retry), () => this.#emit('pf-retry', { messageId: this.messageId })) : nothing,
     ]}</div>`;
   }

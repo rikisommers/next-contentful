@@ -14,6 +14,8 @@ export type DialogCloseReason = 'escape' | 'backdrop' | 'button' | 'method' | 'f
 export type DialogSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 const DIALOG_TAGS = new Set(['pf-dialog', 'pf-side-panel']);
+/** The sizes in pixels, as the stylesheet sets them. */
+const SIZES: Record<DialogSize, number> = { xs: 320, sm: 400, md: 500, lg: 600, xl: 700 };
 
 const closeIcon = html`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>`;
 
@@ -180,6 +182,18 @@ abstract class PfDialogBase extends PfComponent {
   protected get dialogRole(): 'dialog' | 'alertdialog' {
     return 'dialog';
   }
+  /** Inline style for the inner dialog. */
+  protected get dialogStyle(): string | undefined {
+    return undefined;
+  }
+  /** Extra content at the dialog's edge (the side panel's resize handle). */
+  protected renderEdge(): unknown {
+    return nothing;
+  }
+  /** The localized text. */
+  protected get text() {
+    return this.#i18n.t;
+  }
   /** Whether a click on the backdrop asks to close. */
   protected get closesOnBackdrop(): boolean {
     return !this.persistent;
@@ -233,7 +247,9 @@ abstract class PfDialogBase extends PfComponent {
     return html`
       <dialog part="dialog" role=${this.dialogRole === 'alertdialog' ? 'alertdialog' : nothing}
         aria-labelledby=${titled ? 'title' : nothing} aria-label=${titled ? nothing : (this.label ?? nothing)}
+        style=${this.dialogStyle ?? nothing}
         @cancel=${this.#onCancel} @close=${this.#onNativeClose}>
+        ${this.renderEdge()}
         <header class="header" part="header" ?hidden=${!header}>
           <div class="titles">
             <h2 class="title" id="title" part="title" ?hidden=${!titled}>${this.heading}<slot name="title" @slotchange=${refresh}></slot></h2>
@@ -413,8 +429,16 @@ export class PfDialog extends PfDialogBase {
  * @prop backdrop - Dims and blocks the page: a modal panel. A click on the backdrop closes it.
  * @prop contained - Inside its nearest positioned ancestor instead of the viewport;
  * always modeless.
+ * @prop resizable - A handle on the inner edge: drag it, or focus it and use the arrow keys
+ * (Shift for bigger steps, Home and End for the limits), to change the width. Reflected.
+ * @prop width - The width in pixels, in place of `size`. Set by resizing; set it to widen the
+ * panel from script.
+ * @prop min-width - The narrowest it resizes to, in pixels (default 320).
+ * @prop max-width - The widest it resizes to, in pixels (default the viewport less 48px; the whole
+ * width under 640px).
  * @event pf-close, pf-toggle - As for `<pf-dialog>`.
- * @csspart dialog, header, title, subtitle, actions, close, body, footer
+ * @event pf-resize - The width was changed with the handle: `{ width }`, after a drag ends or a key.
+ * @csspart dialog, header, title, subtitle, actions, close, body, footer, resize-handle
  */
 export class PfSidePanel extends PfDialogBase {
   static override properties = {
@@ -422,10 +446,21 @@ export class PfSidePanel extends PfDialogBase {
     side: { type: String, reflect: true },
     backdrop: { type: Boolean, reflect: true },
     contained: { type: Boolean, reflect: true },
+    resizable: { type: Boolean, reflect: true },
+    width: { type: Number },
+    minWidth: { type: Number, attribute: 'min-width' },
+    maxWidth: { type: Number, attribute: 'max-width' },
   };
   declare side: 'left' | 'right';
   declare backdrop: boolean;
   declare contained: boolean;
+  declare resizable: boolean;
+  declare width: number | undefined;
+  declare minWidth: number;
+  declare maxWidth: number | undefined;
+
+  /** The drag in progress: where it started and the width then. */
+  #drag: { x: number; width: number } | null = null;
 
   static override styles = [
     shared,
@@ -444,8 +479,36 @@ export class PfSidePanel extends PfDialogBase {
       :host([contained]) dialog {
         position: absolute;
         height: 100%;
+        max-width: 100%;
         max-height: 100%;
       }
+      .resize {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 8px;
+        cursor: col-resize;
+        touch-action: none;
+      }
+      :host([side='left']) .resize { right: 0; left: auto; }
+      :host([side='left']) .resize::after { right: 0; left: auto; }
+      .resize::after {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 2px;
+        content: '';
+        background: transparent;
+        transition: background 120ms;
+      }
+      .resize:hover::after, .resize:focus-visible::after, .resize.dragging::after {
+        background: var(--token-state-active-accent, var(--accent-pri, currentColor));
+      }
+      .resize:focus-visible { outline: none; }
+      .resize.dragging ~ * { user-select: none; }
     `,
   ];
 
@@ -455,10 +518,84 @@ export class PfSidePanel extends PfDialogBase {
     this.side = 'right';
     this.backdrop = false;
     this.contained = false;
+    this.resizable = false;
+    this.minWidth = 320;
   }
 
   protected override get opensModeless(): boolean {
     return this.contained || !this.backdrop;
+  }
+
+  protected override get dialogStyle(): string | undefined {
+    if (this.width) return `--_width: ${this.#clamp(this.width)}px`;
+    // Resizable, its size is kept within the limits from the start.
+    return this.resizable ? `--_width: ${this.#clamp(SIZES[this.size] ?? SIZES.xs)}px` : undefined;
+  }
+
+  /** The widest it may be: `max-width`, and never wider than its viewport or container less 48px. */
+  get #max(): number {
+    const room = this.contained ? (this.offsetParent?.clientWidth ?? innerWidth) : innerWidth;
+    // On a small screen it may fill the width; elsewhere a strip of the page stays in view.
+    return Math.max(this.minWidth, Math.min(this.maxWidth ?? Infinity, room < 640 ? room : room - 48));
+  }
+
+  #clamp(width: number): number {
+    return Math.round(Math.min(this.#max, Math.max(this.minWidth, width)));
+  }
+
+  /** The width now: `width`, else its size's, within the limits. */
+  get #current(): number {
+    return this.#clamp(this.width ?? SIZES[this.size] ?? SIZES.xs);
+  }
+
+  #resize(width: number, report: boolean): void {
+    const next = this.#clamp(width);
+    if (next === this.width && !report) return;
+    this.width = next;
+    if (report) this.dispatchEvent(new CustomEvent('pf-resize', { detail: { width: next }, bubbles: true, composed: true }));
+  }
+
+  #onPointerDown = (event: PointerEvent): void => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    (event.currentTarget as HTMLElement).classList.add('dragging');
+    this.#drag = { x: event.clientX, width: this.#current };
+  };
+
+  #onPointerMove = (event: PointerEvent): void => {
+    if (!this.#drag) return;
+    const moved = event.clientX - this.#drag.x;
+    this.#resize(this.#drag.width + (this.side === 'left' ? moved : -moved), false);
+  };
+
+  #onPointerUp = (event: PointerEvent): void => {
+    if (!this.#drag) return;
+    this.#drag = null;
+    (event.currentTarget as HTMLElement).classList.remove('dragging');
+    this.#resize(this.#current, true);
+  };
+
+  #onHandleKey = (event: KeyboardEvent): void => {
+    const step = event.shiftKey ? 64 : 16;
+    // The arrow that points away from the panel's edge widens it.
+    const wider = this.side === 'left' ? 'ArrowRight' : 'ArrowLeft';
+    const narrower = this.side === 'left' ? 'ArrowLeft' : 'ArrowRight';
+    const width = this.#current;
+    const next =
+      event.key === wider ? width + step : event.key === narrower ? width - step : event.key === 'Home' ? this.minWidth : event.key === 'End' ? this.#max : null;
+    if (next === null) return;
+    event.preventDefault();
+    this.#resize(next, true);
+  };
+
+  protected override renderEdge(): unknown {
+    if (!this.resizable) return nothing;
+    const width = this.#current;
+    return html`<div class="resize" part="resize-handle" role="separator" tabindex="0" aria-orientation="vertical"
+      aria-label=${this.text.resizePanel} aria-valuenow=${width} aria-valuemin=${this.minWidth} aria-valuemax=${Math.round(this.#max)}
+      @pointerdown=${this.#onPointerDown} @pointermove=${this.#onPointerMove} @pointerup=${this.#onPointerUp} @pointercancel=${this.#onPointerUp}
+      @keydown=${this.#onHandleKey}></div>`;
   }
 }
 
