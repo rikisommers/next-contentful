@@ -13,11 +13,11 @@ import {
   type ChartData,
   type ChartSeries,
 } from './chart-math';
+import { chartColor, type ChartPalette } from './chart-palette';
 
 export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'donut';
 export type ChartLegend = 'auto' | 'top' | 'bottom' | 'left' | 'right' | 'none';
 export type ChartHeight = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'auto';
-export type ChartPalette = 'categorical' | 'sequential' | 'alert' | 'status';
 export type ChartStatus = 'good' | 'warning' | 'bad' | 'unreachable';
 export type ChartLabelFormat = 'date' | 'time' | 'datetime' | 'month';
 export type ChartPoints = 'auto' | 'always' | 'none';
@@ -33,29 +33,14 @@ export interface ChartThreshold {
   stepped?: boolean;
 }
 
-/**
- * Default series colours: the theme's main accent, then a fixed set of distinct hues (a theme's two
- * accents are often alike, so only the first follows it). Override with `--pf-chart-1` to `--pf-chart-8`.
- */
-const PALETTE = ['var(--accent-pri, #2563eb)', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
-/** Severity, most urgent first: critical, major, minor, warning, information. */
-const ALERT = ['#dc2626', '#ea580c', '#f59e0b', '#eab308', '#3b82f6'];
-/** Health: good, warning, bad, unreachable (also what `status` picks). */
-const STATUS: Record<ChartStatus, string> = { good: '#16a34a', warning: '#f59e0b', bad: '#dc2626', unreachable: '#9ca3af' };
-const STATUS_ORDER: ChartStatus[] = ['good', 'warning', 'bad', 'unreachable'];
-const statusColor = (status: ChartStatus): string => `var(--pf-chart-status-${status}, ${STATUS[status]})`;
-
-/** The colour of the series (or slice) at an index, in a palette. */
-export function paletteColor(palette: ChartPalette, index: number, count: number): string {
-  if (palette === 'sequential') {
-    // Shades of the first colour, strongest first.
-    const share = count > 1 ? Math.round(100 - (index / (count - 1)) * 70) : 100;
-    return `color-mix(in srgb, var(--pf-chart-1, ${PALETTE[0]}) ${share}%, var(--body-background-color, #fff))`;
-  }
-  if (palette === 'alert') return `var(--pf-chart-alert-${(index % 5) + 1}, ${ALERT[index % 5]})`;
-  if (palette === 'status') return statusColor(STATUS_ORDER[index % 4]);
-  return `var(--pf-chart-${(index % 8) + 1}, ${PALETTE[index % 8]})`;
-}
+/** Health colours for `status`: good, warning, bad, unreachable (from the status palette's tokens). */
+const STATUS: Record<ChartStatus, string> = {
+  good: 'var(--chart-status-1, #a0de1e)',
+  warning: 'var(--chart-status-2, #ffc107)',
+  bad: 'var(--chart-status-3, #f44336)',
+  unreachable: 'var(--chart-status-4, #dfdfdf)',
+};
+export const statusColor = (status: ChartStatus): string => `var(--pf-chart-status-${status}, ${STATUS[status]})`;
 
 /** Approximate width of a 12px label, for laying out the axes before anything is drawn. */
 const textWidth = (text: string): number => text.length * 6.6 + 4;
@@ -86,8 +71,10 @@ interface Item {
  * Pointing at the chart shows a tooltip with the values at that label (or slice). The chart is one
  * Tab stop: arrow keys move from label to label and the values are announced; Home and End jump;
  * Enter selects (`pf-select-point`). The legend's buttons show and hide series. Screen readers also get the
- * data as a table. Colours come from `--pf-chart-1` to `--pf-chart-8` (default: the theme's main accent,
- * then a fixed set of distinct hues), or a series' `color` (`data-color` on its `<th>`).
+ * data as a table. Colours come from the chart palette tokens (`palette`: `--chart-categorical-1` …),
+ * overridden one by one with `--pf-chart-1` …, or a series' `color` (`data-color` on its `<th>`). The
+ * axes, labels and tooltip read the chart tokens too (`--chart-axis-line`, `--chart-label`,
+ * `--chart-title`, `--chart-tooltip-bg`, `-title`, `-body`).
  * @slot - A `<table>`: labels in the first column, one series per other column (not rendered).
  * @prop type - `line`, `area`, `bar` (default), `pie` or `donut`.
  * @prop data - `{ labels, series: [{ name, values, color? }] }`. Read from the table; set it to replace it.
@@ -96,14 +83,15 @@ interface Item {
  * @prop horizontal - Bars run across, labels down the side.
  * @prop legend - `auto` (default: shown for more than one series, and for pies), `top`, `bottom` or `none`.
  * @prop sparkline - A small line with no axes, legend or tooltip.
+ * @prop palette - The series colours: `categorical` (default; distinct hues, toned past ten), `sequential`
+ * (one hue, light to dark), `events` (critical, warning, healthy), `alert` (healthy, warning, critical,
+ * unknown) or `status` (online, warning, offline, unknown, provisioning). Reflected.
  * @prop hideGrid - No grid lines (`hide-grid`).
  * @prop yMin, yMax - Fix the value axis (`y-min`, `y-max`); default from the data, from zero.
  * @prop currency - An ISO code: values shown as money. `unit` is written after values (`%`, `ms`). `decimals` caps the decimals.
  * @prop thresholds - Reference lines (`ChartThreshold[]`: `{ label, value, color?, dashed?, stepped? }`;
  *   `value` one number, or one per label); JSON in the attribute. Shown in the legend and the data table.
  * @prop height - `xs`, `sm`, `md`, `lg`, `xl` or `auto` (fills its container); default `--pf-chart-height`.
- * @prop palette - `categorical` (default), `sequential` (shades of the first colour), `alert` (severity)
- *   or `status` (good, warning, bad, unreachable).
  * @prop status - `good`, `warning`, `bad` or `unreachable`: every series in that health colour (sparklines).
  * @prop labelFormat - ISO date labels shown as `date`, `time`, `datetime` or `month` (`label-format`),
  *   in the page's language.
@@ -117,8 +105,8 @@ interface Item {
  * @event pf-toggle-series - A series was shown or hidden: `{ series, visible }`. Bubbles.
  * @csspart plot, legend, tooltip
  * @cssprop --pf-chart-height - Its height (default 16rem; 2.5rem for a sparkline).
- * @cssprop --pf-chart-1 - … `--pf-chart-8`: the series colours.
- * @cssprop --pf-chart-status-good - … `-warning`, `-bad`, `-unreachable`: the status colours; `--pf-chart-alert-1` … `-5` the alert palette.
+ * @cssprop --pf-chart-1 - … `--pf-chart-10`: override the palette's colours one by one.
+ * @cssprop --pf-chart-status-good - … `-warning`, `-bad`, `-unreachable`: the `status` colours.
  * @cssprop --pf-chart-point-radius - Dot radius (3px); `--pf-chart-point-active-radius` (5px), `--pf-chart-point-border` and `--pf-chart-point-border-width` (2px).
  */
 export class PfChart extends PfComponent {
@@ -129,6 +117,7 @@ export class PfChart extends PfComponent {
     horizontal: { type: Boolean, reflect: true },
     legend: { type: String, reflect: true },
     sparkline: { type: Boolean, reflect: true },
+    palette: { type: String, reflect: true },
     hideGrid: { type: Boolean, attribute: 'hide-grid' },
     yMin: { type: Number, attribute: 'y-min' },
     yMax: { type: Number, attribute: 'y-max' },
@@ -137,7 +126,6 @@ export class PfChart extends PfComponent {
     decimals: { type: Number },
     thresholds: { type: Array },
     height: { type: String, reflect: true },
-    palette: { type: String, reflect: true },
     status: { type: String, reflect: true },
     labelFormat: { type: String, attribute: 'label-format' },
     xMin: { type: String, attribute: 'x-min' },
@@ -160,6 +148,7 @@ export class PfChart extends PfComponent {
   declare horizontal: boolean;
   declare legend: ChartLegend;
   declare sparkline: boolean;
+  declare palette: ChartPalette;
   declare hideGrid: boolean;
   declare yMin: number | undefined;
   declare yMax: number | undefined;
@@ -168,7 +157,6 @@ export class PfChart extends PfComponent {
   declare decimals: number | undefined;
   declare thresholds: ChartThreshold[];
   declare height: ChartHeight | undefined;
-  declare palette: ChartPalette;
   declare status: ChartStatus | undefined;
   declare labelFormat: ChartLabelFormat | undefined;
   declare xMin: string | undefined;
@@ -190,7 +178,7 @@ export class PfChart extends PfComponent {
 
   static override styles = css`
     :host {
-      color: var(--text-color, inherit);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       display: block;
       font-size: 0.75rem;
       height: var(--pf-chart-height, 16rem);
@@ -228,11 +216,11 @@ export class PfChart extends PfComponent {
       width: 1px;
     }
     .plot { flex: 1 1 auto; min-height: 0; position: relative; }
-    .plot:focus-visible { border-radius: 0.25rem; outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .plot:focus-visible { border-radius: 0.25rem; outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     svg { display: block; height: 100%; overflow: visible; width: 100%; }
-    .grid line { stroke: color-mix(in srgb, currentColor 12%, transparent); }
-    .axis line { stroke: color-mix(in srgb, currentColor 35%, transparent); }
-    text { fill: var(--subtext-color, currentColor); font: inherit; }
+    .grid line { stroke: color-mix(in srgb, var(--chart-axis-line, color-mix(in srgb, currentColor 24%, transparent)) 50%, transparent); }
+    .axis line { stroke: var(--chart-axis-line, color-mix(in srgb, currentColor 35%, transparent)); }
+    text { fill: var(--chart-label, var(--token-text-muted, var(--subtext-color, currentColor))); font: inherit; }
     .guide { stroke: color-mix(in srgb, currentColor 40%, transparent); stroke-dasharray: 3 3; }
     .line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
     :host([sparkline]) .line { stroke-width: 1.5; }
@@ -240,14 +228,14 @@ export class PfChart extends PfComponent {
     :host([stacked]) .area { opacity: 0.55; }
     .dot {
       r: var(--pf-chart-point-radius, 3px);
-      stroke: var(--pf-chart-point-border, var(--body-background-color, Canvas));
+      stroke: var(--pf-chart-point-border, var(--token-surface-background, var(--body-background-color, Canvas)));
       stroke-width: var(--pf-chart-point-border-width, 2px);
     }
     .dot.on { r: var(--pf-chart-point-active-radius, 5px); }
     .bar, .slice { transition: opacity var(--duration-fast, 0.2s); }
     .dim { opacity: 0.35; }
-    .slice { stroke: var(--body-background-color, Canvas); stroke-width: 2; }
-    .center-value { fill: var(--text-color, currentColor); font-size: 1.25rem; font-weight: 600; }
+    .slice { stroke: var(--token-surface-background, var(--body-background-color, Canvas)); stroke-width: 2; }
+    .center-value { fill: var(--chart-title, var(--token-text-foreground, var(--text-color, currentColor))); font-size: 1.25rem; font-weight: 600; }
     .draw { animation: draw var(--duration-slow, 0.8s) var(--ease-out-cubic, ease-out) both; stroke-dasharray: 1; }
     .grow { animation: grow var(--duration-normal, 0.5s) var(--ease-out-cubic, ease-out) both; transform-box: fill-box; }
     @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -266,15 +254,15 @@ export class PfChart extends PfComponent {
       padding: 0.125rem 0.25rem;
     }
     .legend button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-    .legend button:focus-visible { outline: 2px solid var(--accent-pri, currentColor); }
+    .legend button:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .legend button[aria-pressed='false'] { opacity: 0.45; text-decoration: line-through; }
     .swatch { border-radius: 2px; display: inline-block; height: 0.625rem; width: 0.625rem; }
     .tooltip {
-      background: var(--surface1, Canvas);
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+      background: var(--chart-tooltip-bg, var(--token-surface-1, var(--surface1, Canvas)));
+      border: 1px solid color-mix(in srgb, var(--chart-tooltip-body, var(--token-text-foreground, var(--text-color, currentColor))) 15%, transparent);
       border-radius: 0.375rem;
       box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.15);
-      color: var(--text-color, inherit);
+      color: var(--chart-tooltip-body, var(--token-text-foreground, var(--text-color, inherit)));
       left: 0;
       min-width: 7rem;
       padding: 0.375rem 0.5rem;
@@ -284,7 +272,7 @@ export class PfChart extends PfComponent {
       white-space: nowrap;
       z-index: 2;
     }
-    .tooltip strong { display: block; margin-bottom: 0.25rem; }
+    .tooltip strong { color: var(--chart-tooltip-title, inherit); display: block; margin-bottom: 0.25rem; }
     .tooltip div { align-items: center; display: flex; gap: 0.375rem; }
     .tooltip .value { font-variant-numeric: tabular-nums; font-weight: 600; margin-left: auto; padding-left: 0.75rem; }
     @media (prefers-reduced-motion: reduce) {
@@ -305,13 +293,13 @@ export class PfChart extends PfComponent {
   constructor() {
     super();
     this.type = 'bar';
+    this.palette = 'categorical';
     this.stacked = false;
     this.horizontal = false;
     this.legend = 'auto';
     this.sparkline = false;
     this.hideGrid = false;
     this.thresholds = [];
-    this.palette = 'categorical';
     this.points = 'auto';
     this.cutout = 60;
     this.segmentGap = 2;
@@ -373,11 +361,6 @@ export class PfChart extends PfComponent {
     }
   }
 
-  #colorAt(index: number, count: number): string {
-    if (this.status && STATUS[this.status]) return statusColor(this.status);
-    return paletteColor(this.palette, index, count);
-  }
-
   /** Each threshold's value at a label, or null. */
   #thresholdAt(t: ChartThreshold, index: number): number | null {
     const value = Array.isArray(t.value) ? t.value[index] : t.value;
@@ -424,6 +407,12 @@ export class PfChart extends PfComponent {
     const { caption, ...data } = chartDataFromTable(table as HTMLTableElement);
     this.#caption = caption;
     this.#setData(data);
+  }
+
+  /** Colour `index` of `count` from the palette. */
+  #colorAt(index: number, count: number): string {
+    if (this.status && this.status in STATUS) return statusColor(this.status);
+    return chartColor(this.palette, index, count);
   }
 
   get #isPie(): boolean {

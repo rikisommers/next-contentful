@@ -71,13 +71,42 @@ A button, self-contained. `mode` swaps the template in its shadow DOM: `button` 
 
 | | |
 |---|---|
-| Attributes | `mode` (`button`, `link`), `href`, `target`, `rel`, `navigation` (`browser`, the default: the browser follows the link, no framework needed; `router`: the page's router is asked first with `pf-navigate`), `variant` (`default`, `primary`, `secondary`, `transparent`), `size` (`sm`, `md`, `lg`), `effect` (`wipe`), `type` (`button`, `submit`, `reset`: form-associated, acts on its form), `disabled` (a disabled link loses its `href`), `label` (the accessible name, for an icon-only button), `sound` (instead of `--audio-primary-button`) |
+| Attributes | `mode` (`button`, `link`), `href`, `target`, `rel`, `navigation` (`browser`, the default: the browser follows the link, no framework needed; `router`: the page's router is asked first with `pf-navigate`), `variant` (`default`, `primary`, `secondary`, `destructive`, `transparent`), `appearance` (`solid`, the default; `outline`: a border in the variant's colour on a clear background; `text`: the colour only), `size` (`sm`, `md`, `lg`), `in-progress` (a spinner over the label, which stays for its name and width; `aria-busy`; presses are ignored; the page clears it when the work is done), `spinner-delay` (the least ms the spinner stays once shown, default 1000, so quick work doesn't flash it), `effect` (`wipe`), `type` (`button`, `submit`, `reset`: form-associated, acts on its form), `disabled` (a disabled link loses its `href`), `label` (the accessible name, for an icon-only button), `sound` (instead of `--audio-primary-button`) |
 | ARIA state | `aria-expanded`, `aria-pressed`, `aria-haspopup`, `aria-current` set on the tag move to the control (the tag has no role), so `data-sidebar` and `data-dialog` triggers can be `pf-button`s |
 | Slots | default (the label), `icon`, `icon-after` (decorative, `aria-hidden`; SVGs and images sized to 1em) |
 | Events | `click` (a disabled one never reaches the page); `pf-navigate`, only with `navigation="router"`, for a plain left click on a same-site link, `detail.href` and `detail.url`, cancelable and composed: cancel it to route without a page load (the site's `_app` does, with Next's router); if nothing cancels it, the browser follows the link. Other sites, `target`, modifier keys and downloads are left to the browser |
-| Parts | `control`, `icon`, `icon-after` |
-| Reads | `--audio-enabled`, `--audio-volume`, `--audio-primary-button`; colours `--button-*`, `--accent-*`, `--text-color*`, `--surface1`, `--body-background-color`; `--ease-in-out-cubic`, `--ease-in-back`, `--duration-slow` |
+| Parts | `control`, `icon`, `icon-after`, `spinner` |
+| Reads | `--audio-enabled`, `--audio-volume`, `--audio-primary-button`; colours `--button-*` (`--button-destructive-bg` and `--button-destructive-text` default to red and white), `--accent-*`, `--text-color*`, `--surface1`, `--body-background-color`; `--ease-in-out-cubic`, `--ease-in-back`, `--duration-slow` |
 | Before the script | The server HTML has the tag and its label; `pf-button.css` gives `pf-button:not(:defined)` the button's shape and colours, so nothing shifts on upgrade. The link's `<a>` exists only once the element runs (crawlers that render JavaScript see it in the flattened tree) |
+
+### `pf-button-group` and `pf-button-switch`
+
+A row of joined buttons to choose from: one choice (a radio group: one Tab stop; arrows move to the next enabled option and choose it, as native radios do) or, with `multiple`, several (toggle buttons with `aria-pressed`, each a Tab stop). The label, hint, info tooltip, error and buttons are in shadow DOM; the choices are the page's `<option>`s, so they're in the server HTML. Form-associated: submits as `name`, once per pressed value with `multiple`. `pf-button-switch` is the Off/On form, with its own two buttons.
+
+```html
+<pf-button-group name="view" label="View" hint-text="How results are laid out">
+  <option value="list">List</option>
+  <option value="grid" selected>Grid</option>
+  <option value="map" disabled>Map</option>
+</pf-button-group>
+<pf-button-group label="Align">
+  <svg slot="icon-left" …></svg>
+  <option value="left" label="Align left"></option>
+</pf-button-group>
+<pf-button-switch name="notify" label="Notifications" checked></pf-button-switch>
+```
+
+| | |
+|---|---|
+| Content | `<option>`s: text (the label), `value`, `disabled`, `selected` (the starting choice); `label` names an option with an icon and no text. Read and watched; not rendered |
+| Slots | `icon-<value>` (an icon for that option; decorative) |
+| Attributes | `value` (reflected), `multiple`, `label`, `hint-text`, `info-text` (a tooltip on an info button by the label), `info-label` ("More information"), `error-text` (shown with `invalid`), `invalid`, `disabled`, `name` |
+| Properties | `options` (`{ value, label?, disabled? }[]`; replaces the page's), `values` (the pressed values with `multiple`, in option order) |
+| Events | `pf-change` (`{ value, values, index }`; the user's presses only, not setting `value`; bubbles) |
+| Switch | `pf-button-switch`: `checked` (reflected), `on-label` ("On"), `off-label` ("Off"), and the group's label, hint, info, error, `disabled` and `name` (submits "on" when checked); `pf-change` (`{ checked }`). For a setting that applies at once, the `pf-field` switch is lighter |
+| Accessibility | `role="radiogroup"` with `radio`s and `aria-checked`, or `role="group"` with `aria-pressed` buttons; named by the label, described by the hint and error; `aria-invalid` |
+| Parts | `head`, `label`, `info`, `hint`, `group`, `button`, `icon`, `error` |
+| Reads | `--pf-field-bg`, `--pf-field-error`, `--pf-button-group-active-bg` (default `--accent-pri`), `--pf-button-group-active-fg` (default `--text-on-accent`), `--text-color`, `--subtext-color`, the motion tokens |
 
 ### `pf-field` (CSS only)
 
@@ -271,6 +300,29 @@ Where the page sits: a `nav` with an ordered list of links, the current page las
 |---|---|
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri` |
 
+### `pf-nav-list`
+
+A list of items with one current, self-contained: a master list beside its details (accounts, devices, saved views). Each row is a button with an optional icon, prefix, label, subtitle and badge; the current one has `aria-current="true"`. Arrow keys move along the list and select as they go (one Tab stop; Home and End go to the ends; it wraps; disabled rows are skipped); a click selects. An info button can sit after a row, beside it rather than inside it; Tab reaches the current row's badge tooltip and info button.
+
+```html
+<pf-nav-list label="Accounts" value="main">
+  <h2 slot="header">Accounts</h2>
+  <option value="main" data-prefix="01" data-subtitle="Everyday spending">Main</option>
+  <option value="savings" data-badge="2" data-badge-tooltip="Two new deposits" data-info>Savings</option>
+  <svg slot="icon-main">…</svg>
+</pf-nav-list>
+```
+
+| | |
+|---|---|
+| Attributes | `value` (the current item; reflected; set it to select one, no event), `label` (the list's name), `bordered` (a rule under each row), `info-label` (the info button's name before the row's label, default "More about") |
+| Properties | `options`: `{ value, label, subtitle?, prefix?, badge?, badgeTooltip?, tooltip?, info?, disabled? }[]`, instead of `<option>`s |
+| Items in markup | `<option>`s (not rendered): `value`, text, `disabled`, `data-subtitle`, `data-prefix`, `data-badge`, `data-badge-tooltip`, `data-tooltip` (a tooltip on the row), `data-info` (an info button). Added or changed options are followed. |
+| Slots | `header` (above the list), default (after the list), `icon-<value>` (an icon at the start of that row) |
+| Events | `pf-change` when the user chooses a row, `{ value, item }`; `pf-info` when an info button is pressed, `{ value, item }`. Both bubble. |
+| Parts | `list`, `row`, `item`, `icon`, `prefix`, `label`, `subtitle`, `badge`, `info` |
+| Reads | `--pf-nav-list-current-bg`, `--pf-nav-list-current-fg`; `--accent-pri`, `--surface3`, `--text-color`, `--text-color-inv`, `--subtext-color` |
+
 ### `pf-stepper` (CSS only)
 
 The steps of a process on an ordered list; the page marks the state. Numbers come from a counter; a done step shows a tick (decoration: say "done" in words too). For a stepper that keeps its own state (current step, completed steps, moving between them), use the `<pf-stepper>` element below.
@@ -303,15 +355,15 @@ A stepper with state: the steps of a process from its `<pf-step>` children, whic
 
 | | |
 |---|---|
-| `pf-step` | `value` (default: its position), `label`, `description`, `optional` (can be skipped in a linear stepper), `complete` (reflected; set by Next or the page), `invalid` (has errors: an error marker, "has errors" for screen readers), `disabled`, `active` (set by the stepper; put it on the first step shown) |
-| Attributes | `label` (names the list of steps), `value` (the current step), `linear` (a step is reachable once every required step before it is complete), `orientation` (`horizontal`, default: steps across, content below; `vertical`: steps down the side, stacking when narrow), `controls`, `back-label`, `next-label`, `finish-label` |
-| Properties | `steps`, `current` (the current `pf-step`), `completed` (the complete steps' values) |
+| `pf-step` | `value` (default: its position), `label`, `description`, `optional` (can be skipped in a linear stepper), `complete` (reflected; set by Next or the page), `invalid` (has errors: an error marker, "has errors" for screen readers), `success` (done and it went well: a green tick, "succeeded"; counts as complete), `skipped` (passed over: a dash, "skipped"; counts as done for `linear` and Finish), `disabled`, `active` (set by the stepper; put it on the first step shown) |
+| Attributes | `label` (names the list of steps), `value` (the current step), `linear` (a step is reachable once every required step before it is complete), `orientation` (`horizontal`, default: steps across, content below; `vertical`: steps down the side, stacking when narrow), `controls`, `back-label`, `next-label`, `finish-label`, `next-disabled` (Next and Finish can't be pressed: the page says the step isn't valid yet) |
+| Properties | `steps`, `current` (the current `pf-step`), `completed` (the complete or succeeded steps' values), `isComplete` (every required step is complete, succeeded or skipped), `items` (the steps as data, `{ value?, label, description?, optional?, complete?, invalid?, success?, skipped?, disabled? }[]`, instead of `pf-step` children: the list and controls only, no content; values default to positions) |
 | Methods | `goTo(value)`, `next()` (completes the current step, then moves on), `previous()`, `finish()` (completes the last step; fires `pf-finish` if every required step is complete, else goes to the first missing one), `reset()`, `reachable(step)`. Each returns whether it happened |
-| Events | `pf-change` (`{ value, previous }`): before moving; cancelable, so the page can keep someone on a step that isn't valid (Next then leaves the step not complete). `pf-finish` (`{ values }`). Both bubble |
+| Events | `pf-change` (`{ value, previous, via }`, `via` being `next`, `back` or `step` for a step chosen in the list): before moving; cancelable, so the page can keep someone on a step that isn't valid (Next then leaves the step not complete). `pf-finish` (`{ values }`). Both bubble |
 | Slots | default (`pf-step`s), `actions` (extra buttons beside Back and Next) |
 | Accessibility | An `ol` of buttons; the current one has `aria-current="step"`; each says "complete", "has errors" or "optional" in words; unreachable steps are disabled. The content is a group named "Step 2 of 4: Details"; moving focuses it and a status region announces it |
 | Parts | `steps`, `step`, `marker`, `label`, `description`, `panel`, `controls`, `button` |
-| Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--pf-stepper-error`, the motion tokens |
+| Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--pf-stepper-error`, `--pf-stepper-success`, the motion tokens |
 
 ### `pf-progress` (CSS only)
 
@@ -352,16 +404,16 @@ A range input, self-contained: a native `input[type=range]` in shadow DOM with i
 
 | | |
 |---|---|
-| Attributes | `label` (always names it), `hide-label` (screen readers only), `value` (clamped to min and max), `min` (0), `max` (100), `step` (1), `disabled`, `name`, `suffix` (after the value, and in `aria-valuetext`), `hide-value` |
+| Attributes | `label` (always names it), `hide-label` (screen readers only), `value` (clamped to min and max), `min` (0), `max` (100), `step` (1), `disabled`, `name`, `suffix` (after the value, and in `aria-valuetext`), `hide-value`, `decimal-places` (the most decimals the value keeps, default 0; a fractional `step` raises it to its own), `show-minmax` (min and max under the track's ends), `ticks` (a mark per step, up to 100 steps), `number-input` (a number field to type the value, instead of the readout; a whole number in range applies as you type, anything else is clamped when you leave it), `input-position` (`after`, the default, or `before` the track), `readonly` (focusable, but keys and drags don't change it), `required` (an asterisk by the label), `invalid` with `error-text`, `hint-text`, `warning-text` (under the field; they describe the inputs), `info-text` (a tooltip on an info button by the label; its name `info-label`, default "More information") |
 | Slots | `label` (a label with markup) |
 | Events | `pf-change` while the user moves it, `detail.value` (a number); bubbles. The native `input` stays inside. Setting `value` doesn't fire it |
-| Parts | `field`, `label`, `value`, `input` |
-| Reads | `--pf-slider-width` (100px), `--pf-slider-value-width` (30px); `--accent-pri`, `--accent-sec`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
+| Parts | `field`, `head`, `label`, `info`, `value`, `track`, `input`, `ticks`, `minmax`, `number`, `hint`, `warning`, `error` |
+| Reads | `--pf-slider-width` (100px), `--pf-slider-value-width` (30px), `--pf-slider-input-width` (4.5rem), `--pf-error-color`, `--pf-warning-color`, `--subtext-color`, `--surface1`; `--accent-pri`, `--accent-sec`, `--surface3`, `--text-color`, `--ease-out-cubic`, `--duration-fast` |
 | Before the script | Nothing shows (the editor and demos are client-rendered) |
 
 ### `pf-tabs` and `pf-tab-panel`
 
-Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<pf-tab-panel>` children and shows the selected one. Arrow keys, Home and End move between tabs and select them (automatic activation, one Tab stop, disabled tabs skipped); selecting plays the secondary button sound and the new panel slides in (the motion tokens, not under reduced motion).
+Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<pf-tab-panel>` children and shows the selected one. Or the tabs come as data (`tabs`), and a tab needs no panel. Arrow keys, Home and End move between tabs and select them (automatic activation, one Tab stop, wrapping, disabled tabs skipped); Enter and Space select too; selecting plays the secondary button sound and the new panel slides in (the motion tokens, not under reduced motion).
 
 ```html
 <pf-tabs label="Breakpoint" value="sm">
@@ -372,12 +424,13 @@ Tabs, self-contained. `<pf-tabs>` renders the tab list in shadow DOM from its `<
 
 | | |
 |---|---|
-| `pf-tabs` attributes | `label` (the tab list's name), `value` (the selected panel's `value`; reflected), `layout` (`horizontal`, `vertical`), `size` (`sm`, `md`, `lg`), `fill` (tabs share the width) |
-| `pf-tab-panel` attributes | `value` (defaults to its position), `label` (the tab's text), `disabled`, `active` (set by the tabs; put it on the initial panel so the right one shows before the script loads), `activated` (shown at least once: defer heavy content until then) |
-| Slots | `pf-tabs`: default (`<pf-tab-panel>`s), `nav-content` (after the tabs, in the tab row). `pf-tab-panel`: default |
-| Events | `pf-change` on `pf-tabs` when the user selects a tab, `detail.value`; bubbles. Setting `value` doesn't fire it |
-| Parts | `nav`, `tablist`, `tab`, `panel` |
-| Reads | `--audio-enabled`, `--audio-volume`, `--audio-secondary-button`; `--surface2`, `--surface3`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--pf-tabs-gap`, `--pf-tabs-panel-padding` |
+| `pf-tabs` attributes | `label` (the tab list's name), `value` (the selected tab's `value`; reflected; set it to select a tab, read it for the selected one), `layout` (`horizontal`, `vertical`), `size` (`sm`, `md`, `lg`), `variant` (`segmented`, the default, joined buttons; `line`, plain tabs over a rule with an indicator that slides to the selected one and follows resizes), `fill` (tabs share the width), `hide-nav` (no tab list: the page drives `value` with its own controls) |
+| `pf-tabs` properties | `tabs`: `{ value, label, disabled? }[]`, the tab list as data instead of from the panels. Panels with those values show with their tabs; a tab with no panel shows none and controls nothing (tabs that filter one list). A `tabs` set after the panels connect starts on its own first tab |
+| `pf-tab-panel` attributes | `value` (defaults to its position), `label` (the tab's text), `disabled`, `active` (set by the tabs; put it on the initial panel so the right one shows before the script loads), `activated` (shown at least once: defer heavy content until then; set before `pf-change` fires; the panel that starts selected has it from the start) |
+| Slots | `pf-tabs`: default (`<pf-tab-panel>`s), `nav-content` (after the tabs, in the tab row), `tab-<value>` (inside that tab, after its label: a count, a badge, an icon; not controls). `pf-tab-panel`: default |
+| Events | `pf-change` on `pf-tabs` when the user selects a tab, `detail.value`; bubbles. Setting `value` doesn't fire it. `pf-activate` on a `pf-tab-panel` the first time a selection (by the user or by `value`) shows it, `detail.value`; bubbles; before `pf-change`; not for the panel that starts selected |
+| Parts | `nav`, `tablist`, `tab`, `indicator` (`line`), `panel` |
+| Reads | `--audio-enabled`, `--audio-volume`, `--audio-secondary-button`; `--surface2`, `--surface3`, `--accent-pri`, `--text-color`, `--text-color-inv`, `--pf-tabs-gap`, `--pf-tabs-panel-padding`, `--pf-tabs-indicator-duration` (the indicator's slide, default 150ms; none under reduced motion) |
 | Before the script | `pf-controls.css` hides every panel but the one marked `active` |
 
 ### `pf-grid-picker`
@@ -539,9 +592,9 @@ A tooltip, self-contained: a short description of the element in its `trigger` s
 
 | | |
 |---|---|
-| Attributes | `position` (`top`, the default, `right`, `bottom`, `left`; flips when there is no room; reflected), `align` (`center`, the default, `start`, `end`; reflected), `delay` (ms before opening, default 0), `disabled`, `open` (reflected; hover and focus set it) |
+| Attributes | `position` (`top`, the default, `right`, `bottom`, `left`; flips when there is no room; reflected), `align` (`center`, the default, `start`, `end`; reflected), `delay` (ms before opening, default 0), `disabled`, `open` (reflected; hover and focus set it), `offset` (the gap to the trigger in px, default 8), `persist-on-click` (stays open when the trigger is pressed, e.g. to change to "Copied"; a manual popover, so a click doesn't close it; hovering away, blur and Esc still do), `id` (with it, elements anywhere with `data-tooltip="<id>"` are triggers too: each is described by it, and hovering or keyboard focus shows it beside that one) |
 | Methods | `show()`, `hide()` |
-| Slots | `trigger`: the element it describes, a native focusable element (not a `pf-button`: the description set on the tag wouldn't reach its shadow control); default: the content, wrapped in an element |
+| Slots | `trigger` (optional with `data-tooltip` triggers): the element it describes, a native focusable element (not a `pf-button`: the description set on the tag wouldn't reach its shadow control); default: the content, wrapped in an element |
 | Accessibility | The content stays in the page, so the element points the trigger's `aria-describedby` at it (giving it an id if it has none), or sets `aria-description` for bare text, from the start (so the first focus announces it), and takes both off again while it is `disabled` or gone. A tooltip describes; it never names: an icon-only trigger keeps its own `aria-label` |
 | Events | `pf-toggle` when it opens or closes, `detail.open` |
 | Parts | `trigger`, `tooltip` |
@@ -559,14 +612,14 @@ A date said relative to now ("3 days ago", "yesterday"), kept current while the 
 
 | | |
 |---|---|
-| Attributes | `datetime` (ISO 8601; or the content's `<time datetime>`), `format` (`auto`, the default: relative within `threshold` days, then the date; `relative`; `date`), `threshold` (days, default 30) |
+| Attributes | `datetime` (ISO 8601, or epoch milliseconds; or the content's `<time datetime>`; from script also a `Date`), `update-interval` (ms between refreshes; by default every 15 s within the hour, 5 min within the day, then hourly), `format` (`auto`, the default: relative within `threshold` days, then the date; `relative`; `date`), `threshold` (days, default 30) |
 | Slots | default: the fallback, shown until the element runs and whenever the date can't be read |
 | Parts | `time` |
 | Helpers | `relative-time.ts` (Lit-free): `formatDate(date, locale, timeZone)` for the server's fallback (pass `'UTC'` so it hydrates the same everywhere), `formatRelative`, `formatTime`, `relativeParts` |
 
 ### `pf-section-nav`
 
-A page's sections: a rail of markers, one per section, with the current one lit as the page scrolls, that opens into a panel of links on hover, keyboard focus or a tap on the rail. The links are the tag's content, so they are in the server HTML; the element marks the current one `aria-current="location"`. It isn't positioned: the page places it (the case studies fix it to the screen's edge).
+A page's sections: a rail of markers, one per section, with the current one lit as the page scrolls, that opens into a panel of links on hover, keyboard focus or a tap on the rail. Hover keeps it open for a moment after the pointer leaves (`PfSectionNav.closeDelay`, 300 ms), and the gap between the rail and the panel counts as the element, so moving across to the links doesn't close it. The links are the tag's content, so they are in the server HTML; the element marks the current one `aria-current="location"`. It isn't positioned: the page places it (the case studies fix it to the screen's edge).
 
 ```html
 <pf-section-nav side="right" label="Sections">
@@ -583,7 +636,7 @@ A page's sections: a rail of markers, one per section, with the current one lit 
 | Keyboard | Tab reaches the rail's button (Enter or Space opens the panel) and then the links, which open the panel while focused; Esc closes it back to the button |
 | Events | `pf-change` when the current section changes, `detail.id` (`''` before the first) |
 | Parts | `nav`, `toggle`, `marker`, `panel` |
-| Reads | `--pf-section-nav-bg` (default `--surface2`), `--pf-section-nav-fg` (`--text-color`), `--pf-section-nav-accent` (`--text-accent`), `--pf-section-nav-marker` (`--surface3`), `--pf-section-nav-gap`; `--duration-fast`, `--ease-out-cubic` |
+| Reads | `--pf-section-nav-bg` (default `--surface2`), `--pf-section-nav-fg` (`--text-color`), `--pf-section-nav-accent` (`--text-accent`), `--pf-section-nav-marker` (`--text-color` at 45%), `--pf-section-nav-rail` (the rail's background; default none), `--pf-section-nav-gap`; `--duration-fast`, `--ease-out-cubic` |
 | Before the script | `pf-section-nav.css` keeps the tag's box but hides the links |
 
 ### `pf-menu` and `pf-menu-item`
@@ -647,12 +700,13 @@ button.addEventListener('pf-reload', (e) => e.detail.waitUntil(load())); // Reac
 | | |
 |---|---|
 | Slots | default (the label; empty for an icon button named by `label`), `icon` (replaces the circular arrow) |
-| Attributes | `label`, `busy-label` ("Loading"), `done-label` ("Updated"), `error-label` ("Couldn't update"), `disabled`; `state` (reflected: `idle`, `busy`, `done`, `error`) |
+| Attributes | `label`, `busy-label` ("Loading"), `done-label` ("Updated"), `error-label` ("Couldn't update"), `disabled`; `state` (reflected: `idle`, `busy`, `done`, `error`); `has-updates` (a dot on the button: the data changed since it was loaded; the page sets it and clears it after reloading), `updates-severity` (`info`, the default, `warning`, `error`: the dot's colour), `updates-label` ("Updates available": added to the name while there are updates) |
+| Tooltip | An icon-only button shows its name (with the updates) in a `pf-tooltip` on hover and keyboard focus |
 | Properties | `action`: a function returning a promise |
 | Events | `pf-reload` (`{ waitUntil(promise) }`; bubbles), `pf-reloaded` (`{ error }`; bubbles) |
 | Methods | `reload()` (as a press; resolves when done) |
-| Parts | `button`, `icon` |
-| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri` |
+| Parts | `button`, `icon`, `dot`, `tooltip` |
+| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri`; the dot: `--pf-reload-updates-info` (default `--accent-pri`), `--pf-reload-updates-warning`, `--pf-reload-updates-error` |
 
 ### `pf-search`
 
@@ -664,11 +718,11 @@ A search field that reports what to search for once typing pauses: label, native
 
 | | |
 |---|---|
-| Attributes | `value`, `label` ("Search"), `hide-label` (screen readers only), `placeholder`, `delay` (ms, default 250), `clear-label` ("Clear search"), `name`, `disabled` |
+| Attributes | `value`, `label` ("Search"), `hide-label` (screen readers only), `placeholder`, `delay` (ms, default 250), `clear-label` ("Clear search"), `name`, `disabled`, `hint-text` (help under the field; describes it), `info-text` (more about it, in a tooltip on an info button at the end of the field), `info-label` (the info button's name, "More information") |
 | Events | `pf-search` (`{ value }`; bubbles). The native `input` and `change` stay inside |
 | Methods | `clear()`, `focus()` (the input) |
-| Parts | `label`, `field`, `input`, `clear` |
-| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri` |
+| Parts | `label`, `field`, `input`, `clear`, `info`, `hint` |
+| Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri`, `--subtext-color` |
 
 ### `pf-select`
 
@@ -750,16 +804,17 @@ A chart drawn in SVG with no dependency: line, area, bar (grouped, stacked or ho
 | | |
 |---|---|
 | Content | A `<table>` read as by `pf-table` (`table-data.ts`): labels as written in the first column, numbers in the others (separators, currency signs and units ignored; an empty cell is a gap); `th` `data-color` sets a series' colour; not rendered |
-| Attributes | `type` (`line`, `area`, `bar` (default), `pie`, `donut`), `label` (default: the caption), `stacked` (bar, area), `horizontal` (bar), `legend` (`auto`: shown for more than one series, for pies and with thresholds; `top`, `bottom`, `left`, `right`, `none`), `sparkline` (no axes, legend, tooltip or Tab stop), `hide-grid`, `y-min`, `y-max` (default: from the data, from zero), `currency` (ISO code), `unit` (after values: `%`, `ms`), `decimals`, `thresholds` (JSON, as the property), `height` (`xs` 70px, `sm` 160px, `md` 235px, `lg` 330px, `xl` 440px; sparklines 40, 70, 120, 180px; `auto` fills its container), `palette` (`categorical`, the default; `sequential`: shades of the first colour; `alert`: severity, most urgent first; `status`: good, warning, bad, unreachable), `status` (`good`, `warning`, `bad`, `unreachable`: every series in that health colour, e.g. a sparkline), `label-format` (ISO date labels shown as `date`, `time`, `datetime` or `month`, in the page's language), `x-min`, `x-max` (with date labels: only the labels in that range are drawn), `points` (dots on lines: `auto`, up to 24 labels; `always`, sparklines too; `none`), `center-value`, `center-text` (a donut's middle: the value, default the total, and a line under it), `cutout` (a donut's hole, % of its radius, default 60), `segment-gap` (px between slices, default 2) |
+| Attributes | `type` (`line`, `area`, `bar` (default), `pie`, `donut`), `label` (default: the caption), `stacked` (bar, area), `horizontal` (bar), `legend` (`auto`: shown for more than one series, for pies and with thresholds; `top`, `bottom`, `left`, `right`, `none`), `palette` (below), `sparkline` (no axes, legend, tooltip or Tab stop), `hide-grid`, `y-min`, `y-max` (default: from the data, from zero), `currency` (ISO code), `unit` (after values: `%`, `ms`), `decimals`, `thresholds` (JSON, as the property), `height` (`xs` 70px, `sm` 160px, `md` 235px, `lg` 330px, `xl` 440px; sparklines 40, 70, 120, 180px; `auto` fills its container), `palette` (`categorical`, the default; `sequential`: shades of the first colour; `alert`: severity, most urgent first; `status`: good, warning, bad, unreachable), `status` (`good`, `warning`, `bad`, `unreachable`: every series in that health colour, e.g. a sparkline), `label-format` (ISO date labels shown as `date`, `time`, `datetime` or `month`, in the page's language), `x-min`, `x-max` (with date labels: only the labels in that range are drawn), `points` (dots on lines: `auto`, up to 24 labels; `always`, sparklines too; `none`), `center-value`, `center-text` (a donut's middle: the value, default the total, and a line under it), `cutout` (a donut's hole, % of its radius, default 60), `segment-gap` (px between slices, default 2) |
 | Properties | `data` (`{ labels, series: [{ name, values: (number \| null)[], color? }] }`; setting it replaces the markup's), `thresholds` (`{ label, value, color?, dashed?, stepped? }[]`: a line across at `value`, or through one value per label, sloping or `stepped`; dashed unless `dashed: false`; drawn on line, area and bar charts, in the legend, the hidden table and the announcement), `format(value, short?)`, `labelText(label)` |
 | Pies | Slices are the labels, from the first series; a donut shows the total in its middle; the tooltip and announcement give each slice's share |
 | Interaction | Pointing shows a tooltip with every series' value at that label (or the slice); the chart is one Tab stop: arrow keys move label to label (or slice to slice) and announce the values, Home and End jump, Enter or Space selects, Esc clears. The legend's buttons (`aria-pressed`) show and hide series (pie: slices); one always stays |
 | Events | `pf-select-point` (`{ index, label, values: [{ series, value }] }`), `pf-toggle-series` (`{ series, visible }`); both bubble |
 | Accessibility | The plot is `role="img"` (`aria-roledescription="chart"`), named by the label and a summary (type, labels, series); the data is also a visually hidden table in shadow DOM; key moves are announced in a status region |
 | Motion | Lines draw in, bars and slices grow in; none with reduced motion |
+| Palettes | `palette` picks the series colours from the chart tokens (`--chart-<palette>-<n>`): `categorical` (default; ten distinct hues, then each hue deeper and paler, so thirty before a repeat), `sequential` (nine steps of one hue, light to dark; fewer series spread over the range), `events` (critical, warning, healthy), `alert` (healthy, warning, critical, unknown), `status` (online, warning, offline, unknown, provisioning). The fixed-meaning palettes repeat past their length; order the series to match. Without `tokens.css` each falls back to literal colours (categorical: the theme's accent first) |
 | Parts | `plot`, `legend`, `tooltip` |
-| Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-8` (default: `--accent-pri`, then fixed distinct hues), `--pf-chart-alert-1` to `-5`, `--pf-chart-status-good`, `-warning`, `-bad`, `-unreachable`, `--pf-chart-point-radius` (3px), `--pf-chart-point-active-radius` (5px), `--pf-chart-point-border`, `--pf-chart-point-border-width` (2px), `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`, the motion tokens |
-| Helpers | `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
+| Reads | `--pf-chart-height` (16rem; 2.5rem for a sparkline), `--pf-chart-1` to `--pf-chart-10` (override the palette one by one), `--chart-<palette>-<n>`, `--chart-axis-line`, `--chart-label`, `--chart-title`, `--chart-tooltip-bg`, `--chart-tooltip-title`, `--chart-tooltip-body`; then `--pf-chart-alert-1` to `-5`, `--pf-chart-status-good`, `-warning`, `-bad`, `-unreachable`, `--pf-chart-point-radius` (3px), `--pf-chart-point-active-radius` (5px), `--pf-chart-point-border`, `--pf-chart-point-border-width` (2px), `--text-color`, `--subtext-color`, `--surface1`, `--body-background-color`, `--accent-pri`; the motion tokens |
+| Helpers | `chart-palette.ts`: `chartColor(palette, index, count)`, `CHART_PALETTES`, `paletteSize()`; `chart-math.ts`: `chartDataFromTable()`, `niceScale()`, `niceStep()`, `stack()`, `extent()`, `pieAngles()`, `arcPath()`, `linePath()` |
 
 ### `pf-list-selector`
 
@@ -838,16 +893,18 @@ A tree: nodes that open and close, with one chosen node, cascading checkboxes or
 
 | | |
 |---|---|
-| Content | A `<ul>` or `<ol>`: each `<li>` is a node, its text (less its own list) the label; `data-value` (default: the label), `data-expanded`, `data-selected`, `data-disabled`; an `<a href>` makes it a link; its own `<ul>` holds the children. Not rendered |
-| Attributes | `label` (names the tree), `selection` (`single` (default), `multiple`: checkboxes that cascade, `none`: navigation only) |
-| Properties | `items` (`{ value, label, children?, expanded?, selected?, disabled?, href? }[]`; setting it replaces the markup's), `value` (the chosen node's; setting it chooses and reveals the first node with that value), `values` (every checked node's, in tree order) |
+| Content | A `<ul>` or `<ol>`: each `<li>` is a node, its text (less its own list) the label; `data-value` (default: the label), `data-expanded`, `data-selected`, `data-disabled`, `title` (a tooltip); an `<a href>` makes it a link; its own `<ul>` holds the children. Not rendered |
+| Attributes | `label` (names the tree), `selection` (`single` (default), `multiple`: checkboxes that cascade, `none`: navigation only), `size` (`sm`, `md` (default), `lg`: row height and text size) |
+| Slots | `header` (above the tree: a heading, a filter field) |
+| Tooltips | A node's `tooltip` (`title` in the markup) shows beside its row while a mouse is over it or keyboard focus is on it, and describes the row (`aria-description`) |
+| Properties | `items` (`{ value, label, children?, expanded?, selected?, disabled?, href?, tooltip? }[]`; setting it replaces the markup's), `value` (the chosen node's; setting it chooses and reveals the first node with that value), `values` (every checked node's, in tree order) |
 | Methods | `expandAll()`, `collapseAll()` |
 | Keyboard | One Tab stop (the chosen node, else the first): Down/Up move through visible nodes; Right opens, then moves to the first child; Left closes, then moves to the parent; Home/End; `*` opens the siblings; typing jumps to the next node starting with the letters; Enter and Space choose or check (Enter follows a link) |
 | Checks | `multiple`: checking a node checks everything under it (disabled nodes keep theirs); a parent is checked when all its enabled children are, `mixed` when some are (`aria-checked`) |
 | Events | `pf-change` (`{ value, values }`), `pf-expand` (`{ value, expanded }`); both bubble |
 | Accessibility | `role="tree"` (`aria-multiselectable` for checks), `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded`, `aria-selected` or `aria-checked`, `aria-disabled`. Changes to the lists keep what's open and chosen |
-| Parts | `tree`, `item`, `toggle`, `checkbox`, `label` |
-| Reads | `--text-color`, `--accent-pri`, `--text-on-accent`, the motion tokens |
+| Parts | `tree`, `item`, `toggle`, `checkbox`, `label`, `tooltip` |
+| Reads | `--text-color`, `--accent-pri`, `--text-on-accent`, `--pf-tooltip-bg`, `--pf-tooltip-fg`, `--pf-tooltip-max-width`, the motion tokens |
 | Helpers | `tree-data.ts`: `readTree()`, `indexTree()`, `visibleIds()`, `cascade()`, `checkState()` |
 
 ### `pf-tile`
@@ -960,3 +1017,69 @@ On purpose: a collapsed panel's space goes to its neighbour, rather than leaving
 - Choosing between a theme's variants (which tile, which footer) is the app's job, not the library's.
 - Write its section above (markup, classes, attributes, events, variables) and add its JSX type to `types/pf-elements.d.ts` (the app's typing, not the library's).
 - Add an element only for behaviour HTML and CSS can't give.
+
+## Design tokens
+
+The elements read design tokens: CSS custom properties named `--token-*` (and `--chart-*` for chart colours), in three tiers.
+
+- **Primitives** are raw values with no usage context: the colour palette (`--token-color-base-<hue>-<step>`), the font families, the pixel space scale (`--token-space-<n>`). Elements never read them directly.
+- **Semantic** tokens say where a value is used: text (`--token-text-foreground`, `-muted`, `-error` …), surfaces (`--token-surface-background`, `-foreground`, `-0` to `-2`, `-overlay`), states (`--token-state-<success|warning|error|active|info|disabled>-<foreground|background|accent>`), borders, radii, shadows, type sizes, weights, transitions, z-index. Dark mode reassigns these.
+- **Component** tokens belong to one kind of element and refer to semantic ones: input, button, card, menu, sidebar, feedback, table, chart.
+
+`tokens.css` declares them: light values on `:root`, dark ones under `[data-theme='dark']` (on any element: everything referring to another token is declared again there, so it resolves against the dark values wherever the attribute sits), `.density-sm` and `.density-md` (input heights for every field inside), and `[data-theme-switching]` (no transitions while set, so a theme swap paints in one step). It is written from the catalogue in `tokens.ts` by `yarn tokens:css`; `tests/unit/element-tokens.test.ts` fails while it's stale, a reference points at a missing token, or a name repeats.
+
+The elements read a token first and the site's theme variable after it (`var(--token-text-foreground, var(--text-color, …))`). A page that loads `tokens.css` (the example app, Storybook) gets the tokens; the site doesn't load it, so it keeps its CMS theme.
+
+| Theme variable | Token |
+|---|---|
+| `--text-color` | `--token-text-foreground` |
+| `--subtext-color` | `--token-text-muted` |
+| `--accent-pri` | `--token-state-active-accent` |
+| `--accent-sec` | `--token-color-brand-primary` |
+| `--body-background-color` | `--token-surface-background` |
+| `--surface1` | `--token-surface-1` |
+| `--surface2` | `--token-surface-0` |
+| `--surface3` (lines) | `--token-border-muted` |
+| `--text-on-accent` | `--token-color-brand-primary-foreground` |
+| `--text-color-inv` | `--token-text-inv` |
+| `--text-accent` | `--token-text-active` |
+| `--button-primary-bg`, `--button-primary-text` | `--token-button-primary-background`, `--token-button-foreground-inv` |
+| `--button-secondary-bg`, `--button-secondary-text` | `--token-surface-1`, `--token-text-foreground` |
+| `--button-default-bg`, `--button-default-text` | `--token-surface-foreground`, `--token-text-foreground` |
+
+Component tokens, read with the current values as fallbacks:
+
+| Element | Tokens |
+|---|---|
+| Fields (`pf-field`, and the field box of `pf-select`, `pf-search`, `pf-time-range-picker`, `pf-list-selector`, `pf-table`'s filter) | `--token-input-background`, `-border-color`, `-radius`, `-color`, `-focus-border-color`, `-disabled-bg`, `-disabled-color`; `pf-field` also `--token-input-height` and `--token-input-py` (so `.density-sm` and `.density-md` resize it; textareas and multiple selects keep their own height), `--token-input-px-lg`, `--token-border-error` |
+| `pf-button` | `--token-button-radius`, `--token-button-py-<sm\|md\|lg>`, `--token-button-px-<sm\|md\|lg>`, `--token-button-primary-background`, `--token-button-foreground-inv` |
+| `pf-card` | `--token-card-background`, `--token-card-radius`, `--token-card-border` (outline), `--token-shadow-1` |
+| `pf-menu` | `--token-menu-background`, `--token-menu-radius`, `--token-menu-item-radius`, `--token-shadow-lg` |
+| `pf-sidebar` | `--token-sidebar-background`, `-foreground`, `-border`, `-active-background`, `-active-foreground`, `-item-padding` |
+| `pf-message` | `--token-feedback-<type>-background`, `-foreground`, `-accent` (the icon), `--token-message-radius` |
+| `pf-badge` | `--token-state-<type>-accent` (high), `-background` and `-foreground` (low), `--token-state-disabled-*`, `--token-badge-radius` |
+| `pf-table` | `--token-table-row-selected-background` |
+| `pf-dialog`, `pf-popover`, `pf-tooltip`, `pf-toaster`, `pf-time-range-picker` | `--token-surface-foreground`, `--token-surface-overlay` and `--token-text-inv` (tooltip), `--token-shadow-2`, `-3`, `-lg` |
+| `pf-chart` | the chart palettes and chrome (below) |
+
+### `pf-token-editor`
+
+An editor for the tokens' values: every token from the catalogue, grouped by tier and group, with a control by type (a colour picker and the value for colours, a weight select, a text field for sizes, shadows and the rest; every value field suggests references to tokens of the same type). It changes values only: tokens are not added, renamed or moved.
+
+```html
+<pf-token-editor></pf-token-editor>
+```
+
+| | |
+|---|---|
+| Attributes | `target` (a selector for the element the Light/Dark and density switches set; default `html`), `storage-key` (where changes persist; default "pf-token-overrides"; empty: not kept), `label` ("Design tokens") |
+| Properties | `overrides` (`{ light, dark }`: changed values by token name) |
+| Methods | `importJson(text)` |
+| Live | Changes go in a stylesheet after `tokens.css` (`:root` for light, `[data-theme='dark']` for dark), so every element on the page follows at once. Light and Dark edit their own values (dark falls back to light where dark mode leaves a token alone) and set `data-theme` on the target; LG, MD and SM set the density class |
+| Finding | A search over names and values (opening every group with a match), "Changed only", a reset button on each changed token and Reset all |
+| Contrast | The main text and background pairs (text on the background and on cards, inputs, buttons, brand, each message type, the active state), measured from the page's resolved colours against WCAG AA (4.5:1); failures are marked |
+| Export | Copy CSS, Copy JSON, Download JSON (W3C Design Tokens: a group per scheme, references as `{token-…}` aliases), Import JSON (the same, or `{ light, dark }`; unknown tokens are skipped and counted) |
+| Events | `pf-change` (`{ overrides }`; bubbles) |
+| Where | The example app's Tokens button opens it at the side; in Storybook, the toolbar's Token editor shows it beside any story, with Scheme and Density beside it |
+| Parts | `header`, `toolbar`, `contrast`, `group`, `row`, `name`, `value`, `swatch`, `reset`, `footer` |
+| Reads | `--pf-token-editor-bg`, `--pf-token-editor-fg` (default: the surface and text tokens) |

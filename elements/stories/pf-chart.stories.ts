@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit';
 import '../components/pf-chart';
+import { CHART_PALETTES, type ChartPalette } from '../components/chart-palette';
 
-interface ChartArgs { type: 'line' | 'area' | 'bar' | 'pie' | 'donut'; label: string; stacked: boolean; horizontal: boolean; legend: 'auto' | 'top' | 'bottom' | 'left' | 'right' | 'none'; hideGrid: boolean; unit: string; palette: 'categorical' | 'sequential' | 'alert' | 'status'; height: '' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' }
+interface ChartArgs { type: 'line' | 'area' | 'bar' | 'pie' | 'donut'; label: string; stacked: boolean; horizontal: boolean; legend: 'auto' | 'top' | 'bottom' | 'left' | 'right' | 'none'; palette: ChartPalette; hideGrid: boolean; unit: string; height: '' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 const SERIES: [string, number[]][] = [
@@ -20,16 +21,16 @@ const table = (series = SERIES) => html`<table>
 const meta: Meta<ChartArgs> = {
   title: 'Data/Chart',
   component: 'pf-chart',
-  args: { type: 'bar', label: 'Visits by source', stacked: false, horizontal: false, legend: 'auto', hideGrid: false, unit: '', palette: 'categorical', height: '' },
+  args: { type: 'bar', label: 'Visits by source', stacked: false, horizontal: false, legend: 'auto', palette: 'categorical', hideGrid: false, unit: '', height: '' },
   argTypes: {
     type: { control: 'inline-radio', options: ['line', 'area', 'bar', 'pie', 'donut'] },
     legend: { control: 'inline-radio', options: ['auto', 'top', 'bottom', 'left', 'right', 'none'] },
-    palette: { control: 'inline-radio', options: ['categorical', 'sequential', 'alert', 'status'] },
+    palette: { control: 'inline-radio', options: [...CHART_PALETTES] },
     height: { control: 'inline-radio', options: ['', 'xs', 'sm', 'md', 'lg', 'xl'] },
   },
   parameters: { actions: { handles: ['pf-select-point', 'pf-toggle-series'] } },
   render: (a) => html`<div style="max-width:40rem"><pf-chart type=${a.type} label=${a.label} ?stacked=${a.stacked} ?horizontal=${a.horizontal}
-    legend=${a.legend} ?hide-grid=${a.hideGrid} unit=${a.unit || nothing} palette=${a.palette} height=${a.height || nothing}>${table()}</pf-chart></div>`,
+    legend=${a.legend} palette=${a.palette} ?hide-grid=${a.hideGrid} unit=${a.unit || nothing} height=${a.height || nothing}>${table()}</pf-chart></div>`,
 };
 export default meta;
 type Story = StoryObj<ChartArgs>;
@@ -68,4 +69,35 @@ export const StatusSparklines: Story = {
       .data=${{ labels: ['1', '2', '3', '4', '5', '6', '7'], series: [{ name: 'Signal', values: [5, 8, 6, 9, 12, 7, 10] }] }}></pf-chart>`)}
   </div>`,
 };
-export const Sequential: Story = { args: { palette: 'sequential', stacked: true } };
+
+/** Twelve series: the ten categorical hues, then the first two again in a deeper tone. */
+export const CategoricalPalette: Story = {
+  render: () => html`<div style="max-width:40rem"><pf-chart type="bar" stacked label="Twelve series" .data=${{
+    labels: ['Q1', 'Q2', 'Q3'],
+    series: Array.from({ length: 12 }, (_, i) => ({ name: `Series ${i + 1}`, values: [3 + (i % 4), 4 + (i % 3), 2 + (i % 5)] })),
+  }}></pf-chart></div>`,
+};
+export const SequentialPalette: Story = {
+  render: () => html`<div style="max-width:24rem"><pf-chart type="donut" palette="sequential" label="Response time" unit="ms" .data=${{
+    labels: ['< 100', '100–250', '250–500', '500–1000', '> 1000'],
+    series: [{ name: 'Requests', values: [520, 310, 140, 45, 12] }],
+  }}></pf-chart></div>`,
+};
+export const EventsPalette: Story = {
+  render: () => html`<div style="max-width:40rem"><pf-chart type="bar" stacked palette="events" label="Events by day" .data=${{
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    series: [{ name: 'Critical', values: [2, 0, 1, 4, 1] }, { name: 'Warning', values: [6, 4, 8, 5, 3] }, { name: 'Healthy', values: [40, 44, 39, 42, 45] }],
+  }}></pf-chart></div>`,
+};
+export const AlertPalette: Story = {
+  render: () => html`<div style="max-width:24rem"><pf-chart type="donut" palette="alert" label="Alerts" .data=${{
+    labels: ['Healthy', 'Warning', 'Critical', 'Unknown'],
+    series: [{ name: 'Checks', values: [128, 14, 5, 3] }],
+  }}></pf-chart></div>`,
+};
+export const StatusPalette: Story = {
+  render: () => html`<div style="max-width:24rem"><pf-chart type="pie" palette="status" label="Services by status" .data=${{
+    labels: ['Online', 'Warning', 'Offline', 'Unknown', 'Provisioning'],
+    series: [{ name: 'Services', values: [42, 6, 3, 2, 4] }],
+  }}></pf-chart></div>`,
+};

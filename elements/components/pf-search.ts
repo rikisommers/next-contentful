@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { PfComponent } from './component';
+import './pf-tooltip';
 
 /**
  * @category Forms
@@ -18,8 +19,11 @@ import { PfComponent } from './component';
  * @prop clearLabel - The clear button's name (`clear-label`, default "Clear search").
  * @prop name - Its form field name.
  * @prop disabled - Can't be typed in.
+ * @prop hintText - Help under the field (`hint-text`); it describes the input.
+ * @prop infoText - More about the field, in a tooltip on an info button at the end of the field (`info-text`).
+ * @prop infoLabel - The info button's name (`info-label`, default "More information").
  * @event pf-search - The text to search for; `detail.value`. Bubbles.
- * @csspart label, field, input, clear
+ * @csspart label, field, input, clear, info, hint
  */
 export class PfSearch extends PfComponent {
   static formAssociated = true;
@@ -34,6 +38,9 @@ export class PfSearch extends PfComponent {
     clearLabel: { type: String, attribute: 'clear-label' },
     name: { type: String, reflect: true },
     disabled: { type: Boolean, reflect: true },
+    hintText: { type: String, attribute: 'hint-text' },
+    infoText: { type: String, attribute: 'info-text' },
+    infoLabel: { type: String, attribute: 'info-label' },
   };
   declare value: string;
   declare label: string;
@@ -43,6 +50,9 @@ export class PfSearch extends PfComponent {
   declare clearLabel: string;
   declare name: string | undefined;
   declare disabled: boolean;
+  declare hintText: string | undefined;
+  declare infoText: string | undefined;
+  declare infoLabel: string;
 
   static override styles = css`
     :host { display: block; }
@@ -57,15 +67,15 @@ export class PfSearch extends PfComponent {
     }
     .field {
       align-items: center;
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
-      border-radius: 0.375rem;
-      color: var(--text-color, inherit);
+      background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
+      border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
+      border-radius: var(--token-input-radius, 0.375rem);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       display: flex;
       gap: 0.375rem;
       padding: 0 0.25rem 0 0.625rem;
     }
-    .field:focus-within { border-color: var(--accent-pri, currentColor); outline: 1px solid var(--accent-pri, currentColor); }
+    .field:focus-within { border-color: var(--token-state-active-accent, var(--accent-pri, currentColor)); outline: 1px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     :host([disabled]) .field { opacity: 0.5; }
     .icon { flex: none; height: 1rem; opacity: 0.6; width: 1rem; }
     input {
@@ -95,9 +105,20 @@ export class PfSearch extends PfComponent {
       padding: 0;
       width: 1.5rem;
     }
-    .clear:hover { background: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent); }
-    .clear:focus-visible { outline: 2px solid var(--accent-pri, currentColor); }
+    .clear:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent); }
+    .clear:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .clear svg { height: 0.75rem; width: 0.75rem; }
+    .info {
+      background: none;
+      border: 0;
+      color: var(--subtext-color, inherit);
+      cursor: help;
+      display: inline-flex;
+      padding: 0.25rem;
+    }
+    .info:focus-visible { border-radius: 50%; outline: 2px solid var(--accent-pri, currentColor); }
+    .info svg { height: 0.875rem; width: 0.875rem; }
+    .hint { color: var(--subtext-color, inherit); display: block; font-size: 0.8125rem; margin-top: 0.25rem; }
   `;
 
   #internals: ElementInternals | undefined;
@@ -113,6 +134,7 @@ export class PfSearch extends PfComponent {
     this.delay = 250;
     this.clearLabel = 'Clear search';
     this.disabled = false;
+    this.infoLabel = 'More information';
     this.#internals = typeof this.attachInternals === 'function' ? this.attachInternals() : undefined;
   }
 
@@ -182,14 +204,20 @@ export class PfSearch extends PfComponent {
         <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
           <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
         <input id="input" part="input" type="search" .value=${live(this.value)} placeholder=${this.placeholder ?? nothing}
-          ?disabled=${this.disabled} autocomplete="off" enterkeyhint="search" spellcheck="false"
+          ?disabled=${this.disabled} aria-describedby=${this.hintText ? 'hint' : nothing} autocomplete="off" enterkeyhint="search" spellcheck="false"
           @input=${this.#onInput} @keydown=${this.#onKeydown} @change=${(e: Event) => e.stopPropagation()} />
         ${this.value && !this.disabled
           ? html`<button class="clear" part="clear" type="button" aria-label=${this.clearLabel} @click=${() => this.clear()}>
               <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
             </button>`
           : nothing}
+        ${this.infoText
+          ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" aria-label=${this.infoLabel}>
+              <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.75M8 5h.01"/></svg>
+            </button><span>${this.infoText}</span></pf-tooltip>`
+          : nothing}
       </div>
+      ${this.hintText ? html`<span class="hint" part="hint" id="hint">${this.hintText}</span>` : nothing}
     `;
   }
 }

@@ -2,7 +2,7 @@ import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import '../../elements/components/pf-chart';
-import { paletteColor, type PfChart } from '../../elements/components/pf-chart';
+import { statusColor, type PfChart } from '../../elements/components/pf-chart';
 import { arcPath, chartDataFromTable, extent, labelEvery, linePath, niceScale, niceStep, pieAngles, stack } from '../../elements/components/chart-math';
 
 afterEach(() => document.body.replaceChildren());
@@ -251,11 +251,8 @@ describe('pf-chart, more', () => {
     expect(root.querySelectorAll('table.sr tbody tr')).toHaveLength(3);
   });
 
-  it('picks colours from the palette, or the status for every series', async () => {
-    expect(paletteColor('status', 2, 4)).toContain('--pf-chart-status-bad');
-    expect(paletteColor('alert', 0, 3)).toContain('--pf-chart-alert-1');
-    expect(paletteColor('sequential', 0, 3)).toContain('100%');
-    expect(paletteColor('sequential', 2, 3)).toContain('30%');
+  it('colours every series by the status', async () => {
+    expect(statusColor('bad')).toContain('--pf-chart-status-bad');
     const { root } = await mount('type="line" status="warning" legend="none"', DATES);
     expect(root.querySelector('.line')!.getAttribute('stroke')).toContain('--pf-chart-status-warning');
   });
