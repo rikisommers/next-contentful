@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-inline-edit`, `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-textarea`, `pf-select`, `pf-table`, `pf-filter-form`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-nav-list`, `pf-stepper`, `pf-time-range-picker`, `pf-icon`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`, `pf-gauge`, `pf-trend`, `pf-button-group`, `pf-button-switch`, `pf-token-editor`, `pf-dashboard`, `pf-chip-list`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-inline-edit`, `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-textarea`, `pf-checkbox`, `pf-checkbox-group`, `pf-radio`, `pf-radio-group`, `pf-toggle-switch`, `pf-select`, `pf-table`, `pf-filter-form`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-nav-list`, `pf-stepper`, `pf-time-range-picker`, `pf-icon`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`, `pf-gauge`, `pf-trend`, `pf-button-group`, `pf-button-switch`, `pf-token-editor`, `pf-dashboard`, `pf-chip-list`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -41,6 +41,13 @@ export { PfInputNumber, effectiveDecimals, normalizeNumber } from './pf-input-nu
 export { PfInputDate, parseIsoDate, toIsoDate } from './pf-input-date';
 export { PfInputTime, normalizeTime } from './pf-input-time';
 export { PfTextarea } from './pf-textarea';
+export { choiceStyles, choiceGroupStyles, type ChoiceLayout } from './choice';
+export { PfChoiceGroupBase, type PfChoiceOption } from './choice-group-base';
+export { PfCheckbox } from './pf-checkbox';
+export { PfCheckboxGroup } from './pf-checkbox-group';
+export { PfRadio } from './pf-radio';
+export { PfRadioGroup } from './pf-radio-group';
+export { PfToggleSwitch } from './pf-toggle-switch';
 export { PfSelect } from './pf-select';
 export { readOptions, fold, type SelectOption } from './options';
 export { PfListSelector } from './pf-list-selector';

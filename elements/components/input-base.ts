@@ -7,7 +7,9 @@
  */
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { PfComponent } from './component';
-import './pf-tooltip';
+import { fieldHeadStyles, renderInfo } from './field-head';
+
+export { fieldHeadStyles, renderInfo };
 
 /** What every input's `pf-change` carries. */
 export interface PfInputChangeDetail<T = string> {
@@ -50,39 +52,7 @@ export abstract class PfInputBase extends PfComponent {
   /** The element's own error (a value outside `min` and `max`), shown once the field is left. */
   declare _rangeError: string;
 
-  static baseStyles = css`
-    :host { display: block; color: var(--token-text-foreground, var(--text-color, inherit)); font-size: 0.875rem; }
-    :host([hidden]) { display: none; }
-    :host([disabled]) { opacity: 0.5; }
-    .head { align-items: center; display: flex; gap: 0.25rem; margin-bottom: 0.25rem; }
-    .label { display: block; font-weight: 500; }
-    .required { color: var(--token-text-error, var(--pf-error-color, #b91c1c)); margin-inline-start: 0.125rem; }
-    .hint { color: var(--token-text-muted, var(--subtext-color, inherit)); display: block; font-size: 0.75rem; margin: -0.125rem 0 0.25rem; }
-    .error { color: var(--token-text-error, var(--pf-error-color, #b91c1c)); display: block; font-size: 0.75rem; margin-top: 0.25rem; }
-    .info {
-      align-items: center;
-      background: none;
-      border: 0;
-      border-radius: 50%;
-      color: inherit;
-      cursor: help;
-      display: inline-flex;
-      height: 1.125rem;
-      justify-content: center;
-      opacity: 0.7;
-      padding: 0;
-      width: 1.125rem;
-    }
-    .info svg { height: 0.875rem; width: 0.875rem; }
-    .sr {
-      clip-path: inset(50%);
-      height: 1px;
-      overflow: hidden;
-      position: absolute;
-      white-space: nowrap;
-      width: 1px;
-    }
-    .field {
+  static baseStyles = [fieldHeadStyles, css`    .field {
       align-items: stretch;
       background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
       border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
@@ -135,7 +105,7 @@ export abstract class PfInputBase extends PfComponent {
     .icon-button:disabled { cursor: default; opacity: 0.35; }
     .icon-button svg { height: 0.875rem; width: 0.875rem; }
     :is(.info, .icon-button):focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 1px; }
-  `;
+  `];
 
   #internals: ElementInternals | undefined;
   /** The value when the form was loaded (or last reset), for `formResetCallback`. */
@@ -240,11 +210,7 @@ export abstract class PfInputBase extends PfComponent {
     const hidden = this.hideLabel;
     return html`<div class=${hidden ? 'head sr' : 'head'} part="head"><label class="label" part="label" id="label" for="control"
         ><slot name="label"></slot>${this.label}${this.required && !this.readonly ? html`<span class="required" aria-hidden="true">*</span>` : nothing}</label
-      >${this.infoText
-        ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" data-name="input-info" aria-label=${this.infoLabel}
-            ><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25V11M8 5h.01"/></svg></button
-            ><span>${this.infoText}</span></pf-tooltip>`
-        : nothing}</div>
+      >${renderInfo(this.infoText, this.infoLabel)}</div>
       ${this.hintText ? html`<span class="hint" part="hint" id="hint" data-name="input-hint">${this.hintText}</span>` : nothing}`;
   }
 

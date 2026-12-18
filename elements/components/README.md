@@ -829,6 +829,33 @@ Self-contained text-like controls on one base (`input-base.ts`): a label (with a
 | `pf-textarea` | `min-rows` (1), `max-rows` (10): grows with its text between them, then scrolls; it can still be resized by hand. `autocomplete`, `minlength`, `maxlength`. `pf-change` `{ value }` |
 | Reads | `--pf-field-bg`, `--pf-field-readonly-bg`, the input tokens (`--token-input-*`, so densities resize them), `--token-text-error`, `--token-border-error`, then `--text-color`, `--accent-pri` |
 
+### Checkboxes, radios and the switch: `pf-checkbox`, `pf-checkbox-group`, `pf-radio`, `pf-radio-group`, `pf-toggle-switch`
+
+Self-contained controls around the browser's own checkbox and radio, so Space, clicks on the label and screen readers work as native ones do. The groups share a base (`choice-group-base.ts`) with the inputs' label parts: a label (required marker, `label` slot, `info-text` tooltip), a hint and an error, around the options, which are the page's own tags or `options` as data. A group owns its options' state: it checks them from its `value`, passes `disabled` (and `readonly`) down without overwriting an option's own, stops the options' events and fires its own `pf-change`, and is the one that submits. Each standalone control and each group is form-associated (value, `required`, reset, disabled fieldsets).
+
+```html
+<pf-checkbox name="terms" value="yes" label="I agree to the terms" required></pf-checkbox>
+<pf-checkbox-group name="toppings" label="Toppings" value="cheese,basil" layout="row">
+  <pf-checkbox value="cheese" label="Cheese"></pf-checkbox>
+  <pf-checkbox value="basil" label="Basil" hint-text="Fresh"></pf-checkbox>
+</pf-checkbox-group>
+<pf-radio-group name="plan" label="Plan" value="team" required>
+  <pf-radio value="solo" label="Solo"></pf-radio>
+  <pf-radio value="team" label="Team"></pf-radio>
+</pf-radio-group>
+<pf-toggle-switch name="wifi" label="Wi-Fi" checked></pf-toggle-switch>
+```
+
+| | |
+|---|---|
+| `pf-checkbox` | `label` (the tag's content goes before it), `hint-text`, `value` ("on"), `checked`, `indeterminate` (cleared by a click), `disabled`, `required`, `name`. `pf-change` `{ checked, value }`. Parts `choice`, `control`, `label`, `hint` |
+| `pf-checkbox-group` | `value`: the checked values in the boxes' order (a string[] property; the attribute takes `a,b` or JSON). `options`: `{ value, label?, hintText?, checked?, disabled? }[]` (`checked` adds to or removes from `value`). `layout`: `column` (default), `row` (wrapping) or `grid` (`--pf-choice-columns`, 3). `required` = at least one. Submits each value under `name`. `role="group"`, labelled. `pf-change` `{ value: string[] }` |
+| `pf-radio` | `label`, `hint-text`, `value`, `checked`, `disabled`, `readonly`. For use inside a `pf-radio-group` only |
+| `pf-radio-group` | `value` ("" for none), `options` (`{ value, label?, hintText?, disabled?, readonly? }[]`), `layout`, `readonly`, `required`. Tab stops on the chosen radio (or the first that isn't disabled); arrows move to the next radio that isn't disabled, wrapping, and choose it (read-only: they only move). `role="radiogroup"`, labelled, with `aria-required`, `aria-readonly`, `aria-invalid`. `pf-change` `{ value }` |
+| Groups, both | `label`, `hide-label`, `info-text`, `info-label`, `hint-text`, `error-text` with `invalid`, `required`, `disabled`, `name`. Parts `head`, `label`, `info`, `hint`, `options`, `error`. Slots: default (the options), `label`. `data-name` hooks `group-options`, `group-hint`, `group-error`, `checkbox`, `radio` |
+| `pf-toggle-switch` | `checked`, `label`, `hint-text`, `label-position` (`before`, default, or `after`), `hide-label`, `disabled`, `required`, `name`, `value` ("on"). A native checkbox with `role="switch"`. `pf-change` `{ checked }`. Parts `row`, `label`, `hint`, `switch`; `--pf-switch-width`, `--pf-switch-height` |
+| Reads | `--token-state-active-accent` (the checked colour, via `accent-color`), `--token-text-muted`, `--token-text-error`, `--token-switch-off`, `--token-switch-knob`, then `--accent-pri`, `--text-color` |
+
 ### `pf-search`
 
 A search field that reports what to search for once typing pauses: label, native `input type="search"`, icon and clear button in shadow DOM. `pf-search` fires `delay` ms after the last keystroke, at once on Enter or when cleared, and never twice in a row for the same text. The first Esc clears; the next goes on to whatever is around it. Form-associated (submits as `name`). Wrap it in `<search>` to make it a landmark.
