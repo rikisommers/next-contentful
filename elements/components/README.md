@@ -128,7 +128,7 @@ A short label or status. Low impact (a tint and a border) by default, or high (a
 
 | | |
 |---|---|
-| Attributes | `label`, `type` (`default`, `info`, `success`, `warning`, `error`, `disabled`), `impact` (`low` default, `high`), `size` (`sm` default, `lg`), `rounded` |
+| Attributes | `label`, `type` (`default`, `info`, `success`, `warning`, `error`, `disabled`), `impact` (`low` default, `high`), `size` (`sm` default, `lg`), `rounded`, `plain` (just the words, no badge: a status column's "Not monitored") |
 | Slots | `icon`, default (after the label) |
 | Parts | `badge`, `label` (`data-name` `badge-label`) |
 | Reads | `--pf-badge-bg`, `--pf-badge-fg`, `--token-badge-radius`, the `--token-state-*` colours, `--token-surface-0`, `--token-surface-inv` |
@@ -301,7 +301,7 @@ Text on one line, cut with an ellipsis when it doesn't fit, with an icon or imag
 
 | | |
 |---|---|
-| Attributes | `full-text` (what hovering shows; default the text) |
+| Attributes | `full-text` (what hovering shows; default the text), `text` (the text when it isn't the content: from script, or a `pf-table` column's value) |
 | Slots | default (the text), `start`, `end` |
 | Parts | `text` |
 | Reads | `--pf-truncate-gap` (0.375rem) |
@@ -451,9 +451,9 @@ How far along some work is: `value` (0–100, clamped), `indeterminate` (unknown
 
 | | |
 |---|---|
-| Attributes | `value`, `indeterminate`, `type` (`info`, `success`, `warning`, `error`), `status` (`good`, `warning`, `bad`, `unreachable`: the alert palette, wins over `type`), `size` (`sm`, `lg`), `label`, `steps`, `current-step` |
-| Slots | `label-before`, `label-after` |
-| Parts | `track`, `fill`, `step` (with `data-state` `complete`, `current` or `pending`) |
+| Attributes | `value`, `indeterminate`, `type` (`info`, `success`, `warning`, `error`), `status` (`good`, `warning`, `bad`, `unreachable`: the alert palette, wins over `type`), `size` (`sm`, `lg`), `label`, `steps`, `current-step`, `used` and `total` (the value becomes the percentage `used` is of `total`; 0 with no total), `thresholds` (`{ warning, error }` percentages, JSON as an attribute: at or above them the bar turns `warning`, then `error`; `status` still wins), `show-value` (the rounded percentage after the bar), `value-label` (text there instead, e.g. "12 / 40"; also its `aria-valuetext`) |
+| Slots | `label-before`, `label-after` (replaces the shown value) |
+| Parts | `track`, `fill`, `value`, `step` (with `data-state` `complete`, `current` or `pending`) |
 | Reads | `--pf-progress-color`, `--token-feedback-*-accent`, `--token-state-success-muted`, `--chart-alert-1`…`4`, `--duration-base`, `--ease-out-cubic` |
 
 ### `pf-loading`
@@ -704,9 +704,9 @@ A date said relative to now ("3 days ago", "yesterday"), kept current while the 
 
 | | |
 |---|---|
-| Attributes | `datetime` (ISO 8601, or epoch milliseconds; or the content's `<time datetime>`; from script also a `Date`), `update-interval` (ms between refreshes; by default every 15 s within the hour, 5 min within the day, then hourly), `format` (`auto`, the default: relative within `threshold` days, then the date; `relative`; `date`), `threshold` (days, default 30) |
+| Attributes | `datetime` (ISO 8601, or epoch milliseconds; or the content's `<time datetime>`; from script also a `Date`), `update-interval` (ms between refreshes; by default every 15 s within the hour, 5 min within the day, then hourly), `format` (`auto`, the default: relative within `threshold` days, then the date; `relative`; `date`), `threshold` (days, default 30), `show-date` (the full date and time on a second, smaller line, instead of as the title) |
 | Slots | default: the fallback, shown until the element runs and whenever the date can't be read |
-| Parts | `time` |
+| Parts | `time`, `date` |
 | Helpers | `relative-time.ts` (Lit-free): `formatDate(date, locale, timeZone)` for the server's fallback (pass `'UTC'` so it hydrates the same everywhere), `formatRelative`, `formatTime`, `relativeParts` |
 
 ### `pf-section-nav`
@@ -865,9 +865,9 @@ Self-contained controls around the browser's own checkbox and radio, so Space, c
 
 | | |
 |---|---|
-| `pf-checkbox` | `label` (the tag's content goes before it), `hint-text`, `value` ("on"), `checked`, `indeterminate` (cleared by a click), `disabled`, `required`, `name`. `pf-change` `{ checked, value }`. Parts `choice`, `control`, `label`, `hint` |
+| `pf-checkbox` | `label` (the tag's content goes before it), `hide-label` (for screen readers only, as in a table cell), `hint-text`, `value` ("on"), `checked`, `indeterminate` (cleared by a click), `disabled`, `required`, `name`. `pf-change` `{ checked, value }`. Parts `choice`, `control`, `label`, `hint` |
 | `pf-checkbox-group` | `value`: the checked values in the boxes' order (a string[] property; the attribute takes `a,b` or JSON). `options`: `{ value, label?, hintText?, checked?, disabled? }[]` (`checked` adds to or removes from `value`). `layout`: `column` (default), `row` (wrapping) or `grid` (`--pf-choice-columns`, 3). `required` = at least one. Submits each value under `name`. `role="group"`, labelled. `pf-change` `{ value: string[] }` |
-| `pf-radio` | `label`, `hint-text`, `value`, `checked`, `disabled`, `readonly`. For use inside a `pf-radio-group` only |
+| `pf-radio` | `label`, `hide-label`, `hint-text`, `value`, `checked`, `disabled`, `readonly`. For use inside a `pf-radio-group`, or in a `pf-table` radio column (the table keeps one row chosen) |
 | `pf-radio-group` | `value` ("" for none), `options` (`{ value, label?, hintText?, disabled?, readonly? }[]`), `layout`, `readonly`, `required`. Tab stops on the chosen radio (or the first that isn't disabled); arrows move to the next radio that isn't disabled, wrapping, and choose it (read-only: they only move). `role="radiogroup"`, labelled, with `aria-required`, `aria-readonly`, `aria-invalid`. `pf-change` `{ value }` |
 | Groups, both | `label`, `hide-label`, `info-text`, `info-label`, `hint-text`, `error-text` with `invalid`, `required`, `disabled`, `name`. Parts `head`, `label`, `info`, `hint`, `options`, `error`. Slots: default (the options), `label`. `data-name` hooks `group-options`, `group-hint`, `group-error`, `checkbox`, `radio` |
 | `pf-toggle-switch` | `checked`, `label`, `hint-text`, `label-position` (`before`, default, or `after`), `hide-label`, `disabled`, `required`, `name`, `value` ("on"). A native checkbox with `role="switch"`. `pf-change` `{ checked }`. Parts `row`, `label`, `hint`, `switch`; `--pf-switch-width`, `--pf-switch-height` |
@@ -937,16 +937,16 @@ A data table: sorting, a filter field, row selection and pages. The page writes 
 |---|---|
 | Content | A `<table>`: headings from the `<thead>`'s first row (or the first row), rows from the `<tbody>`s; not rendered. `th` `data-key` (default: the label, slugged), `data-type` (`text`, `number`, `date`; numbers are inferred), `data-sortable="false"`, `data-align` (`start`, `center`, `end`; numbers default to `end`), `data-width` and `data-min-width` (pixels); `tr` `data-id` (default: its index); `td` `data-value` (what it sorts and filters by, instead of its text) |
 | Attributes | `caption` (default: the `<caption>`), `hide-caption`, `selection` (`none`, `single`, `multiple`), `sort-key`, `sort-direction` (`ascending`, `descending`; both reflected), `searchable`, `search-label` ("Filter rows"), `page-size` (0: every row), `page` (1-based, reflected), `manual`, `total` (with `manual`), `density` (`comfortable`, `compact`), `striped`, `empty-label` ("No rows to show"), `row-noun` ("row"), `row-noun-plural` ("rows"), `hidden-columns` and `column-order` (comma lists of column keys; columns left out of the order follow, as written), `column-manager`, `page-sizes` (e.g. `10, 20, 50`), `export` (`csv`, `pdf` or both), `export-filename` (default: the caption, slugged, `.csv`), `resizable`, `pinned-columns` (how many leading columns stay put when scrolling sideways; the selection column is pinned with them), `row-id-field` (which field of `data`'s items is a row's id; default `id`, else the index) |
-| Properties | `data` (`{ items, total? }`: sets `rows`, ids from `row-id-field`, and `total`), `columns` (`{ key, label, type?, sortable?, align?, width?, minWidth?, cell?, cellValue?, cellProps?, cellFields?, render? }[]`; `cell` names an element that draws the column's cells, as plain data, see below; `render(value, row)` returns what a script-set cell shows: text, a node or a Lit template such as a `<pf-badge>`; sorting, filtering and export still use the value), `rows` (`{ id, [key]: value }[]`; setting either replaces the markup's), `selected` (ids), `filter`, `filters` (a `FilterGroup` from `pf-filter-form`; field keys are column keys, values compare as shown), `visibleRows` (read only: filtered and sorted), `shownColumns` (read only: the columns shown, in order), `columnWidths` (pixels by column key) |
+| Properties | `data` (`{ items, total? }`: sets `rows`, ids from `row-id-field`, and `total`), `columns` (`{ key, label, type?, sortable?, align?, width?, minWidth?, cell?, cellValue?, cellProps?, cellFields?, cellMap?, cellChildren?, cellText?, cellHref?, cellAction?, cellTooltip?, headerCheckbox?, render? }[]`; `cell` names an element that draws the column's cells, as plain data, see below; `render(value, row)` returns what a script-set cell shows: text, a node or a Lit template such as a `<pf-badge>`; sorting, filtering and export still use the value), `rows` (`{ id, [key]: value }[]`; setting either replaces the markup's), `selected` (ids), `filter`, `filters` (a `FilterGroup` from `pf-filter-form`; field keys are column keys, values compare as shown), `visibleRows` (read only: filtered and sorted), `shownColumns` (read only: the columns shown, in order), `columnWidths` (pixels by column key) |
 | Widths | `resizable` puts a handle (`role="separator"`, named "Resize <column>", its value the width) at each heading's end edge: drag it, or focus it and press the arrow keys (16px, Shift 64px), Home for the column's narrowest (`data-min-width`, default 48), Enter or double-click to fit the content again. The first width fixes the other columns at their current size; from then on the table lays out by widths and long cell text wraps. Each change fires `pf-column-resize` and is announced |
 | Methods | `exportRows(format)`: what the export button does; `getSelection()` (the same object as `pf-selection-change`'s detail), `selectAllMatching()`, `clearSelection()` |
 | Toolbar | `column-manager` adds a Columns button opening a panel: a checkbox per column (the last one shown can't be hidden), Move up and Move down buttons, and "Show all, as written". `export` adds an Export button (or a menu for both formats): it fires `pf-export` with the columns shown and the rows that match the filter (all pages, sorted); for CSV the element downloads a file (RFC 4180, numbers unformatted, dates as ISO days) unless the page cancels the event; PDF only fires the event, for the page to make. For a reload button with an updates dot, put `<pf-reload-button slot="actions" has-updates>` in the toolbar. `page-sizes` adds a Rows per page select to the footer; choosing one goes back to page 1 |
 | Sorting | A button in each sortable heading: ascending, descending, then as written; `aria-sort` on the column. Numbers and dates by value, text by the reader's language (`item 2` before `item 10`), empty cells last. Sorting and filtering go back to page 1 |
 | Selection | A checkbox per row and one in the heading for the rows on the page ("Select all rows on this page", indeterminate when some are), or a radio per row (`single`); each named by the row's first cell. Selected rows get `aria-selected`. `rowSelectable` (`(row) => boolean`) disables the rows it refuses. With `multiple`, a bar above the table counts the selection ("3 projects selected", from `row-noun` and `row-noun-plural`) and offers Clear selection; when the whole page is selected and more rows match, it offers "Select all 40 projects" (`selectAllMatching()`). Client-side that picks every matching id. With `manual` the selection becomes the query itself: `scope: 'all-matching'`, no ids, the rows unticked since in `excluded`, `count` from `total` (`countIsEstimate`); send the filters and `excluded` to the server to act on it. A new filter ends it |
-| Events | `pf-sort` (`{ key, direction }`, direction `null` when back to as written), `pf-filter` (`{ filter }`), `pf-page` (`{ page }`), `pf-selection-change` (`{ selected, scope, excluded, count, countIsEstimate }`: `scope` is `none`, `explicit` or `all-matching`), `pf-columns-change` (`{ hidden, order }`), `pf-page-size` (`{ pageSize }`), `pf-column-resize` (`{ key, width }`, width `null` when back to fitting), `pf-export` (`{ format, columns, rows }`, cancelable); all bubble |
+| Events | `pf-sort` (`{ key, direction }`, direction `null` when back to as written), `pf-filter` (`{ filter }`), `pf-page` (`{ page }`), `pf-selection-change` (`{ selected, scope, excluded, count, countIsEstimate }`: `scope` is `none`, `explicit` or `all-matching`), `pf-columns-change` (`{ hidden, order }`), `pf-page-size` (`{ pageSize }`), `pf-column-resize` (`{ key, width }`, width `null` when back to fitting), `pf-export` (`{ format, columns, rows }`, cancelable), `pf-cell-change` (`{ key, value, row, rows, previous }`, cancelable: a cell's element changed, or a heading checkbox set its column; see below), `pf-cell-action` (`{ action, key, row }`: a cell's button, a child with an `action`, a menu item chosen in a cell); all bubble |
 | Slots | `actions` (in the toolbar, beside the filter), `empty` (when no row matches) |
 | Accessibility | A real table; the scroll box is a focusable region named by the caption; `aria-rowcount` and `aria-rowindex` when paged; sorting and filtering are announced in a status region |
-| Parts | `toolbar`, `search`, `tool` (the Columns and Export buttons), `panel` (their popovers; the column manager's is also `columns`), `resize` (the width handles), `selection-bar`, `scroll`, `table`, `header`, `sort`, `row`, `cell`, `footer`, `pager`, `page-size` |
+| Parts | `none` (an empty value's dash), `cell-link`, `cell-action`, `column-check` (a heading checkbox), `toolbar`, `search`, `tool` (the Columns and Export buttons), `panel` (their popovers; the column manager's is also `columns`), `resize` (the width handles), `selection-bar`, `scroll`, `table`, `header`, `sort`, `row`, `cell`, `footer`, `pager`, `page-size` |
 | Reads | `--pf-table-max-height` (the body scrolls under a sticky header), `--pf-table-bg` (behind pinned cells; default the page's background), `--pf-field-bg`, `--surface1`, `--text-color`, `--subtext-color`, `--accent-pri` |
 | Helpers | `table-data.ts`: `readTable()`, `sortRows()`, `filterRows()`, `compareValues()`, `parseNumber()`, `formatValue()` (shared with charts) |
 
@@ -963,6 +963,39 @@ table.setAttribute('row-id-field', '_id');
 ```
 
 The column's value goes to the cell element's value property: `cellValue`, else the element's static `cellValue` (`datetime` on `pf-relative-time`, `data` on `pf-chart`), else `value`. `cellProps` are the same for every cell (names with a hyphen are set as attributes); `cellFields` take properties from other fields of the row. Each cell's element is kept per row and column and updated as the data changes. Sorting, filtering and export use the values. For what plain data can't say, `render(value, row)` returns text, a node or a Lit template.
+
+The elements made for cells know their value property (static `cellValue`): `status` on `pf-health-dot`, `rssi` on `pf-signal-strength`, `segments` on `pf-badge-count`, `text` on `pf-title-subtitle` and `pf-truncate`, `chips` on `pf-chip-list`, `checked` on `pf-checkbox`, `pf-radio` and `pf-toggle-switch`, `label` on `pf-badge`, `value` on `pf-progress-bar` and `pf-inline-edit`, `datetime` on `pf-relative-time`, `data` on `pf-chart`. More, all plain data:
+
+```js
+table.columns = [
+  // Values mapped to the element's value, `*` for any other; an object sets several properties.
+  { key: 'health', label: 'Health', cell: 'pf-health-dot', cellMap: { up: 'good', down: 'critical', '*': 'unknown' } },
+  { key: 'state', label: 'State', cell: 'pf-badge', cellMap: { up: { label: 'Up', type: 'success' }, '*': { label: 'Not monitored', plain: true } } },
+  // A capacity bar from two fields, coloured by thresholds, with a tooltip.
+  { key: 'used', label: 'Disk', cell: 'pf-progress-bar', cellValue: 'used', cellFields: { total: 'size' },
+    cellProps: { label: 'Disk', 'show-value': true, thresholds: { warning: 80, error: 95 } }, cellTooltip: '{used} of {size} GB' },
+  // Elements inside the cell's element: a menu's items; an action fires pf-cell-action.
+  { key: 'menu', label: 'Actions', cell: 'pf-menu', cellProps: { label: 'Actions' }, cellChildren: [
+    { tag: 'pf-icon', slot: 'trigger', props: { name: 'overflow-menu' } },
+    { tag: 'pf-menu-item', text: 'Restart {name}', action: 'restart' },
+  ] },
+  // Text cells: a template, a link, a button.
+  { key: 'latency', label: 'Latency', cellText: '{value} ms' },
+  { key: 'name', label: 'Host', cellHref: '/hosts/{id}' },
+  { key: 'site', label: 'Site', cellAction: 'open-site' },
+  // Editable: written back to the row; a checkbox column with a checkbox in its heading.
+  { key: 'alerts', label: 'Alerts', cell: 'pf-checkbox', headerCheckbox: true, cellFields: { disabled: 'locked' } },
+  { key: 'primary', label: 'Primary', cell: 'pf-radio' },
+  { key: 'label', label: 'Label', cell: 'pf-inline-edit', cellFields: { readonly: 'locked' } },
+];
+```
+
+- `cellMap`: a value's entry, else `*`'s, else the value. A plain value goes to the value property; an object's entries are set as properties (and put back to the element's own when the value changes). A mapped column isn't written back.
+- `cellChildren`: `{ tag, slot?, text?, props?, fields?, action?, children? }[]`, made once per cell and filled from the row. `text` and the templates (`cellText`, `cellHref`, `cellTooltip`) fill in `{value}` and the row's `{field}`s; `cellHref` encodes them.
+- `cellTooltip` wraps the cell in a `pf-tooltip`.
+- **Editable cells.** A cell element's `pf-change` (`pf-checkbox`, `pf-radio`, `pf-toggle-switch`, `pf-inline-edit`) writes the value to its row in `rows` and fires `pf-cell-change` (`{ key, value, row, rows, previous }`); cancel it to refuse the value, and the cell goes back. The element's own `pf-change` stops at the table. In a `pf-radio` column one row is chosen: choosing one clears the others (both rows are in `rows`). `headerCheckbox` puts a checkbox in the column's heading that checks or clears the column for the rows on the page (mixed when some are; disabled when none can change), as one `pf-cell-change` with every row changed. A form control in a cell is named "<column>, <row>" (the row's first column) for screen readers, unless the column sets `label`. Disable or lock cells per row with `cellFields: { disabled: … }` or `{ readonly: … }`, or for the whole column with `cellProps`.
+- An empty value shows a muted dash ("No value" for screen readers); a list is joined.
+- The cell code (`table-cells.ts`) loads only when a column uses one of these.
 
 ### `pf-filter-form`
 

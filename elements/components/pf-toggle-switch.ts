@@ -31,6 +31,8 @@ export class PfToggleSwitch extends PfComponent {
   static formAssociated = true;
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
 
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'checked';
   static override properties = {
     checked: { type: Boolean, reflect: true },
     label: { type: String },

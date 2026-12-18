@@ -25,6 +25,8 @@ export interface PfBadgeCountSegment {
  * @csspart group, badge
  */
 export class PfBadgeCount extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'segments';
   static override properties = {
     segments: { attribute: false },
     label: { type: String },

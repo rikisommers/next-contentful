@@ -60,6 +60,8 @@ const BARS = [4, 7, 10, 13];
  */
 export class PfSignalStrength extends PfComponent {
   readonly #i18n = new LocaleController(this, MESSAGES);
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'rssi';
   static override properties = {
     rssi: { converter: { fromAttribute: toRssi } },
     thresholds: { converter: { fromAttribute: toNumbers } },

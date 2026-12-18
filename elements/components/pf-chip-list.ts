@@ -36,6 +36,8 @@ const COUNTER_ESTIMATE = 48;
  */
 export class PfChipList extends PfComponent {
   readonly #i18n = new LocaleController(this, MESSAGES);
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'chips';
   static override properties = {
     size: { type: String, reflect: true },
     overflow: { type: Boolean, reflect: true },

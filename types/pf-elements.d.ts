@@ -137,7 +137,7 @@ declare module 'react' {
         'persist-on-click'?: boolean;
         'onpf-toggle'?: Handler<{ open: boolean }>;
       }>;
-      'pf-relative-time': ElementProps<{ datetime?: string | number | Date; format?: 'auto' | 'relative' | 'date'; threshold?: number; 'update-interval'?: number }>;
+      'pf-relative-time': ElementProps<{ datetime?: string | number | Date; format?: 'auto' | 'relative' | 'date'; threshold?: number; 'update-interval'?: number; 'show-date'?: boolean }>;
       'pf-section-nav': ElementProps<{
         label?: string;
         side?: 'left' | 'right';
@@ -261,6 +261,8 @@ declare module 'react' {
           columns: import('../elements/components/table-data').TableColumn[];
           rows: import('../elements/components/table-data').TableRow[];
         }>;
+        'onpf-cell-change'?: Handler<import('../elements/components/table-cells').TableCellChangeDetail>;
+        'onpf-cell-action'?: Handler<import('../elements/components/table-cells').TableCellActionDetail>;
       }>;
       'pf-token-editor': ElementProps<{
         target?: string;
@@ -505,6 +507,7 @@ declare module 'react' {
         impact?: 'low' | 'high';
         size?: 'sm' | 'lg';
         rounded?: boolean;
+        plain?: boolean;
       }>;
       'pf-empty-state': ElementProps<{
         heading?: string;
@@ -537,7 +540,7 @@ declare module 'react' {
         'one-way'?: boolean;
         'arrows-label'?: string;
       }>;
-      'pf-truncate': ElementProps<{ 'full-text'?: string }>;
+      'pf-truncate': ElementProps<{ 'full-text'?: string; text?: string }>;
       'pf-title-subtitle': ElementProps<{ text?: string; subtitle?: string; datetime?: string; locale?: string }>;
       'pf-badge-count': ElementProps<{
         segments?: { count: number; label?: string; type?: 'default' | 'info' | 'success' | 'warning' | 'error' | 'disabled' }[];
@@ -708,9 +711,15 @@ declare module 'react' {
         label?: string;
         steps?: number;
         'current-step'?: number;
+        used?: number;
+        total?: number;
+        thresholds?: import('../elements/components/pf-progress-bar').PfProgressThresholds | string;
+        'show-value'?: boolean;
+        'value-label'?: string;
       }>;
       'pf-checkbox': ElementProps<{
         label?: string;
+        'hide-label'?: boolean;
         'hint-text'?: string;
         value?: string;
         checked?: boolean;
@@ -738,6 +747,7 @@ declare module 'react' {
       }>;
       'pf-radio': ElementProps<{
         label?: string;
+        'hide-label'?: boolean;
         'hint-text'?: string;
         value?: string;
         checked?: boolean;

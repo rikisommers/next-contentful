@@ -1,4 +1,4 @@
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 import { formatDateTime, formatTime, refreshAfter, type RelativeFormat } from './relative-time';
 
@@ -16,7 +16,8 @@ import { LocaleController } from './i18n';
  *   from the age (every 15 s within the hour, 5 min within the day, then hourly).
  * @prop format - `auto` (relative within `threshold` days, then the date; the default), `relative` or `date`.
  * @prop threshold - Days `auto` stays relative (default 30).
- * @csspart time
+ * @prop showDate - The full date and time on a second, smaller line (`show-date`), as in a table cell.
+ * @csspart time, date
  */
 export class PfRelativeTime extends PfComponent {
   readonly #i18n = new LocaleController(this);
@@ -28,14 +29,18 @@ export class PfRelativeTime extends PfComponent {
     format: {},
     threshold: { type: Number },
     updateInterval: { type: Number, attribute: 'update-interval' },
+    showDate: { type: Boolean, attribute: 'show-date', reflect: true },
   };
   declare datetime: string | number | Date;
   declare updateInterval: number | undefined;
   declare format: RelativeFormat;
   declare threshold: number;
+  declare showDate: boolean;
 
   static override styles = css`
     :host { display: inline; }
+    :host([show-date]) { display: inline-flex; flex-direction: column; line-height: 1.4; }
+    .date { color: var(--token-text-muted, var(--subtext-color, inherit)); font-size: 0.75em; }
   `;
 
   #timer: ReturnType<typeof setTimeout> | null = null;
@@ -45,6 +50,7 @@ export class PfRelativeTime extends PfComponent {
     this.datetime = '';
     this.format = 'auto';
     this.threshold = 30;
+    this.showDate = false;
   }
 
   override connectedCallback(): void {
@@ -91,13 +97,13 @@ export class PfRelativeTime extends PfComponent {
     const date = this.#date;
     if (!date) return html`<slot></slot>`;
     const locale = this.#locale;
-    return html`<time part="time" datetime=${date.toISOString()} title=${formatDateTime(date, locale)}>${formatTime(
+    return html`<time part="time" datetime=${date.toISOString()} title=${this.showDate ? nothing : formatDateTime(date, locale)}>${formatTime(
       date,
       new Date(),
       this.format,
       Number.isFinite(this.threshold) ? this.threshold : 30,
       locale,
-    )}</time>`;
+    )}</time>${this.showDate ? html`<span class="date" part="date">${formatDateTime(date, locale)}</span>` : nothing}`;
   }
 }
 

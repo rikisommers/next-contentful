@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { lastEvent, open } from './e2e';
+import { events, lastEvent, open } from './e2e';
 
 test.describe('pf-table', () => {
   test.beforeEach(async ({ page }) => open(page, 'pf-table'));
@@ -190,5 +190,159 @@ test.describe('pf-table', () => {
     expect(await table.locator('tbody pf-relative-time').first().evaluate((el) => (el as HTMLElement & { datetime: string }).datetime)).toBe('2026-01-05');
     await table.getByRole('button', { name: 'Checked' }).click();
     await expect(table.locator('tbody tr').first()).toContainText('Archive');
+  });
+
+  test.describe('cells from plain data', () => {
+    /** Adds a table built from a JSON config (no functions), as a page would from a server. */
+    const addTable = (page: Page, id: string, config: Record<string, unknown>, attrs: Record<string, string> = {}) =>
+      page.evaluate(({ id, config, attrs }) => {
+        const table = document.createElement('pf-table') as unknown as HTMLElement & Record<string, unknown>;
+        table.id = id;
+        for (const [name, value] of Object.entries(attrs)) table.setAttribute(name, value);
+        Object.assign(table, JSON.parse(JSON.stringify(config)));
+        document.body.append(table);
+      }, { id, config, attrs });
+
+    const rowsOf = (page: Page, id: string) =>
+      page.locator(`#${id}`).evaluate((el) => (el as unknown as { rows: Array<Record<string, unknown>> }).rows);
+
+    test('a checkbox column: a cell and the heading checkbox write to the rows; a disabled row is left alone', async ({ page }) => {
+      await addTable(page, 'checks', {
+        columns: [
+          { key: 'name', label: 'Host' },
+          { key: 'alerts', label: 'Alerts', cell: 'pf-checkbox', headerCheckbox: true, cellFields: { disabled: 'locked' } },
+        ],
+        rows: [
+          { id: 'a', name: 'Atlas', alerts: true },
+          { id: 'b', name: 'Beacon', alerts: false },
+          { id: 'c', name: 'Cobalt', alerts: false, locked: true },
+        ],
+      }, { caption: 'Hosts' });
+      const table = page.locator('#checks');
+      await table.getByRole('checkbox', { name: 'Alerts, Beacon' }).check();
+      expect((await lastEvent(page, 'pf-cell-change')).detail).toMatchObject({ key: 'alerts', value: true, previous: false, row: { id: 'b' } });
+      expect((await rowsOf(page, 'checks')).map((r) => r.alerts)).toEqual([true, true, false]);
+      const head = table.getByRole('checkbox', { name: 'Check Alerts for every row on this page' });
+      await expect(head).toBeChecked();
+      await head.uncheck();
+      expect((await rowsOf(page, 'checks')).map((r) => r.alerts)).toEqual([false, false, false]);
+      await expect(table.getByRole('checkbox', { name: 'Alerts, Atlas' })).not.toBeChecked();
+      await expect(table.getByRole('checkbox', { name: 'Alerts, Cobalt' })).toBeDisabled();
+    });
+
+    test('a radio column keeps one row chosen; a refused change goes back', async ({ page }) => {
+      await addTable(page, 'radios', {
+        columns: [{ key: 'name', label: 'Route' }, { key: 'primary', label: 'Primary', cell: 'pf-radio' }],
+        rows: [{ id: 'a', name: 'North', primary: true }, { id: 'b', name: 'South', primary: false }],
+      });
+      const table = page.locator('#radios');
+      await table.getByRole('radio', { name: 'Primary, South' }).check();
+      expect((await rowsOf(page, 'radios')).map((r) => r.primary)).toEqual([false, true]);
+      await expect(table.getByRole('radio', { name: 'Primary, North' })).not.toBeChecked();
+      await page.locator('#radios').evaluate((el) => el.addEventListener('pf-cell-change', (e) => e.preventDefault(), { once: true }));
+      await table.getByRole('radio', { name: 'Primary, North' }).click();
+      await expect(table.getByRole('radio', { name: 'Primary, North' })).not.toBeChecked();
+      expect((await rowsOf(page, 'radios')).map((r) => r.primary)).toEqual([false, true]);
+    });
+
+    test('an inline edit cell writes back; a read-only row offers no Edit button', async ({ page }) => {
+      await addTable(page, 'names', {
+        columns: [
+          { key: 'id', label: 'Id' },
+          { key: 'name', label: 'Name', cell: 'pf-inline-edit', cellFields: { readonly: 'fixed' } },
+        ],
+        rows: [{ id: 'h1', name: 'Atlas' }, { id: 'h2', name: 'Beacon', fixed: true }],
+      });
+      const table = page.locator('#names');
+      await table.getByRole('button', { name: /Edit.*Name, h1/ }).click();
+      await table.getByRole('textbox').fill('Atlas 2');
+      await page.keyboard.press('Enter');
+      expect((await lastEvent(page, 'pf-cell-change')).detail).toMatchObject({ key: 'name', value: 'Atlas 2', previous: 'Atlas' });
+      expect((await rowsOf(page, 'names'))[0]!.name).toBe('Atlas 2');
+      await expect(table.getByRole('button', { name: /Edit.*Name, h2/ })).toHaveCount(0);
+    });
+
+    test('a menu cell, a button cell and a link cell', async ({ page }) => {
+      await addTable(page, 'actions', {
+        columns: [
+          { key: 'name', label: 'Host', cellHref: '#host-{id}' },
+          { key: 'state', label: 'State', cellText: '{value} since {since}', cellAction: 'details' },
+          {
+            key: 'menu', label: 'Actions', sortable: false, cell: 'pf-menu', cellProps: { label: 'Actions' },
+            cellChildren: [
+              { tag: 'pf-icon', slot: 'trigger', props: { name: 'overflow-menu' } },
+              { tag: 'pf-menu-item', text: 'Restart', action: 'restart' },
+              { tag: 'pf-menu-item', text: 'Remove {name}', action: 'remove' },
+            ],
+          },
+        ],
+        rows: [{ id: 'a', name: 'Atlas', state: 'up', since: 'Monday' }, { id: 'b', name: 'Beacon', state: 'down', since: 'noon' }],
+      });
+      const table = page.locator('#actions');
+      await expect(table.getByRole('link', { name: 'Beacon' })).toHaveAttribute('href', '#host-b');
+      await table.getByRole('button', { name: 'down since noon' }).click();
+      expect((await lastEvent(page, 'pf-cell-action')).detail).toMatchObject({ action: 'details', key: 'state', row: { id: 'b' } });
+      await table.getByRole('button', { name: 'Actions' }).nth(1).click();
+      await page.getByRole('menuitem', { name: 'Remove Beacon' }).click();
+      expect((await lastEvent(page, 'pf-cell-action')).detail).toMatchObject({ action: 'remove', key: 'menu', row: { id: 'b' } });
+      expect(await events(page, 'pf-select')).toHaveLength(0);
+    });
+
+    test('mapped values, words for a status, a capacity bar and the date under the relative time', async ({ page }) => {
+      await addTable(page, 'looks', {
+        columns: [
+          { key: 'name', label: 'Host', cell: 'pf-truncate' },
+          { key: 'health', label: 'Health', cell: 'pf-health-dot', cellMap: { up: 'good', down: 'critical', '*': 'unknown' } },
+          { key: 'state', label: 'State', cell: 'pf-badge', cellMap: { up: { label: 'Up', type: 'success' }, '*': { label: 'Not monitored', plain: true } } },
+          { key: 'used', label: 'Disk', cell: 'pf-progress-bar', cellFields: { total: 'size' }, cellValue: 'used', cellProps: { 'show-value': true, thresholds: { warning: 80, error: 95 }, label: 'Disk' } },
+          { key: 'seen', label: 'Seen', cell: 'pf-relative-time', cellProps: { 'show-date': true } },
+          { key: 'note', label: 'Note' },
+        ],
+        rows: [
+          { id: 'a', name: 'Atlas', health: 'up', state: 'up', used: 30, size: 120, seen: new Date(Date.now() - 3_600_000).toISOString() },
+          { id: 'b', name: 'Beacon', health: 'down', state: 'n/a', used: 118, size: 120, seen: new Date(Date.now() - 7_200_000).toISOString(), note: 'Old' },
+        ],
+      });
+      const table = page.locator('#looks');
+      await expect(table.locator('pf-health-dot').nth(1)).toHaveAttribute('status', 'critical');
+      await expect(table.locator('tbody tr').first()).toContainText('Atlas');
+      await expect(table.locator('pf-badge').first()).toHaveAttribute('type', 'success');
+      await expect(table.locator('pf-badge').nth(1)).toHaveAttribute('plain', '');
+      await expect(table.locator('pf-badge').nth(1)).toContainText('Not monitored');
+      await expect(table.locator('pf-progress-bar').first()).toContainText('25%');
+      await expect(table.locator('pf-progress-bar').nth(1)).toContainText('98%');
+      await expect(table.locator('pf-progress-bar').nth(1).locator('.bar')).toHaveClass(/error/);
+      await expect(table.locator('pf-relative-time').first()).toContainText('hour');
+      await expect(table.locator('pf-relative-time').first().locator('.date')).toBeVisible();
+      await expect(table.locator('tbody tr').first().locator('td').last()).toHaveText('—No value');
+    });
+
+    test('a cell tooltip shows on hover', async ({ page }) => {
+      await addTable(page, 'tips', {
+        columns: [{ key: 'name', label: 'Host' }, { key: 'used', label: 'Disk', cell: 'pf-progress-bar', cellTooltip: '{used} of {size} GB', cellFields: { total: 'size' }, cellValue: 'used', cellProps: { label: 'Disk' } }],
+        rows: [{ id: 'a', name: 'Atlas', used: 30, size: 120 }],
+      });
+      await page.locator('#tips pf-progress-bar').hover();
+      await expect(page.getByText('30 of 120 GB')).toBeVisible();
+    });
+
+    test('a chip list cell fits its counter to the column as it is resized', async ({ page }) => {
+      await addTable(page, 'chips', {
+        columns: [
+          { key: 'name', label: 'Host', width: 120 },
+          { key: 'tags', label: 'Tags', cell: 'pf-chip-list', cellProps: { overflow: true, readonly: true }, width: 420 },
+        ],
+        rows: [{ id: 'a', name: 'Atlas', tags: ['production', 'web', 'europe', 'primary', 'monitored', 'backed-up'] }],
+      }, { resizable: '' });
+      const list = page.locator('#chips pf-chip-list');
+      const shownChips = () => list.evaluate((el) => [...el.shadowRoot!.querySelectorAll('li')].filter((li) => (li as HTMLElement).offsetParent && li.getBoundingClientRect().width > 0).length);
+      await expect.poll(shownChips).toBeGreaterThan(1);
+      const wide = await shownChips();
+      const handle = page.locator('#chips').getByRole('separator', { name: 'Resize Tags' });
+      await handle.focus();
+      await page.keyboard.press('Home');
+      await expect.poll(shownChips).toBeLessThan(wide);
+      await expect(list).toContainText('+');
+    });
   });
 });

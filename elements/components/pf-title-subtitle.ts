@@ -18,6 +18,8 @@ import { LocaleController } from './i18n';
  */
 export class PfTitleSubtitle extends PfComponent {
   readonly #i18n = new LocaleController(this);
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'text';
   static override properties = {
     text: { type: String },
     subtitle: { type: String },
