@@ -16,6 +16,16 @@ import { PfComponent } from './component';
  * @csspart title, subtitle
  */
 export class PfTitleSubtitle extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'text';
+
+  /** What it shows, as text: a `pf-table` cell's value when the cell has no text of its own. */
+  get textValue(): string {
+    const moment = this.#moment();
+    if (moment) return `${moment.date} ${moment.time}`;
+    return [this.text, this.subtitle, this.textContent].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  }
+
   static override properties = {
     text: { type: String },
     subtitle: { type: String },

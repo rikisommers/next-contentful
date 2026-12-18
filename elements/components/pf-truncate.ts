@@ -15,6 +15,11 @@ import { PfComponent } from './component';
  * @cssprop --pf-truncate-gap - Space between the text and the icons (0.375rem).
  */
 export class PfTruncate extends PfComponent {
+  /** What it shows, as text: a `pf-table` cell's value when the cell has no text of its own. */
+  get textValue(): string {
+    return this.fullText ?? (this.textContent ?? '').replace(/\s+/g, ' ').trim();
+  }
+
   static override properties = {
     fullText: { type: String, attribute: 'full-text' },
   };

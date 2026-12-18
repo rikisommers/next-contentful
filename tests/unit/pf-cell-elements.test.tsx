@@ -71,3 +71,23 @@ describe('pf-badge-count', () => {
     expect(badges[1].hasAttribute('aria-label')).toBe(false);
   });
 });
+
+describe('cell values for pf-table', () => {
+  it('each element gives the text it shows and names its value property', async () => {
+    await import('../../elements/components/pf-badge');
+    document.body.innerHTML = `<pf-title-subtitle text="North" subtitle="Building A"></pf-title-subtitle>
+      <pf-badge label="Online"></pf-badge>
+      <pf-truncate full-text="Whole note">Whole</pf-truncate>
+      <pf-badge-count><data value="12">12 healthy</data><data value="0">0 warning</data><data value="3">3</data></pf-badge-count>`;
+    const [title, badge, cut, count] = [...document.body.children] as (HTMLElement & { textValue: string; updateComplete: Promise<unknown> })[];
+    await Promise.all([title, badge, cut, count].map((el) => el.updateComplete));
+    expect([title, badge, cut, count].map((el) => el.textValue)).toEqual(['North Building A', 'Online', 'Whole note', '12 healthy, 3']);
+    const cellValue = (tag: string) => (customElements.get(tag) as unknown as { cellValue?: string }).cellValue;
+    expect(['pf-title-subtitle', 'pf-badge', 'pf-badge-count'].map(cellValue)).toEqual(['text', 'label', 'segments']);
+  });
+
+  it('a moment reads as its date and time', async () => {
+    const el = await make<PfTitleSubtitle>('<pf-title-subtitle datetime="2026-03-04T05:06:07" locale="en-GB"></pf-title-subtitle>', 'pf-title-subtitle');
+    expect(el.textValue).toMatch(/2026.*05:06:07/);
+  });
+});
