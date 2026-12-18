@@ -17,7 +17,6 @@ import "../styles/index.scss";
 import "../styles/page-transitions.css";
 import { pageKey } from "../lib/split-view";
 import "../elements/components/pf-button.css";
-import "../elements/components/pf-field.css";
 import "../elements/components/pf-controls.css";
 import "../elements/components/pf-overlays.css";
 import { loadToaster } from "../lib/toast";
@@ -27,17 +26,6 @@ import "../elements/components/pf-section-nav.css";
 import "../elements/components/pf-resizable.css";
 import "../elements/components/pf-message.css";
 import "../elements/components/pf-badge.css";
-import "../elements/components/pf-accordion.css";
-import "../elements/components/pf-chip.css";
-import "../elements/components/pf-avatar.css";
-import "../elements/components/pf-card.css";
-import "../elements/components/pf-header.css";
-import "../elements/components/pf-control-group.css";
-import "../elements/components/pf-loading.css";
-import "../elements/components/pf-progress.css";
-import "../elements/components/pf-description-list.css";
-import "../elements/components/pf-breadcrumb.css";
-import "../elements/components/pf-stepper.css";
 import "../elements/components/pf-table.css";
 import "../elements/components/pf-chart.css";
 import "../elements/components/pf-tree.css";
@@ -67,6 +55,8 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
   // ask first with a cancelable pf-navigate; Next's router takes them (no page load).
   useEffect(() => {
     import("../elements/components/pf-button");
+    // Badges (hero label, footer) are in the server HTML; pf-badge.css holds their shape until this loads.
+    import("../elements/components/pf-badge");
     loadToaster(); // the toasts' live region, ready before the first one
     const onNavigate = (event: Event) => {
       const { href } = (event as CustomEvent<{ href: string }>).detail;

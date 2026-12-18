@@ -2,10 +2,10 @@ import { css, html, nothing } from 'lit';
 import { PfComponent } from './component';
 
 /**
- * @category Display
+ * @category Utilities
  * @description A chip with a remove button (an applied filter, a picked tag), self-contained:
  * the chip and its button are in shadow DOM, the text is the tag's content (in the server HTML). It
- * looks like the CSS-only `.pf-chip`, so the two sit together in a `ul.pf-chips`.
+ * looks like `pf-chip`, so the two sit together in a `pf-chip-group`.
  *
  * The button is named "Remove" and the chip's text ("Remove TypeScript"). Enter, Space, Delete or
  * Backspace on it remove the chip. Removing fires `pf-remove`; unless the page cancels it the chip
@@ -33,10 +33,10 @@ export class PfRemovableChip extends PfComponent {
     :host([hidden]) { display: none; }
     .chip {
       align-items: center;
-      background: var(--pf-chip-bg, var(--surface2, color-mix(in srgb, currentColor 8%, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+      background: var(--pf-chip-bg, var(--token-surface-0, var(--surface2, color-mix(in srgb, currentColor 8%, transparent))));
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
       border-radius: 9999px;
-      color: var(--pf-chip-fg, var(--text-color, inherit));
+      color: var(--pf-chip-fg, var(--token-text-foreground, var(--text-color, inherit)));
       display: inline-flex;
       font-size: 0.8125rem;
       gap: 0.25rem;
@@ -59,8 +59,8 @@ export class PfRemovableChip extends PfComponent {
       padding: 0;
       width: 1.25rem;
     }
-    .remove:hover { background: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent); opacity: 1; }
-    .remove:focus-visible { opacity: 1; outline: 2px solid var(--accent-pri, currentColor); outline-offset: 1px; }
+    .remove:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent); opacity: 1; }
+    .remove:focus-visible { opacity: 1; outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 1px; }
     svg { height: 0.75rem; width: 0.75rem; }
   `;
 

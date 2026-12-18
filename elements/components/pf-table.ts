@@ -3,6 +3,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { live } from 'lit/directives/live.js';
 import { PfComponent } from './component';
 import { placePanel } from './place';
+import { matchesFilters, type FilterGroup } from './filter-tree';
 import {
   columnType,
   filterRows,
@@ -53,7 +54,7 @@ const listConverter = { fromAttribute: toList, toAttribute: (value: string[]) =>
 const sizesConverter = { fromAttribute: (value: string | null) => toList(value).map(Number).filter((n) => Number.isInteger(n) && n > 0) };
 
 /**
- * @category Data
+ * @category Data Tables
  * @description A data table, self-contained: sorting, a filter field, row selection and pages. The
  * page writes a native `<table>` as its content, so the data is in the server HTML (and shows as a
  * plain table before the script loads); the element reads it (and watches for changes) and renders
@@ -88,6 +89,7 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * unknown, rows unticked since listed in `excluded`), and it ends when the filter changes.
  * @prop sortKey, sortDirection - The sorted column and direction (`sort-key`, `sort-direction`).
  * @prop filter - Shows only rows with a cell containing it. `searchable` shows a field for it.
+ * @prop filters - Structured filters (a `FilterGroup` from `filter-tree.ts`, e.g. `pf-filter-form`'s `pf-submit`): only matching rows show. Field keys are column keys; values compare as shown.
  * @prop pageSize - Rows per page (`page-size`; 0, the default, shows every row). `page` is 1-based.
  * @prop total - With `manual`: how many rows there are in all, for the page count.
  * @prop density - `comfortable` (default) or `compact`. `striped` shades alternate rows.
@@ -129,6 +131,7 @@ export class PfTable extends PfComponent {
     sortKey: { type: String, attribute: 'sort-key', reflect: true },
     sortDirection: { type: String, attribute: 'sort-direction', reflect: true },
     filter: { type: String },
+    filters: { attribute: false },
     searchable: { type: Boolean, reflect: true },
     searchLabel: { type: String, attribute: 'search-label' },
     pageSize: { type: Number, attribute: 'page-size' },
@@ -162,6 +165,7 @@ export class PfTable extends PfComponent {
   declare sortKey: string | undefined;
   declare sortDirection: SortDirection | undefined;
   declare filter: string;
+  declare filters: FilterGroup | null;
   declare searchable: boolean;
   declare searchLabel: string;
   declare pageSize: number;
@@ -186,9 +190,9 @@ export class PfTable extends PfComponent {
 
   static override styles = css`
     :host {
-      --_line: color-mix(in srgb, var(--text-color, currentColor) 14%, transparent);
+      --_line: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 14%, transparent);
       --_pad-y: 0.625rem;
-      color: var(--text-color, inherit);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       display: block;
       font-size: 0.875rem;
     }
@@ -206,16 +210,16 @@ export class PfTable extends PfComponent {
     .search { display: flex; flex-direction: column; gap: 0.25rem; }
     .search span { font-weight: 500; }
     .search input {
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
-      border-radius: 0.375rem;
+      background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
+      border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
+      border-radius: var(--token-input-radius, 0.375rem);
       color: inherit;
       font: inherit;
       min-width: 14rem;
       padding: 0.4375rem 0.625rem;
     }
     .search input:focus-visible, button:focus-visible, input[type]:focus-visible, .scroll:focus-visible {
-      outline: 2px solid var(--accent-pri, currentColor);
+      outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
       outline-offset: 1px;
     }
     .scroll {
@@ -237,7 +241,7 @@ export class PfTable extends PfComponent {
     th, td { border-bottom: 1px solid var(--_line); padding: var(--_pad-y) 0.75rem; text-align: start; vertical-align: middle; }
     tbody tr:last-child > * { border-bottom: 0; }
     thead th {
-      background: var(--surface1, var(--body-background-color, Canvas));
+      background: var(--token-surface-1, var(--surface1, var(--token-surface-background, var(--body-background-color, Canvas))));
       font-weight: 600;
       position: sticky;
       top: 0;
@@ -248,7 +252,7 @@ export class PfTable extends PfComponent {
     [data-align='center'] { text-align: center; }
     td[data-align='end'] { font-variant-numeric: tabular-nums; }
     .select { width: 1px; }
-    .select input { accent-color: var(--accent-pri, auto); cursor: pointer; margin: 0; }
+    .select input { accent-color: var(--token-state-active-accent, var(--accent-pri, auto)); cursor: pointer; margin: 0; }
     .sort {
       align-items: center;
       background: none;
@@ -263,14 +267,14 @@ export class PfTable extends PfComponent {
       padding: 0.125rem 0.25rem;
     }
     [data-align='end'] .sort { flex-direction: row-reverse; }
-    .sort:hover { background: color-mix(in srgb, var(--text-color, currentColor) 8%, transparent); }
+    .sort:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 8%, transparent); }
     .arrow { flex: none; height: 0.875rem; opacity: 0.35; transition: rotate var(--duration-fast, 0.2s) var(--ease-out-cubic, ease-out); width: 0.875rem; }
     th[aria-sort] .arrow { opacity: 1; }
     th[aria-sort='descending'] .arrow { rotate: 180deg; }
-    .empty td { color: var(--subtext-color, inherit); padding: 1.5rem 0.75rem; text-align: center; }
+    .empty td { color: var(--token-text-muted, var(--subtext-color, inherit)); padding: 1.5rem 0.75rem; text-align: center; }
     .footer { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin-top: 0.5rem; }
     .footer[hidden] { display: none; }
-    .range { color: var(--subtext-color, inherit); }
+    .range { color: var(--token-text-muted, var(--subtext-color, inherit)); }
     .pager { align-items: center; display: flex; gap: 0.25rem; }
     .pager button {
       align-items: center;
@@ -285,7 +289,7 @@ export class PfTable extends PfComponent {
       width: 2rem;
     }
     .pager button:disabled { cursor: not-allowed; opacity: 0.4; }
-    .pager button:not(:disabled):hover { background: color-mix(in srgb, var(--text-color, currentColor) 8%, transparent); }
+    .pager button:not(:disabled):hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 8%, transparent); }
     .pager svg { height: 1rem; width: 1rem; }
     .pager span { min-width: 5rem; text-align: center; }
     .tools { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-inline-start: auto; }
@@ -375,8 +379,9 @@ export class PfTable extends PfComponent {
     }
     .resize:focus-visible { outline: none; }
     tbody tr { --_tint: transparent; background: var(--_tint); }
-    :host([striped]) tbody tr:nth-child(even) { --_tint: color-mix(in srgb, var(--text-color, currentColor) 4%, transparent); }
-    tbody tr:hover { --_tint: color-mix(in srgb, var(--text-color, currentColor) 6%, transparent); }
+    :host([striped]) tbody tr:nth-child(even) { --_tint: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 4%, transparent); }
+    tbody tr:hover { --_tint: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, transparent); }
+    tbody tr[aria-selected='true'] { --_tint: var(--token-table-row-selected-background, color-mix(in srgb, var(--accent-pri, currentColor) 14%, transparent)); }
     .bar {
       align-items: center;
       background: color-mix(in srgb, var(--accent-pri, currentColor) 10%, transparent);
@@ -400,7 +405,6 @@ export class PfTable extends PfComponent {
       text-underline-offset: 2px;
     }
     .select input:disabled { cursor: not-allowed; }
-    tbody tr[aria-selected='true'] { --_tint: color-mix(in srgb, var(--accent-pri, currentColor) 14%, transparent); }
     .pinned {
       inset-inline-start: var(--_pin, 0);
       position: sticky;
@@ -477,7 +481,15 @@ export class PfTable extends PfComponent {
   override connectedCallback(): void {
     super.connectedCallback();
     this.#read();
-    this.#observer = new MutationObserver(() => this.#read());
+    // Changes inside the element's own copies of the cells (an element in a cell upgrading and
+    // setting its attributes) aren't the page's: reading again would copy again, without end.
+    this.#observer = new MutationObserver((records) => {
+      const own = (record: MutationRecord) => {
+        const node = record.target instanceof Element ? record.target : record.target.parentElement;
+        return !!node?.closest('[data-pf-table-cell]');
+      };
+      if (!records.every(own)) this.#read();
+    });
     this.#observer.observe(this, { childList: true, subtree: true, characterData: true, attributes: true });
   }
 
@@ -537,7 +549,13 @@ export class PfTable extends PfComponent {
   /** The rows that match the filter, sorted: what the pages are cut from. */
   get visibleRows(): TableRow[] {
     if (this.manual) return this.#rows;
-    let rows = filterRows(this.#rows, this.#typedColumns, this.filter);
+    const columns = this.#typedColumns;
+    let rows = filterRows(this.#rows, columns, this.filter);
+    if (this.filters?.children.length) {
+      const types = new Map(columns.map((column) => [column.key, column.type]));
+      const filters = this.filters;
+      rows = rows.filter((row) => matchesFilters(row, filters, (key, value) => formatValue(value, types.get(key))));
+    }
     if (this.sortKey && this.sortDirection) rows = sortRows(rows, this.sortKey, this.sortDirection);
     return rows;
   }
@@ -554,7 +572,7 @@ export class PfTable extends PfComponent {
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     // Keep the page in range when the data or page size changes.
-    if (!this.manual && (changed.has('rows' as keyof PfTable) || changed.has('pageSize') || changed.has('filter'))) {
+    if (!this.manual && (changed.has('rows' as keyof PfTable) || changed.has('pageSize') || changed.has('filter') || changed.has('filters'))) {
       this.page = Math.min(Math.max(1, this.page || 1), this.#pageCount);
     }
   }

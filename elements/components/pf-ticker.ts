@@ -2,7 +2,7 @@ import { css, html } from 'lit';
 import { PfComponent } from './component';
 
 /**
- * @category Display
+ * @category Feedback
  * @description Text scrolling sideways in a loop, self-contained. The text is the tag's content,
  * so it is in the page's HTML (crawlers, no-JS) and read once by assistive technology; the element
  * draws the scrolling copies (hidden from assistive technology) and the pause button in shadow
@@ -72,15 +72,15 @@ export class PfTicker extends PfComponent {
       width: 2rem;
       height: 2rem;
       padding: 0;
-      border: 1px solid var(--surface3, #ccc);
+      border: 1px solid var(--token-border-muted, var(--surface3, #ccc));
       border-radius: 50%;
-      background: var(--surface1, #fff);
-      color: var(--text-color, #111);
+      background: var(--token-surface-1, var(--surface1, #fff));
+      color: var(--token-text-foreground, var(--text-color, #111));
       font-size: 1rem;
       line-height: 1;
       cursor: pointer;
     }
-    .toggle:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .toggle:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     .toggle svg { width: 0.875rem; height: 0.875rem; }
     @media (prefers-reduced-motion: reduce) {
       .track { animation: none; }

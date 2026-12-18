@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-progress-bar</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-progress-bar.ts"></script>
+  </head>
+  <body style="width: 400px">
+    <pf-progress-bar id="upload" value="40"><span slot="label-before">Uploading</span><span slot="label-after">40%</span></pf-progress-bar>
+    <pf-progress-bar id="over" value="140" label="Over"></pf-progress-bar>
+    <pf-progress-bar id="busy" indeterminate label="Loading"></pf-progress-bar>
+    <pf-progress-bar id="steps" steps="4" current-step="3" status="bad" label="Firmware update"></pf-progress-bar>
+  </body>
+</html>

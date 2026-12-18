@@ -9,52 +9,21 @@
   <body>
     <main>
     <h1>Navigation</h1>
-    <p>Menus, tabs, trees, steppers and the section rail.</p>
-    <section id="menu">
-      <h2>Menu <code>&lt;pf-menu&gt;</code></h2>
-      <p>A menu button: arrows, Home/End and typeahead; hover, listbox and persistent menus; a trigger elsewhere on the page.</p>
-      <div class="row">
-        <pf-menu label="Actions">
-          <span slot="trigger">Actions</span>
-          <pf-menu-item value="edit">Edit</pf-menu-item>
-          <pf-menu-item value="duplicate">Duplicate</pf-menu-item>
-          <pf-menu-item value="delete" disabled>Delete</pf-menu-item>
-          <hr />
-          <pf-menu-item value="copy">Copy<kbd slot="actions">⌘C</kbd></pf-menu-item>
-        </pf-menu>
-        <pf-menu label="More" trigger="hover" align="end">
-          <span slot="trigger">Hover me</span>
-          <pf-menu-item value="share">Share</pf-menu-item>
-          <pf-menu-item value="download">Download</pf-menu-item>
-        </pf-menu>
-        <pf-menu id="sort" label="Sort by" menu-role="listbox">
-          <span slot="trigger">Sort by</span>
-          <pf-menu-item value="name" active>Name</pf-menu-item>
-          <pf-menu-item value="date">Date</pf-menu-item>
-          <pf-menu-item value="size">Size</pf-menu-item>
-        </pf-menu>
-        <pf-menu label="Columns" persistent keep-open max-height="10rem">
-          <span slot="trigger">Columns</span>
-          <pf-menu-item value="name">Name</pf-menu-item>
-          <pf-menu-item value="area">Area</pf-menu-item>
-          <pf-menu-item value="users">Users</pf-menu-item>
-          <pf-menu-item value="status">Status</pf-menu-item>
-        </pf-menu>
-        <button type="button" data-menu="row-actions">Row actions</button>
-        <pf-menu id="row-actions" trigger-id="row-actions" label="Row actions">
-          <pf-menu-item value="open">Open</pf-menu-item>
-          <pf-menu-item value="archive">Archive</pf-menu-item>
-        </pf-menu>
-      </div>
-    </section>
+    <p>Breadcrumbs, the sidebar, tabs, trees, steppers and the section rail.</p>
     <section id="tabs">
       <h2>Tabs <code>&lt;pf-tabs&gt;</code></h2>
-      <p>The tab list is drawn from the panels.</p>
+      <p>The tab list is drawn from the panels; segmented or line, with counts in a tab.</p>
       <pf-tabs label="Breakpoint">
         <pf-tab-panel value="sm" label="Small" active>Controls for small screens</pf-tab-panel>
         <pf-tab-panel value="md" label="Medium">Controls for medium screens</pf-tab-panel>
         <pf-tab-panel value="lg" label="Large">Controls for large screens</pf-tab-panel>
         <pf-tab-panel value="xl" label="Extra large" disabled>Not yet</pf-tab-panel>
+      </pf-tabs>
+      <pf-tabs label="Mail" variant="line" size="md" style="margin-top:1.5rem">
+        <pf-tab-panel value="inbox" label="Inbox" active>The line variant: an indicator slides to the selected tab.</pf-tab-panel>
+        <pf-tab-panel value="drafts" label="Drafts">Opened for the first time just now (pf-activate in the log).</pf-tab-panel>
+        <pf-badge slot="tab-inbox" label="12"></pf-badge>
+        <pf-badge slot="tab-drafts" label="2"></pf-badge>
       </pf-tabs>
     </section>
     <section id="tree">
@@ -80,6 +49,16 @@
         </pf-tree>
       </div>
     </section>
+    <section id="nav-list">
+      <h2>Nav list <code>&lt;pf-nav-list&gt;</code></h2>
+      <p>A list with one current item, beside its details; arrows move and select.</p>
+      <pf-nav-list label="Accounts" value="main" bordered style="max-width:22rem">
+        <option value="main" data-prefix="01" data-subtitle="Everyday spending">Main</option>
+        <option value="savings" data-badge="2" data-badge-tooltip="Two new deposits" data-info>Savings</option>
+        <option value="travel" data-tooltip="Used abroad">Travel</option>
+        <option value="closed" disabled>Closed</option>
+      </pf-nav-list>
+    </section>
     <section id="stepper">
       <h2>Stepper <code>&lt;pf-stepper&gt;</code></h2>
       <p>Steps with state; linear, with Back, Next and Finish.</p>
@@ -100,6 +79,45 @@
         <a href="#stepper">Stepper</a>
         <a href="#section-nav">Section nav</a>
       </pf-section-nav>
+    </section>
+    <section id="sidebar">
+      <h2>Sidebar <code>&lt;pf-sidebar&gt;</code></h2>
+      <p>An icon rail that collapses; the trigger lives in the page content.</p>
+      <div style="height:24rem;position:relative;overflow:hidden;border:1px solid color-mix(in srgb, currentColor 15%, transparent)">
+        <pf-sidebar id="docs-sidebar" open label="Docs" heading="Docs" collapsible="icon" resizable>
+          <pf-sidebar-menu label="Guides">
+            <pf-sidebar-item href="#sidebar" label="Start" badge="3" active><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
+            <pf-sidebar-submenu label="Tokens" open><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg>
+              <pf-sidebar-item href="#sidebar" label="Colour"></pf-sidebar-item>
+              <pf-sidebar-item href="#sidebar" label="Type"></pf-sidebar-item>
+            </pf-sidebar-submenu>
+            <pf-sidebar-item label="Settings"><svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></pf-sidebar-item>
+          </pf-sidebar-menu>
+          <div slot="page-content" style="padding:1rem"><pf-sidebar-trigger target="docs-sidebar" label="Docs"></pf-sidebar-trigger><p>The page.</p></div>
+        </pf-sidebar>
+      </div>
+    </section>
+    <section id="breadcrumb">
+      <h2>Breadcrumb <code>&lt;pf-breadcrumb&gt;</code></h2>
+      <p>Links to where the page sits, the current page last; one from <code>values</code>.</p>
+      <pf-breadcrumb>
+        <pf-breadcrumb-item href="#home">Home</pf-breadcrumb-item>
+        <pf-breadcrumb-item href="#work">Work</pf-breadcrumb-item>
+        <pf-breadcrumb-item current>This project</pf-breadcrumb-item>
+      </pf-breadcrumb>
+      <pf-breadcrumb id="crumbs-values" label="Device path"></pf-breadcrumb>
+      <script type="module">
+        document.getElementById('crumbs-values').values = ['Network', 'Site A', 'Core switch'];
+      </script>
+    </section>
+    <section id="stepper-readonly">
+      <h2>Progress steps <code>&lt;pf-stepper readonly&gt;</code></h2>
+      <p>Where a process is at, with nothing to press.</p>
+      <pf-stepper label="Checkout" readonly value="details">
+        <pf-step value="cart" label="Cart" complete></pf-step>
+        <pf-step value="details" label="Details"></pf-step>
+        <pf-step value="payment" label="Payment"></pf-step>
+      </pf-stepper>
     </section>
     </main>
     <script type="module">

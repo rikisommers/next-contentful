@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="./fixture.css" />
     <link rel="stylesheet" href="../pf-table.css" />
     <script type="module" src="../pf-table.ts"></script>
+    <script type="module" src="../pf-badge.ts"></script>
   </head>
   <body>
     <pf-table id="projects" selection="multiple" searchable page-size="3">
@@ -39,6 +40,16 @@
         <tbody>
           <tr data-id="n"><td>North</td><td>1,200</td><td>1,340</td><td>1,410</td><td>1,520</td></tr>
           <tr data-id="s"><td>South</td><td>980</td><td>1,020</td><td>1,100</td><td>1,180</td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+    <pf-table id="statuses">
+      <table>
+        <caption>Statuses</caption>
+        <thead><tr><th>Name</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr data-id="a"><td>Atlas</td><td><pf-badge type="success">Live</pf-badge></td></tr>
+          <tr data-id="b"><td>Beacon</td><td><pf-badge>Planned</pf-badge></td></tr>
         </tbody>
       </table>
     </pf-table>
