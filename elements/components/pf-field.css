@@ -49,6 +49,11 @@
 .pf-field__control:disabled {
   cursor: not-allowed;
 }
+/* Read-only: the text stays clear, the field looks set rather than editable. */
+.pf-field__control[readonly] {
+  background: var(--pf-field-readonly-bg, color-mix(in srgb, var(--text-color, currentColor) 3%, transparent));
+  border-style: dashed;
+}
 
 /* Text-like inputs, select and textarea */
 .pf-field__control:is(
@@ -117,7 +122,8 @@
   color-scheme: light dark;
 }
 
-/* Textarea: grows with its text (field-sizing), between three lines and a screen's half. */
+/* Textarea: grows with its text (field-sizing), between three lines and a screen's half; or between
+   --pf-textarea-min-rows and --pf-textarea-max-rows lines when set. */
 select.pf-field__control:is([multiple], [size]:not([size='1'])) {
   height: auto;
 }
@@ -126,8 +132,8 @@ textarea.pf-field__control {
   field-sizing: content;
   height: auto;
   line-height: 1.4;
-  max-height: 50vh;
-  min-height: calc(3lh + 0.5rem);
+  max-height: min(50vh, calc(var(--pf-textarea-max-rows, 999) * 1lh + 0.5rem));
+  min-height: calc(var(--pf-textarea-min-rows, 3) * 1lh + 0.5rem);
   resize: vertical;
 }
 
@@ -188,10 +194,14 @@ textarea.pf-field__control {
 
 /*
  * Option groups: radios or checkboxes in a <fieldset>, named by its <legend>.
- *   <fieldset class="pf-fieldset">
+ *   <fieldset class="pf-fieldset" aria-describedby="size-hint">
  *     <legend class="pf-fieldset__legend">Size</legend>
+ *     <p class="pf-fieldset__hint" id="size-hint">Pick one.</p>
  *     <label class="pf-fieldset__option"><input type="radio" name="size" value="s"> Small</label>
+ *     <label class="pf-fieldset__option"><input type="radio" name="size" value="m" aria-describedby="m-hint">
+ *       <span class="pf-fieldset__option-text">Medium <span class="pf-fieldset__hint" id="m-hint">Most popular</span></span></label>
  *   </fieldset>
+ * Layouts: a column (default), --row, --grid (columns that fit, --pf-fieldset-column wide).
  */
 .pf-fieldset {
   border: 0;
@@ -240,6 +250,22 @@ textarea.pf-field__control {
 .pf-fieldset:disabled {
   opacity: 0.5;
 }
+/* Options in columns that fit the width. */
+.pf-fieldset--grid {
+  display: grid;
+  gap: 0.5rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--pf-fieldset-column, 12rem)), 1fr));
+}
+.pf-fieldset--grid > :is(.pf-fieldset__legend, .pf-fieldset__hint) { grid-column: 1 / -1; }
+/* A hint for the group (after the legend) or for one option (inside its label, after the text). */
+.pf-fieldset__hint {
+  color: var(--subtext-color, color-mix(in srgb, currentColor 70%, transparent));
+  font-size: 0.75rem;
+  margin: 0;
+}
+.pf-fieldset__option:has(.pf-fieldset__hint) { align-items: flex-start; }
+.pf-fieldset__option:has(.pf-fieldset__hint) > input { margin-top: 0.125rem; }
+.pf-fieldset__option-text { display: flex; flex-direction: column; gap: 0.125rem; }
 
 /*
  * Form labels: the label's text, a hint below it and a required mark.
@@ -248,6 +274,10 @@ textarea.pf-field__control {
  *     <span class="pf-label__hint">For replies only</span>
  *   </label>
  * The mark is decoration (hidden from screen readers): mark the control itself `required`.
+ * More about the field goes in a `<pf-tooltip>` with an info button in `pf-label__info`, beside the
+ * label (not inside it, or its name joins the field's): both in a `pf-label-row`; an error after the control is `pf-field__error` (give it an id and point the control's
+ * `aria-describedby` at it, and set `aria-invalid`). A switch's label can come before or after it:
+ * the order is the markup's.
  */
 .pf-label {
   color: var(--token-text-foreground, var(--text-color));
@@ -266,6 +296,28 @@ textarea.pf-field__control {
   font-size: 0.75rem;
   font-weight: 400;
 }
+.pf-label-row { align-items: center; display: flex; gap: 0.25rem; }
+.pf-label__info { align-items: center; display: inline-flex; vertical-align: middle; }
+.pf-label__info button {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--subtext-color, inherit);
+  cursor: help;
+  display: inline-flex;
+  height: 1.25rem;
+  justify-content: center;
+  padding: 0;
+  width: 1.25rem;
+}
+.pf-label__info button:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 1px; }
+.pf-field__error {
+  color: var(--pf-field-error, #b91c1c);
+  font-size: 0.75rem;
+  margin: 0.25rem 0 0;
+}
+:is(input, select, textarea)[aria-invalid='true'] { border-color: var(--pf-field-error, #b91c1c); }
 
 @media (prefers-reduced-motion: reduce) {
   .pf-switch,

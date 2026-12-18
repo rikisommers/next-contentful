@@ -13,7 +13,7 @@ export const clampPosition = ({ x, y }: JoystickPosition): JoystickPosition => (
 });
 
 /**
- * @category Form
+ * @category Form Controls
  * @description A 2D position pad (x and y from 0 to 100), self-contained: renders its label, the pad
  * with crosshairs and a knob, and the value in shadow DOM. Drag with a mouse, finger or pen, or
  * focus the pad and use the arrow keys (Shift for steps of 10, Home to centre). Fires `pf-change`
