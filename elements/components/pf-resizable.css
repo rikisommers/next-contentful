@@ -51,20 +51,20 @@ pf-resizable-handle::before {
   content: "";
   position: absolute;
   inset: 0 3.5px;
-  background: var(--surface2, rgb(0 0 0 / 0.15));
+  background: var(--token-surface-0, var(--surface2, rgb(0 0 0 / 0.15)));
   transition: background-color var(--duration-fast, 0.15s) var(--ease-out-cubic, ease);
 }
 pf-resizable[direction="vertical"] > pf-resizable-handle::before {
   inset: 3.5px 0;
 }
 pf-resizable-handle:is(:hover, [data-dragging])::before {
-  background: var(--accent-pri, currentColor);
+  background: var(--token-state-active-accent, var(--accent-pri, currentColor));
 }
 pf-resizable-handle:focus-visible {
-  background: color-mix(in srgb, var(--accent-pri, currentColor) 25%, transparent);
+  background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 25%, transparent);
 }
 pf-resizable-handle:focus-visible::before {
-  background: var(--accent-pri, currentColor);
+  background: var(--token-state-active-accent, var(--accent-pri, currentColor));
 }
 
 /* An optional grip in the middle of the handle. */
@@ -73,7 +73,7 @@ pf-resizable-handle:focus-visible::before {
   width: 3px;
   height: 24px;
   border-radius: 999px;
-  background: var(--surface3, var(--surface2, rgb(0 0 0 / 0.25)));
+  background: var(--token-border-muted, var(--surface3, var(--token-surface-0, var(--surface2, rgb(0 0 0 / 0.25)))));
 }
 pf-resizable[direction="vertical"] > pf-resizable-handle > .pf-resizable__grip {
   width: 24px;

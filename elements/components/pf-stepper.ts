@@ -3,7 +3,23 @@ import { PfComponent } from './component';
 import { cssEasing, duration, easing } from './motion';
 
 export type StepperOrientation = 'horizontal' | 'vertical';
-export type StepState = 'complete' | 'current' | 'invalid' | 'upcoming';
+export type StepState = 'complete' | 'success' | 'skipped' | 'current' | 'invalid' | 'upcoming';
+
+/** A step given as data (`items`), for a stepper without `<pf-step>` children (and without content). */
+export interface StepItem {
+  value?: string;
+  label: string;
+  description?: string;
+  optional?: boolean;
+  complete?: boolean;
+  invalid?: boolean;
+  success?: boolean;
+  skipped?: boolean;
+  disabled?: boolean;
+}
+
+/** Done: complete, succeeded or skipped. */
+const done = (step: PfStep): boolean => step.complete || step.success || step.skipped;
 
 /**
  * @category Navigation
@@ -15,6 +31,8 @@ export type StepState = 'complete' | 'current' | 'invalid' | 'upcoming';
  * @prop optional - Can be skipped in a `linear` stepper.
  * @prop complete - Done. Reflected; set by the stepper's Next, or by the page.
  * @prop invalid - Has errors (shown on the step, and said to screen readers). Set by the page.
+ * @prop success - Done, and it went well (a distinct mark; counts as complete). Set by the page.
+ * @prop skipped - Passed over (a distinct mark; counts as done for `linear` and Finish). Set by the page.
  * @prop disabled - Can't be reached.
  * @prop active - The current step; set by `<pf-stepper>`. Reflected. Put it on the initial step so
  *   the page shows the right one before the script loads.
@@ -27,6 +45,8 @@ export class PfStep extends PfComponent {
     optional: { type: Boolean, reflect: true },
     complete: { type: Boolean, reflect: true },
     invalid: { type: Boolean, reflect: true },
+    success: { type: Boolean, reflect: true },
+    skipped: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
     active: { type: Boolean, reflect: true },
   };
@@ -36,6 +56,8 @@ export class PfStep extends PfComponent {
   declare optional: boolean;
   declare complete: boolean;
   declare invalid: boolean;
+  declare success: boolean;
+  declare skipped: boolean;
   declare disabled: boolean;
   declare active: boolean;
 
@@ -49,13 +71,15 @@ export class PfStep extends PfComponent {
     this.optional = false;
     this.complete = false;
     this.invalid = false;
+    this.success = false;
+    this.skipped = false;
     this.disabled = false;
     this.active = false;
   }
 
   protected override updated(changed: PropertyValues<this>): void {
     // Tell the stepper its list changed.
-    for (const key of ['label', 'value', 'description', 'optional', 'complete', 'invalid', 'disabled'] as const) {
+    for (const key of ['label', 'value', 'description', 'optional', 'complete', 'invalid', 'success', 'skipped', 'disabled'] as const) {
       if (changed.has(key)) {
         this.dispatchEvent(new Event('pf-step-update', { bubbles: true }));
         return;
@@ -83,7 +107,10 @@ export class PfStep extends PfComponent {
  * @prop linear - Steps open in order: a step is reachable when every required step before it is complete.
  * @prop orientation - `horizontal` (default: steps across, content below) or `vertical` (steps down the side).
  * @prop controls - Render Back, Next and Finish buttons; `back-label`, `next-label`, `finish-label` name them.
- * @event pf-change - The person is moving to another step: `{ value, previous }`. Cancelable (to
+ * @prop next-disabled - Next and Finish can't be pressed (the current step isn't valid yet).
+ * @prop items - The steps as data (`StepItem[]`) instead of `<pf-step>` children: the list only, no content.
+ * @event pf-change - The person is moving to another step: `{ value, previous, via }` (`via`: `next`,
+ *   `back` or `step`, a step in the list). Cancelable (to
  *   keep them on a step that isn't valid yet); bubbles.
  * @event pf-finish - Finish was pressed on the last step and every required step is complete:
  *   `{ values }` (the complete steps). Bubbles.
@@ -99,6 +126,8 @@ export class PfStepper extends PfComponent {
     backLabel: { type: String, attribute: 'back-label' },
     nextLabel: { type: String, attribute: 'next-label' },
     finishLabel: { type: String, attribute: 'finish-label' },
+    nextDisabled: { type: Boolean, attribute: 'next-disabled', reflect: true },
+    items: { attribute: false },
     _steps: { state: true },
     _announcement: { state: true },
   };
@@ -110,11 +139,13 @@ export class PfStepper extends PfComponent {
   declare backLabel: string;
   declare nextLabel: string;
   declare finishLabel: string;
+  declare nextDisabled: boolean;
+  declare items: StepItem[] | undefined;
   declare _steps: PfStep[];
   declare _announcement: string;
 
   static override styles = css`
-    :host { color: var(--text-color, inherit); display: block; font-size: 0.875rem; }
+    :host { color: var(--token-text-foreground, var(--text-color, inherit)); display: block; font-size: 0.875rem; }
     .frame { display: flex; flex-direction: column; gap: 1.25rem; }
     :host([orientation='vertical']) .frame { flex-direction: row; }
     @container (max-width: 36rem) { :host([orientation='vertical']) .frame { flex-direction: column; } }
@@ -126,20 +157,20 @@ export class PfStepper extends PfComponent {
     :host([orientation='vertical']) li { align-items: stretch; flex: none; flex-direction: column; gap: 0; }
     /* The line to the next step. */
     li:not(:last-child)::after {
-      background: color-mix(in srgb, var(--text-color, currentColor) 15%, transparent);
+      background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 15%, transparent);
       content: '';
       flex: 1;
       height: 2px;
       min-width: 1rem;
     }
     :host([orientation='vertical']) li:not(:last-child)::after { align-self: flex-start; flex: none; height: 1.25rem; margin: 0.25rem 0 0.25rem calc(0.875rem - 1px); min-width: 0; width: 2px; }
-    li[data-state='complete']:not(:last-child)::after { background: var(--accent-pri, currentColor); }
+    li:is([data-state='complete'], [data-state='success'], [data-state='skipped']):not(:last-child)::after { background: var(--token-state-active-accent, var(--accent-pri, currentColor)); }
     .step {
       align-items: center;
       background: none;
       border: 0;
       border-radius: 0.5rem;
-      color: var(--subtext-color, inherit);
+      color: var(--token-text-muted, var(--subtext-color, inherit));
       cursor: pointer;
       display: flex;
       font: inherit;
@@ -151,12 +182,12 @@ export class PfStepper extends PfComponent {
     }
     .step:disabled { cursor: default; }
     .step:not(:disabled):hover .name { text-decoration: underline; }
-    .step:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
-    li[data-state='current'] .step, li[data-state='complete'] .step, li[data-state='invalid'] .step { color: var(--text-color, inherit); }
+    .step:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
+    li:is([data-state='current'], [data-state='complete'], [data-state='success'], [data-state='invalid']) .step { color: var(--token-text-foreground, var(--text-color, inherit)); }
     li[data-disabled] .step { opacity: 0.5; }
     .marker {
       align-items: center;
-      background: color-mix(in srgb, var(--text-color, currentColor) 12%, transparent);
+      background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent);
       border-radius: 50%;
       display: inline-flex;
       flex: none;
@@ -168,24 +199,27 @@ export class PfStepper extends PfComponent {
       width: 1.75rem;
     }
     .marker svg { height: 0.875rem; width: 0.875rem; }
-    li[data-state='current'] .marker { background: var(--accent-pri, currentColor); color: var(--text-on-accent, #fff); }
-    li[data-state='complete'] .marker { background: color-mix(in srgb, var(--accent-pri, currentColor) 20%, transparent); color: var(--accent-pri, currentColor); }
+    li[data-state='current'] .marker { background: var(--token-state-active-accent, var(--accent-pri, currentColor)); color: var(--token-color-brand-primary-foreground, var(--text-on-accent, #fff)); }
+    li[data-state='complete'] .marker { background: color-mix(in srgb, var(--token-state-active-accent, var(--accent-pri, currentColor)) 20%, transparent); color: var(--token-state-active-accent, var(--accent-pri, currentColor)); }
+    li[data-state='success'] .marker { background: var(--pf-stepper-success, #16a34a); color: #fff; }
+    li[data-state='skipped'] .marker { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 12%, transparent); color: var(--subtext-color, inherit); }
+    [hidden] { display: none !important; }
     li[data-state='invalid'] .marker { background: var(--pf-stepper-error, #dc2626); color: #fff; }
     .text { display: flex; flex-direction: column; min-width: 0; }
     .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     li[data-state='current'] .name { font-weight: 600; }
-    .description { color: var(--subtext-color, inherit); font-size: 0.75rem; }
+    .description { color: var(--token-text-muted, var(--subtext-color, inherit)); font-size: 0.75rem; }
     /* Across, the descriptions only fit when there's room. */
     @container (max-width: 40rem) { :host(:not([orientation='vertical'])) .description { display: none; } }
     @container (max-width: 30rem) { :host(:not([orientation='vertical'])) li:not([data-state='current']) .text { display: none; } }
     .body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 1rem; min-width: 0; }
     .panel:focus { outline: none; }
-    .panel:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 4px; }
+    .panel:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 4px; }
     .controls { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .controls .spacer { flex: 1; }
     .controls button {
       background: none;
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 25%, transparent);
+      border: 1px solid color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 25%, transparent);
       border-radius: 0.375rem;
       color: inherit;
       cursor: pointer;
@@ -193,9 +227,9 @@ export class PfStepper extends PfComponent {
       font-weight: 500;
       padding: 0.5rem 1rem;
     }
-    .controls button.primary { background: var(--accent-pri, currentColor); border-color: var(--accent-pri, currentColor); color: var(--text-on-accent, #fff); }
+    .controls button.primary { background: var(--token-state-active-accent, var(--accent-pri, currentColor)); border-color: var(--token-state-active-accent, var(--accent-pri, currentColor)); color: var(--token-color-brand-primary-foreground, var(--text-on-accent, #fff)); }
     .controls button:disabled { cursor: not-allowed; opacity: 0.4; }
-    .controls button:focus-visible { outline: 2px solid var(--accent-pri, currentColor); outline-offset: 2px; }
+    .controls button:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .marker { transition: none; } }
   `;
 
@@ -207,6 +241,7 @@ export class PfStepper extends PfComponent {
     this.backLabel = 'Back';
     this.nextLabel = 'Next';
     this.finishLabel = 'Finish';
+    this.nextDisabled = false;
     this._steps = [];
     this._announcement = '';
   }
@@ -222,8 +257,11 @@ export class PfStepper extends PfComponent {
     this.removeEventListener('pf-step-update', this.#sync);
   }
 
+  /** Steps made from `items`: detached `<pf-step>`s, so they behave like children. */
+  #itemSteps: PfStep[] | undefined;
+
   #sync = (): void => {
-    this._steps = [...this.children].filter((el): el is PfStep => el instanceof PfStep);
+    this._steps = this.#itemSteps ?? [...this.children].filter((el): el is PfStep => el instanceof PfStep);
     this.#applyActive();
     this.requestUpdate();
   };
@@ -243,14 +281,14 @@ export class PfStepper extends PfComponent {
     return (
       steps.find((s) => this.value !== undefined && this.#valueOf(s) === this.value) ??
       steps.find((s) => s.active) ??
-      steps.find((s) => !s.complete && !s.disabled) ??
+      steps.find((s) => !done(s) && !s.disabled) ??
       steps[steps.length - 1]
     );
   }
 
-  /** The complete steps' values, in order. */
+  /** The complete (or succeeded) steps' values, in order. */
   get completed(): string[] {
-    return this._steps.filter((s) => s.complete).map((s) => this.#valueOf(s));
+    return this._steps.filter((s) => s.complete || s.success).map((s) => this.#valueOf(s));
   }
 
   #applyActive(): void {
@@ -259,7 +297,16 @@ export class PfStepper extends PfComponent {
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
+    if (changed.has('items')) {
+      this.#itemSteps = this.items?.map((item) => Object.assign(document.createElement('pf-step'), item));
+      this.#sync();
+    }
     if (changed.has('value')) this.#applyActive();
+  }
+
+  /** Every required step is done (complete, succeeded or skipped). */
+  get isComplete(): boolean {
+    return this._steps.every((s) => done(s) || s.optional || s.disabled);
   }
 
   /** Whether a step can be reached: not disabled, and (`linear`) every required step before it complete. */
@@ -267,23 +314,25 @@ export class PfStepper extends PfComponent {
     if (step.disabled) return false;
     if (!this.linear) return true;
     const index = this._steps.indexOf(step);
-    return this._steps.slice(0, index).every((s) => s.complete || s.optional || s.disabled);
+    return this._steps.slice(0, index).every((s) => done(s) || s.optional || s.disabled);
   }
 
   #state(step: PfStep): StepState {
     if (step.invalid) return 'invalid';
     if (step === this.current) return 'current';
+    if (step.success) return 'success';
+    if (step.skipped) return 'skipped';
     return step.complete ? 'complete' : 'upcoming';
   }
 
   /** Goes to a step (by value or element), if it can be reached and no `pf-change` listener cancels. */
-  goTo(target: string | PfStep, focus = true): boolean {
+  goTo(target: string | PfStep, focus = true, via: 'next' | 'back' | 'step' = 'step'): boolean {
     const step = typeof target === 'string' ? this._steps.find((s) => this.#valueOf(s) === target) : target;
     const from = this.current;
     if (!step || step === from || !this.reachable(step)) return false;
     const value = this.#valueOf(step);
     const event = new CustomEvent('pf-change', {
-      detail: { value, previous: from ? this.#valueOf(from) : undefined },
+      detail: { value, previous: from ? this.#valueOf(from) : undefined, via },
       bubbles: true,
       cancelable: true,
     });
@@ -307,8 +356,9 @@ export class PfStepper extends PfComponent {
     if (!ahead) return false;
     const was = current.complete;
     current.complete = true;
-    if (this.goTo(ahead)) return true;
+    if (this.goTo(ahead, true, 'next')) return true;
     current.complete = was;
+    this.requestUpdate();
     return false;
   }
 
@@ -318,17 +368,18 @@ export class PfStepper extends PfComponent {
     if (!current) return false;
     const index = this._steps.indexOf(current);
     const back = this._steps.slice(0, index).reverse().find((s) => this.reachable(s));
-    return back ? this.goTo(back) : false;
+    return back ? this.goTo(back, true, 'back') : false;
   }
 
   /** Marks the last step complete and fires `pf-finish`, when every required step is complete. */
   finish(): boolean {
     const current = this.current;
     if (current) current.complete = true;
-    const missing = this._steps.find((s) => !s.complete && !s.optional && !s.disabled);
+    this.requestUpdate();
+    const missing = this._steps.find((s) => !done(s) && !s.optional && !s.disabled);
     if (missing) {
       this._announcement = `${missing.label ?? this.#valueOf(missing)} isn't complete`;
-      if (current !== missing) this.goTo(missing);
+      if (current !== missing) this.goTo(missing, true, 'next');
       return false;
     }
     this._announcement = 'All steps complete';
@@ -341,7 +392,10 @@ export class PfStepper extends PfComponent {
     for (const step of this._steps) {
       step.complete = false;
       step.invalid = false;
+      step.success = false;
+      step.skipped = false;
     }
+    this.requestUpdate();
     const first = this._steps.find((s) => !s.disabled);
     this.value = first ? this.#valueOf(first) : undefined;
     this._announcement = '';
@@ -360,7 +414,8 @@ export class PfStepper extends PfComponent {
   #marker(step: PfStep, index: number) {
     const state = this.#state(step);
     if (state === 'invalid') return html`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M8 4v5M8 12v.01"/></svg>`;
-    if (state === 'complete') return html`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>`;
+    if (state === 'skipped') return html`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M4.5 8h7"/></svg>`;
+    if (state === 'complete' || state === 'success') return html`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>`;
     return String(index + 1);
   }
 
@@ -376,6 +431,8 @@ export class PfStepper extends PfComponent {
           const state = this.#state(step);
           const words = [
             state === 'complete' || (step.complete && state === 'current') ? 'complete' : '',
+            step.success ? 'succeeded' : '',
+            step.skipped ? 'skipped' : '',
             step.invalid ? 'has errors' : '',
             step.optional ? 'optional' : '',
           ].filter(Boolean).join(', ');
@@ -396,7 +453,7 @@ export class PfStepper extends PfComponent {
         })}
       </ol>
       <div class="body">
-        <div class="panel" part="panel" role="group" tabindex="-1"
+        <div class="panel" part="panel" role=${this.#itemSteps ? nothing : 'group'} tabindex="-1" ?hidden=${!!this.#itemSteps}
           aria-label=${current ? `Step ${index + 1} of ${steps.length}: ${current.label ?? this.#valueOf(current)}` : nothing}>
           <slot @slotchange=${this.#sync}></slot>
         </div>
@@ -406,8 +463,8 @@ export class PfStepper extends PfComponent {
               <span class="spacer"></span>
               <slot name="actions"></slot>
               ${last
-                ? html`<button class="primary" type="button" part="button" @click=${() => this.finish()}>${this.finishLabel}</button>`
-                : html`<button class="primary" type="button" part="button" @click=${() => this.next()}>${this.nextLabel}</button>`}
+                ? html`<button class="primary" type="button" part="button" ?disabled=${this.nextDisabled} @click=${() => this.finish()}>${this.finishLabel}</button>`
+                : html`<button class="primary" type="button" part="button" ?disabled=${this.nextDisabled} @click=${() => this.next()}>${this.nextLabel}</button>`}
             </div>`
           : nothing}
       </div>

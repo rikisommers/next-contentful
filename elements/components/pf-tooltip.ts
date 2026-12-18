@@ -23,6 +23,11 @@ let uid = 0;
  * @prop align - `center` (default), `start` or `end` along that side. Reflected.
  * @prop delay - Milliseconds before it opens (default 0).
  * @prop disabled - Never opens.
+ * @prop offset - The gap to the trigger in px (default 8).
+ * @prop persist-on-click - Stays open when the trigger is pressed (a "Copied" message that
+ *   replaces the content, say); hovering away, blur and Esc still close it.
+ * @prop id - Elements anywhere with `data-tooltip="<id>"` are triggers too: hovering or focusing
+ *   one shows the tooltip beside it, and each is described by it.
  * @prop open - Whether it is showing. Reflected; read-only in practice (hover and focus set it).
  * @event pf-toggle - It opened or closed; `detail.open`. Doesn't bubble.
  * @cssprop --pf-tooltip-max-width - Default 200px.
@@ -36,30 +41,35 @@ export class PfTooltip extends PfComponent {
     delay: { type: Number },
     disabled: { type: Boolean },
     open: { type: Boolean, reflect: true },
+    offset: { type: Number },
+    persistOnClick: { type: Boolean, attribute: 'persist-on-click' },
   };
   declare position: Side;
   declare align: Align;
   declare delay: number;
   declare disabled: boolean;
   declare open: boolean;
+  declare offset: number;
+  declare persistOnClick: boolean;
 
   static override styles = css`
     :host { display: inline-block; }
-    .anchor { display: inline-block; anchor-name: --pf-tooltip-trigger; }
+    /* inline-flex: no line-box strut, so the gap is measured from the trigger itself. */
+    .anchor { display: inline-flex; anchor-name: --pf-tooltip-trigger; }
     .tip {
       position-anchor: --pf-tooltip-trigger;
       position-area: top;
       position-try-fallbacks: flip-block;
       inset: auto;
-      margin: ${GAP}px;
+      margin: var(--_offset, ${GAP}px);
       width: max-content;
       max-width: min(var(--pf-tooltip-max-width, 200px), calc(100vw - 2rem));
       padding: 0.125rem 0.375rem;
       border: 0;
       border-radius: 0.375rem;
-      background: var(--pf-tooltip-bg, color-mix(in srgb, var(--text-color, #111) 90%, transparent));
-      color: var(--pf-tooltip-fg, var(--body-background-color, #fff)); /* the page colour on the text colour */
-      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+      background: var(--pf-tooltip-bg, var(--token-surface-overlay, color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 90%, transparent)));
+      color: var(--pf-tooltip-fg, var(--token-text-inv, var(--body-background-color, #fff))); /* the page colour on the text colour */
+      box-shadow: var(--token-shadow-2, 0 4px 6px -1px rgb(0 0 0 / 0.1));
       font: inherit;
       font-size: 0.75rem;
       line-height: 1.25;
@@ -91,9 +101,10 @@ export class PfTooltip extends PfComponent {
   `;
 
   #timer: ReturnType<typeof setTimeout> | null = null;
-  #described: HTMLElement | null = null;
-  /** What #describe added to the trigger, to take off again. */
-  #added: { id?: string; description?: boolean } = {};
+  /** The triggers described, and what #describe added to each, to take off again. */
+  #added = new Map<HTMLElement, { id?: string; description?: boolean }>();
+  /** The `data-tooltip` trigger the tooltip is showing beside, if any. */
+  #active: HTMLElement | undefined;
   readonly #id = `pf-tooltip-${++uid}`;
 
   constructor() {
@@ -103,6 +114,8 @@ export class PfTooltip extends PfComponent {
     this.delay = 0;
     this.disabled = false;
     this.open = false;
+    this.offset = GAP;
+    this.persistOnClick = false;
     this.addEventListener('pointerover', this.#onEnter);
     this.addEventListener('pointerout', this.#onLeave);
     this.addEventListener('pointerdown', this.#onPress);
@@ -114,6 +127,12 @@ export class PfTooltip extends PfComponent {
     super.connectedCallback();
     // Describe the trigger from the start, so it is announced with its description on first focus.
     this.updateComplete.then(this.#syncDescription);
+    const doc = this.ownerDocument;
+    doc.addEventListener('pointerover', this.#onExternalEnter);
+    doc.addEventListener('pointerout', this.#onExternalLeave);
+    doc.addEventListener('pointerdown', this.#onExternalPress);
+    doc.addEventListener('focusin', this.#onExternalFocus);
+    doc.addEventListener('focusout', this.#onExternalBlur);
   }
 
   override disconnectedCallback(): void {
@@ -121,7 +140,64 @@ export class PfTooltip extends PfComponent {
     this.#clear();
     this.#unlisten();
     this.#undescribe();
+    const doc = this.ownerDocument;
+    doc.removeEventListener('pointerover', this.#onExternalEnter);
+    doc.removeEventListener('pointerout', this.#onExternalLeave);
+    doc.removeEventListener('pointerdown', this.#onExternalPress);
+    doc.removeEventListener('focusin', this.#onExternalFocus);
+    doc.removeEventListener('focusout', this.#onExternalBlur);
   }
+
+  /** The `data-tooltip="<id>"` elements in the page. */
+  #externals(): HTMLElement[] {
+    if (!this.id) return [];
+    return [...this.ownerDocument.querySelectorAll<HTMLElement>(`[data-tooltip="${CSS.escape(this.id)}"]`)];
+  }
+
+  /** The `data-tooltip` trigger an event came from. */
+  #externalOf(target: EventTarget | null): HTMLElement | undefined {
+    if (!this.id || !(target instanceof Element)) return undefined;
+    return target.closest<HTMLElement>(`[data-tooltip="${CSS.escape(this.id)}"]`) ?? undefined;
+  }
+
+  #onExternalEnter = (event: PointerEvent): void => {
+    const trigger = this.#externalOf(event.target);
+    if (!trigger || event.pointerType === 'touch' || trigger.contains(event.relatedTarget as Node | null)) return;
+    this.#clear();
+    if (this.disabled) return;
+    if (this.open && this.#active !== trigger) this.hide();
+    this.#active = trigger;
+    this.#describe();
+    if (this.delay > 0) this.#timer = setTimeout(() => this.show(), this.delay);
+    else this.show();
+  };
+
+  #onExternalLeave = (event: PointerEvent): void => {
+    const trigger = this.#externalOf(event.target);
+    if (!trigger || event.pointerType === 'touch' || trigger.contains(event.relatedTarget as Node | null) || this.#within(event.relatedTarget)) return;
+    this.#clear();
+    this.#timer = setTimeout(() => this.hide(), CLOSE_DELAY);
+  };
+
+  #onExternalPress = (event: PointerEvent): void => {
+    if (this.#externalOf(event.target) && !this.persistOnClick) this.hide();
+  };
+
+  #onExternalFocus = (event: FocusEvent): void => {
+    const trigger = this.#externalOf(event.target);
+    if (!trigger || this.disabled) return;
+    const focused = (event.composedPath()[0] as Element | undefined) ?? trigger;
+    if (!safeMatches(focused, ':focus-visible')) return;
+    if (this.open && this.#active !== trigger) this.hide();
+    this.#active = trigger;
+    this.#describe();
+    this.show();
+  };
+
+  #onExternalBlur = (event: FocusEvent): void => {
+    const trigger = this.#externalOf(event.target);
+    if (trigger && trigger === this.#active && !trigger.contains(event.relatedTarget as Node | null) && !this.#within(event.relatedTarget)) this.hide();
+  };
 
   get #tip(): HTMLElement | null | undefined {
     return this.renderRoot?.querySelector<HTMLElement>('.tip');
@@ -156,17 +232,26 @@ export class PfTooltip extends PfComponent {
   /** Hides it now. */
   hide(): void {
     this.#clear();
-    if (!this.open) return;
+    if (!this.open) {
+      this.#active = undefined;
+      return;
+    }
     const tip = this.#tip;
     if (tip && safeMatches(tip, ':popover-open')) tip.hidePopover?.();
     this.#setOpen(false);
+    // Placed beside a data-tooltip trigger by script: hand placement back to CSS.
+    if (this.#active && tip && hasAnchorPositioning()) {
+      for (const prop of ['position', 'margin', 'inset', 'left', 'top', 'position-area']) tip.style.removeProperty(prop);
+    }
+    this.#active = undefined;
   }
 
   #setOpen(open: boolean): void {
     this.open = open;
     if (open) {
       document.addEventListener('keydown', this.#onKey, true);
-      if (!hasAnchorPositioning()) {
+      // A data-tooltip trigger is outside the shadow tree, so the CSS anchor can't reach it.
+      if (!hasAnchorPositioning() || this.#active) {
         this.#place();
         addEventListener('scroll', this.#place, { passive: true, capture: true });
         addEventListener('resize', this.#place, { passive: true });
@@ -202,13 +287,16 @@ export class PfTooltip extends PfComponent {
 
   #onLeave = (event: PointerEvent): void => {
     if (event.pointerType === 'touch' || this.#within(event.relatedTarget)) return;
+    if (this.#active?.contains(event.relatedTarget as Node | null)) return;
     this.#clear();
     // A moment to cross the gap onto the tooltip (it can be hovered).
     this.#timer = setTimeout(() => this.hide(), CLOSE_DELAY);
   };
 
   /** Pressing the trigger acts on it; the tooltip gets out of the way. */
-  #onPress = (): void => this.hide();
+  #onPress = (): void => {
+    if (!this.persistOnClick) this.hide();
+  };
 
   /** Keyboard focus only: focus a dialog or menu puts back on close isn't focus-visible. */
   #onFocus = (event: FocusEvent): void => {
@@ -221,7 +309,7 @@ export class PfTooltip extends PfComponent {
   };
 
   #onBlur = (event: FocusEvent): void => {
-    if (!this.#within(event.relatedTarget)) this.hide();
+    if (!this.#within(event.relatedTarget) && !this.#active?.contains(event.relatedTarget as Node | null)) this.hide();
   };
 
   /** Esc closes it first, before an enclosing dialog or panel sees the key. */
@@ -232,46 +320,58 @@ export class PfTooltip extends PfComponent {
     this.hide();
   };
 
-  /** Points the trigger at the tooltip's content (in the page, so the reference resolves). */
+  /** Points the triggers (the slotted one and any `data-tooltip` ones) at the tooltip's content (in the page, so the reference resolves). */
   #describe(): void {
-    const trigger = this.#trigger;
-    if (!trigger) return;
+    const triggers = [this.#trigger, ...this.#externals()].filter((t): t is HTMLElement => !!t);
+    for (const [el] of this.#added) if (!triggers.includes(el)) this.#undescribeOne(el);
     const content = [...this.children].find((el) => !el.hasAttribute('slot')) as HTMLElement | undefined;
-    if (trigger !== this.#described) this.#undescribe();
-    if (content) {
-      if (!content.id) content.id = this.#id;
-      const ids = (trigger.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
-      if (!ids.includes(content.id)) {
-        trigger.setAttribute('aria-describedby', [...ids, content.id].join(' '));
-        this.#added.id = content.id;
-      }
-    } else if (!trigger.hasAttribute('aria-description')) {
-      const text = [...this.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
-      if (text) {
+    if (content && !content.id) content.id = this.#id;
+    const text = content
+      ? ''
+      : [...this.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+    for (const trigger of triggers) {
+      if (this.#added.has(trigger)) continue;
+      const added: { id?: string; description?: boolean } = {};
+      if (content) {
+        const ids = (trigger.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+        if (!ids.includes(content.id)) {
+          trigger.setAttribute('aria-describedby', [...ids, content.id].join(' '));
+          added.id = content.id;
+        }
+      } else if (text && !trigger.hasAttribute('aria-description')) {
         trigger.setAttribute('aria-description', text);
-        this.#added.description = true;
+        added.description = true;
       }
+      this.#added.set(trigger, added);
     }
-    this.#described = trigger;
   }
 
-  #undescribe(): void {
-    const trigger = this.#described;
-    if (!trigger) return;
-    if (this.#added.id) {
-      const ids = (trigger.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((id) => id && id !== this.#added.id);
+  #undescribeOne(trigger: HTMLElement): void {
+    const added = this.#added.get(trigger);
+    if (!added) return;
+    if (added.id) {
+      const ids = (trigger.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((id) => id && id !== added.id);
       if (ids.length) trigger.setAttribute('aria-describedby', ids.join(' '));
       else trigger.removeAttribute('aria-describedby');
     }
-    if (this.#added.description) trigger.removeAttribute('aria-description');
-    this.#added = {};
-    this.#described = null;
+    if (added.description) trigger.removeAttribute('aria-description');
+    this.#added.delete(trigger);
+  }
+
+  #undescribe(): void {
+    for (const [el] of [...this.#added]) this.#undescribeOne(el);
   }
 
   #place = (): void => {
-    const anchor = this.renderRoot?.querySelector('.anchor');
+    const anchor = this.#active ?? this.renderRoot?.querySelector('.anchor');
     const tip = this.#tip;
-    if (anchor && tip) placePanel(anchor, tip, this.position, this.align, GAP);
+    if (!anchor || !tip) return;
+    if (this.#active) {
+      // Out of the CSS anchor's area first, so it is measured at its own size.
+      tip.style.setProperty('position-area', 'none');
+      Object.assign(tip.style, { position: 'fixed', inset: 'auto', margin: '0' });
+    }
+    placePanel(anchor, tip, this.position, this.align, Number.isFinite(this.offset) ? this.offset : GAP);
   };
 
   #onToggle = (event: Event): void => {
@@ -282,7 +382,8 @@ export class PfTooltip extends PfComponent {
   protected override render() {
     return html`
       <span class="anchor" part="trigger"><slot name="trigger" @slotchange=${this.#syncDescription}></slot></span>
-      <div class="tip" part="tooltip" popover="hint" role="tooltip" @toggle=${this.#onToggle}><slot @slotchange=${this.#syncDescription}></slot></div>
+      <div class="tip" part="tooltip" popover=${this.persistOnClick ? 'manual' : 'hint'} role="tooltip"
+        style=${`--_offset: ${Number.isFinite(this.offset) ? this.offset : GAP}px`} @toggle=${this.#onToggle}><slot @slotchange=${this.#syncDescription}></slot></div>
     `;
   }
 }

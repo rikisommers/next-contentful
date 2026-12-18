@@ -97,12 +97,12 @@ export class PfButton extends PfComponent {
       gap: 0.5rem;
       box-sizing: border-box;
       width: 100%;
-      padding: 0.5rem 0.75rem;
+      padding: var(--token-button-py-md, 0.5rem) var(--token-button-px-md, 0.75rem);
       border: 0;
-      border-radius: 0.5rem;
-      --_bg: var(--button-default-bg);
-      --_fg: var(--button-default-text);
-      --_tone: var(--text-color, currentColor);
+      border-radius: var(--token-button-radius, 0.5rem);
+      --_bg: var(--token-surface-foreground, var(--button-default-bg));
+      --_fg: var(--token-text-foreground, var(--button-default-text));
+      --_tone: var(--token-text-foreground, var(--text-color, currentColor));
       background-color: var(--_bg);
       color: var(--_fg);
       font: inherit;
@@ -118,17 +118,17 @@ export class PfButton extends PfComponent {
     .icon[hidden], .icon-after[hidden] { display: none; }
     ::slotted(:is(svg, img)) { width: 1em; height: 1em; }
 
-    :host([size='sm']) .control { padding: 0.25rem 0.5rem; font-size: 0.75rem; line-height: 1rem; }
-    :host([size='lg']) .control { padding: 0.75rem 1rem; font-size: 1rem; line-height: 1.5rem; }
+    :host([size='sm']) .control { padding: var(--token-button-py-sm, 0.25rem) var(--token-button-px-sm, 0.5rem); font-size: 0.75rem; line-height: 1rem; }
+    :host([size='lg']) .control { padding: var(--token-button-py-lg, 0.75rem) var(--token-button-px-lg, 1rem); font-size: 1rem; line-height: 1.5rem; }
 
-    :host([variant='primary']) .control { --_bg: var(--button-primary-bg); --_fg: var(--button-primary-text); --_tone: var(--button-primary-bg, var(--text-color, currentColor)); }
-    :host([variant='secondary']) .control { --_bg: var(--button-secondary-bg); --_fg: var(--button-secondary-text); --_tone: var(--button-secondary-bg, var(--text-color, currentColor)); }
+    :host([variant='primary']) .control { --_bg: var(--token-button-primary-background, var(--button-primary-bg)); --_fg: var(--token-button-foreground-inv, var(--button-primary-text)); --_tone: var(--token-button-primary-background, var(--button-primary-bg, var(--text-color, currentColor))); }
+    :host([variant='secondary']) .control { --_bg: var(--token-surface-1, var(--button-secondary-bg)); --_fg: var(--token-text-foreground, var(--button-secondary-text)); --_tone: var(--token-text-foreground, var(--button-secondary-bg, var(--text-color, currentColor))); }
     :host([variant='destructive']) .control {
       --_bg: var(--button-destructive-bg, #dc2626);
       --_fg: var(--button-destructive-text, #fff);
       --_tone: var(--button-destructive-bg, #dc2626);
     }
-    :host([variant='transparent']) .control { --_bg: transparent; --_fg: var(--text-color); }
+    :host([variant='transparent']) .control { --_bg: transparent; --_fg: var(--token-text-foreground, var(--text-color)); }
     :host([appearance='outline']) .control { background-color: transparent; box-shadow: inset 0 0 0 1px var(--_tone); color: var(--_tone); }
     :host([appearance='text']) .control { background-color: transparent; color: var(--_tone); }
     :host(:is([appearance='outline'], [appearance='text']):not([disabled])) .control:hover {
@@ -164,23 +164,23 @@ export class PfButton extends PfComponent {
       isolation: isolate;
       overflow: hidden;
       padding: 0.75rem;
-      background-color: var(--surface1);
-      color: var(--text-color);
+      background-color: var(--token-surface-1, var(--surface1));
+      color: var(--token-text-foreground, var(--text-color));
       font-size: 0.75rem;
       line-height: 1rem;
     }
     :host([effect='wipe'][variant='primary']) .control {
-      background-color: var(--accent-pri);
-      color: var(--text-on-accent, var(--text-color-inv, var(--text-color)));
+      background-color: var(--token-state-active-accent, var(--accent-pri));
+      color: var(--token-color-brand-primary-foreground, var(--text-on-accent, var(--token-text-inv, var(--text-color-inv, var(--token-text-foreground, var(--text-color))))));
     }
     :host([effect='wipe'][variant='secondary']) .control {
-      border: 1px solid var(--accent-sec);
+      border: 1px solid var(--token-color-brand-primary, var(--accent-sec));
       background-color: transparent;
-      color: var(--accent-sec);
+      color: var(--token-color-brand-primary, var(--accent-sec));
     }
     /* The label takes the highlight's colour as it rises. */
     :host([effect='wipe'][variant='secondary']) .control:hover {
-      color: var(--text-color-inv, var(--body-background-color, Canvas));
+      color: var(--token-text-inv, var(--text-color-inv, var(--token-surface-background, var(--body-background-color, Canvas))));
     }
     :host([effect='wipe']) .control::before {
       content: '';
@@ -190,7 +190,7 @@ export class PfButton extends PfComponent {
       z-index: -1;
       height: 2rem;
       border-radius: 0;
-      background-color: var(--accent-sec);
+      background-color: var(--token-color-brand-primary, var(--accent-sec));
       transform: translateY(100%);
       pointer-events: none;
     }

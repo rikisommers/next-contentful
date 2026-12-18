@@ -37,4 +37,12 @@ test.describe('pf-chart', () => {
     await social.click();
     await expect(social).toHaveAttribute('aria-pressed', 'true');
   });
+
+  test('a palette takes its colours from the chart tokens, and follows a change to them', async ({ page }) => {
+    const fills = () => page.locator('#alerts').locator('.slice').evaluateAll((els) => els.map((el) => getComputedStyle(el).fill));
+    // Without tokens.css: the literal fallbacks (healthy, warning, critical).
+    expect(await fills()).toEqual(['rgb(160, 222, 30)', 'rgb(255, 193, 7)', 'rgb(244, 67, 54)']);
+    await page.addStyleTag({ content: ':root { --chart-alert-3: rgb(1, 2, 3); }' });
+    await expect.poll(async () => (await fills())[2]).toBe('rgb(1, 2, 3)');
+  });
 });

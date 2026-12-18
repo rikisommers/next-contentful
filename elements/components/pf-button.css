@@ -9,8 +9,8 @@ pf-button:not(:defined) {
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  background-color: var(--button-default-bg);
-  color: var(--button-default-text);
+  background-color: var(--token-surface-foreground, var(--button-default-bg));
+  color: var(--token-text-foreground, var(--button-default-text));
   font-size: 0.875rem;
   line-height: 1.25rem;
   text-transform: uppercase;
@@ -27,32 +27,32 @@ pf-button:not(:defined)[size='lg'] {
   line-height: 1.5rem;
 }
 pf-button:not(:defined)[variant='primary'] {
-  background-color: var(--button-primary-bg);
-  color: var(--button-primary-text);
+  background-color: var(--token-button-primary-background, var(--button-primary-bg));
+  color: var(--token-button-foreground-inv, var(--button-primary-text));
 }
 pf-button:not(:defined)[variant='secondary'] {
-  background-color: var(--button-secondary-bg);
-  color: var(--button-secondary-text);
+  background-color: var(--token-surface-1, var(--button-secondary-bg));
+  color: var(--token-text-foreground, var(--button-secondary-text));
 }
 pf-button:not(:defined)[variant='transparent'] {
   background-color: transparent;
-  color: var(--text-color);
+  color: var(--token-text-foreground, var(--text-color));
 }
 pf-button:not(:defined)[effect='wipe'] {
   padding: 0.75rem;
-  background-color: var(--surface1);
-  color: var(--text-color);
+  background-color: var(--token-surface-1, var(--surface1));
+  color: var(--token-text-foreground, var(--text-color));
   font-size: 0.75rem;
   line-height: 1rem;
 }
 pf-button:not(:defined)[effect='wipe'][variant='primary'] {
-  background-color: var(--accent-pri);
-  color: var(--text-on-accent, var(--text-color-inv, var(--text-color)));
+  background-color: var(--token-state-active-accent, var(--accent-pri));
+  color: var(--token-color-brand-primary-foreground, var(--text-on-accent, var(--token-text-inv, var(--text-color-inv, var(--token-text-foreground, var(--text-color))))));
 }
 pf-button:not(:defined)[effect='wipe'][variant='secondary'] {
-  border: 1px solid var(--accent-sec);
+  border: 1px solid var(--token-color-brand-primary, var(--accent-sec));
   background-color: transparent;
-  color: var(--accent-sec);
+  color: var(--token-color-brand-primary, var(--accent-sec));
 }
 pf-button:not(:defined) > [slot^='icon'] {
   width: 1em;

@@ -8,6 +8,10 @@
     <script type="module" src="../pf-chart.ts"></script>
   </head>
   <body>
+    <pf-chart id="alerts" type="donut" palette="alert" label="Alerts" style="display:block;width:320px">
+      <table><thead><tr><th>State</th><th>Checks</th></tr></thead>
+        <tbody><tr><th>Healthy</th><td>8</td></tr><tr><th>Warning</th><td>3</td></tr><tr><th>Critical</th><td>1</td></tr></tbody></table>
+    </pf-chart>
     <pf-chart id="bars" type="bar" label="Visits" style="display:block;width:640px">
       <table>
         <caption>Visits</caption>
