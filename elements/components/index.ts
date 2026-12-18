@@ -1,6 +1,6 @@
 /**
  * The component library: its elements (`pf-button`, `pf-slider`,
- * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-inline-edit`, `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-textarea`, `pf-checkbox`, `pf-checkbox-group`, `pf-radio`, `pf-radio-group`, `pf-toggle-switch`, `pf-breadcrumb`, `pf-progress-bar`, `pf-accordion`, `pf-loading`, `pf-card`, `pf-header`, `pf-badge`, `pf-avatar`, `pf-control-group`, `pf-select`, `pf-table`, `pf-filter-form`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-nav-list`, `pf-stepper`, `pf-time-range-picker`, `pf-icon`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`, `pf-gauge`, `pf-trend`, `pf-button-group`, `pf-button-switch`, `pf-token-editor`, `pf-dashboard`, `pf-chip-list`), their helpers and the
+ * `pf-tabs`, `pf-grid-picker`, `pf-joystick`, `pf-dialog`, `pf-toaster`, `pf-ticker`, `pf-popover`, `pf-tile`, `pf-message`, `pf-tooltip`, `pf-relative-time`, `pf-section-nav`, `pf-sidebar`, `pf-resizable`, `pf-menu`, `pf-removable-chip`, `pf-reload-button`, `pf-search`, `pf-inline-edit`, `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-textarea`, `pf-checkbox`, `pf-checkbox-group`, `pf-radio`, `pf-radio-group`, `pf-toggle-switch`, `pf-breadcrumb`, `pf-progress-bar`, `pf-accordion`, `pf-loading`, `pf-card`, `pf-header`, `pf-badge`, `pf-avatar`, `pf-control-group`, `pf-select`, `pf-table`, `pf-filter-form`, `pf-chart`, `pf-tree`, `pf-list-selector`, `pf-nav-list`, `pf-stepper`, `pf-time-range-picker`, `pf-icon`, `pf-health-dot`, `pf-signal-strength`, `pf-status-bar`, `pf-gauge`, `pf-trend`, `pf-button-group`, `pf-button-switch`, `pf-prompt-container`, `pf-prompt-thread`, `pf-prompt-input`, `pf-prompt-message`, `pf-token-editor`, `pf-dashboard`, `pf-chip-list`), their helpers and the
  * motion tokens. Depends only on `lit` (enforced by ESLint), so it can move to its own package.
  * Importing this registers every element (client-only). Contract: elements/components/README.md.
  * @module elements/components
@@ -51,6 +51,11 @@ export { PfToggleSwitch } from './pf-toggle-switch';
 export { PfCard } from './pf-card';
 export { PfBadge } from './pf-badge';
 export { PfAvatar } from './pf-avatar';
+export { PfPromptMessage, copyText, type PromptMessage, type PromptRole, type PromptAnimation, type PromptScore } from './pf-prompt-message';
+export { PfPromptInput } from './pf-prompt-input';
+export { PfPromptThread } from './pf-prompt-thread';
+export { PfPromptContainer } from './pf-prompt-container';
+export { renderMarkdown, renderInline, safeHref } from './markdown';
 export { PfControlGroup, squaredCorners } from './pf-control-group';
 export { groupCorners, groupCornersReset } from './group-corners';
 export { PfHeader } from './pf-header';

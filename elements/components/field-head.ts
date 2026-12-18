@@ -4,7 +4,6 @@
  * @module elements/components/field-head
  */
 import { css, html, nothing, type TemplateResult } from 'lit';
-import './pf-tooltip';
 
 /** The label row, hint and error every field and group shares (`.head`, `.label`, `.required`, `.info`, `.hint`, `.error`, `.sr`). */
 export const fieldHeadStyles = css`
@@ -40,6 +39,7 @@ export const fieldHeadStyles = css`
       white-space: nowrap;
       width: 1px;
     }
+    pf-tooltip:not(:defined) > :not([slot]) { display: none; }
     .info:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 1px; }
 `;
 
@@ -47,6 +47,8 @@ const INFO_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" s
 
 /** The info button and its tooltip, beside a label. */
 export function renderInfo(text: string | undefined, label: string): TemplateResult | typeof nothing {
+  // The tooltip loads only for a field that has info text; its text stays hidden until it does.
+  if (text) import('./pf-tooltip');
   return text
     ? html`<pf-tooltip position="top"><button type="button" slot="trigger" class="info" part="info" data-name="input-info" aria-label=${label}
         >${INFO_ICON}</button><span>${text}</span></pf-tooltip>`

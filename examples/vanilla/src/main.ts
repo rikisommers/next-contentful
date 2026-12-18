@@ -20,6 +20,7 @@ export const GROUPS = [
   ['feedback', 'Feedback'],
   ['layout', 'Layout'],
   ['decoration', 'Decoration and utilities'],
+  ['prompt', 'Prompt'],
 ] as const;
 
 /**
@@ -67,7 +68,7 @@ function drawHeader(): void {
 const EVENTS = [
   'pf-change', 'pf-toggle', 'pf-close', 'pf-select', 'pf-search', 'pf-remove', 'pf-reload', 'pf-reloaded', 'pf-sort', 'pf-filter',
   'pf-page', 'pf-selection-change', 'pf-expand', 'pf-finish', 'pf-in-view', 'pf-resize', 'pf-collapse', 'pf-navigate',
-  'pf-dismiss', 'pf-select-point', 'pf-toggle-series', 'pf-activate', 'pf-submit', 'pf-cancel',
+  'pf-dismiss', 'pf-select-point', 'pf-toggle-series', 'pf-activate', 'pf-submit', 'pf-cancel', 'pf-submit', 'pf-stop', 'pf-new-thread', 'pf-copy', 'pf-vote', 'pf-retry', 'pf-edit',
 ];
 
 /** A collapsible log of the latest events (the element, the event and its detail); closed, it shows a count. */
