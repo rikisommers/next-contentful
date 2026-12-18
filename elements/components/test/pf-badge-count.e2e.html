@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-badge-count</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-badge-count.ts"></script>
+    <script type="module" src="../pf-table.ts"></script>
+    <script type="module" src="../pf-title-subtitle.ts"></script>
+  </head>
+  <body>
+    <pf-badge-count id="health" label="Devices by health"><data value="12" data-type="success">12 healthy</data><data value="0" data-type="warning">0 warning</data><data value="3" data-type="error">3 critical</data></pf-badge-count>
+    <pf-table id="sites">
+      <table>
+        <caption>Sites</caption>
+        <thead><tr><th>Site</th><th>Devices</th></tr></thead>
+        <tbody>
+          <tr><td><pf-title-subtitle>North<span slot="subtitle"> Building A</span></pf-title-subtitle></td><td><pf-badge-count label="North devices"><data value="4" data-type="success">4 healthy</data><data value="1" data-type="error">1 critical</data></pf-badge-count></td></tr>
+          <tr><td><pf-title-subtitle>South<span slot="subtitle"> Building B</span></pf-title-subtitle></td><td><pf-badge-count label="South devices"><data value="9" data-type="success">9 healthy</data></pf-badge-count></td></tr>
+        </tbody>
+      </table>
+    </pf-table>
+  </body>
+</html>

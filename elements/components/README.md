@@ -251,6 +251,55 @@ A source and a destination with arrows between them: a connection, a transfer, a
 | Parts | `row`, `src-title`, `src`, `arrows`, `dest`, `dest-title` |
 | Reads | `--token-text-muted`, `--token-text-foreground` |
 
+### `pf-truncate`
+
+Text on one line, cut with an ellipsis when it doesn't fit, with an icon or image before or after it. Hovering cut text shows it whole. The text is the tag's content, so screen readers read all of it.
+
+```html
+<pf-truncate><svg slot="start" aria-hidden="true">…</svg>Office access point on the third floor</pf-truncate>
+```
+
+| | |
+|---|---|
+| Attributes | `full-text` (what hovering shows; default the text) |
+| Slots | default (the text), `start`, `end` |
+| Parts | `text` |
+| Reads | `--pf-truncate-gap` (0.375rem) |
+
+### `pf-title-subtitle`
+
+A title over a muted subtitle, each cut with an ellipsis (whole on hover). Give the text as attributes or as content; in a table write it as content, so it is in the server HTML and the table sorts and filters by it. `datetime` shows a moment as the time over the date, in a `<time>`.
+
+```html
+<pf-title-subtitle>North<span slot="subtitle"> Building A</span></pf-title-subtitle>
+<pf-title-subtitle text="Office access point 4" subtitle="Floor 2"></pf-title-subtitle>
+<pf-title-subtitle datetime="2026-03-04T05:06:07"></pf-title-subtitle>
+```
+
+| | |
+|---|---|
+| Attributes | `text`, `subtitle`, `datetime` (ISO), `locale` (for `datetime`; default the page's) |
+| Slots | default (the title), `subtitle` |
+| Parts | `title`, `subtitle` |
+
+### `pf-badge-count`
+
+How a population splits across states, as counted badges: devices by health, tickets by priority. Segments keep the order given, so a state sits in the same place in every row; zero counts are left out unless `show-zero`. Each segment is a `<data>` whose text reads whole before the script loads; each badge is named "12 healthy".
+
+```html
+<pf-badge-count label="Devices by health">
+  <data value="12" data-type="success">12 healthy</data>
+  <data value="3" data-type="error">3 critical</data>
+</pf-badge-count>
+```
+
+| | |
+|---|---|
+| Attributes | `label` (names the group), `show-zero`, `impact` (`low` default, `high`) |
+| Properties | `segments` (`{ count, label?, type? }[]`, replaces the `<data>` children), `visibleSegments` (read only) |
+| Content | `<data value data-type>` per segment; `data-type` is a `pf-badge` type |
+| Parts | `group`, `badge` |
+
 ### `pf-header`
 
 A page or section header: an eyebrow, the title (an icon in it, things before and after it), a subtitle, and actions at the end of the title row that wrap below on narrow screens.
