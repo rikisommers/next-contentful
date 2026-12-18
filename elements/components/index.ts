@@ -38,7 +38,7 @@ export { PfSelect } from './pf-select';
 export { readOptions, fold, type SelectOption } from './options';
 export { PfListSelector } from './pf-list-selector';
 export { PfNavList, type NavListItem } from './pf-nav-list';
-export { PfTable, type TableSelection, type TableDensity } from './pf-table';
+export { PfTable, type TableSelection, type TableDensity, type SelectionScope, type TableSelectionState } from './pf-table';
 export { PfFilterForm, readFilterFields } from './pf-filter-form';
 export * from './filter-tree';
 export { PfTimeRangePicker } from './pf-time-range-picker';

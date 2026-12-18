@@ -249,7 +249,10 @@ declare module 'react' {
         'onpf-sort'?: Handler<{ key: string; direction: 'ascending' | 'descending' | null }>;
         'onpf-filter'?: Handler<{ filter: string }>;
         'onpf-page'?: Handler<{ page: number }>;
-        'onpf-selection-change'?: Handler<{ selected: string[] }>;
+        'onpf-selection-change'?: Handler<import('../elements/components/pf-table').TableSelectionState>;
+        rowSelectable?: (row: import('../elements/components/table-data').TableRow) => boolean;
+        'row-noun'?: string;
+        'row-noun-plural'?: string;
         'onpf-columns-change'?: Handler<{ hidden: string[]; order: string[] }>;
         'onpf-page-size'?: Handler<{ pageSize: number }>;
         'onpf-column-resize'?: Handler<{ key: string; width: number | null }>;

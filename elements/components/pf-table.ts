@@ -19,6 +19,21 @@ import {
 export type TableSelection = 'none' | 'single' | 'multiple';
 export type TableDensity = 'comfortable' | 'compact';
 export type TableExportFormat = 'csv' | 'pdf';
+/** `explicit`: the rows picked. `all-matching`: every row matching the filters, less `excluded`. */
+export type SelectionScope = 'none' | 'explicit' | 'all-matching';
+
+/** What is selected: `getSelection()` and `pf-selection-change`'s detail. */
+export interface TableSelectionState {
+  scope: SelectionScope;
+  /** The picked ids. In `all-matching` scope with `manual`, empty: the server knows the set, the page doesn't. */
+  selected: string[];
+  /** Rows unticked after selecting every match. */
+  excluded: string[];
+  /** How many rows an action would affect. */
+  count: number;
+  /** True when `count` comes from `total` rather than from counted ids. */
+  countIsEstimate: boolean;
+}
 
 /** The selection column's width once the table lays out by widths. */
 const SELECT_WIDTH = 44;
@@ -65,6 +80,12 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @prop caption - Names the table (default: the `<caption>`'s text). `hide-caption` keeps it for screen readers only.
  * @prop selection - `none` (default), `single` or `multiple`: a radio or checkbox per row.
  * @prop selected - The selected rows' ids.
+ * @prop rowSelectable - A function `(row) => boolean`: rows it refuses get a disabled checkbox.
+ * @prop rowNoun, rowNounPlural - What a row is, for the selection bar (`row-noun`, `row-noun-plural`; "row", "rows").
+ * With `selection="multiple"` a bar above the table counts the selection and offers Clear. When every
+ * row on the page is selected and more match, it offers to select all of them: client-side that picks
+ * their ids; with `manual` the selection becomes the query itself (`scope: 'all-matching'`, the ids
+ * unknown, rows unticked since listed in `excluded`), and it ends when the filter changes.
  * @prop sortKey, sortDirection - The sorted column and direction (`sort-key`, `sort-direction`).
  * @prop filter - Shows only rows with a cell containing it. `searchable` shows a field for it.
  * @prop filters - Structured filters (a `FilterGroup` from `filter-tree.ts`, e.g. `pf-filter-form`'s `pf-submit`): only matching rows show. Field keys are column keys; values compare as shown.
@@ -87,12 +108,12 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @event pf-sort - `{ key, direction }` (direction `null` when back to as written). Bubbles.
  * @event pf-filter - `{ filter }`, as typed. Bubbles.
  * @event pf-page - `{ page }`. Bubbles.
- * @event pf-selection-change - `{ selected }`, the ids. Bubbles.
+ * @event pf-selection-change - A `TableSelectionState`: `{ selected, scope, excluded, count, countIsEstimate }`. Bubbles.
  * @event pf-columns-change - `{ hidden, order }`: columns were shown, hidden or moved. Bubbles.
  * @event pf-page-size - `{ pageSize }`. Bubbles.
  * @event pf-column-resize - `{ key, width }` (width `null` when back to fitting the content). Bubbles.
  * @event pf-export - `{ format, columns, rows }`: the columns shown and the rows that match. Bubbles and is cancelable: cancel it to export yourself (CSV is downloaded otherwise).
- * @csspart toolbar, search, tool, panel, columns, resize, scroll, table, header, sort, row, cell, footer, pager, page-size
+ * @csspart toolbar, search, tool, panel, columns, resize, selection-bar, scroll, table, header, sort, row, cell, footer, pager, page-size
  * @cssprop --pf-table-bg - Behind pinned cells, which cover the cells scrolling under them (default: the page's background).
  * @cssprop --pf-table-max-height - Height before the body scrolls under a sticky header (default none).
  */
@@ -102,6 +123,10 @@ export class PfTable extends PfComponent {
     hideCaption: { type: Boolean, attribute: 'hide-caption', reflect: true },
     selection: { type: String, reflect: true },
     selected: { attribute: false },
+    rowSelectable: { attribute: false },
+    rowNoun: { type: String, attribute: 'row-noun' },
+    rowNounPlural: { type: String, attribute: 'row-noun-plural' },
+    _scope: { state: true },
     sortKey: { type: String, attribute: 'sort-key', reflect: true },
     sortDirection: { type: String, attribute: 'sort-direction', reflect: true },
     filter: { type: String },
@@ -131,6 +156,11 @@ export class PfTable extends PfComponent {
   declare hideCaption: boolean;
   declare selection: TableSelection;
   declare selected: string[];
+  declare rowSelectable: ((row: TableRow) => boolean) | undefined;
+  declare rowNoun: string;
+  declare rowNounPlural: string;
+  declare _scope: SelectionScope;
+  #excluded = new Set<string>();
   declare sortKey: string | undefined;
   declare sortDirection: SortDirection | undefined;
   declare filter: string;
@@ -351,6 +381,29 @@ export class PfTable extends PfComponent {
     :host([striped]) tbody tr:nth-child(even) { --_tint: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 4%, transparent); }
     tbody tr:hover { --_tint: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, transparent); }
     tbody tr[aria-selected='true'] { --_tint: var(--token-table-row-selected-background, color-mix(in srgb, var(--accent-pri, currentColor) 14%, transparent)); }
+    .bar {
+      align-items: center;
+      background: color-mix(in srgb, var(--accent-pri, currentColor) 10%, transparent);
+      border-radius: 0.375rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.75rem;
+      margin-bottom: 0.5rem;
+      padding: 0.375rem 0.75rem;
+    }
+    .bar[hidden] { display: none; }
+    .bar button {
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      padding: 0.125rem 0.25rem;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .select input:disabled { cursor: not-allowed; }
     .pinned {
       inset-inline-start: var(--_pin, 0);
       position: sticky;
@@ -376,6 +429,9 @@ export class PfTable extends PfComponent {
     this.hideCaption = false;
     this.selection = 'none';
     this.selected = [];
+    this.rowNoun = 'row';
+    this.rowNounPlural = 'rows';
+    this._scope = 'none';
     this.filter = '';
     this.searchable = false;
     this.searchLabel = 'Filter rows';
@@ -530,6 +586,8 @@ export class PfTable extends PfComponent {
   #onFilter = (event: Event): void => {
     event.stopPropagation();
     this.filter = (event.target as HTMLInputElement).value;
+    // Every match is a query: a new query ends it (client-side the picked ids stay).
+    if (this._scope === 'all-matching') this.#changed(this.manual ? 'none' : 'explicit', this.manual ? [] : this.selected);
     if (!this.manual) {
       this.page = 1;
       const count = this.visibleRows.length;
@@ -545,20 +603,101 @@ export class PfTable extends PfComponent {
     this.#emit('pf-page', { page: next });
   }
 
-  #setSelected(ids: string[]): void {
+  #noun(n: number): string {
+    return `${n.toLocaleString()} ${n === 1 ? this.rowNoun : this.rowNounPlural}`;
+  }
+
+  /** How many rows match the filters: `total` with `manual`, else counted. */
+  get #matching(): number {
+    return this.manual ? (this.total ?? this.#rows.length) : this.visibleRows.length;
+  }
+
+  #canSelect(row: TableRow): boolean {
+    return this.rowSelectable ? this.rowSelectable(row) !== false : true;
+  }
+
+  #isSelected(id: string): boolean {
+    if (this._scope === 'all-matching' && this.manual) return !this.#excluded.has(id);
+    return this.selected.includes(id);
+  }
+
+  /** What is selected. */
+  getSelection(): TableSelectionState {
+    const server = this._scope === 'all-matching' && this.manual;
+    return {
+      scope: this._scope,
+      selected: server ? [] : [...this.selected],
+      excluded: server ? [...this.#excluded] : [],
+      count: server ? Math.max(0, this.#matching - this.#excluded.size) : this.selected.length,
+      countIsEstimate: server,
+    };
+  }
+
+  #changed(scope: SelectionScope, ids: string[], said?: string): void {
     this.selected = ids;
-    this.#emit('pf-selection-change', { selected: [...ids] });
+    this._scope = scope === 'all-matching' ? scope : ids.length ? 'explicit' : 'none';
+    if (this._scope !== 'all-matching') this.#excluded.clear();
+    if (said) this._announcement = said;
+    this.#emit('pf-selection-change', this.getSelection());
   }
 
-  #toggleRow(id: string, on: boolean): void {
-    if (this.selection === 'single') this.#setSelected(on ? [id] : []);
-    else this.#setSelected(on ? [...new Set([...this.selected, id])] : this.selected.filter((s) => s !== id));
+  #setSelected(ids: string[]): void {
+    this.#changed('explicit', ids);
   }
 
-  #toggleAll(on: boolean): void {
-    const ids = this.visibleRows.map((row) => row.id);
+  #toggleRow(row: TableRow, on: boolean): void {
+    const id = row.id;
+    if (this.selection === 'single') return this.#setSelected(on ? [id] : []);
+    if (this._scope === 'all-matching' && this.manual) {
+      if (on) this.#excluded.delete(id);
+      else this.#excluded.add(id);
+      return this.#changed('all-matching', []);
+    }
+    const ids = on ? [...new Set([...this.selected, id])] : this.selected.filter((s) => s !== id);
+    // Client-side, unticking one of every match leaves an explicit list.
+    this.#changed(on && this._scope === 'all-matching' ? 'all-matching' : 'explicit', ids);
+  }
+
+  /** Selects or clears the rows on the page (the selectable ones). */
+  #toggleAll(rows: TableRow[], on: boolean): void {
+    const ids = rows.filter((row) => this.#canSelect(row)).map((row) => row.id);
+    if (this._scope === 'all-matching' && this.manual) {
+      for (const id of ids) {
+        if (on) this.#excluded.delete(id);
+        else this.#excluded.add(id);
+      }
+      return this.#changed('all-matching', []);
+    }
     const others = this.selected.filter((id) => !ids.includes(id));
     this.#setSelected(on ? [...others, ...ids] : others);
+  }
+
+  /** Selects every row matching the filters, on every page. */
+  selectAllMatching(): void {
+    if (this.selection !== 'multiple' || !this.#matching) return;
+    this.#excluded.clear();
+    const ids = this.manual ? [] : this.visibleRows.filter((row) => this.#canSelect(row)).map((row) => row.id);
+    this.#changed('all-matching', ids, `All ${this.#noun(this.manual ? this.#matching : ids.length)} selected`);
+  }
+
+  /** Clears the selection. */
+  clearSelection(): void {
+    if (this._scope === 'none' && !this.selected.length) return;
+    this.#changed('none', [], 'Selection cleared');
+  }
+
+  #bar(pageRows: TableRow[]) {
+    if (this.selection !== 'multiple') return nothing;
+    const { count, scope } = this.getSelection();
+    const pageIds = pageRows.filter((row) => this.#canSelect(row)).map((row) => row.id);
+    const pageAll = pageIds.length > 0 && pageIds.every((id) => this.#isSelected(id));
+    const matching = this.#matching;
+    const offer = scope !== 'all-matching' && pageAll && matching > count;
+    return html`<div class="bar" part="selection-bar" ?hidden=${!count}>
+      <span>${scope === 'all-matching' && count === matching ? `All ${this.#noun(count)} selected` : `${this.#noun(count)} selected`}</span>
+      ${offer ? html`<button type="button" @click=${() => this.selectAllMatching()}>Select all ${this.#noun(matching)}</button>` : nothing}
+      <button type="button" @click=${() => this.clearSelection()}>Clear selection</button>
+    </div>`;
   }
 
   #content(row: TableRow, column: TableColumn): unknown {
@@ -813,7 +952,8 @@ export class PfTable extends PfComponent {
     const pages = this.#pageCount;
     const caption = this.caption ?? this.#captionFromTable;
     const selectable = this.selection === 'single' || this.selection === 'multiple';
-    const chosenHere = all.filter((row) => this.selected.includes(row.id)).length;
+    const pageSelectable = rows.filter((row) => this.#canSelect(row));
+    const chosenHere = pageSelectable.filter((row) => this.#isSelected(row.id)).length;
     const radioName = `pf-table-${this.id || 'rows'}`;
     const span = columns.length + (selectable ? 1 : 0);
     const pins = this.#pinnedCount(selectable);
@@ -827,6 +967,7 @@ export class PfTable extends PfComponent {
           : html`<span></span>`}
         <div class="tools"><slot name="actions"></slot>${this.#tools()}</div>
       </div>
+      ${this.#bar(rows)}
       <div class="scroll" part="scroll" tabindex="0" role="region" aria-label=${caption || nothing}>
         <table part="table" class=${this.#hasWidths() ? 'fixed' : ''} style=${this.#tableWidth(columns, selectable)}
           aria-rowcount=${size ? count + 1 : nothing}>
@@ -841,10 +982,10 @@ export class PfTable extends PfComponent {
             <tr part="header">
               ${selectable
                 ? html`<th class=${`select ${this.#pin(0, pins).cls}`} style=${this.#pin(0, pins).style} scope="col">${this.selection === 'multiple'
-                    ? html`<input type="checkbox" aria-label="Select all rows"
-                        .checked=${live(all.length > 0 && chosenHere === all.length)}
-                        .indeterminate=${chosenHere > 0 && chosenHere < all.length}
-                        @change=${(e: Event) => this.#toggleAll((e.target as HTMLInputElement).checked)} />`
+                    ? html`<input type="checkbox" aria-label="Select all rows on this page" ?disabled=${!pageSelectable.length}
+                        .checked=${live(pageSelectable.length > 0 && chosenHere === pageSelectable.length)}
+                        .indeterminate=${chosenHere > 0 && chosenHere < pageSelectable.length}
+                        @change=${(e: Event) => this.#toggleAll(rows, (e.target as HTMLInputElement).checked)} />`
                     : html`<span class="sr">Select</span>`}</th>`
                 : nothing}
               ${columns.map((column, i) => {
@@ -872,13 +1013,14 @@ export class PfTable extends PfComponent {
           <tbody>
             ${rows.length
               ? repeat(rows, (row) => row.id, (row, index) => {
-                  const on = this.selected.includes(row.id);
+                  const on = this.#isSelected(row.id);
                   return html`<tr part="row" data-id=${row.id} aria-rowindex=${size ? first + index + 2 : nothing}
                     aria-selected=${selectable ? String(on) : nothing}>
                     ${selectable
                       ? html`<td class=${`select ${this.#pin(0, pins).cls}`} style=${this.#pin(0, pins).style}><input type=${this.selection === 'single' ? 'radio' : 'checkbox'} name=${radioName}
                           aria-label=${`Select ${this.#rowName(row, columns) || `row ${first + index + 1}`}`} .checked=${live(on)}
-                          @change=${(e: Event) => this.#toggleRow(row.id, (e.target as HTMLInputElement).checked)} /></td>`
+                          ?disabled=${!this.#canSelect(row)}
+                          @change=${(e: Event) => this.#toggleRow(row, (e.target as HTMLInputElement).checked)} /></td>`
                       : nothing}
                     ${columns.map((column, i) => {
                       const pin = this.#pin(i + lead, pins);
