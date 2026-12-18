@@ -33,6 +33,19 @@
         <pf-reload-button disabled>Disabled</pf-reload-button>
       </div>
     </section>
+    <section id="button-group">
+      <h2>Button group <code>&lt;pf-button-group&gt;</code> and switch <code>&lt;pf-button-switch&gt;</code></h2>
+      <p>Joined buttons: one choice (arrows move and choose) or several; the switch is the Off/On form.</p>
+      <div class="row">
+        <pf-button-group label="View" hint-text="How results are laid out">
+          <option value="list">List</option><option value="grid" selected>Grid</option><option value="map" disabled>Map</option>
+        </pf-button-group>
+        <pf-button-group label="Style" multiple>
+          <option value="b" selected>Bold</option><option value="i">Italic</option><option value="u">Underline</option>
+        </pf-button-group>
+        <pf-button-switch label="Notifications" info-text="Emails when someone replies"></pf-button-switch>
+      </div>
+    </section>
     <section id="form">
       <h2>A form <code>&lt;form&gt;</code></h2>
       <p>The form-associated controls in one form.</p>

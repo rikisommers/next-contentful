@@ -79,6 +79,35 @@ A button, self-contained. `mode` swaps the template in its shadow DOM: `button` 
 | Reads | `--audio-enabled`, `--audio-volume`, `--audio-primary-button`; colours `--button-*` (`--button-destructive-bg` and `--button-destructive-text` default to red and white), `--accent-*`, `--text-color*`, `--surface1`, `--body-background-color`; `--ease-in-out-cubic`, `--ease-in-back`, `--duration-slow` |
 | Before the script | The server HTML has the tag and its label; `pf-button.css` gives `pf-button:not(:defined)` the button's shape and colours, so nothing shifts on upgrade. The link's `<a>` exists only once the element runs (crawlers that render JavaScript see it in the flattened tree) |
 
+### `pf-button-group` and `pf-button-switch`
+
+A row of joined buttons to choose from: one choice (a radio group: one Tab stop; arrows move to the next enabled option and choose it, as native radios do) or, with `multiple`, several (toggle buttons with `aria-pressed`, each a Tab stop). The label, hint, info tooltip, error and buttons are in shadow DOM; the choices are the page's `<option>`s, so they're in the server HTML. Form-associated: submits as `name`, once per pressed value with `multiple`. `pf-button-switch` is the Off/On form, with its own two buttons.
+
+```html
+<pf-button-group name="view" label="View" hint-text="How results are laid out">
+  <option value="list">List</option>
+  <option value="grid" selected>Grid</option>
+  <option value="map" disabled>Map</option>
+</pf-button-group>
+<pf-button-group label="Align">
+  <svg slot="icon-left" …></svg>
+  <option value="left" label="Align left"></option>
+</pf-button-group>
+<pf-button-switch name="notify" label="Notifications" checked></pf-button-switch>
+```
+
+| | |
+|---|---|
+| Content | `<option>`s: text (the label), `value`, `disabled`, `selected` (the starting choice); `label` names an option with an icon and no text. Read and watched; not rendered |
+| Slots | `icon-<value>` (an icon for that option; decorative) |
+| Attributes | `value` (reflected), `multiple`, `label`, `hint-text`, `info-text` (a tooltip on an info button by the label), `info-label` ("More information"), `error-text` (shown with `invalid`), `invalid`, `disabled`, `name` |
+| Properties | `options` (`{ value, label?, disabled? }[]`; replaces the page's), `values` (the pressed values with `multiple`, in option order) |
+| Events | `pf-change` (`{ value, values, index }`; the user's presses only, not setting `value`; bubbles) |
+| Switch | `pf-button-switch`: `checked` (reflected), `on-label` ("On"), `off-label` ("Off"), and the group's label, hint, info, error, `disabled` and `name` (submits "on" when checked); `pf-change` (`{ checked }`). For a setting that applies at once, the `pf-field` switch is lighter |
+| Accessibility | `role="radiogroup"` with `radio`s and `aria-checked`, or `role="group"` with `aria-pressed` buttons; named by the label, described by the hint and error; `aria-invalid` |
+| Parts | `head`, `label`, `info`, `hint`, `group`, `button`, `icon`, `error` |
+| Reads | `--pf-field-bg`, `--pf-field-error`, `--pf-button-group-active-bg` (default `--accent-pri`), `--pf-button-group-active-fg` (default `--text-on-accent`), `--text-color`, `--subtext-color`, the motion tokens |
+
 ### `pf-field` (CSS only)
 
 Text, number, date and time, select, checkbox, colour and textarea controls are native, styled by `pf-field.css`; there is no element. The same file styles the switch, option groups and form labels (below). A textarea grows with its text (`field-sizing: content`).

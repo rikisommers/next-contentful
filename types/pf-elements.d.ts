@@ -266,6 +266,35 @@ declare module 'react' {
         'onpf-select-point'?: Handler<{ index: number; label: string; values: { series: string; value: number | null }[] }>;
         'onpf-toggle-series'?: Handler<{ series: string; visible: boolean }>;
       }>;
+      'pf-button-group': ElementProps<{
+        value?: string;
+        multiple?: boolean;
+        label?: string;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
+        'error-text'?: string;
+        invalid?: boolean;
+        disabled?: boolean;
+        name?: string;
+        options?: import('../elements/components/pf-button-group').ButtonGroupOption[];
+        values?: string[];
+        'onpf-change'?: Handler<import('../elements/components/pf-button-group').ButtonGroupChangeDetail>;
+      }>;
+      'pf-button-switch': ElementProps<{
+        checked?: boolean;
+        'on-label'?: string;
+        'off-label'?: string;
+        label?: string;
+        'hint-text'?: string;
+        'info-text'?: string;
+        'info-label'?: string;
+        'error-text'?: string;
+        invalid?: boolean;
+        disabled?: boolean;
+        name?: string;
+        'onpf-change'?: Handler<{ checked: boolean }>;
+      }>;
       'pf-tree': ElementProps<{
         label?: string;
         selection?: 'none' | 'single' | 'multiple';
