@@ -134,9 +134,9 @@ export class PfTable extends PfComponent {
 
   static override styles = css`
     :host {
-      --_line: color-mix(in srgb, var(--text-color, currentColor) 14%, transparent);
+      --_line: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 14%, transparent);
       --_pad-y: 0.625rem;
-      color: var(--text-color, inherit);
+      color: var(--token-text-foreground, var(--text-color, inherit));
       display: block;
       font-size: 0.875rem;
     }
@@ -154,16 +154,16 @@ export class PfTable extends PfComponent {
     .search { display: flex; flex-direction: column; gap: 0.25rem; }
     .search span { font-weight: 500; }
     .search input {
-      background: var(--pf-field-bg, color-mix(in srgb, var(--text-color, currentColor) 6%, var(--body-background-color, transparent)));
-      border: 1px solid color-mix(in srgb, var(--text-color, currentColor) 20%, transparent);
-      border-radius: 0.375rem;
+      background: var(--pf-field-bg, var(--token-input-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, var(--token-surface-background, var(--body-background-color, transparent)))));
+      border: 1px solid var(--token-input-border-color, color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 20%, transparent));
+      border-radius: var(--token-input-radius, 0.375rem);
       color: inherit;
       font: inherit;
       min-width: 14rem;
       padding: 0.4375rem 0.625rem;
     }
     .search input:focus-visible, button:focus-visible, input[type]:focus-visible, .scroll:focus-visible {
-      outline: 2px solid var(--accent-pri, currentColor);
+      outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
       outline-offset: 1px;
     }
     .scroll {
@@ -185,7 +185,7 @@ export class PfTable extends PfComponent {
     th, td { border-bottom: 1px solid var(--_line); padding: var(--_pad-y) 0.75rem; text-align: start; vertical-align: middle; }
     tbody tr:last-child > * { border-bottom: 0; }
     thead th {
-      background: var(--surface1, var(--body-background-color, Canvas));
+      background: var(--token-surface-1, var(--surface1, var(--token-surface-background, var(--body-background-color, Canvas))));
       font-weight: 600;
       position: sticky;
       top: 0;
@@ -195,11 +195,11 @@ export class PfTable extends PfComponent {
     [data-align='end'] { text-align: end; }
     [data-align='center'] { text-align: center; }
     td[data-align='end'] { font-variant-numeric: tabular-nums; }
-    :host([striped]) tbody tr:nth-child(even) { background: color-mix(in srgb, var(--text-color, currentColor) 4%, transparent); }
-    tbody tr:hover { background: color-mix(in srgb, var(--text-color, currentColor) 6%, transparent); }
-    tbody tr[aria-selected='true'] { background: color-mix(in srgb, var(--accent-pri, currentColor) 14%, transparent); }
+    :host([striped]) tbody tr:nth-child(even) { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 4%, transparent); }
+    tbody tr:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 6%, transparent); }
+    tbody tr[aria-selected='true'] { background: var(--token-table-row-selected-background, color-mix(in srgb, var(--accent-pri, currentColor) 14%, transparent)); }
     .select { width: 1px; }
-    .select input { accent-color: var(--accent-pri, auto); cursor: pointer; margin: 0; }
+    .select input { accent-color: var(--token-state-active-accent, var(--accent-pri, auto)); cursor: pointer; margin: 0; }
     .sort {
       align-items: center;
       background: none;
@@ -214,14 +214,14 @@ export class PfTable extends PfComponent {
       padding: 0.125rem 0.25rem;
     }
     [data-align='end'] .sort { flex-direction: row-reverse; }
-    .sort:hover { background: color-mix(in srgb, var(--text-color, currentColor) 8%, transparent); }
+    .sort:hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 8%, transparent); }
     .arrow { flex: none; height: 0.875rem; opacity: 0.35; transition: rotate var(--duration-fast, 0.2s) var(--ease-out-cubic, ease-out); width: 0.875rem; }
     th[aria-sort] .arrow { opacity: 1; }
     th[aria-sort='descending'] .arrow { rotate: 180deg; }
-    .empty td { color: var(--subtext-color, inherit); padding: 1.5rem 0.75rem; text-align: center; }
+    .empty td { color: var(--token-text-muted, var(--subtext-color, inherit)); padding: 1.5rem 0.75rem; text-align: center; }
     .footer { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin-top: 0.5rem; }
     .footer[hidden] { display: none; }
-    .range { color: var(--subtext-color, inherit); }
+    .range { color: var(--token-text-muted, var(--subtext-color, inherit)); }
     .pager { align-items: center; display: flex; gap: 0.25rem; }
     .pager button {
       align-items: center;
@@ -236,7 +236,7 @@ export class PfTable extends PfComponent {
       width: 2rem;
     }
     .pager button:disabled { cursor: not-allowed; opacity: 0.4; }
-    .pager button:not(:disabled):hover { background: color-mix(in srgb, var(--text-color, currentColor) 8%, transparent); }
+    .pager button:not(:disabled):hover { background: color-mix(in srgb, var(--token-text-foreground, var(--text-color, currentColor)) 8%, transparent); }
     .pager svg { height: 1rem; width: 1rem; }
     .pager span { min-width: 5rem; text-align: center; }
     .tools { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-inline-start: auto; }
