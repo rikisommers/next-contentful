@@ -863,16 +863,18 @@ A tree: nodes that open and close, with one chosen node, cascading checkboxes or
 
 | | |
 |---|---|
-| Content | A `<ul>` or `<ol>`: each `<li>` is a node, its text (less its own list) the label; `data-value` (default: the label), `data-expanded`, `data-selected`, `data-disabled`; an `<a href>` makes it a link; its own `<ul>` holds the children. Not rendered |
-| Attributes | `label` (names the tree), `selection` (`single` (default), `multiple`: checkboxes that cascade, `none`: navigation only) |
-| Properties | `items` (`{ value, label, children?, expanded?, selected?, disabled?, href? }[]`; setting it replaces the markup's), `value` (the chosen node's; setting it chooses and reveals the first node with that value), `values` (every checked node's, in tree order) |
+| Content | A `<ul>` or `<ol>`: each `<li>` is a node, its text (less its own list) the label; `data-value` (default: the label), `data-expanded`, `data-selected`, `data-disabled`, `title` (a tooltip); an `<a href>` makes it a link; its own `<ul>` holds the children. Not rendered |
+| Attributes | `label` (names the tree), `selection` (`single` (default), `multiple`: checkboxes that cascade, `none`: navigation only), `size` (`sm`, `md` (default), `lg`: row height and text size) |
+| Slots | `header` (above the tree: a heading, a filter field) |
+| Tooltips | A node's `tooltip` (`title` in the markup) shows beside its row while a mouse is over it or keyboard focus is on it, and describes the row (`aria-description`) |
+| Properties | `items` (`{ value, label, children?, expanded?, selected?, disabled?, href?, tooltip? }[]`; setting it replaces the markup's), `value` (the chosen node's; setting it chooses and reveals the first node with that value), `values` (every checked node's, in tree order) |
 | Methods | `expandAll()`, `collapseAll()` |
 | Keyboard | One Tab stop (the chosen node, else the first): Down/Up move through visible nodes; Right opens, then moves to the first child; Left closes, then moves to the parent; Home/End; `*` opens the siblings; typing jumps to the next node starting with the letters; Enter and Space choose or check (Enter follows a link) |
 | Checks | `multiple`: checking a node checks everything under it (disabled nodes keep theirs); a parent is checked when all its enabled children are, `mixed` when some are (`aria-checked`) |
 | Events | `pf-change` (`{ value, values }`), `pf-expand` (`{ value, expanded }`); both bubble |
 | Accessibility | `role="tree"` (`aria-multiselectable` for checks), `treeitem`s with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded`, `aria-selected` or `aria-checked`, `aria-disabled`. Changes to the lists keep what's open and chosen |
-| Parts | `tree`, `item`, `toggle`, `checkbox`, `label` |
-| Reads | `--text-color`, `--accent-pri`, `--text-on-accent`, the motion tokens |
+| Parts | `tree`, `item`, `toggle`, `checkbox`, `label`, `tooltip` |
+| Reads | `--text-color`, `--accent-pri`, `--text-on-accent`, `--pf-tooltip-bg`, `--pf-tooltip-fg`, `--pf-tooltip-max-width`, the motion tokens |
 | Helpers | `tree-data.ts`: `readTree()`, `indexTree()`, `visibleIds()`, `cascade()`, `checkState()` |
 
 ### `pf-tile`
