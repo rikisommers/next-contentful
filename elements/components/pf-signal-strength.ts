@@ -52,6 +52,14 @@ const BARS = [4, 7, 10, 13];
  * @cssprop --pf-signal-good - … `--pf-signal-fair`, `--pf-signal-poor`, `--pf-signal-empty`: the bar colours.
  */
 export class PfSignalStrength extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'rssi';
+
+  /** A `pf-table` cell's value when the cell has no text: the dBm as a number, so the column sorts by strength. */
+  get textValue(): string {
+    return typeof this.rssi === 'number' && Number.isFinite(this.rssi) ? String(this.rssi) : '';
+  }
+
   static override properties = {
     rssi: { converter: { fromAttribute: toRssi } },
     thresholds: { converter: { fromAttribute: toNumbers } },

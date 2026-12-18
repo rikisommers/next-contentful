@@ -834,6 +834,7 @@ A health state as a small glyph: a circle for good, a triangle for a warning, a 
 | Accessibility | An image named "Healthy", "Warning" or "Critical" (or `label`) |
 | Parts | `glyph` |
 | Reads | `--pf-health-good`, `--pf-health-warning`, `--pf-health-bad` (green, amber, red) |
+| In a table | `textValue`: its name ("Critical", or `label`); `cellValue` is `status` |
 
 ### `pf-signal-strength`
 
@@ -852,6 +853,7 @@ An RSSI in dBm as one to four bars, coloured by level (or in the text colour), w
 | Parts | `bars`, `value` |
 | Reads | `--pf-signal-good`, `--pf-signal-fair`, `--pf-signal-poor`, `--pf-signal-empty` |
 | Helpers | `signalLevel(rssi, thresholds?)`, `SIGNAL_THRESHOLDS`, `SIGNAL_NAMES` |
+| In a table | `textValue`: the dBm as a number, so a column sorts by strength; `cellValue` is `rssi` |
 
 ### `pf-status-bar`
 
