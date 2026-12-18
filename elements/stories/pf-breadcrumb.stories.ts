@@ -1,18 +1,37 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import '../components/pf-breadcrumb';
 
-/** CSS only: classes on native elements (`elements/components/pf-breadcrumb.css`, loaded by the preview). */
-const meta: Meta = { title: 'Navigation/Breadcrumb' };
-export default meta;
-type Story = StoryObj;
+interface BreadcrumbArgs { label: string }
 
-export const Default: Story = {
-  render: () => html`<nav class="pf-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#home">Home</a></li><li><a href="#work">Work</a></li><li><a href="#project" aria-current="page">This project</a></li></ol></nav>`,
+const meta: Meta<BreadcrumbArgs> = {
+  title: 'Navigation/Breadcrumb',
+  component: 'pf-breadcrumb',
+  args: { label: 'Breadcrumb' },
+  parameters: { actions: { handles: ['pf-select'] } },
+  render: (a) => html`<pf-breadcrumb label=${a.label}>
+    <pf-breadcrumb-item href="#home">Home</pf-breadcrumb-item>
+    <pf-breadcrumb-item href="#work">Work</pf-breadcrumb-item>
+    <pf-breadcrumb-item current>This project</pf-breadcrumb-item>
+  </pf-breadcrumb>`,
 };
-export const PrefixesAndSeparator: Story = {
-  render: () => html`<nav class="pf-breadcrumb" aria-label="Breadcrumb" style="--pf-breadcrumb-separator:'›'"><ol>
-    <li><a href="#org"><span class="pf-breadcrumb__prefix">Org</span>Acme</a></li>
-    <li><a href="#site"><span class="pf-breadcrumb__prefix">Site</span>Office</a></li>
-    <li><a href="#ap" aria-current="page"><span class="pf-breadcrumb__prefix">AP</span>Floor 2</a></li>
-  </ol></nav>`,
+export default meta;
+type Story = StoryObj<BreadcrumbArgs>;
+
+export const Default: Story = {};
+export const FromValues: Story = {
+  render: () => html`<pf-breadcrumb .values=${['Network', 'Site A', 'Core switch']}></pf-breadcrumb>`,
+};
+export const WithPrefix: Story = {
+  render: () => html`<pf-breadcrumb .values=${['Network', 'Site A', 'Core switch']} .getPrefix=${(i: number) => `L${i + 1}`} prefix-delimiter=": "></pf-breadcrumb>`,
+};
+export const ScriptedItems: Story = {
+  render: () => html`<pf-breadcrumb @pf-select=${(e: Event) => e.preventDefault()}>
+    <pf-breadcrumb-item>Projects</pf-breadcrumb-item>
+    <pf-breadcrumb-item>Design system</pf-breadcrumb-item>
+    <pf-breadcrumb-item current>Tokens</pf-breadcrumb-item>
+  </pf-breadcrumb>`,
+};
+export const Wrapping: Story = {
+  render: () => html`<div style="max-width: 16rem"><pf-breadcrumb .values=${['Home', 'Organisation', 'Engineering', 'Platform', 'Components', 'Breadcrumb']}></pf-breadcrumb></div>`,
 };

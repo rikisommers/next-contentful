@@ -17,7 +17,7 @@ describe('CSS components', () => {
     expect(readFileSync(join(dir, file), 'utf8').trimStart().startsWith('/*')).toBe(true);
   });
 
-  const documented = ['pf-field', 'pf-badge', 'pf-accordion', 'pf-chip', 'pf-avatar', 'pf-card', 'pf-header', 'pf-control-group', 'pf-description-list', 'pf-breadcrumb', 'pf-stepper', 'pf-progress', 'pf-loading', 'pf-switch', 'pf-fieldset', 'pf-label'];
+  const documented = ['pf-field', 'pf-badge', 'pf-accordion', 'pf-chip', 'pf-avatar', 'pf-card', 'pf-header', 'pf-control-group', 'pf-description-list', 'pf-stepper', 'pf-loading', 'pf-switch', 'pf-fieldset', 'pf-label'];
   it.each(documented)('%s has a README section', (name) => {
     expect(readme).toContain(name);
   });

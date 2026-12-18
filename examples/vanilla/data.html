@@ -128,16 +128,15 @@
       <div class="row"><pf-icon name="search" size="20"></pf-icon><pf-icon name="settings" size="20"></pf-icon><pf-icon name="warning" size="20" label="Warning"></pf-icon><pf-icon name="external-link" size="20"></pf-icon></div>
     </section>
     <section id="progress">
-      <h2>Progress <code>pf-progress.css</code></h2>
-      <p>Classes on native elements; no script.</p>
-      <h3>Default</h3>
-      <div style="display:grid;gap:1rem;max-width:24rem">
-        <label class="pf-field pf-field--stack"><span>Uploading</span><progress class="pf-progress" value="40" max="100">40%</progress></label>
-        <label class="pf-field pf-field--stack"><span>Large</span><progress class="pf-progress pf-progress--lg" value="70" max="100">70%</progress></label>
-        <label class="pf-field pf-field--stack"><span>Done</span><progress class="pf-progress pf-progress--success" value="100" max="100">100%</progress></label>
-        <label class="pf-field pf-field--stack"><span>Warning</span><progress class="pf-progress pf-progress--warning" value="85" max="100">85%</progress></label>
-        <label class="pf-field pf-field--stack"><span>Error</span><progress class="pf-progress pf-progress--error" value="30" max="100">30%</progress></label>
-        <label class="pf-field pf-field--stack"><span>Unknown amount</span><progress class="pf-progress"></progress></label>
+      <h2>Progress bar <code>&lt;pf-progress-bar&gt;</code></h2>
+      <p>A value, an unknown amount, types, statuses and steps.</p>
+      <div class="stack">
+        <pf-progress-bar value="40"><span slot="label-before">Uploading</span><span slot="label-after">40%</span></pf-progress-bar>
+        <pf-progress-bar value="100" type="success" size="lg" label="Done"></pf-progress-bar>
+        <pf-progress-bar value="85" type="warning" label="Disk"></pf-progress-bar>
+        <pf-progress-bar value="30" status="bad" label="Health"></pf-progress-bar>
+        <pf-progress-bar indeterminate label="Loading"></pf-progress-bar>
+        <pf-progress-bar steps="4" current-step="3" label="Firmware update"></pf-progress-bar>
       </div>
     </section>
     </main>

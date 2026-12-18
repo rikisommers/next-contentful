@@ -876,19 +876,21 @@ function CssFormSection() {
 
 /** Display components styled by CSS alone. */
 function CssDisplaySection() {
+  useEffect(() => {
+    import("../elements/components/pf-breadcrumb");
+    import("../elements/components/pf-progress-bar");
+  }, []);
   return (
     <section aria-labelledby="css-display" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
       <h2 id="css-display" className="text-2xl font-bold">Layout and status</h2>
       <p className="text-sm text-[var(--subtext-color)]">
-        Header, breadcrumb, card, chips, avatars, description list, stepper, progress, skeletons and a spinner: classes on native elements.
+        Header, card, chips, avatars, description list, stepper, skeletons and a spinner (classes on native elements), with the breadcrumb and progress bar elements.
       </p>
-      <nav className="pf-breadcrumb" aria-label="Breadcrumb (demo)">
-        <ol>
-          <li><Link href="/">Home</Link></li>
-          <li><Link href="/work">Work</Link></li>
-          <li><a href="#css-display" aria-current="page">This page</a></li>
-        </ol>
-      </nav>
+      <pf-breadcrumb label="Breadcrumb (demo)">
+        <pf-breadcrumb-item href="/">Home</pf-breadcrumb-item>
+        <pf-breadcrumb-item href="/work">Work</pf-breadcrumb-item>
+        <pf-breadcrumb-item current>This page</pf-breadcrumb-item>
+      </pf-breadcrumb>
       <header className="pf-header">
         <div className="pf-header__text">
           <p className="pf-header__eyebrow">Library</p>
@@ -962,9 +964,10 @@ function CssDisplaySection() {
         <li className="pf-stepper__step" aria-current="step">Invite</li>
       </ol>
       <div className="flex flex-col gap-3">
-        <label className="pf-field pf-field--stack"><span>Upload</span><progress className="pf-progress" value={40} max={100}>40%</progress></label>
-        <label className="pf-field pf-field--stack"><span>Done</span><progress className="pf-progress pf-progress--success pf-progress--lg" value={100} max={100}>100%</progress></label>
-        <label className="pf-field pf-field--stack"><span>Waiting</span><progress className="pf-progress">In progress</progress></label>
+        <pf-progress-bar value={40}><span slot="label-before">Upload</span><span slot="label-after">40%</span></pf-progress-bar>
+        <pf-progress-bar value={100} type="success" size="lg"><span slot="label-before">Done</span></pf-progress-bar>
+        <pf-progress-bar indeterminate><span slot="label-before">Waiting</span></pf-progress-bar>
+        <pf-progress-bar steps={3} current-step={2} label="Firmware update" />
       </div>
       <div className="flex gap-4 items-start" aria-busy="true">
         <div className="pf-skeleton pf-skeleton--circle" aria-hidden="true" />

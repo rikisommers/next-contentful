@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '../components/pf-dashboard';
 import '../components/pf-chart';
+import '../components/pf-progress-bar';
 
 interface BoardArgs { readonly: boolean; noAnimation: boolean; fixedColumns: boolean; rowHeight: number; gap: number }
 
@@ -11,7 +12,7 @@ const widgets = html`
       ${[12, 18, 15, 22, 30, 26, 34, 28].map((v, i) => html`<tr><td>${i}:00</td><td>${v}</td></tr>`)}</tbody></table></pf-chart></section>
   <section slot="clients" data-x="16" data-y="0" data-w="8" data-h="3" style="padding:.75rem"><h3 style="margin:0">Clients</h3><p style="font-size:2.5rem;font-weight:700;margin:.5rem 0">248</p></section>
   <section slot="health" data-x="0" data-y="3" data-w="24" data-h="2" style="padding:.75rem"><h3 style="margin:0 0 .75rem">Device health</h3>
-    <label style="display:grid;gap:.25rem">70% online<progress class="pf-progress" value="70" max="100"></progress></label></section>`;
+    <pf-progress-bar value="70" label="Online"><span slot="label-before">70% online</span></pf-progress-bar></section>`;
 
 const meta: Meta<BoardArgs> = {
   title: 'Layout/Dashboard',

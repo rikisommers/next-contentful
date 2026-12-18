@@ -498,6 +498,28 @@ declare module 'react' {
         validator?: import('../elements/components/pf-inline-edit').InlineEditValidator;
         'onpf-change'?: Handler<{ value: string; previous: string }>;
       }>;
+      'pf-breadcrumb': ElementProps<{
+        label?: string;
+        values?: string[];
+        getPrefix?: (index: number) => string;
+        'prefix-delimiter'?: string;
+        'onpf-select'?: Handler<{ index: number; label: string; href: string | null }>;
+      }>;
+      'pf-breadcrumb-item': ElementProps<{
+        label?: string;
+        href?: string;
+        current?: boolean;
+      }>;
+      'pf-progress-bar': ElementProps<{
+        value?: number;
+        indeterminate?: boolean;
+        type?: 'info' | 'success' | 'warning' | 'error';
+        status?: 'good' | 'warning' | 'bad' | 'unreachable';
+        size?: 'sm' | 'lg';
+        label?: string;
+        steps?: number;
+        'current-step'?: number;
+      }>;
       'pf-checkbox': ElementProps<{
         label?: string;
         'hint-text'?: string;

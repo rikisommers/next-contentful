@@ -80,12 +80,6 @@
         <a href="#section-nav">Section nav</a>
       </pf-section-nav>
     </section>
-    <section id="breadcrumb">
-      <h2>Breadcrumb <code>pf-breadcrumb.css</code></h2>
-      <p>Classes on native elements; no script.</p>
-      <h3>Default</h3>
-      <nav class="pf-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#home">Home</a></li><li><a href="#work">Work</a></li><li><a href="#project" aria-current="page">This project</a></li></ol></nav>
-    </section>
     <section id="stepper-list">
       <h2>Stepper list <code>pf-stepper.css</code></h2>
       <p>Classes on native elements; no script.</p>
@@ -110,6 +104,19 @@
           <div slot="page-content" style="padding:1rem"><pf-sidebar-trigger target="docs-sidebar" label="Docs"></pf-sidebar-trigger><p>The page.</p></div>
         </pf-sidebar>
       </div>
+    </section>
+    <section id="breadcrumb">
+      <h2>Breadcrumb <code>&lt;pf-breadcrumb&gt;</code></h2>
+      <p>Links to where the page sits, the current page last; one from <code>values</code>.</p>
+      <pf-breadcrumb>
+        <pf-breadcrumb-item href="#home">Home</pf-breadcrumb-item>
+        <pf-breadcrumb-item href="#work">Work</pf-breadcrumb-item>
+        <pf-breadcrumb-item current>This project</pf-breadcrumb-item>
+      </pf-breadcrumb>
+      <pf-breadcrumb id="crumbs-values" label="Device path"></pf-breadcrumb>
+      <script type="module">
+        document.getElementById('crumbs-values').values = ['Network', 'Site A', 'Core switch'];
+      </script>
     </section>
     </main>
     <script type="module">

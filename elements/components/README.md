@@ -283,23 +283,23 @@ Terms and details on a native `dl`: project facts, settings, metadata. Each pair
 | Classes | `pf-dl` (rows: term beside details, stacked on narrow screens), `--stacked`, `--grid` (pairs in columns); `pf-dl__item` |
 | Reads | `--text-color`, `--subtext-color` |
 
-### `pf-breadcrumb` (CSS only)
+### `pf-breadcrumb`, `pf-breadcrumb-item`
 
-Where the page sits: a `nav` with an ordered list of links, the current page last with `aria-current="page"`. The separators are CSS, hidden from screen readers.
+Where the page sits: a labelled `nav` with a list of items, the current page last (`aria-current="page"`, not a link), chevrons between them hidden from screen readers. A long trail wraps. Items are the page's own `<pf-breadcrumb-item>` tags or `values`. Following a crumb fires a cancelable `pf-select`, so a page with a router can take over (`preventDefault()` and route).
 
 ```html
-<nav class="pf-breadcrumb" aria-label="Breadcrumb">
-  <ol>
-    <li><a href="/">Home</a></li>
-    <li><a href="/work/x" aria-current="page">This project</a></li>
-  </ol>
-</nav>
+<pf-breadcrumb>
+  <pf-breadcrumb-item href="/">Home</pf-breadcrumb-item>
+  <pf-breadcrumb-item href="/work">Work</pf-breadcrumb-item>
+  <pf-breadcrumb-item current>This project</pf-breadcrumb-item>
+</pf-breadcrumb>
 ```
 
 | | |
 |---|---|
-| Classes | `pf-breadcrumb__prefix` (a quiet lead-in inside a link: a type or number) |
-| Reads | `--pf-breadcrumb-separator` (default `'/'`), `--text-color`, `--subtext-color`, `--accent-pri` |
+| `pf-breadcrumb` | `label` (the landmark's name, "Breadcrumb"), `values` (labels as items, the last current), `getPrefix` (index → prefix) with `prefix-delimiter`. Event `pf-select` (`{ index, label, href }`; cancelable; bubbles, composed). Parts `nav`, `list` |
+| `pf-breadcrumb-item` | Content or `label` (casing kept), `href` (a link; without it a link-like control that Enter or a click follows through `pf-select`), `current`. Parts `link`, `current`, `separator` (hidden on the first item, which the breadcrumb marks `data-first`). `data-name` `breadcrumb-link`, `breadcrumb-current` |
+| Reads | `--token-text-muted`, `--token-text-foreground`, `--token-state-active-accent`, then `--subtext-color`, `--text-color`, `--accent-pri` |
 
 ### `pf-nav-list`
 
@@ -442,18 +442,22 @@ A stepper with state: the steps of a process from its `<pf-step>` children, whic
 | Parts | `steps`, `step`, `marker`, `label`, `description`, `panel`, `controls`, `button` |
 | Reads | `--text-color`, `--subtext-color`, `--accent-pri`, `--text-on-accent`, `--pf-stepper-error`, `--pf-stepper-success`, the motion tokens |
 
-### `pf-progress` (CSS only)
+### `pf-progress-bar`
 
-A progress bar on native `progress`: value, max and role from the browser; no value means in progress, amount unknown (a sliding band). Name it with a label.
+How far along some work is: `value` (0–100, clamped), `indeterminate` (unknown amount: a band slides along the track), or `steps` with `current-step` (named stages: earlier steps in the success colour, the current one in the bar's colour, later ones empty). A `role="progressbar"` with its value, named by `label` or by the `label-before` slot.
 
 ```html
-<label class="pf-field pf-field--stack"><span>Uploading</span><progress class="pf-progress" value="40" max="100">40%</progress></label>
+<pf-progress-bar value="40"><span slot="label-before">Uploading</span><span slot="label-after">40%</span></pf-progress-bar>
+<pf-progress-bar indeterminate label="Loading"></pf-progress-bar>
+<pf-progress-bar steps="3" current-step="2" status="warning" label="Firmware update"></pf-progress-bar>
 ```
 
 | | |
 |---|---|
-| Classes | `pf-progress`, `--lg`; `--info` (default), `--success`, `--warning`, `--error`, `--unreachable` (grey); `--steps` with `style="--steps: 5"` and `max="5"`: the track in segments, filled to `value`. No `value`: indeterminate |
-| Reads | `--pf-progress-color`; `--accent-pri`, `--text-color`; `--duration-base`, `--ease-out-cubic` |
+| Attributes | `value`, `indeterminate`, `type` (`info`, `success`, `warning`, `error`), `status` (`good`, `warning`, `bad`, `unreachable`: the alert palette, wins over `type`), `size` (`sm`, `lg`), `label`, `steps`, `current-step` |
+| Slots | `label-before`, `label-after` |
+| Parts | `track`, `fill`, `step` (with `data-state` `complete`, `current` or `pending`) |
+| Reads | `--pf-progress-color`, `--token-feedback-*-accent`, `--token-state-success-muted`, `--chart-alert-1`…`4`, `--duration-base`, `--ease-out-cubic` |
 
 ### `pf-loading`: skeletons and spinner (CSS only)
 

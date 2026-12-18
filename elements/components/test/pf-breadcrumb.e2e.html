@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pf-breadcrumb</title>
+    <link rel="stylesheet" href="./fixture.css" />
+    <script type="module" src="../pf-breadcrumb.ts"></script>
+  </head>
+  <body>
+    <pf-breadcrumb id="links">
+      <pf-breadcrumb-item href="#home">Home</pf-breadcrumb-item>
+      <pf-breadcrumb-item href="#work">Work</pf-breadcrumb-item>
+      <pf-breadcrumb-item current>This project</pf-breadcrumb-item>
+    </pf-breadcrumb>
+    <pf-breadcrumb id="values" label="Device path"></pf-breadcrumb>
+    <script type="module">
+      const crumbs = document.getElementById('values');
+      crumbs.values = ['Network', 'Site A', 'Core switch'];
+      crumbs.getPrefix = (i) => `L${i + 1}`;
+      crumbs.prefixDelimiter = ': ';
+      document.getElementById('links').addEventListener('pf-select', (e) => { if (e.detail.index === 1) e.preventDefault(); });
+    </script>
+  </body>
+</html>
