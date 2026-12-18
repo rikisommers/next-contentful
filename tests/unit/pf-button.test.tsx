@@ -2,10 +2,10 @@ import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { render, act } from '@testing-library/react';
-import '../../elements/components/pf-button';
-import type { PfButton } from '../../elements/components/pf-button';
+import 'pf-elements/pf-button';
+import type { PfButton } from 'pf-elements/pf-button';
 import { linkProps } from '../../components/utils/links';
-import { setSoundPlayer } from '../../elements/components/sound';
+import { setSoundPlayer } from 'pf-elements/sound';
 
 // The library plays sounds only through the player the host registers.
 const playSound = vi.fn();

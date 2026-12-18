@@ -57,7 +57,7 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
   const Heading = headingLevel;
   const { currentTheme } = useThemeContext();
   useEffect(() => {
-    if (infoMessage) import("../../elements/components/pf-message");
+    if (infoMessage) import("pf-elements/pf-message");
   }, [infoMessage]);
 
   return (

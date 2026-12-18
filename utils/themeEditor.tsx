@@ -26,18 +26,18 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
   // <pf-dialog> opens, closes and asks to close by itself; the page only mirrors its state.
   // The editor's form controls are elements; load them with the (dev-only) editor.
   useEffect(() => {
-    import("../elements/components/pf-input");
-    import("../elements/components/pf-select");
-    import("../elements/components/pf-checkbox");
-    import("../elements/components/pf-input-color");
+    import("pf-elements/pf-input");
+    import("pf-elements/pf-select");
+    import("pf-elements/pf-checkbox");
+    import("pf-elements/pf-input-color");
   }, []);
 
   useEffect(() => {
-    import("../elements/components/pf-dialog");
-    import("../elements/components/pf-tabs");
-    import("../elements/components/pf-slider");
-    import("../elements/components/pf-grid-picker");
-    import("../elements/components/pf-joystick");
+    import("pf-elements/pf-dialog");
+    import("pf-elements/pf-tabs");
+    import("pf-elements/pf-slider");
+    import("pf-elements/pf-grid-picker");
+    import("pf-elements/pf-joystick");
   }, []);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 

@@ -2,6 +2,8 @@ import path from 'path';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // The component library is a workspace package shipped as TypeScript source (packages/elements).
+  transpilePackages: ['pf-elements'],
   // Allows a second build/dev server to run beside an existing one: NEXT_DIST_DIR=.next-build yarn build
   distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,

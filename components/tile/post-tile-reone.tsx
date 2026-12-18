@@ -46,7 +46,7 @@ import type { PostTileProps } from "./types";
 export default function PostTileReone({ post, layout: _layout, aspect, 'data-audio-click': clickSound, 'data-audio-hover': hoverSound, ...props }: PostTileProps) {
   const audioProps = useRouteAudio({ clickSound, hoverSound });
   useEffect(() => {
-    import("../../elements/components/pf-tile");
+    import("pf-elements/pf-tile");
   }, []);
 
   if (!post) return null;

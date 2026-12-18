@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { ResizablePanelEntry } from "../elements/components/pf-resizable";
+import type { ResizablePanelEntry } from "pf-elements/pf-resizable";
 import { useToast } from "../lib/toast";
 import PostTileReone from "../components/tile/post-tile-reone";
 import PostTileMonks from "../components/tile/post-tile-monks";
@@ -105,11 +105,11 @@ function FormSection() {
   const [color, setColor] = useState("#5762ff");
   const [amount, setAmount] = useState(40);
   useEffect(() => {
-    import("../elements/components/pf-slider");
-    import("../elements/components/pf-input");
-    import("../elements/components/pf-checkbox");
-    import("../elements/components/pf-select");
-    import("../elements/components/pf-input-color");
+    import("pf-elements/pf-slider");
+    import("pf-elements/pf-input");
+    import("pf-elements/pf-checkbox");
+    import("pf-elements/pf-select");
+    import("pf-elements/pf-input-color");
   }, []);
   return (
     <section aria-labelledby="form-inputs" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -143,9 +143,9 @@ function EditorControlsSection() {
   const [stick, setStick] = useState({ x: 50, y: 50 });
   const [breakpoint, setBreakpoint] = useState("sm");
   useEffect(() => {
-    import("../elements/components/pf-tabs");
-    import("../elements/components/pf-grid-picker");
-    import("../elements/components/pf-joystick");
+    import("pf-elements/pf-tabs");
+    import("pf-elements/pf-grid-picker");
+    import("pf-elements/pf-joystick");
   }, []);
   return (
     <section aria-labelledby="editor-controls" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -216,8 +216,8 @@ function OverlaysSection() {
   const [leftPanel, setLeftPanel] = useState(false);
   const toast = useToast();
   useEffect(() => {
-    import("../elements/components/pf-dialog");
-    import("../elements/components/pf-input");
+    import("pf-elements/pf-dialog");
+    import("pf-elements/pf-input");
   }, []);
   return (
     <section aria-labelledby="overlays" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -292,10 +292,10 @@ function OverlaysSection() {
 /** The ticker (`<pf-ticker>`) and popovers (`<pf-popover>`) on every side. */
 function DisplaySection() {
   useEffect(() => {
-    import("../elements/components/pf-ticker");
-    import("../elements/components/pf-popover");
-    import("../elements/components/pf-tooltip");
-    import("../elements/components/pf-relative-time");
+    import("pf-elements/pf-ticker");
+    import("pf-elements/pf-popover");
+    import("pf-elements/pf-tooltip");
+    import("pf-elements/pf-relative-time");
   }, []);
   const dot = <span slot="trigger" className="block w-4 h-4 rounded-full bg-[var(--accent-pri)]" aria-hidden="true" />;
   return (
@@ -347,7 +347,7 @@ function SelectSection() {
   const [one, setOne] = useState("banana");
   const [many, setMany] = useState<string[]>(["ts", "css"]);
   useEffect(() => {
-    import("../elements/components/pf-select");
+    import("pf-elements/pf-select");
   }, []);
   return (
     <section aria-labelledby="select-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -428,7 +428,7 @@ const RELEASES = [
 function TableSection() {
   const [selected, setSelected] = useState<string[]>([]);
   useEffect(() => {
-    import("../elements/components/pf-table");
+    import("pf-elements/pf-table");
   }, []);
   return (
     <section aria-labelledby="table-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
@@ -501,7 +501,7 @@ function ChartTable({ caption, series }: { caption: string; series: Record<strin
 function ChartSection() {
   const [picked, setPicked] = useState("none yet");
   useEffect(() => {
-    import("../elements/components/pf-chart");
+    import("pf-elements/pf-chart");
   }, []);
   const onPick = (e: CustomEvent<{ label: string; values: { series: string; value: number | null }[] }>) =>
     setPicked(`${e.detail.label}: ${e.detail.values.map((v) => `${v.series} ${v.value}`).join(", ")}`);
@@ -560,7 +560,7 @@ function TreeSection() {
   const [chosen, setChosen] = useState("Tokens");
   const [checked, setChecked] = useState<string[]>([]);
   useEffect(() => {
-    import("../elements/components/pf-tree");
+    import("pf-elements/pf-tree");
   }, []);
   const files = (
     <ul>
@@ -601,7 +601,7 @@ function TreeSection() {
 function ListSelectorSection() {
   const [team, setTeam] = useState<string[]>(["ana", "kai"]);
   useEffect(() => {
-    import("../elements/components/pf-list-selector");
+    import("pf-elements/pf-list-selector");
   }, []);
   return (
     <section aria-labelledby="list-selector-element" className="flex flex-col gap-6 mx-auto w-[min(80ch,calc(100%-4rem))]">
@@ -640,7 +640,7 @@ function StepperSection() {
   const [invalid, setInvalid] = useState(false);
   const [log, setLog] = useState("Not finished");
   useEffect(() => {
-    import("../elements/components/pf-stepper");
+    import("pf-elements/pf-stepper");
   }, []);
   // Leaving Details forward needs a name: cancel the move and mark the step.
   const onChange = (e: CustomEvent<{ value: string; previous: string | undefined }>) => {
@@ -690,7 +690,7 @@ function StepperSection() {
 function TimeRangeSection() {
   const [picked, setPicked] = useState("Last 24 hours");
   useEffect(() => {
-    import("../elements/components/pf-time-range-picker");
+    import("pf-elements/pf-time-range-picker");
   }, []);
   return (
     <section aria-labelledby="time-range-element" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -726,7 +726,7 @@ function PromptSection() {
     appendToLastMessage: (content: string) => Promise<boolean>;
   }>(null);
   useEffect(() => {
-    import("../elements/components/pf-prompt-container");
+    import("pf-elements/pf-prompt-container");
   }, []);
   const answer = () => {
     const chat = ref.current;
@@ -763,11 +763,11 @@ function SmallElementsSection() {
   const [query, setQuery] = useState("");
   const [loads, setLoads] = useState(0);
   useEffect(() => {
-    import("../elements/components/pf-menu");
-    import("../elements/components/pf-removable-chip");
-    import("../elements/components/pf-chip");
-    import("../elements/components/pf-reload-button");
-    import("../elements/components/pf-search");
+    import("pf-elements/pf-menu");
+    import("pf-elements/pf-removable-chip");
+    import("pf-elements/pf-chip");
+    import("pf-elements/pf-reload-button");
+    import("pf-elements/pf-search");
   }, []);
   return (
     <section aria-labelledby="small-elements" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -862,13 +862,13 @@ function SmallElementsSection() {
 /** More form controls: number, date, time, email, the switch, a textarea, option groups and a joined bar. */
 function CssFormSection() {
   useEffect(() => {
-    import("../elements/components/pf-input-number");
-    import("../elements/components/pf-input-date");
-    import("../elements/components/pf-input-time");
-    import("../elements/components/pf-toggle-switch");
-    import("../elements/components/pf-textarea");
-    import("../elements/components/pf-radio-group");
-    import("../elements/components/pf-checkbox-group");
+    import("pf-elements/pf-input-number");
+    import("pf-elements/pf-input-date");
+    import("pf-elements/pf-input-time");
+    import("pf-elements/pf-toggle-switch");
+    import("pf-elements/pf-textarea");
+    import("pf-elements/pf-radio-group");
+    import("pf-elements/pf-checkbox-group");
   }, []);
   return (
     <section aria-labelledby="css-forms" className="flex flex-col gap-4 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -915,26 +915,26 @@ function CssFormSection() {
 /** Layout and status: header, cards, chips, avatars, description list, stepper, skeletons, breadcrumb and progress. */
 function CssDisplaySection() {
   useEffect(() => {
-    import("../elements/components/pf-breadcrumb");
-    import("../elements/components/pf-progress-bar");
-    import("../elements/components/pf-loading");
-    import("../elements/components/pf-accordion");
-    import("../elements/components/pf-card");
-    import("../elements/components/pf-avatar");
-    import("../elements/components/pf-badge");
-    import("../elements/components/pf-control-group");
-    import("../elements/components/pf-header");
-    import("../elements/components/pf-chip");
-    import("../elements/components/pf-description-list");
-    import("../elements/components/pf-skeleton");
-    import("../elements/components/pf-stepper");
-    import("../elements/components/pf-empty-state");
-    import("../elements/components/pf-list-item");
-    import("../elements/components/pf-src-dest");
-    import("../elements/components/pf-layout");
-    import("../elements/components/pf-truncate");
-    import("../elements/components/pf-title-subtitle");
-    import("../elements/components/pf-badge-count");
+    import("pf-elements/pf-breadcrumb");
+    import("pf-elements/pf-progress-bar");
+    import("pf-elements/pf-loading");
+    import("pf-elements/pf-accordion");
+    import("pf-elements/pf-card");
+    import("pf-elements/pf-avatar");
+    import("pf-elements/pf-badge");
+    import("pf-elements/pf-control-group");
+    import("pf-elements/pf-header");
+    import("pf-elements/pf-chip");
+    import("pf-elements/pf-description-list");
+    import("pf-elements/pf-skeleton");
+    import("pf-elements/pf-stepper");
+    import("pf-elements/pf-empty-state");
+    import("pf-elements/pf-list-item");
+    import("pf-elements/pf-src-dest");
+    import("pf-elements/pf-layout");
+    import("pf-elements/pf-truncate");
+    import("pf-elements/pf-title-subtitle");
+    import("pf-elements/pf-badge-count");
   }, []);
   return (
     <section aria-labelledby="css-display" className="flex flex-col gap-6 mx-auto w-[min(65ch,calc(100%-4rem))]">
@@ -1051,8 +1051,8 @@ function CssDisplaySection() {
 function FeedbackSection() {
   const [closed, setClosed] = useState(0);
   useEffect(() => {
-    import("../elements/components/pf-message");
-    import("../elements/components/pf-accordion");
+    import("pf-elements/pf-message");
+    import("pf-elements/pf-accordion");
   }, []);
   const types = ["default", "info", "success", "warning", "error"] as const;
   return (
@@ -1126,8 +1126,8 @@ function SidebarSection() {
   const menu = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    import("../elements/components/pf-sidebar");
-    import("../elements/components/pf-sidebar-menu");
+    import("pf-elements/pf-sidebar");
+    import("pf-elements/pf-sidebar-menu");
     const el = menu.current;
     if (!el) return;
     const resized = (e: Event) => {
@@ -1214,7 +1214,7 @@ function ResizableSection() {
   const pane = "flex flex-col gap-2 p-4 text-sm";
 
   useEffect(() => {
-    import("../elements/components/pf-resizable");
+    import("pf-elements/pf-resizable");
     const el = group.current;
     if (!el) return;
     const resized = (e: Event) => {

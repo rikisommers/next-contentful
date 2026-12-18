@@ -5,7 +5,7 @@ const dot = (slot?: string) => <span slot={slot} className="block w-4 h-4 rounde
 
 export const BlockHotspotImg = ({ data }: { data?: BlockFields<HotspotImageBlock> | null }) => {
   useEffect(() => {
-    import("../../elements/components/pf-popover");
+    import("pf-elements/pf-popover");
   }, []);
   return (
     <figure className="relative">

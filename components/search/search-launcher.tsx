@@ -20,7 +20,7 @@ export default function SearchLauncher() {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    import("../../elements/components/pf-tooltip");
+    import("pf-elements/pf-tooltip");
   }, []);
 
   useEffect(() => {

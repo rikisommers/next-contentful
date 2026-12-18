@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, act } from '@testing-library/react';
-import '../../elements/components/pf-grid-picker';
-import '../../elements/components/pf-joystick';
-import { nextIndex } from '../../elements/components/keys';
-import { clampPosition } from '../../elements/components/pf-joystick';
-import type { PfGridPicker } from '../../elements/components/pf-grid-picker';
+import 'pf-elements/pf-grid-picker';
+import 'pf-elements/pf-joystick';
+import { nextIndex } from 'pf-elements/keys';
+import { clampPosition } from 'pf-elements/pf-joystick';
+import type { PfGridPicker } from 'pf-elements/pf-grid-picker';
 import { positionChoice, PositionPicker } from '../../utils/theme-editor/position';
-import type { PfJoystick } from '../../elements/components/pf-joystick';
+import type { PfJoystick } from 'pf-elements/pf-joystick';
 
 afterEach(() => document.body.replaceChildren());
 

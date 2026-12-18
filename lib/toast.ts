@@ -1,20 +1,20 @@
 /**
  * Toasts for the site: `useToast()` (or `toast`) shows them through the library's toaster service
- * (`elements/components/toaster.ts`), loaded on first use so Lit stays out of the first-load bundle.
+ * (`pf-elements/toaster`), loaded on first use so Lit stays out of the first-load bundle.
  * The `<pf-toaster>` element renders and runs them; nothing here holds markup or state.
  */
-import type { ToastHandle, ToastOptions, ToastType } from "../elements/components/toast-types";
+import type { ToastHandle, ToastOptions, ToastType } from "pf-elements/toast-types";
 
 export type { ToastHandle, ToastOptions, ToastType };
 
 /** The site's toasts: top right, three seconds, a close button, held while hovered. */
 const SITE_DEFAULTS: ToastOptions = { position: "top-right", timeout: 3000, closeButton: true, pauseOnHover: true };
 
-let service: Promise<typeof import("../elements/components/toaster").ToasterService> | null = null;
+let service: Promise<typeof import("pf-elements/toaster").ToasterService> | null = null;
 
 /** Loads the service once and sets the site's defaults (which also puts the live region in the page). */
 export function loadToaster() {
-  service ??= import("../elements/components/toaster").then(({ ToasterService }) => {
+  service ??= import("pf-elements/toaster").then(({ ToasterService }) => {
     ToasterService.configure(SITE_DEFAULTS);
     return ToasterService;
   });

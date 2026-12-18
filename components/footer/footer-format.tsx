@@ -59,7 +59,7 @@ import type { FooterPage } from './footer-default';
  */
 export default function FooterFormat({ data, pages }: { data: BlockFooterData; pages: FooterPage[] }) {
   useEffect(() => {
-    import("../../elements/components/pf-ticker");
+    import("pf-elements/pf-ticker");
   }, []);
   const profile = useSite();
   return (

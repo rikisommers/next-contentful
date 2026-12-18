@@ -1,0 +1,46 @@
+{
+  "name": "pf-elements",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The pf-* web components: Lit elements, design tokens and their stylesheets.",
+  "type": "module",
+  "sideEffects": [
+    "./src/pf-*.ts",
+    "./src/index.ts",
+    "./src/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*.css": "./src/*.css",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build -o storybook-static --quiet",
+    "examples": "vite --config examples/vanilla/vite.config.ts",
+    "build-examples": "vite build --config examples/vanilla/vite.config.ts",
+    "test": "vitest run",
+    "test:elements": "playwright test",
+    "size": "node scripts/size.mjs",
+    "tokens:css": "node --no-warnings scripts/tokens-css.mjs"
+  },
+  "dependencies": {
+    "@lit/reactive-element": "^2.1.0",
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@storybook/web-components-vite": "11.0.6",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@vitejs/plugin-react": "^5.1.3",
+    "happy-dom": "^20.5.0",
+    "react": "^19.3",
+    "react-dom": "^19.3",
+    "storybook": "11.0.6",
+    "typescript": "~5.9.3",
+    "vite": "8.3.6",
+    "vitest": "^4"
+  }
+}

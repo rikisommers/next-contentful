@@ -2,8 +2,8 @@ import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { act } from '@testing-library/react';
-import '../../elements/components/pf-section-nav';
-import type { PfSectionNav } from '../../elements/components/pf-section-nav';
+import 'pf-elements/pf-section-nav';
+import type { PfSectionNav } from 'pf-elements/pf-section-nav';
 import { anchorSlug, blockSections, sectionList } from '../../lib/blocks/sections';
 import type { BlockData } from '../../lib/blocks/types';
 

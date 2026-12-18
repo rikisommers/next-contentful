@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import '../../elements/components/pf-dialog';
-import type { PfDialog, PfSidePanel } from '../../elements/components/pf-dialog';
-import { ToasterService, toasterAt } from '../../elements/components/toaster';
+import 'pf-elements/pf-dialog';
+import type { PfDialog, PfSidePanel } from 'pf-elements/pf-dialog';
+import { ToasterService, toasterAt } from 'pf-elements/toaster';
 import { useToast } from '../../lib/toast';
 
 afterEach(() => {
