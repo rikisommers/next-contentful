@@ -132,6 +132,32 @@ describe('pf-section-nav', () => {
     expect(el.open).toBe(false);
   });
 
+  it('stays open for a moment after the pointer leaves, so the pointer can reach the links', async () => {
+    vi.useFakeTimers();
+    const el = await mount();
+    const pointer = (type: string, pointerType = 'mouse') => {
+      const event = new Event(type);
+      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      el.dispatchEvent(event);
+    };
+    pointer('pointerenter');
+    expect(el.hasAttribute('data-hover')).toBe(true);
+    pointer('pointerleave');
+    vi.advanceTimersByTime(200);
+    expect(el.hasAttribute('data-hover')).toBe(true);
+    // Back over the element in time: still open.
+    pointer('pointerenter');
+    vi.advanceTimersByTime(1000);
+    expect(el.hasAttribute('data-hover')).toBe(true);
+    pointer('pointerleave');
+    vi.advanceTimersByTime(300);
+    expect(el.hasAttribute('data-hover')).toBe(false);
+    // Touch doesn't hover; a tap on the rail opens it instead.
+    pointer('pointerenter', 'touch');
+    expect(el.hasAttribute('data-hover')).toBe(false);
+    vi.useRealTimers();
+  });
+
   it('follows links added later', async () => {
     const el = await mount();
     const link = document.createElement('a');

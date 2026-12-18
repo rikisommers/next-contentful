@@ -1,52 +1,67 @@
 import type { Preview } from '@storybook/web-components-vite';
 import { withActions } from 'storybook/actions/decorator';
-import { themes } from '../utils/themes/registry';
-import { getThemeCssText } from '../utils/styleUtils';
+import '../elements/components/pf-token-editor';
 import './preview.css';
 
-// The library's pre-upgrade and CSS-only components, as the site imports them in `_app`.
+// The library's CSS: the design tokens (tokens.css), the pre-upgrade styles and the CSS-only components.
 const sheets = import.meta.glob('../elements/components/*.css', { eager: true });
 void sheets;
 
-/** Every theme the site ships, by key (the site's own theme comes from the CMS). */
-const THEMES = Object.keys(themes) as (keyof typeof themes)[];
-type ThemeName = (typeof THEMES)[number];
+const root = document.documentElement;
 
-/** Writes the theme's CSS variables on :root, as the site does on the server. */
-function applyTheme(name: ThemeName): void {
-  let style = document.getElementById('pf-theme') as HTMLStyleElement | null;
-  if (!style) {
-    style = document.createElement('style');
-    style.id = 'pf-theme';
-    document.head.append(style);
-  }
-  style.textContent = getThemeCssText(themes[name].data);
-  // Native controls (date fields, scrollbars) follow the theme's background: dark or light.
-  const bg = String((themes[name].data as { bodyBackgroundColor?: string }).bodyBackgroundColor ?? '#ffffff');
-  document.documentElement.style.colorScheme = isDark(bg) ? 'dark' : 'light';
+/** Light or dark, as the token editor sets it: `data-theme` on the root. */
+function applyScheme(scheme: string): void {
+  if (scheme === 'dark') root.setAttribute('data-theme', 'dark');
+  else root.removeAttribute('data-theme');
 }
 
-/** Whether a hex colour is dark (relative luminance under a half). */
-function isDark(hex: string): boolean {
-  const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})/i.exec(hex);
-  if (!m) return false;
-  const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5;
+/** The input density: a class on the root (large is the default). */
+function applyDensity(density: string): void {
+  root.classList.remove('density-sm', 'density-md');
+  if (density === 'sm' || density === 'md') root.classList.add(`density-${density}`);
+}
+
+/** The token editor in a panel at the side of the preview, so every story can be tried with changed tokens. */
+function showEditor(on: boolean): void {
+  let panel = document.getElementById('sb-tokens');
+  if (!on) {
+    panel?.remove();
+    document.body.classList.remove('sb--tokens');
+    return;
+  }
+  if (!panel) {
+    panel = document.createElement('aside');
+    panel.id = 'sb-tokens';
+    panel.setAttribute('aria-label', 'Token editor');
+    panel.innerHTML = '<pf-token-editor></pf-token-editor>';
+    document.body.append(panel);
+  }
+  document.body.classList.add('sb--tokens');
 }
 
 const preview: Preview = {
   globalTypes: {
-    theme: {
-      description: 'The site theme the components read',
-      toolbar: { title: 'Theme', icon: 'paintbrush', items: THEMES, dynamicTitle: true },
+    scheme: {
+      description: 'Light or dark tokens',
+      toolbar: { title: 'Scheme', icon: 'mirror', items: ['light', 'dark'], dynamicTitle: true },
+    },
+    density: {
+      description: 'Input density',
+      toolbar: { title: 'Density', icon: 'component', items: ['lg', 'md', 'sm'], dynamicTitle: true },
+    },
+    tokens: {
+      description: 'Show the token editor beside the story',
+      toolbar: { title: 'Token editor', icon: 'paintbrush', items: ['off', 'on'], dynamicTitle: true },
     },
   },
-  initialGlobals: { theme: 'light' },
+  initialGlobals: { scheme: 'light', density: 'lg', tokens: 'off' },
   // Each story's `parameters.actions.handles` lists the events logged in the Actions panel.
   decorators: [
     withActions,
     (story, context) => {
-      applyTheme(THEMES.includes(context.globals.theme) ? (context.globals.theme as ThemeName) : 'light');
+      applyScheme(String(context.globals.scheme));
+      applyDensity(String(context.globals.density));
+      showEditor(context.globals.tokens === 'on');
       return story();
     },
   ],
