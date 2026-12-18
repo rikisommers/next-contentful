@@ -42,7 +42,49 @@ export interface TableColumn {
   cellProps?: Record<string, unknown>;
   /** Properties taken from other fields of the row: `{ subtitle: 'site' }`. */
   cellFields?: Record<string, string>;
+  /**
+   * The value mapped before it reaches the element: `{ up: 'good', down: 'bad', '*': 'unknown' }`
+   * (`*` for any other value). An object sets several properties: `{ na: { label: 'N/A', plain: true } }`.
+   * A mapped column isn't written back when its cell changes.
+   */
+  cellMap?: Record<string, unknown>;
+  /** Elements inside each cell's element: menu items, buttons, an icon or an image in a slot. */
+  cellChildren?: TableCellChild[];
+  /** What a text cell shows, with `{value}` and the row's `{field}`s filled in: `'{value} ms'`. */
+  cellText?: string;
+  /** Makes each text cell a link, with the row's `{field}`s filled in: `'/hosts/{id}'`. */
+  cellHref?: string;
+  /** Makes each text cell a button: pressing it fires `pf-cell-action` with this action. */
+  cellAction?: string;
+  /** A tooltip on each cell, with `{value}` and the row's `{field}`s filled in. */
+  cellTooltip?: string;
+  /**
+   * With `cell: 'pf-checkbox'` (or `pf-toggle-switch`): a checkbox in the heading that checks or
+   * clears the column for the rows on the page, mixed when some are checked. Rows whose cell is
+   * disabled (`cellFields: { disabled: … }`) are left alone.
+   */
+  headerCheckbox?: boolean;
 }
+
+/** An element inside a cell's element, from a column's `cellChildren`. */
+export interface TableCellChild {
+  tag: string;
+  /** The slot it goes in. */
+  slot?: string;
+  /** Its text, with `{value}` and the row's `{field}`s filled in. */
+  text?: string;
+  /** Fixed properties; names with a hyphen are set as attributes. */
+  props?: Record<string, unknown>;
+  /** Properties from fields of the row. */
+  fields?: Record<string, string>;
+  /** Pressing it (or choosing it in a `pf-menu`) fires `pf-cell-action` with this action. */
+  action?: string;
+  children?: TableCellChild[];
+}
+
+/** Whether a column needs the cell module (`table-cells.ts`): it draws with an element, a template, a link or a button. */
+export const usesCells = (column: TableColumn): boolean =>
+  !!(column.cell || column.cellText || column.cellHref || column.cellAction || column.cellTooltip || column.headerCheckbox);
 
 /** A row: its `id` and a value per column key. */
 export type TableRow = { id: string } & Record<string, unknown>;
@@ -185,6 +227,7 @@ export function filterRows(rows: readonly TableRow[], columns: readonly TableCol
 /** A value as text, numbers and dates in the reader's locale. */
 export function formatValue(value: unknown, type?: ColumnType, locale?: string): string {
   if (value === null || value === undefined) return '';
+  if (Array.isArray(value)) return value.filter((v) => v !== null && v !== undefined && v !== '').map((v) => formatValue(v, type, locale)).join(', ');
   if (type === 'date' && (typeof value === 'number' || value instanceof Date)) return new Date(value).toLocaleDateString(locale);
   if (typeof value === 'number') return value.toLocaleString(locale);
   if (value instanceof Date) return value.toLocaleDateString(locale);

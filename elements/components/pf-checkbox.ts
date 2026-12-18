@@ -16,6 +16,7 @@ const MESSAGES = { ...common, ...checkbox };
  * On its own it is form-associated (it submits `value` under `name` while checked, and `required`
  * makes an unchecked box invalid). In a `pf-checkbox-group` the group owns its state and submits for it.
  * @prop label - The label; the tag's content is added before it (links, emphasis).
+ * @prop hideLabel - The label for screen readers only (`hide-label`), as in a table cell.
  * @prop hintText - A line under the label (`hint-text`).
  * @prop value - What it submits and what a group lists when it's checked ("on" by default).
  * @prop checked - Checked. `indeterminate` shows the mixed state (cleared when the user clicks).
@@ -30,8 +31,11 @@ export class PfCheckbox extends PfComponent {
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
   static override styles = choiceStyles;
 
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'checked';
   static override properties = {
     label: { type: String },
+    hideLabel: { type: Boolean, attribute: 'hide-label', reflect: true },
     hintText: { type: String, attribute: 'hint-text' },
     value: { type: String, reflect: true },
     checked: { type: Boolean, reflect: true },
@@ -42,6 +46,7 @@ export class PfCheckbox extends PfComponent {
     groupDisabled: { attribute: false },
   };
   declare label: string;
+  declare hideLabel: boolean;
   declare hintText: string | undefined;
   declare value: string;
   declare checked: boolean;
@@ -58,6 +63,7 @@ export class PfCheckbox extends PfComponent {
   constructor() {
     super();
     this.label = '';
+    this.hideLabel = false;
     this.value = 'on';
     this.checked = false;
     this.indeterminate = false;

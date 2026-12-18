@@ -24,3 +24,7 @@ export const AlwaysDate: Story = { args: { format: 'date' } };
 export const PinnedInterval: Story = {
   render: () => html`<p>Checked <pf-relative-time .datetime=${Date.now() - 30_000} update-interval="1000">recently</pf-relative-time></p>`,
 };
+/** The full date and time under the relative time, as in a table cell. */
+export const WithDate: Story = {
+  render: () => html`<pf-relative-time show-date .datetime=${Date.now() - 3 * 3_600_000}></pf-relative-time>`,
+};

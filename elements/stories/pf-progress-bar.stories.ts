@@ -39,3 +39,9 @@ export const Statuses: Story = {
 export const Indeterminate: Story = { args: { indeterminate: true } };
 export const Steps: Story = { args: { steps: 4, currentStep: 3, label: 'Firmware update' } };
 export const StepsWithStatus: Story = { args: { steps: 3, currentStep: 2, status: 'bad', label: 'Firmware update' } };
+/** A capacity: `used` of `total` as the percentage, shown after the bar; `thresholds` turn it warning at 80% and error at 95%. */
+export const Capacity: Story = {
+  render: () => html`<div style="display:grid;gap:.75rem;max-width:24rem">${[[30, 120], [100, 120], [118, 120]].map(([used, total]) =>
+    html`<pf-progress-bar label="Disk" used=${used} total=${total} show-value .thresholds=${{ warning: 80, error: 95 }}></pf-progress-bar>`)}
+    <pf-progress-bar label="Seats" used="12" total="40" value-label="12 / 40"></pf-progress-bar></div>`,
+};

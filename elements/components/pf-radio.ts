@@ -9,6 +9,7 @@ import { choiceStyles } from './choice';
  * radio. The group owns the choice: it checks the radio whose `value` is its value, moves between
  * radios with the arrow keys, and submits for them. Not meant to be used outside a group.
  * @prop label - The label; the tag's content is added before it.
+ * @prop hideLabel - The label for screen readers only (`hide-label`), as in a table cell.
  * @prop hintText - A line under the label (`hint-text`).
  * @prop value - What the group's value becomes when this one is chosen.
  * @prop checked - Chosen (set by the group).
@@ -22,8 +23,11 @@ export class PfRadio extends PfComponent {
   static override shadowRootOptions = { ...PfComponent.shadowRootOptions, delegatesFocus: true };
   static override styles = choiceStyles;
 
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'checked';
   static override properties = {
     label: { type: String },
+    hideLabel: { type: Boolean, attribute: 'hide-label', reflect: true },
     hintText: { type: String, attribute: 'hint-text' },
     value: { type: String, reflect: true },
     checked: { type: Boolean, reflect: true },
@@ -34,6 +38,7 @@ export class PfRadio extends PfComponent {
     focusable: { attribute: false },
   };
   declare label: string;
+  declare hideLabel: boolean;
   declare hintText: string | undefined;
   declare value: string;
   declare checked: boolean;
@@ -48,6 +53,7 @@ export class PfRadio extends PfComponent {
   constructor() {
     super();
     this.label = '';
+    this.hideLabel = false;
     this.value = '';
     this.checked = false;
     this.disabled = false;

@@ -27,3 +27,7 @@ export const Types: Story = {
 export const SizesAndIcon: Story = {
   render: () => html`<div style="display:flex;gap:.5rem;align-items:center"><pf-badge label="Small"></pf-badge><pf-badge size="lg" label="Large"></pf-badge><pf-badge rounded type="success" label="Live"><svg slot="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="currentColor"/></svg></pf-badge><pf-badge type="info">Slotted text</pf-badge></div>`,
 };
+/** `plain`: just the words, for values a status column shows without a badge. */
+export const Plain: Story = {
+  render: () => html`<div style="display:flex;gap:.75rem;align-items:center"><pf-badge type="success" label="Up"></pf-badge><pf-badge plain label="Not monitored"></pf-badge></div>`,
+};

@@ -3,6 +3,14 @@ import { html, nothing } from 'lit';
 import '../components/pf-table';
 import '../components/pf-badge';
 import '../components/pf-relative-time';
+import '../components/pf-checkbox';
+import '../components/pf-radio';
+import '../components/pf-health-dot';
+import '../components/pf-progress-bar';
+import '../components/pf-inline-edit';
+import '../components/pf-chip-list';
+import '../components/pf-menu';
+import '../components/pf-icon';
 
 interface TableArgs { caption: string; selection: 'none' | 'single' | 'multiple'; searchable: boolean; pageSize: number; density: '' | 'compact' | 'comfortable'; striped: boolean }
 
@@ -99,6 +107,41 @@ export const DataObject: Story = {
     };
     return html`<pf-table caption="Volumes" row-id-field="_id" .columns=${config.columns} .data=${config.data}></pf-table>`;
   },
+};
+
+const hosts = [
+  { id: 'h1', name: 'Atlas', health: 'up', state: 'up', used: 30, size: 120, seen: '2026-12-18T09:30:00Z', tags: ['production', 'web', 'europe'], alerts: true, primary: true },
+  { id: 'h2', name: 'Beacon', health: 'down', state: 'down', used: 118, size: 120, seen: '2026-12-17T14:00:00Z', tags: ['staging'], alerts: false, primary: false, locked: true },
+  { id: 'h3', name: 'Cobalt', health: 'odd', state: 'n/a', used: 70, size: 80, seen: '2026-11-02T08:15:00Z', tags: [], alerts: false, primary: false },
+];
+
+/**
+ * Cells from plain data (JSON, no functions): elements named by `cell`, values mapped with `cellMap`,
+ * menu items from `cellChildren`, a link from `cellHref`, a tooltip from `cellTooltip`, and a checkbox
+ * column with a heading checkbox. Changing a checkbox, radio or name writes it to the row and fires
+ * `pf-cell-change`; a menu item fires `pf-cell-action`.
+ */
+export const CellsFromData: Story = {
+  name: 'Cells from data (JSON config)',
+  render: () => html`<pf-table caption="Hosts" resizable .columns=${[
+    { key: 'name', label: 'Host', cell: 'pf-inline-edit', cellFields: { readonly: 'locked' } },
+    { key: 'health', label: 'Health', cell: 'pf-health-dot', cellMap: { up: 'good', down: 'critical', '*': 'unknown' } },
+    { key: 'state', label: 'State', cell: 'pf-badge', cellMap: { up: { label: 'Up', type: 'success' }, down: { label: 'Down', type: 'error' }, '*': { label: 'Not monitored', plain: true } } },
+    { key: 'used', label: 'Disk', cell: 'pf-progress-bar', cellValue: 'used', cellFields: { total: 'size' }, cellProps: { label: 'Disk', 'show-value': true, thresholds: { warning: 80, error: 95 } }, cellTooltip: '{used} of {size} GB' },
+    { key: 'seen', label: 'Last seen', type: 'date', cell: 'pf-relative-time', cellProps: { 'show-date': true } },
+    { key: 'tags', label: 'Tags', cell: 'pf-chip-list', cellProps: { overflow: true, readonly: true }, width: 200 },
+    { key: 'alerts', label: 'Alerts', cell: 'pf-checkbox', headerCheckbox: true, cellFields: { disabled: 'locked' } },
+    { key: 'primary', label: 'Primary', cell: 'pf-radio' },
+    { key: 'docs', label: 'Docs', cellText: 'Runbook', cellHref: '#runbook-{id}' },
+    {
+      key: 'menu', label: 'Actions', sortable: false, cell: 'pf-menu', cellProps: { label: 'Actions', align: 'end' },
+      cellChildren: [
+        { tag: 'pf-icon', slot: 'trigger', props: { name: 'overflow-menu' } },
+        { tag: 'pf-menu-item', text: 'Restart {name}', action: 'restart' },
+        { tag: 'pf-menu-item', text: 'Remove', action: 'remove' },
+      ],
+    },
+  ]} .rows=${hosts}></pf-table>`,
 };
 
 export const Empty: Story = {

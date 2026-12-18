@@ -12,12 +12,12 @@ import {
   sortRows,
   toCsv,
   rowsFromItems,
+  usesCells,
   type TableDataObject,
   type SortDirection,
   type TableColumn,
   type TableRow,
 } from './table-data';
-import { cellElement, pruneCells } from './table-cells';
 
 import { LocaleController, format } from './i18n';
 import { common } from './messages/common';
@@ -88,7 +88,12 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @slot empty - Shown when no row matches (default: `empty-label`).
  * @prop columns, rows - The data. Read from the `<table>`; set them to replace it from script. A
  *   column's `render(value, row)` draws its cells for script rows (a badge, a health dot, a menu),
- *   or, as plain data, `cell` names an element to draw them (`cellValue`, `cellProps`, `cellFields`).
+ *   or, as plain data, `cell` names an element to draw them (`cellValue`, `cellProps`, `cellFields`,
+ *   `cellMap` to turn values into its properties, `cellChildren` for elements inside it), `cellText`
+ *   fills in a text template, `cellHref` makes a link, `cellAction` a button, `cellTooltip` adds a
+ *   tooltip, and `headerCheckbox` puts a checkbox for the page's rows in a checkbox column's heading.
+ *   A change in a cell's element (a checkbox, a switch, a radio, an inline edit) is written to its row
+ *   in `rows` and fires `pf-cell-change`. An empty value shows a muted dash; a list is joined.
  * @prop data - `{ items, total? }`: the rows (ids from `row-id-field`) and, with `manual`, the total.
  * @prop rowIdField - Which field of `data`'s items is a row's id (`row-id-field`, default `id`).
  * @prop caption - Names the table (default: the `<caption>`'s text). `hide-caption` keeps it for screen readers only.
@@ -126,7 +131,10 @@ const sizesConverter = { fromAttribute: (value: string | null) => toList(value).
  * @event pf-columns-change - `{ hidden, order }`: columns were shown, hidden or moved. Bubbles.
  * @event pf-page-size - `{ pageSize }`. Bubbles.
  * @event pf-column-resize - `{ key, width }` (width `null` when back to fitting the content). Bubbles.
+ * @event pf-cell-change - `{ key, value, row, rows, previous }`: a cell drawn by an element changed, or a heading checkbox set its column; `rows` is every row changed. Bubbles and is cancelable: cancel it to refuse the change (the cell goes back).
+ * @event pf-cell-action - `{ action, key, row }`: a cell's button (`cellAction`), a child with an `action`, or a menu item chosen in a cell. Bubbles.
  * @event pf-export - `{ format, columns, rows }`: the columns shown and the rows that match. Bubbles and is cancelable: cancel it to export yourself (CSV is downloaded otherwise).
+ * @csspart none, cell-link, cell-action, column-check
  * @csspart toolbar, search, tool, panel, columns, resize, selection-bar, scroll, table, header, sort, row, cell, footer, pager, page-size
  * @cssprop --pf-table-bg - Behind pinned cells, which cover the cells scrolling under them (default: the page's background).
  * @cssprop --pf-table-max-height - Height before the body scrolls under a sticky header (default none).
@@ -289,6 +297,10 @@ export class PfTable extends PfComponent {
     .arrow { flex: none; height: 0.875rem; opacity: 0.35; transition: rotate var(--duration-fast, 0.2s) var(--ease-out-cubic, ease-out); width: 0.875rem; }
     th[aria-sort] .arrow { opacity: 1; }
     th[aria-sort='descending'] .arrow { rotate: 180deg; }
+    .none { color: var(--token-text-muted, var(--subtext-color, inherit)); }
+    .cell-action { background: none; border: 0; color: var(--token-text-link, var(--accent-pri, inherit)); cursor: pointer; font: inherit; padding: 0; text-align: start; text-decoration: underline; text-underline-offset: 0.15em; }
+    .cell-action:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
+    .column-check { margin: 0 0.375rem 0 0; vertical-align: middle; }
     .empty td { color: var(--token-text-muted, var(--subtext-color, inherit)); padding: 1.5rem 0.75rem; text-align: center; }
     .footer { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin-top: 0.5rem; }
     .footer[hidden] { display: none; }
@@ -477,8 +489,15 @@ export class PfTable extends PfComponent {
     this.#fromScript = true;
     this.#clearCells();
     // A cell element defined later: draw again once it is, with its own value property.
-    for (const tag of new Set(columns.map((c) => c.cell).filter((t): t is string => !!t && !customElements.get(t)))) {
+    for (const tag of new Set(columns.map((c) => c.cell).filter((t): t is string => !!t && t.includes('-') && !customElements.get(t)))) {
       customElements.whenDefined(tag).then(() => this.requestUpdate());
+    }
+    // Cells as plain data (elements, templates, links) need their module, loaded only then.
+    if (!this.#cells && columns.some(usesCells)) {
+      import('./table-cells').then((cells) => {
+        this.#cells = cells;
+        this.requestUpdate();
+      });
     }
     const old = this.#columns;
     this.#columns = columns;
@@ -492,7 +511,7 @@ export class PfTable extends PfComponent {
   set rows(rows: TableRow[]) {
     this.#fromScript = true;
     this.#clearCells();
-    pruneCells(this.#cellElements, rows);
+    this.#cells?.pruneCells(this.#cellElements, rows);
     const old = this.#rows;
     this.#rows = rows;
     this.requestUpdate('rows', old);
@@ -500,6 +519,7 @@ export class PfTable extends PfComponent {
 
   #items: TableDataObject | undefined;
   #cellElements = new Map<string, Element>();
+  #cells: typeof import('./table-cells') | undefined;
 
   /** The data as one object, `{ items, total? }`: sets `rows` (ids from `row-id-field`) and `total`. */
   get data(): TableDataObject | undefined {
@@ -744,12 +764,36 @@ export class PfTable extends PfComponent {
     </div>`;
   }
 
-  #content(row: TableRow, column: TableColumn): unknown {
+  #content(row: TableRow, column: TableColumn, columns: TableColumn[]): unknown {
     const slot = this.#cellSlots.get(row.id)?.get(column.key);
     if (slot) return html`<slot name=${slot}></slot>`;
-    if (column.cell) return cellElement(this.#cellElements, row, column);
-    return column.render ? column.render(row[column.key], row) : formatValue(row[column.key], column.type, this.#i18n.lang);
+    const value = row[column.key];
+    if (usesCells(column)) {
+      const label = column.cell ? format(this.#i18n.t.cellLabel, { column: column.label, row: this.#rowName(row, columns) }) : '';
+      return this.#cells?.cellContent(this.#cellElements, row, column, column.cell ? '' : this.#plain(value, column), label) ?? nothing;
+    }
+    return column.render ? column.render(value, row) : this.#plain(value, column);
   }
+
+  /** A value as text, lists joined; an empty one as a muted dash. */
+  #plain(value: unknown, column: TableColumn): unknown {
+    const lang = this.#i18n.lang;
+    const text = Array.isArray(value)
+      ? value.filter((v) => v !== null && v !== undefined && v !== '').map((v) => formatValue(v, column.type, lang)).join(this.#i18n.t.listSeparator)
+      : formatValue(value, column.type, lang);
+    return text === ''
+      ? html`<span class="none" part="none"><span aria-hidden="true">—</span><span class="sr">${this.#i18n.t.noValue}</span></span>`
+      : text;
+  }
+
+  /** A change, click or menu choice in a cell drawn from plain data: `pf-cell-change` or `pf-cell-action`. */
+  #onCellEvent = (event: Event): void => {
+    const cells = this.#cells;
+    if (!cells) return;
+    if (event.type === 'pf-change') cells.onCellChange(this, event);
+    else if (event.type === 'pf-select') cells.onCellSelect(this, event);
+    else cells.onCellClick(this, event);
+  };
 
   /** A row's name for its selection control: its first column, as shown. */
   #rowName(row: TableRow, columns: TableColumn[]): string {
@@ -1040,6 +1084,7 @@ export class PfTable extends PfComponent {
                 const pin = this.#pin(i + lead, pins);
                 const width = this.#width(column);
                 return html`<th scope="col" data-key=${column.key} data-align=${align} aria-sort=${sorted ?? nothing} class=${pin.cls} style=${pin.style}>
+                  ${column.headerCheckbox && this.#cells ? this.#cells.headerCheckbox(this, column, rows, format(this.#i18n.t.checkColumn, { column: column.label })) : nothing}
                   ${column.sortable === false
                     ? column.label
                     : html`<button type="button" class="sort" part="sort" @click=${() => this.#sort(column)}>
@@ -1056,7 +1101,7 @@ export class PfTable extends PfComponent {
               })}
             </tr>
           </thead>
-          <tbody>
+          <tbody @pf-change=${this.#onCellEvent} @pf-select=${this.#onCellEvent} @click=${this.#onCellEvent}>
             ${rows.length
               ? repeat(rows, (row) => row.id, (row, index) => {
                   const on = this.#isSelected(row.id);
@@ -1070,7 +1115,7 @@ export class PfTable extends PfComponent {
                       : nothing}
                     ${columns.map((column, i) => {
                       const pin = this.#pin(i + lead, pins);
-                      return html`<td part="cell" data-align=${this.#align(column)} class=${pin.cls} style=${pin.style}>${this.#content(row, column)}</td>`;
+                      return html`<td part="cell" data-key=${column.key} data-align=${this.#align(column)} class=${pin.cls} style=${pin.style}>${this.#content(row, column, columns)}</td>`;
                     })}
                   </tr>`;
                 })

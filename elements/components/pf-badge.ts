@@ -11,24 +11,29 @@ import { PfComponent } from './component';
  * @prop impact - `low` (default) or `high`.
  * @prop size - `sm` (default) or `lg`.
  * @prop rounded - Fully rounded ends.
+ * @prop plain - Just the text, no badge: for values a status column shows as words ("Not applicable").
  * @slot icon - An icon before the label.
  * @slot - Content after the label.
  * @csspart badge, label
  * @cssprop --pf-badge-bg, --pf-badge-fg - Override the type's colours.
  */
 export class PfBadge extends PfComponent {
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'label';
   static override properties = {
     label: { type: String },
     type: { type: String, reflect: true },
     impact: { type: String, reflect: true },
     size: { type: String, reflect: true },
     rounded: { type: Boolean, reflect: true },
+    plain: { type: Boolean, reflect: true },
   };
   declare label: string | undefined;
   declare type: 'default' | 'info' | 'success' | 'warning' | 'error' | 'disabled';
   declare impact: 'low' | 'high';
   declare size: 'sm' | 'lg';
   declare rounded: boolean;
+  declare plain: boolean;
 
   static override styles = css`
     :host {
@@ -70,6 +75,7 @@ export class PfBadge extends PfComponent {
     :host([impact='high'][type='warning']) { --_bg: var(--token-state-warning-accent, #a16207); --_fg: var(--token-button-foreground-inv, #fff); }
     :host([impact='high'][type='error']) { --_bg: var(--token-state-error-accent, #b91c1c); --_fg: var(--token-button-foreground-inv, #fff); }
     :host([impact='high'][type='disabled']) { --_bg: var(--token-state-disabled-background, color-mix(in srgb, var(--token-text-foreground, var(--text-color, #111)) 40%, transparent)); --_fg: var(--token-state-disabled-foreground, var(--token-text-inv, var(--text-color-inv, #fff))); }
+    :host([plain]) .badge { background: none; border-color: transparent; color: inherit; font-weight: inherit; padding-inline: 0; }
   `;
 
   constructor() {
@@ -78,6 +84,7 @@ export class PfBadge extends PfComponent {
     this.impact = 'low';
     this.size = 'sm';
     this.rounded = false;
+    this.plain = false;
   }
 
   protected override render() {

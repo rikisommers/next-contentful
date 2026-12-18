@@ -29,6 +29,8 @@ export type HealthDisplay = 'dot' | 'bar';
  */
 export class PfHealthDot extends PfComponent {
   readonly #i18n = new LocaleController(this, MESSAGES);
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'status';
   static override properties = {
     status: { type: String, reflect: true },
     size: { type: String, reflect: true },

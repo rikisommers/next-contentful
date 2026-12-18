@@ -244,7 +244,8 @@ describe('pf-table', () => {
       { key: 'level', label: 'Level', cell: 'x-cell', cellProps: { 'data-kind': 'meter', tone: 'calm' }, cellFields: { note: 'name' } },
     ];
     el.data = { items: [{ _id: 'a1', name: 'Zed', level: 3 }, { _id: 'b2', name: 'Amy', level: 9 }], total: 40 };
-    await el.updateComplete;
+    // The cell module loads when a column first needs it.
+    await vi.waitFor(() => expect(root.querySelector('tbody x-cell')).not.toBeNull());
     expect(el.rows.map((r) => r.id)).toEqual(['a1', 'b2']);
     expect(el.total).toBe(40);
     const cells = [...root.querySelectorAll('tbody x-cell')] as (HTMLElement & Record<string, unknown>)[];

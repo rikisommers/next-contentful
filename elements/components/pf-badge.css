@@ -19,3 +19,8 @@ pf-badge:not(:defined) {
 pf-badge[rounded]:not(:defined) {
   border-radius: 9999px;
 }
+pf-badge[plain]:not(:defined) {
+  background: none;
+  color: inherit;
+  padding-inline: 0;
+}

@@ -5,7 +5,7 @@ const EVENT_TYPES = [
   'pf-change', 'pf-toggle', 'pf-close', 'pf-select', 'pf-search', 'pf-remove', 'pf-reload', 'pf-reloaded', 'pf-sort', 'pf-filter',
   'pf-page', 'pf-selection-change', 'pf-expand', 'pf-finish', 'pf-in-view', 'pf-resize', 'pf-collapse', 'pf-dismiss',
   'pf-navigate', 'pf-select-point', 'pf-toggle-series', 'pf-activate', 'pf-columns-change', 'pf-page-size', 'pf-export', 'pf-submit', 'pf-cancel', 'pf-column-resize', 'pf-stop', 'pf-new-thread', 'pf-copy', 'pf-vote', 'pf-retry',
-  'pf-edit', 'pf-info', 'pf-item-change', 'pf-layout-change', 'pf-search-change',
+  'pf-edit', 'pf-info', 'pf-cell-change', 'pf-cell-action', 'pf-item-change', 'pf-layout-change', 'pf-search-change',
 ];
 
 export interface RecordedEvent {

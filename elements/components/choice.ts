@@ -24,6 +24,7 @@ export const choiceStyles = css`
   }
   .control:focus-visible { outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor)); outline-offset: 2px; }
   .text { display: flex; flex-direction: column; }
+  :host([hide-label]) .text { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
   .hint { color: var(--token-text-muted, var(--subtext-color, inherit)); font-size: 0.75rem; line-height: 1rem; }
 `;
 

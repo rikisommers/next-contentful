@@ -33,6 +33,8 @@ export type InlineEditValidator = (value: string) => boolean | string | void;
  */
 export class PfInlineEdit extends PfComponent {
   readonly #i18n = new LocaleController(this, MESSAGES);
+  /** The property a `pf-table` column's value goes to, when the column draws its cells with this element. */
+  static cellValue = 'value';
   static override properties = {
     value: { type: String },
     label: { type: String },
