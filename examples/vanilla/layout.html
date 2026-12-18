@@ -40,9 +40,9 @@
       <h2>Tile <code>&lt;pf-tile&gt;</code></h2>
       <p>Its content enters when it scrolls into view.</p>
       <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))">
-        <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 1</h3></a></pf-tile>
-        <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 2</h3></a></pf-tile>
-        <pf-tile><a href="#tile" class="pf-card" style="display:block;padding:1rem"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 3</h3></a></pf-tile>
+        <pf-tile><a href="#tile" style="display:block;padding:1rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:.5rem;color:inherit;text-decoration:none"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 1</h3></a></pf-tile>
+        <pf-tile><a href="#tile" style="display:block;padding:1rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:.5rem;color:inherit;text-decoration:none"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 2</h3></a></pf-tile>
+        <pf-tile><a href="#tile" style="display:block;padding:1rem;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:.5rem;color:inherit;text-decoration:none"><div class="pf-tile__zoom" style="aspect-ratio:4/3;background:var(--surface2)"></div><h3 class="pf-tile__enter">Project 3</h3></a></pf-tile>
       </div>
     </section>
     <section id="accordion-element">
@@ -79,7 +79,7 @@
         <pf-button slot="actions" variant="secondary">Filter</pf-button>
         <pf-button slot="actions">New</pf-button>
       </pf-header>
-      <pf-header size="h3" header-title="Related work" subtitle="More like this."><span slot="title-suffix" class="pf-badge pf-badge--low">3</span></pf-header>
+      <pf-header size="h3" header-title="Related work" subtitle="More like this."><pf-badge slot="title-suffix">3</pf-badge></pf-header>
     </section>
     <section id="card-element">
       <h2>Card <code>&lt;pf-card&gt;</code></h2>
@@ -88,7 +88,7 @@
         <pf-card card-title="Design system" subtitle="2025" href="#card-element" shadow="sm">
           <div slot="media" style="background:var(--surface2)"></div>
           <p>Tokens, components and a token editor.</p>
-          <span slot="card-footer" class="pf-badge pf-badge--low">Case study</span>
+          <pf-badge slot="card-footer">Case study</pf-badge>
         </pf-card>
         <pf-card card-title="Settings" variant="outline">
           <pf-button slot="card-header-actions" variant="secondary">Edit</pf-button>
@@ -111,7 +111,7 @@
         <pf-avatar size="lg" shape="square" initials="ST" variant="muted" alt="Studio"></pf-avatar>
         <pf-avatar src="/missing.jpg" initials="DK" alt="Dee Kay"></pf-avatar>
       </div>
-      <div class="pf-avatar-group"><pf-avatar initials="AL"></pf-avatar><pf-avatar initials="BO" variant="primary"></pf-avatar><pf-avatar initials="CJ" variant="muted"></pf-avatar></div>
+      <pf-avatar-group label="Team" max="3"><pf-avatar initials="AL" alt="Ana Lima"></pf-avatar><pf-avatar initials="BO" variant="primary" alt="Ben Okafor"></pf-avatar><pf-avatar initials="CJ" variant="muted" alt="Cai Jones"></pf-avatar><pf-avatar initials="DK" alt="Dee Kim"></pf-avatar></pf-avatar-group>
     </section>
     <section id="description-list">
       <h2>Description list <code>&lt;pf-description-list&gt;</code></h2>

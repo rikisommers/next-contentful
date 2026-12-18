@@ -12,8 +12,7 @@ import './elements/components/index.js';     // or all of them
 ```
 
 ```css
-@import './elements/components/pf-button.css'; /* the look, needed before any JavaScript */
-@import './elements/components/pf-field.css';
+@import './elements/components/pf-button.css'; /* the tags' look before their scripts load */
 @import './elements/components/pf-controls.css';
 @import './elements/components/pf-overlays.css';
 @import './elements/components/pf-ticker.css';
@@ -21,7 +20,6 @@ import './elements/components/index.js';     // or all of them
 @import './elements/components/pf-resizable.css';
 @import './elements/components/pf-message.css';
 @import './elements/components/pf-badge.css';
-@import './elements/components/pf-accordion.css';
 ```
 
 Load the CSS with the page (the site imports it in `pages/_app.tsx`). Load the elements when convenient: the site imports each one in an effect, so Lit stays out of the first-load bundle. Elements register with a `customElements.get` guard, so loading twice is safe. They are client-only: never import an element module from server code. Pure helpers that the server or the first-load bundle need live in Lit-free files (`env.ts`, `sound.ts`, `keys.ts`, `motion.ts`, `pf-slider-progress.ts`).
@@ -79,22 +77,6 @@ A button, self-contained. `mode` swaps the template in its shadow DOM: `button` 
 | Reads | `--audio-enabled`, `--audio-volume`, `--audio-primary-button`; colours `--button-*`, `--accent-*`, `--text-color*`, `--surface1`, `--body-background-color`; `--ease-in-out-cubic`, `--ease-in-back`, `--duration-slow` |
 | Before the script | The server HTML has the tag and its label; `pf-button.css` gives `pf-button:not(:defined)` the button's shape and colours, so nothing shifts on upgrade. The link's `<a>` exists only once the element runs (crawlers that render JavaScript see it in the flattened tree) |
 
-### `pf-field` (CSS only)
-
-Checkbox, radio, colour and native select controls are styled by `pf-field.css`; there is no element. Text, number, date, time and long text have elements (`pf-input` and the rest, above); the stylesheet still styles those controls for pages that keep them native. The same file styles the switch, option groups and form labels (below). A textarea grows with its text (`field-sizing: content`).
-
-```html
-<label class="pf-field"><span>Name</span><input class="pf-field__control" type="text"></label>
-```
-
-| | |
-|---|---|
-| Markup | `label.pf-field` holding a text `span` and a `.pf-field__control`. Readouts are a `span`, never `output` (a label names the first labellable element inside it, and `output` is one). |
-| Classes | `pf-field--bare` (no visible label: name the control with `aria-label`), `--color`, `--stack` (label above: textareas, progress bars); `pf-field__value` (readout). `pf-field__control` on `input` (text, email, url, tel, search, password, number, date, time, datetime-local, month, week), `select` or `textarea` |
-| Attributes | None |
-| Events | None: the input's own `input` and `change` |
-| Reads | `--pf-field-bg` (the controls' fill; default: the page colour tinted by the text colour), `--accent-pri`, `--text-color`, `--body-background-color` |
-
 ### `pf-badge`
 
 A short label or status. Low impact (a tint and a border) by default, or high (a solid fill); an icon before the label.
@@ -110,25 +92,11 @@ A short label or status. Low impact (a tint and a border) by default, or high (a
 | Slots | `icon`, default (after the label) |
 | Parts | `badge`, `label` (`data-name` `badge-label`) |
 | Reads | `--pf-badge-bg`, `--pf-badge-fg`, `--token-badge-radius`, the `--token-state-*` colours, `--token-surface-0`, `--token-surface-inv` |
-
-### `pf-badge` classes (CSS only)
-
-
-The badge's look as classes on any inline element, for markup only (server HTML, table cells). The default impact here is high; the element's is low.
-
-```html
-<span class="pf-badge pf-badge--rounded">Case study</span>
-<span class="pf-badge pf-badge--low pf-badge--success"><svg class="pf-badge__icon">…</svg>Live</span>
-```
-
-| | |
-|---|---|
-| Classes | Type: `pf-badge--info`, `--success`, `--warning`, `--error`, `--disabled` (none: the accent). Impact: high (default, a solid fill) or `pf-badge--low` (a tint and a border). Size: sm (default) or `pf-badge--lg`. Shape: `pf-badge--rounded`. `pf-badge__icon` sizes an icon to 1em |
-| Reads | `--pf-badge-bg`, `--pf-badge-fg` (override the type's colours); `--accent-pri`, `--text-color-inv`, `--text-color`, `--surface2` |
+| Before the script | Put the text in the tag (`<pf-badge>Live</pf-badge>`) so it's in the server HTML; `pf-badge.css` gives `pf-badge:not(:defined)` the badge's shape, so nothing shifts on upgrade |
 
 ### `pf-accordion`, `pf-accordion-item`
 
-Collapsible sections as elements, each around a native `<details>` in its shadow root (click, Enter and Space toggle; find-in-page opens a closed one; the height animates where the browser supports `::details-content`). Items are the page's own `<pf-accordion-item>` tags or `items`. For markup that must work with no script (server-rendered answers), the CSS-only accordion below stays.
+Collapsible sections as elements, each around a native `<details>` in its shadow root (click, Enter and Space toggle; find-in-page opens a closed one; the height animates where the browser supports `::details-content`). Items are the page's own `<pf-accordion-item>` tags or `items`; the content is the tag's content, in the server HTML.
 
 ```html
 <pf-accordion exclusive>
@@ -142,48 +110,6 @@ Collapsible sections as elements, each around a native `<details>` in its shadow
 | `pf-accordion` | `items` (`{ itemId, label?, content?, open?, disabled? }[]`), `default-open` (opens every item once), `exclusive` (one open at a time). Methods `toggleById(id)`, `openAll()`, `closeAll()`, `toggleAll()` (disabled items are skipped); `accordionItems`. Part `list`; `--pf-accordion-gap` |
 | `pf-accordion-item` | `item-id` (also its `data-name`), `label`, `content`, `open`, `disabled`. Methods `show()`, `hide()`, `toggle(force?)`. Event `pf-toggle` (`{ open }`; bubbles, composed; on every change by the user, find-in-page or a method; not when `open` is set). Slots `accordion-trigger`, default. Parts `item`, `trigger`, `chevron`, `content`; `data-state` `expanded` or `collapsed`; `--pf-accordion-radius` |
 | Reads | `--token-border-muted`, `--token-state-active-accent`, `--token-state-disabled-foreground`, `--duration-base`, `--duration-fast`, `--ease-out-cubic` |
-
-### `pf-accordion` (CSS only)
-
-An accordion on native `<details>` and `<summary>`: the browser opens and closes them (click, Enter, Space), finds text in closed ones, and a shared `name` keeps one open at a time. There is no element. Opening animates the height where `::details-content` and `interpolate-size` exist; elsewhere it opens at once.
-
-```html
-<div class="pf-accordion">
-  <details class="pf-accordion__item" name="faq" open>
-    <summary class="pf-accordion__trigger">Question</summary>
-    <div class="pf-accordion__content">Answer</div>
-  </details>
-</div>
-```
-
-| | |
-|---|---|
-| Classes | `pf-accordion` (the group: a column with gaps), `pf-accordion__item` (on `details`; works alone too), `pf-accordion__trigger` (on `summary`, with the chevron), `pf-accordion__content` |
-| Attributes | The native ones: `open`, `name` (exclusive group) |
-| Events | The native `toggle` on each `details` |
-| Reads | `--text-color`, `--accent-pri`; `--duration-fast`, `--duration-base`, `--ease-out-cubic` |
-
-### Switch, option groups and form labels (CSS only, in `pf-field.css`)
-
-```html
-<label class="pf-field"><span>Sounds</span><input class="pf-switch" type="checkbox" role="switch"></label>
-
-<fieldset class="pf-fieldset">
-  <legend class="pf-fieldset__legend">Size</legend>
-  <label class="pf-fieldset__option"><input type="radio" name="size" value="s"> Small</label>
-</fieldset>
-
-<label class="pf-label pf-label--required" for="email">
-  <span class="pf-label__text">Email</span>
-  <span class="pf-label__hint">For replies only</span>
-</label>
-```
-
-| | |
-|---|---|
-| Classes | `pf-switch` (on a checkbox with `role="switch"`: a track and thumb). `pf-fieldset` (radios or checkboxes in a `fieldset`, named by its `legend`), `--row`; `pf-fieldset__legend`, `pf-fieldset__option`. `pf-label`, `--required` (a mark after `pf-label__text`, hidden from screen readers: mark the control `required`); `pf-label__hint` |
-| Events | The native `change` |
-| Reads | `--accent-pri`, `--text-color`, `--subtext-color`, `--body-background-color`; `--duration-fast`, `--ease-out-cubic` |
 
 ### `pf-control-group`
 
@@ -221,13 +147,13 @@ A chip: a short label for a tag, a skill or a filter. Plain by default; `href` m
 | `pf-chip` | `href` (+ `target`, `rel`; `selected` then marks the current page), `toggle` (`aria-pressed`; `pf-change {selected}`), `selected` (reflected), `size` (`md` default, `sm`), `disabled`. Slots: default (the text), `icon`. Part `chip`. Reads `--pf-chip-bg`, `--pf-chip-fg` |
 | `pf-chip-group` | `label` (names the list). Sets `role="list"` on itself and `role="listitem"` on its chips. Reads `--pf-chip-gap` |
 
-### `pf-avatar`
+### `pf-avatar`, `pf-avatar-group`
 
-A person's picture, or their initials when there's none or it fails to load. Decorative unless `alt` names it; then the element is an image with that name.
+A person's picture, or their initials when there's none or it fails to load. Decorative unless `alt` names it; then the element is an image with that name. `pf-avatar-group` overlaps avatars, each ringed in the page colour; with `max`, the rest become a count avatar ("+3", named "3 more").
 
 ```html
 <pf-avatar src="/people/ana.jpg" initials="AL" alt="Ana Lima"></pf-avatar>
-<div class="pf-avatar-group"><pf-avatar initials="AL"></pf-avatar><pf-avatar initials="BI" variant="primary"></pf-avatar></div>
+<pf-avatar-group label="Team" max="3"><pf-avatar initials="AL" alt="Ana Lima"></pf-avatar><pf-avatar initials="BI" variant="primary" alt="Ben Ito"></pf-avatar></pf-avatar-group>
 ```
 
 | | |
@@ -235,33 +161,18 @@ A person's picture, or their initials when there's none or it fails to load. Dec
 | Attributes | `src`, `alt`, `initials`, `size` (`sm` 24px, `md` 32px default, `lg` 40px), `variant` (`primary`, `secondary` default, `muted`), `shape` (`round` default, `square`) |
 | Slots | default (after the picture or initials) |
 | Parts | `avatar`, `image`, `initials` (`data-name` `avatar-container`, `avatar-image`, `avatar-initials`) |
-| Reads | `--pf-avatar-bg`, `--pf-avatar-fg`, `--pf-avatar-size` (set by `size`), `--token-surface-1`, `--token-state-active-accent` |
+| Reads | `--pf-avatar-bg`, `--pf-avatar-fg`, `--pf-avatar-size` (set by `size`), `--pf-avatar-ring` (a box-shadow ring), `--token-surface-1`, `--token-state-active-accent` |
+| `pf-avatar-group` | `label` (names it: `role="group"`), `max` (0 shows all), `more-label` ("{n} more"). Part `more`. Reads `--pf-avatar-overlap` (30% of the size), `--pf-avatar-ring-color` (the page background) |
 
-### `pf-avatar` classes (CSS only)
+### `pf-card`
 
-
-A person's picture, or their initials.
-
-```html
-<img class="pf-avatar" src="…" alt="Ana Lima">
-<span class="pf-avatar" role="img" aria-label="Ana Lima">AL</span>
-<div class="pf-avatar-group">…avatars…</div>
-```
-
-| | |
-|---|---|
-| Classes | `pf-avatar`, `--sm`, `--lg`, `--square`; `pf-avatar-group` (overlapping, ringed in the page colour; it takes `<pf-avatar>` too) |
-| Reads | `--pf-avatar-bg`, `--pf-avatar-fg`; `--accent-pri`, `--text-color-inv`, `--body-background-color` |
-
-### `pf-card` (element)
-
-A card with a header (title, subtitle, icon, actions), content, a footer and optional media; parts that are empty aren't shown. With `href` the title is a link, and a click anywhere else on the card follows it (unless it's on something interactive or ends a text selection): one link, named by its title, and the page's links and buttons anywhere in the card keep working. In a card of bounded height the header and footer stay pinned while the rest scrolls; `overflow-content` scrolls only the content. The CSS-only card below stays for cards that are markup only (a link styled as a card in a tile grid, server HTML).
+A card with a header (title, subtitle, icon, actions), content, a footer and optional media; parts that are empty aren't shown. With `href` the title is a link, and a click anywhere else on the card follows it (unless it's on something interactive or ends a text selection): one link, named by its title, and the page's links and buttons anywhere in the card keep working. In a card of bounded height the header and footer stay pinned while the rest scrolls; `overflow-content` scrolls only the content.
 
 ```html
 <pf-card card-title="Project" subtitle="2025" href="/work/project" shadow="sm">
   <img slot="media" src="…" alt="">
   <p>What it was.</p>
-  <span slot="card-footer" class="pf-badge">Case study</span>
+  <pf-badge slot="card-footer">Case study</pf-badge>
 </pf-card>
 ```
 
@@ -271,26 +182,6 @@ A card with a header (title, subtitle, icon, actions), content, a footer and opt
 | Slots | `media`, `card-header`, `card-header-actions`, default, `card-footer` |
 | Parts | `card`, `media`, `header`, `title`, `subtitle`, `content`, `footer`, `link`; `data-name` `card-header`, `card-title`, `card-subtitle`, `card-content`, `card-footer` |
 | Reads | `--pf-card-bg`, `--pf-card-media-ratio`, `--token-card-background`, `--token-card-border`, `--token-card-radius`, `--token-shadow-1`, `--token-shadow-3`, then `--surface1`, `--text-color` |
-
-### `pf-card` classes (CSS only)
-
-A surface with media, a heading, text and actions. `pf-card__link` on the heading's link stretches its click area over the card, so the card is one link named by its heading; other links and buttons in it stay clickable.
-
-```html
-<article class="pf-card">
-  <img class="pf-card__media" src="…" alt="">
-  <div class="pf-card__body">
-    <h3 class="pf-card__title"><a class="pf-card__link" href="/work/x">Title</a></h3>
-    <p>Text</p>
-  </div>
-  <div class="pf-card__footer">…</div>
-</article>
-```
-
-| | |
-|---|---|
-| Classes | `pf-card`, `--outline`, `--flat`; `pf-card__media`, `__body`, `__title`, `__link`, `__footer` |
-| Reads | `--pf-card-bg`, `--pf-card-media-ratio` (default 16 / 9); `--surface1`, `--text-color`, `--accent-pri` |
 
 ### `pf-header`
 
@@ -691,9 +582,9 @@ A menu button: a button that opens a list of actions. The button and the `role="
 A chip with a remove button: an applied filter, a picked tag. It looks like `pf-chip`, so the two share a `pf-chip-group`. The button is named after the chip ("Remove TypeScript").
 
 ```html
-<ul class="pf-chips" aria-label="Filters">
-  <li><pf-removable-chip value="ts">TypeScript</pf-removable-chip></li>
-</ul>
+<pf-chip-group label="Filters">
+  <pf-removable-chip value="ts">TypeScript</pf-removable-chip>
+</pf-chip-group>
 ```
 
 | | |
@@ -729,15 +620,16 @@ button.addEventListener('pf-reload', (e) => e.detail.waitUntil(load())); // Reac
 | Parts | `button`, `icon` |
 | Reads | `--pf-field-bg`, `--text-color`, `--body-background-color`, `--accent-pri` |
 
-### Inputs: `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-textarea`
+### Inputs: `pf-input`, `pf-input-number`, `pf-input-date`, `pf-input-time`, `pf-input-color`, `pf-textarea`
 
-Self-contained text-like controls on one base (`input-base.ts`): a label (with a required marker, a `label` slot and an `info-text` tooltip), a hint, the field (with an `input-actions` slot at its end) and an error, around the browser's own input, so typing, autofill and the form's validation stay native. Each is form-associated: it submits under `name`, passes the native input's validity (required, type, pattern, length, range) to the form, takes part in reset, and follows a disabled fieldset. The native `input` and `change` stay inside; each fires `pf-change` for the user's edits only, not for values set from script. Each type has its own element because its behaviour is its own; `pf-field.css` still styles native controls (checkboxes, radios, the switch) and the site's form wrappers.
+Self-contained text-like controls on one base (`input-base.ts`): a label (with a required marker, a `label` slot and an `info-text` tooltip), a hint, the field (with an `input-actions` slot at its end) and an error, around the browser's own input, so typing, autofill and the form's validation stay native. Each is form-associated: it submits under `name`, passes the native input's validity (required, type, pattern, length, range) to the form, takes part in reset, and follows a disabled fieldset. The native `input` and `change` stay inside; each fires `pf-change` for the user's edits only, not for values set from script. Each type has its own element because its behaviour is its own.
 
 ```html
 <pf-input label="Email" type="email" name="email" required hint-text="We never share it" clearable></pf-input>
 <pf-input-number label="Seats" name="seats" min="1" max="10" value="2"></pf-input-number>
 <pf-input-date label="Start" name="start" min="2026-01-01"></pf-input-date>
 <pf-input-time label="Opens" name="opens" min="08:00" max="18:30"></pf-input-time>
+<pf-input-color label="Text" name="text" value="#1f2937" contrast-against="#ffffff" contrast-label="text on background"></pf-input-color>
 <pf-textarea label="Notes" name="notes" min-rows="3" max-rows="8"></pf-textarea>
 ```
 
@@ -748,6 +640,7 @@ Self-contained text-like controls on one base (`input-base.ts`): a label (with a
 | `pf-input-number` | `min`, `max`, `step` (1), `decimal-places` (0; a fractional `step` raises it), `hide-buttons`, `decrease-label`, `increase-label`. Minus and plus buttons step within the range (disabled at the ends; parts `decrease`, `increase`); arrow keys step too. What the user commits is rounded and kept in range; a value set from script is shown as it is. `valueAsNumber`. `pf-change` `{ value: number \| null }` |
 | `pf-input-date` | `min`, `max` (`YYYY-MM-DD`; `minDate`, `maxDate` and `valueAsDate` take Dates, local midnight); `range-error-before`, `range-error-after` (`{date}` for the limit). A date outside the range shows its error once the field is left (`role="alert"`) and makes the form invalid until fixed. `pf-change` `{ value, date }` |
 | `pf-input-time` | `min`, `max` (`HH:MM`), `step` in seconds (60; 1 allows seconds); `range-error-before`, `range-error-after` (`{time}`). The value is normalised to `HH:MM` or `HH:MM:SS`; range errors as for dates. `pf-change` `{ value: string \| null }` |
+| `pf-input-color` | The browser's colour picker (the swatch, part `swatch`, named by `picker-label`, "Pick a colour") beside the hex code as text (part `input`), kept in step; the value is `#rrggbb`. Typing fires `pf-change` `{ value }` once the text is a hex code (`#abc` becomes `#aabbcc` when the field is left). `contrast-against` (a hex colour) adds a badge (part `contrast`) grading the pair against WCAG AA: AA (4.5:1), AA for large text only (3:1) or below, with `contrast-label` naming the pair in its description; it advises and never blocks. `normalizeHex()` and `contrastRatio()` are exported |
 | `pf-textarea` | `min-rows` (1), `max-rows` (10): grows with its text between them, then scrolls; it can still be resized by hand. `autocomplete`, `minlength`, `maxlength`. `pf-change` `{ value }` |
 | Reads | `--pf-field-bg`, `--pf-field-readonly-bg`, the input tokens (`--token-input-*`, so densities resize them), `--token-text-error`, `--token-border-error`, then `--text-color`, `--accent-pri` |
 

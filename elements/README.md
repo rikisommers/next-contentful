@@ -50,7 +50,7 @@ Base components follow one principle: the element renders its own markup and sty
 ```
 
 - Extend `PfComponent` (`components/component.ts`): reactive properties, a template, styles inside.
-- Components are tags: developers and AI place elements, never a component's markup built from classes, so the library controls the HTML and CSS. A stylesheet only supports its element. `tests/unit/css-components.test.ts` lists the class versions still being retired (accordion, avatar, badge, card, field) and fails on a new one.
+- Components are tags: developers and AI place elements, never a component's markup built from classes, so the library controls the HTML and CSS. A stylesheet only supports its element (its look before the script loads, or parts it renders in light DOM); `tests/unit/css-components.test.ts` fails on a CSS-only component or a component class.
 - A stylesheet beside the element (`components/pf-tile.css`), imported in `pages/_app.tsx`, holds only what the tag needs before its script loads (`:not(:defined)`), so nothing shifts when it upgrades.
 - A page that uses a component loads it in an effect (`import(...)`), so Lit is not in the first-load bundle; `pf-button` is loaded once in `_app`.
 - Read theme settings from CSS variables, not React props, so the element also works outside the site. Picking a theme's variant (which tile, which footer) stays in the app.
@@ -83,7 +83,7 @@ Base components follow one principle: the element renders its own markup and sty
 
 Groups of controls have one Tab stop (the selected one) and move with the arrow keys (`components/keys.ts`). Their styles are in `components/pf-controls.css`. An element that reports values fires a `pf-*` event; React 19 pages listen with `onpf-*` props.
 
-Not every component needs an element. Text, checkbox, select and colour inputs are native controls styled by `pf-field` classes (`components/pf-field.css`): a `label.pf-field` holding a text `span` and a `.pf-field__control`, with `pf-field--bare` when the control is named another way. Badges also come as `pf-badge` classes (`components/pf-badge.css`) on any inline element for server HTML, and accordions `pf-accordion` classes on native `details` and `summary` (`components/pf-accordion.css`). Add an element only for behaviour HTML and CSS can't give.
+Every component is an element, form controls included: the native control sits in its shadow DOM, so typing, autofill and validation stay the browser's, and the element is form-associated. Text that must be in the server HTML (a badge's label, an accordion item's content, a message) is the tag's content, with a `:not(:defined)` rule giving the tag its shape until the script loads.
 
 Inside a `label`, use a `span` for extra text such as a readout, never `output`: a label names the first labellable element inside it, and `output` is one.
 
@@ -105,7 +105,7 @@ Use Lit templates (`PfElement`, `PfBlockElement` in `site/base.ts`) only where n
 
 ## Checks
 
-- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx tests/unit/pf-controls.test.tsx tests/unit/pf-overlays.test.tsx tests/unit/pf-display.test.tsx tests/unit/pf-tile.test.tsx tests/unit/pf-sidebar.test.tsx tests/unit/pf-resizable.test.tsx tests/unit/resize-controller.test.ts`: rendering, grounding, styles, reveal and component behaviour in happy-dom.
+- `yarn test tests/unit/elements.test.ts tests/unit/pf-button.test.tsx tests/unit/pf-field.test.tsx tests/unit/pf-input-color.test.tsx tests/unit/pf-controls.test.tsx tests/unit/pf-overlays.test.tsx tests/unit/pf-display.test.tsx tests/unit/pf-tile.test.tsx tests/unit/pf-sidebar.test.tsx tests/unit/pf-resizable.test.tsx tests/unit/resize-controller.test.ts`: rendering, grounding, styles, reveal and component behaviour in happy-dom.
 - `yarn size:elements`: builds an entry per component and fails when one costs more to load (the entry plus its shared chunks, gzip) than its budget: 8 KB for a light-DOM element, 20 KB for a self-contained component, 30 KB for `pf-page`. `pf-elements.js` (everything) is reported, not budgeted.
 - `yarn storybook` (`yarn build-storybook` in CI): a story per component in `elements/stories/<tag>.stories.ts`, with controls for its attributes, a story per variant and state, its `pf-*` events in the Actions panel and every site theme in the toolbar. `tests/unit/stories-coverage.test.ts` fails when a registered tag or a CSS-only component has no story. A new component adds its stories file.
 - `yarn test:elements` (in CI): each component's behaviour in Chromium, from `elements/components/test/<tag>.e2e.ts` beside the component. Its fixture page, `<tag>.e2e.html`, loads the element from source (`../<tag>.ts`) and its stylesheet, with markup as a page would write it; Vite serves the folder (`test/vite.config.ts`). The helpers in `test/e2e.ts` open a fixture once its elements have rendered and record the `pf-*` events fired, which `events()` and `lastEvent()` read. Specs find things by role and name, as a person using a screen reader would. `tests/unit/e2e-coverage.test.ts` fails when a component module has no spec or fixture. A new component adds both.

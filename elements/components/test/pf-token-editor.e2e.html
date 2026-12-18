@@ -5,12 +5,12 @@
     <title>pf-token-editor</title>
     <link rel="stylesheet" href="./fixture.css" />
     <link rel="stylesheet" href="../tokens.css" />
-    <link rel="stylesheet" href="../pf-field.css" />
     <script type="module" src="../pf-token-editor.ts"></script>
+    <script type="module" src="../pf-input.ts"></script>
   </head>
   <body>
     <p id="sample" style="color: var(--token-text-foreground)">Sample text</p>
-    <label class="pf-field"><span>Name</span><input id="field" class="pf-field__control" /></label>
+    <pf-input id="field" label="Name"></pf-input>
     <pf-token-editor style="height: 640px" storage-key=""></pf-token-editor>
   </body>
 </html>

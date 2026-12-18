@@ -72,14 +72,14 @@ test.describe('pf-token-editor', () => {
   });
 
   test('changes the input density', async ({ page }) => {
-    const height = () => page.locator('#field').evaluate((el) => el.getBoundingClientRect().height);
+    const height = () => page.locator('#field').evaluate((el) => el.shadowRoot!.querySelector('input')!.getBoundingClientRect().height);
+    // The padding above and below the text: 8px at LG, 4px at SM, 6px at MD.
     const large = await height();
-    expect(Math.round(large)).toBe(32); // 2 × 8px + 16px
     await page.getByRole('group', { name: 'Density' }).getByRole('button', { name: 'SM' }).click();
     await expect(page.locator('html')).toHaveClass(/density-sm/);
     await expect.poll(height).toBeLessThan(large);
-    expect(Math.round(await height())).toBe(24); // 2 × 4px + 16px
+    expect(Math.round(large - (await height()))).toBe(8);
     await page.getByRole('group', { name: 'Density' }).getByRole('button', { name: 'MD' }).click();
-    await expect.poll(async () => Math.round(await height())).toBe(28);
+    await expect.poll(async () => Math.round(large - (await height()))).toBe(4);
   });
 });

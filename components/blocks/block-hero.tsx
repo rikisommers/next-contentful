@@ -105,13 +105,18 @@ export default function BlockHero({ title, content, tag, image, infoMessage, hea
             currentTheme.data.heroTextAlign
           } ${getResponsiveGridCSSVars("text")}`}
         >
-          {tag && (
-            <div
-              className={`${currentTheme.data.heroLabelTheme === 'badge' ? 'pf-badge pf-badge--rounded ml-2' : 'block text-xs text-[var(--subtext-color)]'} mb-8 font-medium uppercase pointer-events-auto w-fit`}
-            >
-              {tag}
-            </div>
-          )}
+          {tag &&
+            (currentTheme.data.heroLabelTheme === 'badge' ? (
+              <pf-badge
+                rounded
+                impact="high"
+                className="ml-2 mb-8 font-medium uppercase pointer-events-auto w-fit [--pf-badge-bg:var(--accent-pri)] [--pf-badge-fg:var(--text-on-accent)]"
+              >
+                {tag}
+              </pf-badge>
+            ) : (
+              <div className="block text-xs text-[var(--subtext-color)] mb-8 font-medium uppercase pointer-events-auto w-fit">{tag}</div>
+            ))}
 
           <Heading
             className={`text-4xl !text-[var(--hero-text-color,var(--text-color-inv))] leading-normal pointer-events-auto text-balance`}

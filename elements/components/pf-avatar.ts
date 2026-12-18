@@ -6,7 +6,8 @@ import { PfComponent } from './component';
  * @description A person's picture, or their initials when there's none. Decorative unless `alt`
  * names it: then the element is an image with that name (the picture's alt, or the initials read
  * as the name instead of letters). Three sizes, three colours for the initials, round or square.
- * Overlapping avatars go in an element with the `pf-avatar-group` class.
+ * Overlapping avatars go in a `pf-avatar-group`.
+ * @cssprop --pf-avatar-ring - A ring around the avatar (a box-shadow; the group sets one in the page colour).
  * @prop src - The picture's URL (about twice the displayed size for sharp screens: 48, 64 or 80px).
  * @prop alt - Names the person; leave it out when a name is already next to the avatar.
  * @prop initials - Shown when there's no picture, or it fails to load.
@@ -62,6 +63,7 @@ export class PfAvatar extends PfComponent {
       height: var(--pf-avatar-size);
       justify-content: center;
       overflow: hidden;
+      box-shadow: var(--pf-avatar-ring, none);
       text-transform: uppercase;
       user-select: none;
       width: var(--pf-avatar-size);
@@ -103,10 +105,85 @@ export class PfAvatar extends PfComponent {
   }
 }
 
+/**
+ * @category Decoration
+ * @description Avatars overlapping in a row, each ringed in the page colour so the edges read. With
+ * `max`, the avatars past it are hidden and a count avatar says how many more ("+3"), named for
+ * screen readers. With `label`, the row is a named group.
+ * @prop label - Names the group (`role="group"`).
+ * @prop max - Shows at most this many avatars, then the count (0, the default, shows all).
+ * @prop moreLabel - The count's name for screen readers; `{n}` is the number (`more-label`, default "{n} more").
+ * @slot - `pf-avatar`s.
+ * @csspart more - The count avatar.
+ * @cssprop --pf-avatar-overlap - How far each avatar slides under the one before (default 30% of its size).
+ * @cssprop --pf-avatar-ring-color - The ring's colour (default the page background).
+ */
+export class PfAvatarGroup extends PfComponent {
+  static override properties = {
+    label: { type: String },
+    max: { type: Number },
+    moreLabel: { type: String, attribute: 'more-label' },
+    _hidden: { state: true },
+  };
+  declare label: string | undefined;
+  declare max: number;
+  declare moreLabel: string;
+  declare _hidden: number;
+
+  static override styles = css`
+    :host { align-items: center; display: inline-flex; vertical-align: middle; }
+    :host([hidden]) { display: none; }
+    ::slotted(pf-avatar), .more {
+      --pf-avatar-ring: 0 0 0 2px var(--pf-avatar-ring-color, var(--token-surface-background, var(--body-background-color, #fff)));
+    }
+    ::slotted(pf-avatar:not(:first-child)), .more { margin-inline-start: calc(var(--pf-avatar-overlap, calc(var(--pf-avatar-size, 2rem) * 0.3)) * -1); }
+    ::slotted([data-pf-overflow]) { display: none; }
+  `;
+
+  constructor() {
+    super();
+    this.max = 0;
+    this.moreLabel = '{n} more';
+    this._hidden = 0;
+  }
+
+  #sync = (): void => {
+    const avatars = [...this.children].filter((el) => el.localName === 'pf-avatar');
+    const max = this.max > 0 ? this.max : avatars.length;
+    avatars.forEach((el, i) => el.toggleAttribute('data-pf-overflow', i >= max));
+    this._hidden = Math.max(0, avatars.length - max);
+  };
+
+  protected override firstUpdated(): void {
+    this.#sync();
+  }
+
+  protected override updated(changed: Map<string, unknown>): void {
+    if (changed.has('max')) this.#sync();
+    if (this.label) {
+      this.setAttribute('role', 'group');
+      this.setAttribute('aria-label', this.label);
+    } else if (this.getAttribute('role') === 'group') {
+      this.removeAttribute('role');
+      this.removeAttribute('aria-label');
+    }
+  }
+
+  protected override render() {
+    const size = this.children[0]?.getAttribute('size') ?? 'md';
+    return html`<slot @slotchange=${this.#sync}></slot>${this._hidden
+      ? html`<pf-avatar class="more" part="more" size=${size} variant="muted" initials=${`+${this._hidden}`}
+          alt=${this.moreLabel.replace('{n}', String(this._hidden))}></pf-avatar>`
+      : nothing}`;
+  }
+}
+
 if (!customElements.get('pf-avatar')) customElements.define('pf-avatar', PfAvatar);
+if (!customElements.get('pf-avatar-group')) customElements.define('pf-avatar-group', PfAvatarGroup);
 
 declare global {
   interface HTMLElementTagNameMap {
     'pf-avatar': PfAvatar;
+    'pf-avatar-group': PfAvatarGroup;
   }
 }

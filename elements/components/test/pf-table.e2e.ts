@@ -46,4 +46,15 @@ test.describe('pf-table', () => {
     await all.uncheck();
     expect((await lastEvent(page, 'pf-selection-change')).detail).toMatchObject({ selected: [] });
   });
+
+  test('elements in cells upgrade once, without the table copying them again and again', async ({ page }) => {
+    const statuses = page.locator('#statuses');
+    await expect(statuses.locator('[data-pf-table-cell] pf-badge')).toHaveCount(2);
+    await expect(statuses.locator('[data-pf-table-cell] pf-badge').first()).toBeVisible();
+    await expect(statuses.locator('[data-pf-table-cell] pf-badge').first()).toHaveAttribute('impact', 'low');
+    // The copies stay the same nodes: nothing reads the table again.
+    await statuses.locator('[data-pf-table-cell] pf-badge').first().evaluate((el) => { (el as HTMLElement).dataset.marked = 'yes'; });
+    await page.waitForTimeout(300);
+    await expect(statuses.locator('[data-pf-table-cell] pf-badge[data-marked]')).toHaveCount(1);
+  });
 });

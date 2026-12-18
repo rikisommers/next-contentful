@@ -4,8 +4,6 @@
  * public/fonts and registers it (pages/api/fonts/add.ts), then selects it for this setting.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import TextInput from "../../components/base/form/TextInput";
-import SelectInput from "../../components/base/form/select-input";
 import {
   CATALOGUE_API,
   previewUrl,
@@ -124,8 +122,8 @@ export default function FontCatalogue({ label, onAdd }: FontCatalogueProps) {
       {open && (
         <div id={listId} className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-col gap-2">
-            <TextInput label="Search fonts" type="search" value={query} onChange={setQuery} />
-            <SelectInput label="Category" value={category} options={CATEGORIES} onChange={setCategory} />
+            <pf-input label="Search fonts" value={query} onpf-change={(e) => setQuery(e.detail.value)} />
+            <pf-select label="Category" value={category} options={CATEGORIES.map((c) => (typeof c === "string" ? { value: c } : c))} onpf-change={(e) => setCategory(e.detail.value)} />
           </div>
           {fonts && (
             <ul aria-label={`Catalogue fonts for ${label}`} className="flex max-h-72 min-w-0 flex-col gap-1 overflow-y-auto overflow-x-hidden [contain:inline-size]">

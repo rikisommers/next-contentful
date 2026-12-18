@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit';
 import '../components/pf-header';
+import '../components/pf-badge';
 
 interface HeaderArgs { headerTitle: string; subtitle: string; eyebrow: string; size: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'; border: boolean; flush: boolean }
 
@@ -24,7 +25,7 @@ export const WithSlots: Story = {
   render: () => html`<pf-header header-title="Core switch" subtitle="Online for 12 days" size="h2" border>
     <span slot="title-prefix" style="width:2.5rem;height:2.5rem;border-radius:50%;background:var(--surface2, #ddd);display:block"></span>
     <svg slot="icon" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" /></svg>
-    <span slot="title-suffix" class="pf-badge pf-badge--low">Online</span>
+    <pf-badge slot="title-suffix">Online</pf-badge>
     <button slot="actions" type="button">Restart</button>
   </pf-header>`,
 };

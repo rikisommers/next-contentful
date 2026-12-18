@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit';
 import '../components/pf-dialog';
+import '../components/pf-input';
 
 interface DialogArgs { heading: string; subheading: string; size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; alert: boolean; modeless: boolean; persistent: boolean; hideClose: boolean }
 
@@ -13,7 +14,7 @@ const meta: Meta<DialogArgs> = {
   render: (a) => html`<button type="button" data-dialog="story-dialog">Open the dialog</button>
     <pf-dialog id="story-dialog" heading=${a.heading} subheading=${a.subheading || nothing} size=${a.size}
       ?alert=${a.alert} ?modeless=${a.modeless} ?persistent=${a.persistent} ?hide-close=${a.hideClose}>
-      <label class="pf-field"><span>Name</span><input class="pf-field__control" /></label>
+      <pf-input label="Name"></pf-input>
       <div slot="footer" style="display:flex;gap:.5rem;justify-content:flex-end"><button type="button" data-close>Cancel</button><button type="button" data-close>Save</button></div>
     </pf-dialog>`,
 };

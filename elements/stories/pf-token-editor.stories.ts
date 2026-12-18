@@ -3,6 +3,8 @@ import { html } from 'lit';
 import '../components/pf-token-editor';
 import '../components/pf-button';
 import '../components/pf-message';
+import '../components/pf-input';
+import '../components/pf-card';
 
 interface TokenEditorArgs { label: string }
 
@@ -11,8 +13,8 @@ const sample = html`<div style="display:grid;gap:1rem;align-content:start">
   <pf-message type="info"><span slot="heading">Tokens</span>Edit a value: every element reading it follows.</pf-message>
   <pf-message type="error">An error message, from the feedback tokens.</pf-message>
   <div style="display:flex;gap:.5rem"><pf-button variant="primary">Primary</pf-button><pf-button>Secondary</pf-button></div>
-  <label class="pf-field"><span>Name</span><input class="pf-field__control" value="Atlas" /></label>
-  <div class="pf-card" style="padding:1rem">A card on the surface.</div>
+  <pf-input label="Name" value="Atlas"></pf-input>
+  <pf-card card-title="A card" content="A card on the surface."></pf-card>
 </div>`;
 
 const meta: Meta<TokenEditorArgs> = {

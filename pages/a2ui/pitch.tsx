@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { GetStaticProps } from "next";
 import Layout from "../../components/layout";
 import ScrollContainer from "../../components/utils/scroll-container";
@@ -41,6 +41,9 @@ const field = "w-full px-3 py-2 rounded-lg border border-[var(--subtext-color)]/
  * copy the messages. Development only: 404 when deployed.
  */
 export default function PitchGenerator({ articles, id }: PitchGeneratorProps) {
+  useEffect(() => {
+    import("../../elements/components/pf-accordion");
+  }, []);
   const [jobAd, setJobAd] = useState("");
   const [note, setNote] = useState("");
   const [nameCompany, setNameCompany] = useState(true);
@@ -205,16 +208,15 @@ export default function PitchGenerator({ articles, id }: PitchGeneratorProps) {
           {blocks.length > 0 && <PostBody blocks={blocks} firstHeading="h2" />}
 
           {pitch && (
-            <details className="pf-accordion__item mx-auto w-[min(75ch,calc(100%-4rem))]">
-              <summary className="pf-accordion__trigger">Messages (for saving, once saving exists)</summary>
-              <div className="pf-accordion__content">
+            <pf-accordion className="mx-auto w-[min(75ch,calc(100%-4rem))]">
+            <pf-accordion-item label="Messages (for saving, once saving exists)">
                 <button type="button" onClick={copy} className="px-3 py-1 text-sm rounded-lg border border-[var(--subtext-color)]/30">
                   Copy
                 </button>
                 <span role="status" className="ml-2 text-sm">{copied}</span>
                 <pre className="overflow-x-auto p-4 mt-2 text-xs rounded-lg bg-[var(--surface1)]">{JSON.stringify(messages, null, 2)}</pre>
-              </div>
-            </details>
+              </pf-accordion-item>
+            </pf-accordion>
           )}
         </main>
       </ScrollContainer>

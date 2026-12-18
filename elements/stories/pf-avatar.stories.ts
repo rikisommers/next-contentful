@@ -28,20 +28,10 @@ export const SizesAndVariants: Story = {
     <pf-avatar src="/missing.jpg" initials="FB" alt="Fallback"></pf-avatar>
   </div>`,
 };
+/** `pf-avatar-group` overlaps avatars; with `max`, the rest become a count. */
 export const Group: Story = {
-  render: () => html`<div class="pf-avatar-group"><pf-avatar src=${PICTURE}></pf-avatar><pf-avatar initials="BO" variant="primary"></pf-avatar><pf-avatar initials="CJ" variant="muted"></pf-avatar></div>`,
-};
-
-/** The CSS classes (`pf-avatar.css`). */
-export const CssClasses: Story = {
-  render: () => html`<div style="display:flex;gap:.75rem;align-items:center">
-  <span class="pf-avatar pf-avatar--sm" role="img" aria-label="Ana Lima">AL</span>
-  <span class="pf-avatar" role="img" aria-label="Ben Okafor">BO</span>
-  <span class="pf-avatar pf-avatar--lg" role="img" aria-label="Cai Jones">CJ</span>
-  <span class="pf-avatar pf-avatar--square" role="img" aria-label="Studio">ST</span>
+  render: () => html`<div style="display:grid;gap:1rem;justify-items:start">
+  <pf-avatar-group label="Team"><pf-avatar src=${PICTURE} alt="Ana Lima"></pf-avatar><pf-avatar initials="BO" variant="primary" alt="Ben Okafor"></pf-avatar><pf-avatar initials="CJ" variant="muted" alt="Cai Jones"></pf-avatar></pf-avatar-group>
+  <pf-avatar-group label="Reviewers" max="3">${['AL', 'BO', 'CJ', 'DK', 'EM', 'FN'].map((i, n) => html`<pf-avatar size="sm" initials=${i} variant=${n % 2 ? 'primary' : 'secondary'} alt=${`Person ${i}`}></pf-avatar>`)}</pf-avatar-group>
 </div>`,
-};
-
-export const CssGroup: Story = {
-  render: () => html`<div class="pf-avatar-group"><span class="pf-avatar" role="img" aria-label="Ana Lima">AL</span><span class="pf-avatar" role="img" aria-label="Ben Okafor">BO</span><span class="pf-avatar" role="img" aria-label="Cai Jones">CJ</span></div>`,
 };

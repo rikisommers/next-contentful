@@ -11,7 +11,6 @@ elements would use them. There is one page per component group:
 | `data.html` | Table and charts, drawn from the page's own tables |
 | `feedback.html` | Message, ticker, relative time |
 | `layout.html` | Sidebar, resizable panels, tile |
-| `css.html` | The CSS-only components (field, badge, card, accordion and the rest) |
 
 ```bash
 yarn examples        # http://localhost:5180

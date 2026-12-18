@@ -108,9 +108,13 @@ export default function FooterDefault({ data, pages }: { data: BlockFooterData; 
               // >
               //   {data?.title}
               // </h1>
-              <div className="pf-badge pf-badge--rounded font-medium uppercase">
+              <pf-badge
+                rounded
+                impact="high"
+                className="font-medium uppercase [--pf-badge-bg:var(--accent-pri)] [--pf-badge-fg:var(--text-on-accent)]"
+              >
                 {data?.title}
-              </div>
+              </pf-badge>
             )}
 
             {data?.content && (
