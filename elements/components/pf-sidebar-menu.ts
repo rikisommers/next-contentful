@@ -15,9 +15,9 @@ const row = css`
     box-sizing: border-box;
     width: 100%;
     min-height: 2.375rem;
-    padding: 0.5rem;
+    padding: var(--token-sidebar-item-padding, 0.5rem);
     border: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--token-menu-item-radius, 0.5rem);
     background: none;
     color: inherit;
     font: inherit;
@@ -31,11 +31,12 @@ const row = css`
   .item::-webkit-details-marker { display: none; }
   .item:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
   .item:focus-visible {
-    outline: 2px solid var(--accent-pri, currentColor);
+    outline: 2px solid var(--token-state-active-accent, var(--accent-pri, currentColor));
     outline-offset: -2px;
   }
   .item[data-active] {
-    background: color-mix(in srgb, var(--accent-pri, currentColor) 20%, transparent);
+    background: var(--token-sidebar-active-background, color-mix(in srgb, var(--accent-pri, currentColor) 20%, transparent));
+    color: var(--token-sidebar-active-foreground, inherit);
     font-weight: 600;
   }
   .icon {
@@ -59,8 +60,8 @@ const row = css`
     padding: 0 0.375rem;
     box-sizing: border-box;
     border-radius: 999px;
-    background: var(--accent-pri, currentColor);
-    color: var(--text-on-accent, var(--text-color-inv, #fff));
+    background: var(--token-state-active-accent, var(--accent-pri, currentColor));
+    color: var(--token-color-brand-primary-foreground, var(--text-on-accent, var(--token-text-inv, var(--text-color-inv, #fff))));
     font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.25rem;
@@ -122,7 +123,7 @@ export class PfSidebarMenu extends PfComponent {
     :host { display: block; }
     .label {
       padding: 0.75rem 0.5rem 0.25rem;
-      color: var(--subtext-color, inherit);
+      color: var(--token-text-muted, var(--subtext-color, inherit));
       font-size: 0.75rem;
       white-space: nowrap;
     }
@@ -260,10 +261,10 @@ export class PfSidebarSubmenu extends PfComponent {
         margin: 0 0.375rem;
         padding: 0.375rem;
         overflow-y: auto;
-        border: 1px solid var(--surface2, rgb(0 0 0 / 0.1));
+        border: 1px solid var(--token-surface-0, var(--surface2, rgb(0 0 0 / 0.1)));
         border-radius: 0.75rem;
-        background: var(--surface1, Canvas);
-        color: var(--text-color, CanvasText);
+        background: var(--token-surface-1, var(--surface1, Canvas));
+        color: var(--token-text-foreground, var(--text-color, CanvasText));
         box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
       }
       @media (prefers-reduced-motion: reduce) {
