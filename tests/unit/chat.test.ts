@@ -4,7 +4,9 @@ import type { PfAnswer } from '../../elements/site/pf-answer';
 import { answerBlocks } from '../../elements/site/pf-page';
 import { chatFixtures, FIXTURE_QUESTIONS } from '../../lib/a2ui/fixtures';
 import type { Issue } from '../../lib/a2ui/surface';
-import { CHAT_ERRORS, NO_FIXTURE, STOPPED, createChat, isStreaming } from '../../lib/chat';
+import { CHAT_ERRORS, FAILED, NO_FIXTURE, STOPPED, createChat, isStreaming } from '../../lib/chat';
+import { articlesIn } from '../../lib/a2ui/corpus';
+import { FALLBACK_STARTERS, chatConfig } from '../../lib/contentful/global';
 import type { ArticleSummary } from '../../lib/blocks/types';
 
 const ID = 'https://example.test/a2ui/catalog.json';
@@ -161,5 +163,95 @@ describe('chat state (lib/chat.ts)', () => {
     vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => data }));
     await c.load();
     expect(c.state.data?.fixtures).toHaveLength(3);
+  });
+});
+
+describe('live chat (lib/chat.ts, the chat flag)', () => {
+  const answer = chatFixtures(list, ID)[0];
+  const reply = (status: number, body: unknown) => vi.fn(async () => ({ ok: status < 400, status, json: async () => body }));
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  function live() {
+    const c = createChat({ pace: 10 });
+    c.configure({ mode: 'live', starters: ['First?', 'Second?'] });
+    return c;
+  }
+
+  it('takes its starters from the app and loads no saved answers', () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const c = live();
+    expect(c.state.starters).toEqual(['First?', 'Second?']);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('posts the question and applies the answer with its own grounding', async () => {
+    const fetch = reply(200, { surfaceId: 's', catalogId: ID, messages: answer.messages, articles: { dashboards: articles.dashboards } });
+    vi.stubGlobal('fetch', fetch);
+    const c = live();
+    c.ask('What about dashboards?');
+    expect(c.state.waiting).toBe(true);
+    expect(fetch).toHaveBeenCalledWith('/api/a2ui/answer', expect.objectContaining({ method: 'POST', body: JSON.stringify({ question: 'What about dashboards?' }) }));
+    await vi.waitFor(() => expect(c.state.answers).toHaveLength(1));
+    const [a] = c.state.answers;
+    expect(a).toMatchObject({ question: 'What about dashboards?', catalogId: ID, articles: { dashboards: articles.dashboards } });
+    expect(c.state.waiting).toBe(false);
+    await vi.waitFor(() => expect(isStreaming(c.state.answers[0])).toBe(false));
+  });
+
+  it("shows the API's error in the thread, or a general one", async () => {
+    vi.stubGlobal('fetch', reply(429, { error: 'Too many questions. Try again in a few minutes.' }));
+    const c = live();
+    c.ask('Again?');
+    await vi.waitFor(() => expect(c.state.messages.at(-1)).toMatchObject({ error: true, errorMessage: 'Too many questions. Try again in a few minutes.' }));
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
+    c.ask('Offline?');
+    await vi.waitFor(() => expect(c.state.messages.at(-1)).toMatchObject({ error: true, errorMessage: FAILED }));
+    expect(c.state.answers).toHaveLength(0);
+  });
+
+  it('stop cancels a question still waiting', async () => {
+    let signal: AbortSignal | undefined;
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => ((signal = init.signal ?? undefined), new Promise(() => {}))));
+    const c = live();
+    c.ask('Slow?');
+    c.stop();
+    expect(signal?.aborted).toBe(true);
+    expect(c.state.waiting).toBe(false);
+    expect(c.state.messages.at(-1)?.content).toBe(STOPPED);
+  });
+});
+
+describe('chat config (lib/contentful/global.ts)', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const on = () => {
+    vi.stubEnv('FEATURE_CHAT', 'true');
+    vi.stubEnv('A2UI_AGENT_ENABLED', 'true');
+    vi.stubEnv('FEATURE_A2UI_CATALOG', 'true');
+  };
+
+  it('is live with the settings entry\'s starters when the flag is on', () => {
+    on();
+    expect(chatConfig({ chatStarters: [' One? ', '', 'Two?'] })).toEqual({ mode: 'live', starters: ['One?', 'Two?'] });
+    expect(chatConfig(null)).toEqual({ mode: 'live', starters: FALLBACK_STARTERS });
+  });
+
+  it('is the mock-up in development and nothing elsewhere when the flag is off', () => {
+    vi.stubEnv('FEATURE_CHAT', 'false');
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(chatConfig(null)?.mode).toBe('mock');
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(chatConfig(null)).toBeNull();
+  });
+});
+
+describe('articlesIn (lib/a2ui/corpus.ts)', () => {
+  it('returns only the known case studies an answer names', () => {
+    const messages = [{ updateComponents: { components: [{ component: 'CaseStudyCards', slugs: ['dashboards'] }, { markdown: 'See [it](/articles/motion).' }] } }];
+    expect(Object.keys(articlesIn(messages, articles)).sort()).toEqual(['dashboards', 'motion']);
   });
 });

@@ -5,7 +5,8 @@ import Layout from "../components/layout";
 import ScrollContainer from "../components/utils/scroll-container";
 import SEOMeta from "../components/seo/seo-meta";
 import { useSite } from "../components/context/siteContext";
-import { getGlobalProps } from "../lib/contentful/global";
+import { REVALIDATE_SECONDS, getGlobalProps } from "../lib/contentful/global";
+import { isEnabled } from "../lib/flags";
 import { getTaggedArticles } from "../lib/contentful/api";
 import { chat, isStreaming } from "../lib/chat";
 import type { ArticleSummary } from "../lib/blocks/types";
@@ -14,6 +15,8 @@ interface AskProps {
   /** The newest case studies, shown on the page before any question. */
   recent: ArticleSummary[];
 }
+
+const IS_DEV = process.env.NODE_ENV === "development";
 
 /** A phone, as the sidebar reckons it: the chat is this page's screen. */
 const NARROW = "(max-width: 40rem)";
@@ -76,7 +79,8 @@ function AboutTiles({ recent }: AskProps) {
 }
 
 /**
- * The canvas page (the live chat, #172; development only in step 2a). On a wide window it shows
+ * The canvas page (the live chat, #172): there when the `chat` flag is on, and in development as
+ * the mock-up. On a wide window it shows
  * the answer picked in the chat (in the app sidebar) as tiles, or, before any question, the About
  * content and the newest work. On a phone it is the chat's own screen: the chat fills it and
  * answers are drawn inside their messages.
@@ -108,17 +112,17 @@ export default function Ask({ recent }: AskProps) {
           <h1 className="text-3xl font-bold">{title}</h1>
           {narrow ? (
             <div className="h-[calc(100dvh-16rem)] min-h-[24rem]">{ready && <pf-chat />}</div>
-          ) : answer && ready && state.data ? (
+          ) : answer && ready ? (
             <>
               <pf-answer
                 messages={answer.all.slice(0, answer.applied)}
-                articles={state.data.articles}
-                catalog-id={state.data.catalogId}
+                articles={answer.articles}
+                catalog-id={answer.catalogId}
                 layout="grid"
                 loading={isStreaming(answer)}
                 onpf-issues={(e) => chat.setIssues(answer.id, e.detail)}
               />
-              {answer.issues.length > 0 && !isStreaming(answer) && (
+              {IS_DEV && answer.issues.length > 0 && !isStreaming(answer) && (
                 <pf-message type="warning" heading="Left out by grounding (development only)">
                   <ul className="pl-5 m-0 list-disc">
                     {answer.issues.map((issue) => (
@@ -143,7 +147,7 @@ export default function Ask({ recent }: AskProps) {
 }
 
 export const getStaticProps: GetStaticProps<AskProps> = async () => {
-  if (process.env.NODE_ENV !== "development") return { notFound: true };
+  if (!IS_DEV && !isEnabled("chat")) return { notFound: true };
   const recent = (await getTaggedArticles()).slice(0, 3);
-  return { props: { recent, ...(await getGlobalProps()) } };
+  return { props: { recent, ...(await getGlobalProps()) }, revalidate: REVALIDATE_SECONDS };
 };

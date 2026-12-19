@@ -1,18 +1,24 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { createContext, useContext, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeEditorPanelProps } from "./theme-editor-panel";
-import { APP_SIDEBAR_ID, type SidebarTab } from "../../lib/chat";
+import { APP_SIDEBAR_ID, chat as pageChat, type ChatConfig, type SidebarTab } from "../../lib/chat";
 
 /** The theme editor's tab, which keeps the editor's own look (`editor-chrome.ts`). */
 export const THEME_TAB_SELECTOR = `#${APP_SIDEBAR_ID} pf-tab-panel[value="theme"]`;
 
-// The sidebar holds development tools for now: the chat mock-up (#172, step 2a) and the theme
-// editor. Both are only bundled and rendered in development.
+// The theme editor is development only: only bundled and rendered there. The chat is on when the
+// `chat` flag is (live), and in development as the mock-up.
 const IS_DEV = process.env.NODE_ENV === "development";
 const ThemeEditorPanel = IS_DEV ? dynamic(() => import("./theme-editor-panel"), { ssr: false }) : null;
 
+const ChatConfigContext = createContext<ChatConfig | null>(null);
+/** The chat's mode on this page, or null when there's no chat (the Ask button reads it). */
+export const useChatConfig = () => useContext(ChatConfigContext);
+
 interface AppSidebarProps {
+  /** The chat's mode and starter questions (`getGlobalProps`), or null for no chat. */
+  chat?: ChatConfig | null;
   /** Saved themes from Contentful (`sys`, `name`, `data`), as the editor expects. */
   customThemes?: ThemeEditorPanelProps["customThemes"];
   /** The site: navigation and page. */
@@ -24,14 +30,20 @@ interface AppSidebarProps {
  * a phone), its inner edge dragging its width (remembered). Tabs switch between the chat
  * (`<pf-chat>`) and the theme editor. The nav's Ask and theme editor buttons open it on their tab
  * (`openSidebar`, `toggleSidebar` in `lib/chat.ts`); it reports its tab and open state as a
- * `pf-sidebar-tab` event on `window`, which they mirror. In production it renders only the site.
+ * `pf-sidebar-tab` event on `window`, which they mirror. In production it holds only the chat,
+ * and only when the `chat` flag is on; otherwise it renders just the site.
  * Fixed elements make room with `--pf-sidebar-right`, which the sidebar sets.
  */
-export default function AppSidebar({ customThemes, children }: AppSidebarProps) {
+export default function AppSidebar({ chat = null, customThemes, children }: AppSidebarProps) {
   const ref = useRef<HTMLElement & { open: boolean }>(null);
+  const on = Boolean(chat) || IS_DEV;
 
   useEffect(() => {
-    if (!IS_DEV) return;
+    if (chat) pageChat.configure(chat);
+  }, [chat]);
+
+  useEffect(() => {
+    if (!on) return;
     import("pf-elements/pf-sidebar");
     import("pf-elements/pf-tabs");
     import("../../elements/site/pf-chat");
@@ -47,9 +59,9 @@ export default function AppSidebar({ customThemes, children }: AppSidebarProps) 
       sidebar.removeEventListener("pf-toggle", report);
       sidebar.removeEventListener("pf-change", report);
     };
-  }, []);
+  }, [on]);
 
-  if (!IS_DEV || !ThemeEditorPanel) return <>{children}</>;
+  if (!on) return <ChatConfigContext.Provider value={chat}>{children}</ChatConfigContext.Provider>;
   return (
     <pf-sidebar
       ref={ref}
@@ -64,15 +76,21 @@ export default function AppSidebar({ customThemes, children }: AppSidebarProps) 
       max-width="60vw"
       storage-key="pf-app-sidebar-width"
     >
-      <pf-tabs slot="sidebar-content" label="Sidebar" value="chat" className="flex flex-col h-full">
-        <pf-tab-panel value="chat" label="Chat" active className="p-3 h-[calc(100dvh-7rem)]">
-          <pf-chat />
-        </pf-tab-panel>
-        <pf-tab-panel value="theme" label="Theme editor" className="h-full">
-          <ThemeEditorPanel customThemes={customThemes} />
-        </pf-tab-panel>
+      <pf-tabs slot="sidebar-content" label="Sidebar" value={chat ? "chat" : "theme"} className="flex flex-col h-full">
+        {chat && (
+          <pf-tab-panel value="chat" label="Chat" active className="p-3 h-[calc(100dvh-7rem)]">
+            <pf-chat />
+          </pf-tab-panel>
+        )}
+        {ThemeEditorPanel && (
+          <pf-tab-panel value="theme" label="Theme editor" active={!chat} className="h-full">
+            <ThemeEditorPanel customThemes={customThemes} />
+          </pf-tab-panel>
+        )}
       </pf-tabs>
-      <div slot="page-content">{children}</div>
+      <div slot="page-content">
+        <ChatConfigContext.Provider value={chat}>{children}</ChatConfigContext.Provider>
+      </div>
     </pf-sidebar>
   );
 }

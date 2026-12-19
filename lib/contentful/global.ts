@@ -1,4 +1,23 @@
 import { getLoading, getThemes } from './api';
+import { isEnabled } from '../flags';
+import type { ChatConfig } from '../chat';
+
+/** Starter questions when the settings entry has none: neutral, about any portfolio. */
+export const FALLBACK_STARTERS = ['What kind of work is here?', 'Show me a recent project', 'Which skills come up most?'];
+const MAX_STARTERS = 6;
+
+/**
+ * The chat's mode: live when the `chat` flag is on (with the starter questions from the settings
+ * entry's `chatStarters`), the mock-up in development, else none.
+ */
+export function chatConfig(settings: { chatStarters?: unknown } | null | undefined): ChatConfig | null {
+  if (isEnabled('chat')) {
+    const list = Array.isArray(settings?.chatStarters) ? settings.chatStarters : [];
+    const starters = list.filter((q): q is string => typeof q === 'string' && q.trim().length > 0).map((q) => q.trim()).slice(0, MAX_STARTERS);
+    return { mode: 'live', starters: starters.length ? starters : FALLBACK_STARTERS };
+  }
+  return process.env.NODE_ENV === 'development' ? { mode: 'mock', starters: [] } : null;
+}
 
 /**
  * Data every page needs (navigation, logo, theme, site title).
@@ -18,6 +37,7 @@ export async function getGlobalProps() {
   return {
     globalData: globalData ?? null,
     customThemes: customThemes ?? [],
+    chat: chatConfig(globalData),
   };
 }
 

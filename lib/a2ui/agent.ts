@@ -13,6 +13,8 @@ import { A2UI_VERSION, COMPONENTS, INSTRUCTIONS } from './catalog';
 import type { A2uiMessage, ComponentInstance } from './surface';
 
 export const AGENT_MODEL = 'claude-opus-5-5';
+/** The model: `AGENT_MODEL`, or `A2UI_MODEL` to compare another (e.g. claude-sonnet-5-5). */
+export const agentModel = (): string => process.env.A2UI_MODEL?.trim() || AGENT_MODEL;
 export const MAX_QUESTION_LENGTH = 300;
 const MAX_BLOCKS = 8;
 const MAX_TOKENS = 8000;
@@ -120,7 +122,7 @@ export async function requestJson<T>(
   { system, user, schema, effort = 'low', maxTokens = MAX_TOKENS }: { system: Anthropic.Beta.BetaTextBlockParam[]; user: string; schema: Schema; effort?: 'low' | 'medium' | 'high'; maxTokens?: number }
 ): Promise<T> {
   const response = await client.beta.messages.create({
-    model: AGENT_MODEL,
+    model: agentModel(),
     max_tokens: maxTokens,
     // On a safety decline the API retries on a fallback model in the same call.
     betas: ['server-side-fallback-2026-07-01'],

@@ -10,12 +10,11 @@ import type { Issue } from '../../lib/a2ui/surface';
 /** A window this narrow (a phone, as `pf-sidebar` reckons it) has no room beside the chat: answers stay in it. */
 const NARROW = '(max-width: 40rem)';
 
-/**
- * What grounding left out of an answer, listed under it once it's complete. Development only (the
- * chat itself is, for now).
- */
+const IS_DEV = process.env.NODE_ENV === 'development';
+
+/** What grounding left out of an answer, listed under it once it's complete. Development only. */
 export function issuesTemplate(answer: ChatAnswer): TemplateResult | typeof nothing {
-  if (!answer.issues.length || isStreaming(answer)) return nothing;
+  if (!IS_DEV || !answer.issues.length || isStreaming(answer)) return nothing;
   return html`<pf-message type="warning" heading="Left out by grounding (development only)" style="display:block;margin-top:.75rem">
     <ul style="margin:0;padding-inline-start:1.25rem">${answer.issues.map((i) => html`<li>${i}</li>`)}</ul>
   </pf-message>`;
@@ -27,8 +26,8 @@ export function issuesTemplate(answer: ChatAnswer): TemplateResult | typeof noth
  * `pf-prompt-container` over the chat state in `lib/chat.ts`. On a wide window an answer goes to
  * the canvas page (`/ask`): asking or pressing "Show on the canvas" fires a cancelable
  * `pf-navigate` there, which the app routes. On a phone the chat replaces the canvas: each answer
- * is drawn inside its message as a `pf-answer`. Step 2a replays saved answers; nothing calls the
- * agent.
+ * is drawn inside its message as a `pf-answer`. Answers come from the agent (live) or, in the
+ * development mock-up, from saved answers: the app sets which (`chat.configure`).
  * @prop chat - The chat state (default the page's, `chat` from `lib/chat.ts`).
  * @event pf-navigate - `detail.href` is the canvas page; cancel it to route it yourself.
  */
@@ -51,7 +50,6 @@ export class PfChat extends PfElement {
     this._narrow = this.#media.matches;
     this.#media.addEventListener('change', this.#onMedia);
     this.#unsubscribe = this.chat.subscribe(() => this.requestUpdate());
-    void this.chat.load();
   }
 
   override disconnectedCallback(): void {
@@ -88,23 +86,23 @@ export class PfChat extends PfElement {
   }
 
   #empty(): TemplateResult {
-    const { data, failed } = this.chat.state;
+    const { starters, failed } = this.chat.state;
     if (failed) return html`<pf-message slot="empty" type="error">${failed}</pf-message>`;
     return html`<div slot="empty" style="display:flex;flex-direction:column;gap:.75rem;align-items:flex-start">
-      <p style="margin:0">Ask about the work, or try one of these:</p>
-      ${(data?.fixtures ?? []).map((f) => html`<pf-button variant="secondary" size="sm" @click=${() => this.#ask(f.question)}>${f.question}</pf-button>`)}
+      <p style="margin:0">${starters.length ? 'Ask about the work, or try one of these:' : 'Ask about the work.'}</p>
+      ${starters.map((q) => html`<pf-button variant="secondary" size="sm" @click=${() => this.#ask(q)}>${q}</pf-button>`)}
     </div>`;
   }
 
   #inMessage(answer: ChatAnswer): TemplateResult {
-    const { data, selected } = this.chat.state;
+    const { selected } = this.chat.state;
     if (!this._narrow) {
       const on = answer.id === selected;
       return html`<pf-button slot=${`message-${answer.id}`} size="sm" variant=${on ? 'primary' : 'secondary'} aria-pressed=${String(on)}
         @click=${() => this.#show(answer.id)}>${on ? 'On the canvas' : 'Show on the canvas'}</pf-button>`;
     }
     return html`<div slot=${`message-${answer.id}`}>
-      <pf-answer .messages=${answer.all.slice(0, answer.applied)} .articles=${data?.articles ?? {}} catalog-id=${data?.catalogId ?? ''}
+      <pf-answer .messages=${answer.all.slice(0, answer.applied)} .articles=${answer.articles} catalog-id=${answer.catalogId}
         heading=${answer.question} ?loading=${isStreaming(answer)}
         @pf-issues=${(e: CustomEvent<Issue[]>) => this.chat.setIssues(answer.id, e.detail)}></pf-answer>
       ${issuesTemplate(answer)}
@@ -112,14 +110,16 @@ export class PfChat extends PfElement {
   }
 
   override render() {
-    const { data, messages, answers, waiting } = this.chat.state;
+    const { mode, data, messages, answers, waiting } = this.chat.state;
+    const ready = mode === 'live' || (mode === 'mock' && !!data);
+    const note = mode === 'live' ? "Questions aren't saved. Answers are written by AI from the published work, and can be wrong." : "Questions aren't saved. Saved answers (mock-up).";
     const last = messages.filter((m) => m.role === 'user').at(-1)?.content ?? '';
     return html`<pf-prompt-container style="display:flex;height:100%;min-height:0" no-vote .messages=${messages} ?loading=${waiting} max-message-length="300"
-      ?disabled=${!data} @pf-submit=${this.#onSubmit} @pf-stop=${() => this.chat.stop()} @pf-new-thread=${() => this.chat.newThread()}
+      ?disabled=${!ready} @pf-submit=${this.#onSubmit} @pf-stop=${() => this.chat.stop()} @pf-new-thread=${() => this.chat.newThread()}
       @pf-retry=${() => last && this.#ask(last, true)}>
       ${this.#empty()}
       ${answers.map((a) => this.#inMessage(a))}
-      <p slot="footer" style="font-size:.75rem;margin:0;opacity:.7">Questions aren't saved. Saved answers (mock-up).</p>
+      <p slot="footer" style="font-size:.75rem;margin:0;opacity:.7">${note}</p>
     </pf-prompt-container>`;
   }
 }

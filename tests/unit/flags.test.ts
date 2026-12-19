@@ -34,7 +34,7 @@ describe('flags', () => {
   it('uses the defaults when unset: paid, planned and experimental features off, the rest on', () => {
     for (const name of names) vi.stubEnv(FLAGS[name].env, '');
     const off = names.filter((n) => !isEnabled(n));
-    expect(off.sort()).toEqual(['a2uiAgent', 'mcp', 'pitchPages', 'splitView']);
+    expect(off.sort()).toEqual(['a2uiAgent', 'chat', 'mcp', 'pitchPages', 'splitView']);
   });
 
   it('can turn any feature off', () => {
@@ -50,6 +50,15 @@ describe('flags', () => {
     expect(isEnabled('a2uiAgent')).toBe(true);
     vi.stubEnv('FEATURE_A2UI_CATALOG', 'false');
     expect(isEnabled('a2uiAgent')).toBe(false);
+  });
+
+  it('keeps the chat off without the agent', () => {
+    vi.stubEnv('FEATURE_CHAT', 'true');
+    vi.stubEnv('A2UI_AGENT_ENABLED', 'true');
+    vi.stubEnv('FEATURE_A2UI_CATALOG', 'true');
+    expect(isEnabled('chat')).toBe(true);
+    vi.stubEnv('A2UI_AGENT_ENABLED', 'false');
+    expect(isEnabled('chat')).toBe(false);
   });
 });
 

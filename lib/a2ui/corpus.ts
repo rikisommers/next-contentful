@@ -3,7 +3,8 @@
  * Protected and unlisted case studies are never in it. Cached in memory for an hour.
  * @module lib/a2ui/corpus
  */
-import { getArticleDocs, getFooter, getLoading, getSitemapEntries } from '../contentful/api';
+import { getArticleDocs, getFooter, getLoading, getSitemapEntries, getTaggedArticles } from '../contentful/api';
+import type { ArticleSummary } from '../blocks/types';
 import { buildLlmsFullTxt, listedArticles } from '../seo-feeds';
 import { buildProfile } from '../profile';
 
@@ -16,4 +17,20 @@ export async function getCorpus(): Promise<string> {
   const docs = await getArticleDocs(listedArticles(articles, process.env.SPACE));
   cached = { text: buildLlmsFullTxt(buildProfile(settings, footer), pages, articles, docs, process.env.SPACE), at: Date.now() };
   return cached.text;
+}
+
+let known: { articles: Record<string, ArticleSummary>; at: number } | null = null;
+
+/** Listed, unprotected case studies by slug: the only ones an answer's cards may link to. Cached like the corpus. */
+export async function getKnownArticles(): Promise<Record<string, ArticleSummary>> {
+  if (known && Date.now() - known.at < TTL_MS) return known.articles;
+  const list = await getTaggedArticles();
+  known = { articles: Object.fromEntries(list.filter((a) => a.slug).map((a) => [a.slug as string, a])), at: Date.now() };
+  return known.articles;
+}
+
+/** The known case studies an answer names (its cards and links), for the client to ground it. */
+export function articlesIn(messages: unknown, articles: Record<string, ArticleSummary>): Record<string, ArticleSummary> {
+  const text = JSON.stringify(messages);
+  return Object.fromEntries(Object.entries(articles).filter(([slug]) => text.includes(`"${slug}"`) || text.includes(`/articles/${slug}`)));
 }

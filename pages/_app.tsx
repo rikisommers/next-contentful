@@ -4,6 +4,7 @@ import Head from "next/head";
 import AppProviders from "../components/providers";
 import Navigation from "../components/navigation/primary-navigation";
 import AppSidebar from "../components/navigation/app-sidebar";
+import type { ChatConfig } from "../lib/chat";
 import type { ThemeEditorPanelProps } from "../components/navigation/theme-editor-panel";
 import PageTransition from "../components/transition/page-transition";
 import Preloader from "../components/utils/preloader";
@@ -45,10 +46,12 @@ interface GlobalPageProps {
   /** Saved themes, development only. */
   customThemes?: ContentfulEntry[];
   footerData?: ContentfulEntry | null;
+  /** The chat's mode and starter questions, or null for no chat. */
+  chat?: ChatConfig | null;
 }
 
 function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
-  const { globalData, customThemes, footerData } = pageProps;
+  const { globalData, customThemes, footerData, chat } = pageProps;
   const [isLoading, setIsLoading] = useState(true);
 
   // <pf-button> is on every page (navigation, footer). Links that opt in with navigation="router"
@@ -118,7 +121,7 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
         <SvgFilters />
 
         <AppProviders globalData={globalData} footerData={footerData}>
-          <AppSidebar customThemes={customThemes as ThemeEditorPanelProps["customThemes"]}>
+          <AppSidebar chat={chat} customThemes={customThemes as ThemeEditorPanelProps["customThemes"]}>
             {menuItems && menuItems.length > 0 && (
               <Navigation title={globalData?.sitetitle} data={menuItems} logo={globalData?.logo} />
             )}
