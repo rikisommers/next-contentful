@@ -24,12 +24,17 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
   const [themeName, setThemeName] = useState("");
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   // <pf-dialog> opens, closes and asks to close by itself; the page only mirrors its state.
-  // The editor's form controls are elements; load them with the (dev-only) editor.
+  // The editor's form controls are elements; load them with the (dev-only) editor. React sets
+  // their object props (a select's options) as properties only on defined elements, so the
+  // controls render once these are registered.
+  const [controlsReady, setControlsReady] = useState(false);
   useEffect(() => {
-    import("pf-elements/pf-input");
-    import("pf-elements/pf-select");
-    import("pf-elements/pf-checkbox");
-    import("pf-elements/pf-input-color");
+    Promise.all([
+      import("pf-elements/pf-input"),
+      import("pf-elements/pf-select"),
+      import("pf-elements/pf-checkbox"),
+      import("pf-elements/pf-input-color"),
+    ]).then(() => setControlsReady(true));
   }, []);
 
   useEffect(() => {
@@ -240,6 +245,7 @@ export default function ThemeEditor({ customThemes }: { customThemes?: EditorThe
   const categoryTabs = ["All", ...Object.keys(themeControlConfig)];
   const [activeCategory, setActiveCategory] = React.useState(categoryTabs[0]);
 
+  if (!controlsReady) return null;
   return (
     <div className="flex flex-col gap-2 p-2">
       {/* <div className="flex fixed top-3 left-3 flex-col p-3 text-sm text-white bg-red-400 z-nav">

@@ -1,7 +1,7 @@
 "use client";
 import React, { useRef } from "react";
 import SearchLauncher from "../search/search-launcher";
-import AskButton from "../chat/ask-button";
+import AskButton, { ThemeEditorButton } from "../chat/ask-button";
 //import { useScrollPosition } from "../scrollPosContext";
 import { useThemeContext } from "../context/themeContext";
 import NavBar from "./navbar";
@@ -9,7 +9,6 @@ import Logo from "./logo";
 import { navigationOptions, themes } from "../../utils/theme";
 import type { MenuItem } from "../context/menuContext";
 import type { ContentfulAsset } from "../../lib/contentful/types";
-import { THEME_EDITOR_ID } from "./theme-editor-sidebar";
 import { isEnabled } from "../../lib/flags";
 
 interface NavigationProps {
@@ -82,10 +81,8 @@ export default function Navigation({ data, logo, title }: NavigationProps) {
             <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z" />
           </svg>
         </pf-button>
-        {IS_DEV && (
-        // The theme editor sidebar keeps the trigger's expanded state in step.
-        <pf-sidebar-trigger target={THEME_EDITOR_ID} label="Theme editor" className="pointer-events-auto bg-[var(--surface2)] text-[var(--text-color)]" />
-        )}
+        {/* The app sidebar holds the chat and the theme editor (development only for now). */}
+        {IS_DEV && <ThemeEditorButton />}
 </div>
 
 

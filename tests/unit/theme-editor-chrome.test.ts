@@ -10,6 +10,11 @@ describe('theme editor chrome', () => {
     expect(css).toContain('color-scheme:dark');
   });
 
+  it('scopes them to an element itself with no part: the theme editor tab of the app sidebar', () => {
+    const css = editorChromeCss('#app-sidebar pf-tab-panel[value="theme"]', { part: null });
+    expect(css.startsWith('#app-sidebar pf-tab-panel[value="theme"]{')).toBe(true);
+  });
+
   it('redeclares every variable styles/variables.scss derives from theme variables', () => {
     // A variable declared on :root as var(--other) resolves there, so overriding --other in the
     // editor doesn't reach it: the editor must declare it too.

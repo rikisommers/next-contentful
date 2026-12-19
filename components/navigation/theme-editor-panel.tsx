@@ -3,17 +3,17 @@ import React, { type ComponentProps } from "react";
 import ThemeEditor from "../../utils/themeEditor";
 import ThemeScrollContainer from "../utils/theme-scroll-container";
 import { editorChromeCss } from "../../utils/theme-editor/editor-chrome";
-import { THEME_EDITOR_ID } from "./theme-editor-sidebar";
+import { THEME_TAB_SELECTOR } from "./app-sidebar";
 
 /** The editor keeps its own look: the theme being edited changes only the site. */
-const CHROME_CSS = editorChromeCss(`#${THEME_EDITOR_ID}`);
+const CHROME_CSS = editorChromeCss(THEME_TAB_SELECTOR, { part: null });
 
 export interface ThemeEditorPanelProps {
   customThemes?: ComponentProps<typeof ThemeEditor>["customThemes"];
 }
 
 /**
- * Developer-only theme editor, shown in the theme editor sidebar (theme-editor-sidebar.tsx), whose
+ * Developer-only theme editor, shown in the app sidebar's Theme editor tab (app-sidebar.tsx), whose
  * header names it and holds the toggle that closes it. Loaded with next/dynamic in development.
  * Its look is fixed (utils/theme-editor/editor-chrome.ts), detached from the theme it edits.
  * @component

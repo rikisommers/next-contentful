@@ -3,7 +3,7 @@ import type { AppProps } from "next/app";
 import Head from "next/head";
 import AppProviders from "../components/providers";
 import Navigation from "../components/navigation/primary-navigation";
-import ThemeEditorSidebar from "../components/navigation/theme-editor-sidebar";
+import AppSidebar from "../components/navigation/app-sidebar";
 import type { ThemeEditorPanelProps } from "../components/navigation/theme-editor-panel";
 import PageTransition from "../components/transition/page-transition";
 import Preloader from "../components/utils/preloader";
@@ -118,14 +118,14 @@ function MyApp({ Component, pageProps, router }: AppProps<GlobalPageProps>) {
         <SvgFilters />
 
         <AppProviders globalData={globalData} footerData={footerData}>
-          <ThemeEditorSidebar customThemes={customThemes as ThemeEditorPanelProps["customThemes"]}>
+          <AppSidebar customThemes={customThemes as ThemeEditorPanelProps["customThemes"]}>
             {menuItems && menuItems.length > 0 && (
               <Navigation title={globalData?.sitetitle} data={menuItems} logo={globalData?.logo} />
             )}
             <PageTransition route={pageKey(router.pathname, router.query, router.asPath)}>
               <Component {...pageProps} />
             </PageTransition>
-          </ThemeEditorSidebar>
+          </AppSidebar>
         </AppProviders>
       </div>
     </>

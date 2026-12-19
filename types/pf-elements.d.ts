@@ -125,6 +125,18 @@ declare module 'react' {
         'max-width'?: number;
         'onpf-resize'?: Handler<{ width: number }>;
       }>;
+      /** The site's chat (elements/site/pf-chat.ts), over the chat state in lib/chat.ts. */
+      'pf-chat': ElementProps<Record<string, never>>;
+      /** One chat answer on a canvas (elements/site/pf-answer.ts). Set its properties only once the element is defined. */
+      'pf-answer': ElementProps<{
+        messages?: unknown[];
+        articles?: Record<string, unknown>;
+        'catalog-id'?: string;
+        heading?: string;
+        layout?: 'column' | 'grid';
+        loading?: boolean;
+        'onpf-issues'?: Handler<string[]>;
+      }>;
       'pf-canvas': ElementProps<{ heading?: string; label?: string; layout?: 'column' | 'grid'; loading?: boolean; placeholders?: number }>;
       'pf-toaster': ElementProps<{ position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' }>;
       'pf-ticker': ElementProps<{ speed?: number; repetitions?: number; paused?: boolean; 'onpf-toggle'?: Handler<{ paused: boolean }> }>;

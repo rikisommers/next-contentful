@@ -50,3 +50,5 @@ main > section > p { margin: 0 0 1rem; opacity: .8; }
 .app-log summary { cursor: pointer; font-weight: 600; }
 .app-log ol { margin: .25rem 0; padding-inline-start: 1.25rem; }
 .app-log button { font: inherit; }
+/* The app page fills the window: no column, no padding. */
+main.app-page { max-width: none; padding: 0; }

@@ -43,9 +43,9 @@ export const EDITOR_CHROME_VARS: Record<string, string> = {
 };
 
 /** The rule that applies them; `selector` is the editor's sidebar. */
-export function editorChromeCss(selector: string): string {
+export function editorChromeCss(selector: string, { part = 'panel' }: { part?: string | null } = {}): string {
   const vars = Object.entries(EDITOR_CHROME_VARS)
     .map(([name, value]) => `${name}:${value};`)
     .join('');
-  return `${selector}::part(panel){${vars}color-scheme:dark;color:var(--text-color);font-family:${SANS};}`;
+  return `${selector}${part ? `::part(${part})` : ''}{${vars}color-scheme:dark;color:var(--text-color);font-family:${SANS};}`;
 }

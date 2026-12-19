@@ -8,7 +8,7 @@ export * from 'pf-elements';
 export { PfElement, PfBlockElement, reveal, highlightParts } from './site/base';
 export { PfPage, answerBlocks, blockTemplate } from './site/pf-page';
 export { PfAnswer, answerTiles } from './site/pf-answer';
-export { PfChatPanel } from './site/pf-chat-panel';
+export { PfChat, issuesTemplate } from './site/pf-chat';
 export { PfHero } from './site/blocks/pf-hero';
 export { PfIntro } from './site/blocks/pf-intro';
 export { PfSectionHeader } from './site/blocks/pf-section-header';
