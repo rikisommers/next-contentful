@@ -1393,14 +1393,14 @@ The size math is `resize-controller.ts` (no DOM, no Lit), exported as `ResizeCon
 
 On purpose: a collapsed panel's space goes to its neighbour, rather than leaving a gap; panels shrink to make room for the handles, so a `flex: 0 0 <n>%` layout doesn't overflow by the handles' width; and a handle between panels side by side has `aria-orientation="vertical"`, which is what ARIA means by it (not the group's direction).
 
-### `pf-canvas` and `pf-canvas-tile`
+### `pf-canvas`
 
-A canvas of tiles: an answer, a report or a dashboard, in one column or a grid. Self-contained (shadow DOM); the tiles are the page's own children. It sizes to its container, not the screen: the canvas is a CSS container named `pf-canvas` and each tile one named `pf-canvas-tile`, so the same tiles fit a chat message, a wide panel or a phone, and what a tile holds can follow the tile's width (`@container pf-canvas-tile (min-width: 30rem) { … }`). For tiles the visitor drags and resizes, use `pf-dashboard`.
+Lays out the library's own components (`pf-card`, `pf-chart`, `pf-table`, `pf-trend`, the site's blocks) as an answer, a report or a dashboard, in one column or a grid. It is layout only: there is no tile element, and each tile keeps its own look. Self-contained (shadow DOM); the tiles are the page's own children. It sizes to its container, not the screen (a CSS container named `pf-canvas`), so the same tiles fit a chat message, a wide panel or a phone. New tiles fade in as they arrive (not with reduced motion). For tiles the visitor drags and resizes, use `pf-dashboard`.
 
 ```html
 <pf-canvas heading="What has been built for data-heavy products?" layout="grid" loading>
-  <pf-canvas-tile heading="Monitoring dashboard" span="2">…</pf-canvas-tile>
-  <pf-canvas-tile heading="Data tables">…</pf-canvas-tile>
+  <pf-card card-title="Monitoring dashboard" title-size="h3" href="/articles/monitoring" data-span="2">…</pf-card>
+  <pf-chart type="bar">…</pf-chart>
   <p slot="empty">Answers show here.</p>
 </pf-canvas>
 ```
@@ -1408,7 +1408,7 @@ A canvas of tiles: an answer, a report or a dashboard, in one column or a grid. 
 | | |
 |---|---|
 | `pf-canvas` | `heading` (names the region; or the `title` slot), `label` (its name without a heading, default "Answer"), `layout` (`column` default, `grid`: as many columns as fit, each at least `--pf-canvas-tile-min`), `loading` (more tiles are coming: `aria-busy`, a status "Loading the answer", `placeholders` placeholder tiles after the tiles so far, default 2). Slots: default (tiles), `title`, `actions`, `empty` (shown with no tiles and nothing loading). Parts `canvas`, `header`, `title`, `actions`, `tiles`, `placeholder`. Reads `--pf-canvas-gap` (1rem), `--pf-canvas-tile-min` (16rem) |
-| `pf-canvas-tile` | `heading` (names the `article`; or the `title` slot), `span` (`1` default, `2` where two columns fit in a 34rem canvas, `full` the row), `flush` (no padding: an image or chart edge to edge). Fades in when it arrives (not with reduced motion). Slots: default, `title`, `actions`. Parts `tile`, `header`, `title`, `actions`, `body`. Reads `--pf-canvas-tile-bg`, `--pf-canvas-tile-padding` (1rem), `--token-surface-1`, `--token-border-muted`, `--token-radius-md` |
+| Tiles | Any elements. `data-span` on a tile sets its width in a `grid`: `2` (two columns where they fit, in a canvas 34rem or wider) or `full` (the whole row) |
 | Streaming | Append tiles as they arrive and keep `loading` on until the last; the placeholders follow the tiles. |
 | A chat answer | In a `pf-prompt-container`, put the canvas in the answer's slot: `<pf-canvas slot="message-<id>">`. For a canvas beside the thread, put it in a `pf-resizable` panel next to the container, in a `resizable` `pf-side-panel` widened with `width`. The demo is Storybook's "Prompt/Chat panel" and the example app's Prompt page (mock data). |
 

@@ -126,7 +126,6 @@ declare module 'react' {
         'onpf-resize'?: Handler<{ width: number }>;
       }>;
       'pf-canvas': ElementProps<{ heading?: string; label?: string; layout?: 'column' | 'grid'; loading?: boolean; placeholders?: number }>;
-      'pf-canvas-tile': ElementProps<{ heading?: string; span?: '1' | '2' | 'full'; flush?: boolean }>;
       'pf-toaster': ElementProps<{ position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' }>;
       'pf-ticker': ElementProps<{ speed?: number; repetitions?: number; paused?: boolean; 'onpf-toggle'?: Handler<{ paused: boolean }> }>;
       'pf-tile': ElementProps<{ threshold?: number; 'in-view'?: boolean; 'onpf-in-view'?: Handler<null> }>;

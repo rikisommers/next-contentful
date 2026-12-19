@@ -6,12 +6,11 @@ const box = async (page: Page, selector: string) => (await page.locator(selector
 test.describe('pf-canvas', () => {
   test.beforeEach(async ({ page }) => open(page, 'pf-canvas'));
 
-  test('is a region named by its heading, with tiles named by theirs', async ({ page }) => {
+  test('is a region named by its heading, around the page\u2019s own components', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Design systems work' })).toBeVisible();
     // The tiles are the page's own children of the canvas (slotted), so they're found from the host.
     const grid = page.locator('#grid');
-    await expect(grid.getByRole('article', { name: 'Component library' })).toBeVisible();
-    await expect(grid.getByRole('article', { name: 'In common' })).toBeVisible();
+    await expect(grid.getByRole('heading', { name: 'Component library', level: 3 })).toBeVisible();
     await expect(page.locator('#full').getByRole('button', { name: 'Open' })).toBeVisible();
   });
 
@@ -40,11 +39,11 @@ test.describe('pf-canvas', () => {
     await expect(page.locator('#streaming').locator('[part="placeholder"]')).toHaveCount(2);
 
     await page.locator('#streaming').evaluate((el) => {
-      const tile = document.createElement('pf-canvas-tile');
-      tile.setAttribute('heading', 'First tile');
+      const tile = document.createElement('pf-card');
+      tile.setAttribute('card-title', 'First tile');
       el.append(tile);
     });
-    await expect(host.getByRole('article', { name: 'First tile' })).toBeVisible();
+    await expect(host.getByRole('heading', { name: 'First tile' })).toBeVisible();
 
     await page.locator('#streaming').evaluate((el) => ((el as unknown as { loading: boolean }).loading = false));
     await expect(canvas).toHaveAttribute('aria-busy', 'false');

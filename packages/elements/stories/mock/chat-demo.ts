@@ -1,12 +1,13 @@
 /**
  * A mock chat for the demos (Storybook and the example app): a side panel with the conversation, and
- * answers drawn as tiles on a `pf-canvas`, either inside each answer (chat view) or beside the thread
+ * answers drawn as `pf-card`s laid out by a `pf-canvas`, either inside each answer (chat view) or beside the thread
  * (canvas view). Nothing calls a server: answers come from the mock data below, streamed tile by
  * tile on timers. Placeholder text only, so the library stays free of any site's content.
  */
 import { html, nothing, render, type TemplateResult } from 'lit';
 import '../../src/pf-prompt-container';
 import '../../src/pf-canvas';
+import '../../src/pf-card';
 import '../../src/pf-dialog';
 import '../../src/pf-resizable';
 import '../../src/pf-button';
@@ -94,16 +95,24 @@ export function answerFor(question: string): MockAnswer | { error: string } {
   return OFF_TOPIC;
 }
 
+/**
+ * A mock tile, drawn with the library's own components: an article is a `pf-card` linking to its
+ * case study, a section a `pf-card` with a list. The canvas only lays them out (`data-span`).
+ */
 export function tileTemplate(tile: MockTile): TemplateResult {
-  return html`<pf-canvas-tile heading=${tile.heading} span=${tile.span ?? '1'}>
-    ${tile.kind === 'article'
-      ? html`<div style="aspect-ratio:16/9;border-radius:.375rem;margin-bottom:.75rem;background:linear-gradient(135deg,color-mix(in srgb,currentColor 14%,transparent),color-mix(in srgb,currentColor 4%,transparent))" role="img" aria-label="Placeholder image"></div>
-          <p style="margin:0 0 .5rem;font-size:.8125rem;opacity:.7">${tile.meta}</p>`
-      : nothing}
-    <p style="margin:0">${tile.text}</p>
-    ${tile.points ? html`<ul style="margin:.5rem 0 0;padding-inline-start:1.25rem">${tile.points.map((p) => html`<li>${p}</li>`)}</ul>` : nothing}
-    ${tile.kind === 'article' ? html`<p style="margin:.75rem 0 0"><a href="#" @click=${(e: Event) => e.preventDefault()}>Read the case study</a></p>` : nothing}
-  </pf-canvas-tile>`;
+  const span = tile.span && tile.span !== '1' ? tile.span : nothing;
+  // The demo has no case studies to open: the link stays on the page.
+  const stay = (e: Event) => e.preventDefault();
+  return tile.kind === 'article'
+    ? html`<pf-card data-span=${span} card-title=${tile.heading} subtitle=${tile.meta ?? nothing} title-size="h3" href="#" @click=${stay}
+        style=${tile.span === '2' ? '--pf-card-media-ratio: 32 / 9' : nothing}>
+        <div slot="media" style="height:100%;background:linear-gradient(135deg,color-mix(in srgb,currentColor 14%,transparent),color-mix(in srgb,currentColor 4%,transparent))" role="img" aria-label="Placeholder image"></div>
+        <p style="margin:0">${tile.text}</p>
+      </pf-card>`
+    : html`<pf-card data-span=${span} card-title=${tile.heading} title-size="h3" variant="outline">
+        <p style="margin:0">${tile.text}</p>
+        ${tile.points ? html`<ul style="margin:.5rem 0 0;padding-inline-start:1.25rem">${tile.points.map((p) => html`<li>${p}</li>`)}</ul>` : nothing}
+      </pf-card>`;
 }
 
 /** One answer in the conversation: its question, its tiles so far, and whether more are coming. */

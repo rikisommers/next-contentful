@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '../src/pf-canvas';
+import '../src/pf-card';
+import '../src/pf-trend';
 import { ANSWERS, tileTemplate } from './mock/chat-demo';
 
 interface CanvasArgs { heading: string; layout: 'column' | 'grid'; loading: boolean; placeholders: number; width: number }
@@ -38,11 +40,11 @@ export const Loading: Story = {
 export const Empty: Story = {
   render: () => html`<pf-canvas heading="Canvas"><p slot="empty">Answers show here.</p></pf-canvas>`,
 };
-/** A tile on its own: heading, actions, and `flush` content. */
-export const Tiles: Story = {
-  render: () => html`<pf-canvas layout="grid" label="Tiles">
-    <pf-canvas-tile heading="With a heading">Content follows the tile's width (a container named <code>pf-canvas-tile</code>).</pf-canvas-tile>
-    <pf-canvas-tile heading="With actions"><button slot="actions" type="button">Open</button>Controls sit beside the heading.</pf-canvas-tile>
-    <pf-canvas-tile flush><div style="aspect-ratio:16/9;background:linear-gradient(135deg,#8884,#8881)" role="img" aria-label="Edge to edge"></div></pf-canvas-tile>
+/** Any of the library's components can be a tile: the canvas adds no look of its own. */
+export const MixedTiles: Story = {
+  render: () => html`<pf-canvas layout="grid" heading="A report">
+    <pf-card card-title="A card" title-size="h3"><p style="margin:0">Cards for articles and sections.</p></pf-card>
+    <pf-trend label="Visitors" value="1,284" delta="12" delta-direction="up-is-good" .data=${[3, 5, 4, 6, 8, 7, 9]}></pf-trend>
+    <pf-card data-span="full" card-title="Spans the row" title-size="h3" variant="outline"><p style="margin:0"><code>data-span="full"</code> on any tile.</p></pf-card>
   </pf-canvas>`,
 };

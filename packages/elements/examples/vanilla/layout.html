@@ -39,12 +39,12 @@
     </section>
     <section id="canvas">
       <h2>Canvas <code>&lt;pf-canvas&gt;</code></h2>
-      <p>Tiles in a grid that follows the width of its container, not the screen: resize the window and the tiles reflow. A tile can span two columns or the row.</p>
+      <p>The library&rsquo;s own components (here <code>pf-card</code>s) laid out in a grid that follows the width of its container, not the screen: resize the window and the tiles reflow. A tile&rsquo;s <code>data-span</code> makes it two columns wide or the whole row.</p>
       <pf-canvas heading="Design systems work" layout="grid">
-        <pf-canvas-tile heading="Component library" span="2"><p style="margin:0">Placeholder summary: the problem, what was built and what changed.</p></pf-canvas-tile>
-        <pf-canvas-tile heading="Design tokens"><p style="margin:0">Placeholder summary.</p></pf-canvas-tile>
-        <pf-canvas-tile heading="Documentation"><p style="margin:0">Placeholder summary.</p></pf-canvas-tile>
-        <pf-canvas-tile heading="What these have in common" span="full"><ul style="margin:0;padding-inline-start:1.25rem"><li>One source for components</li><li>Themes from tokens</li></ul></pf-canvas-tile>
+        <pf-card card-title="Component library" subtitle="2026" title-size="h3" data-span="2"><p style="margin:0">Placeholder summary: the problem, what was built and what changed.</p></pf-card>
+        <pf-card card-title="Design tokens" title-size="h3"><p style="margin:0">Placeholder summary.</p></pf-card>
+        <pf-card card-title="Documentation" title-size="h3"><p style="margin:0">Placeholder summary.</p></pf-card>
+        <pf-card card-title="What these have in common" title-size="h3" variant="outline" data-span="full"><ul style="margin:0;padding-inline-start:1.25rem"><li>One source for components</li><li>Themes from tokens</li></ul></pf-card>
       </pf-canvas>
     </section>
     <section id="accordion-element">

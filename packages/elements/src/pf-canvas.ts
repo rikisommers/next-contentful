@@ -9,16 +9,19 @@ const MESSAGES = { ...canvas };
 
 /** How tiles are laid out: one column, or a grid of as many columns as fit. */
 export type PfCanvasLayout = 'column' | 'grid';
-/** How many grid columns a tile takes: one, two (where two fit), or the whole row. */
-export type PfCanvasTileSpan = '1' | '2' | 'full';
+/** How many grid columns a tile takes (its `data-span`): one, two (where two fit), or the whole row. */
+export type PfCanvasSpan = '1' | '2' | 'full';
 
 /**
  * @category Layout
- * @description A canvas of tiles: an answer, a report or a dashboard drawn as `pf-canvas-tile`s
- * in one column or a grid. It sizes to its container, not the screen (it is a container named
- * `pf-canvas`), so the same tiles fit a chat message, a wide panel or a phone. While `loading`,
- * placeholder tiles follow the tiles there so far, and new tiles fade in as they arrive.
- * @slot - The tiles (`pf-canvas-tile`s, or any element).
+ * @description Lays out the library's own components (`pf-card`, `pf-chart`, `pf-table`, the site's
+ * blocks) as an answer, a report or a dashboard, in one column or a grid. It is layout only: the
+ * tiles keep their own look. It sizes to its container, not the screen (it is a container named
+ * `pf-canvas`), so the same tiles fit a chat message, a wide panel or a phone. A tile's
+ * `data-span` sets its width in a grid: `2` (two columns where two fit) or `full` (the whole row).
+ * While `loading`, placeholder tiles follow the tiles there so far, and new tiles fade in as they
+ * arrive (not with reduced motion).
+ * @slot - The tiles: any elements.
  * @slot title - The heading, if not given as `heading`.
  * @slot actions - Controls beside the heading.
  * @slot empty - Shown while there are no tiles and nothing is loading.
@@ -58,15 +61,18 @@ export class PfCanvas extends PfComponent {
     .actions { align-items: center; display: flex; gap: 0.5rem; }
     .tiles { display: grid; gap: var(--pf-canvas-gap, 1rem); grid-template-columns: minmax(0, 1fr); }
     :host([layout='grid']) .tiles { grid-auto-flow: row dense; grid-template-columns: repeat(auto-fill, minmax(min(var(--pf-canvas-tile-min, 16rem), 100%), 1fr)); }
-    :host([layout='grid']) ::slotted([span='full']) { grid-column: 1 / -1; }
+    ::slotted(*) { min-width: 0; }
+    :host([layout='grid']) ::slotted([data-span='full']) { grid-column: 1 / -1; }
     @container pf-canvas (min-width: 34rem) {
-      :host([layout='grid']) ::slotted([span='2']) { grid-column: span 2; }
+      :host([layout='grid']) ::slotted([data-span='2']) { grid-column: span 2; }
     }
     .placeholder { background: color-mix(in srgb, currentColor 6%, transparent); border-radius: var(--token-radius-md, 0.5rem); min-height: 7rem; }
     @media (prefers-reduced-motion: no-preference) {
       .placeholder { animation: pulse 1.6s ease-in-out infinite; }
+      ::slotted(*) { animation: enter var(--duration-base, 0.3s) var(--ease-out-cubic, ease-out); }
     }
     @keyframes pulse { 50% { opacity: 0.5; } }
+    @keyframes enter { from { opacity: 0; transform: translateY(0.5rem); } }
     .sr { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
   `;
 
@@ -111,85 +117,10 @@ export class PfCanvas extends PfComponent {
   }
 }
 
-/**
- * @category Layout
- * @description One tile on a `pf-canvas`: a surface with an optional heading and actions, around
- * the page's content. It is a container named `pf-canvas-tile`, so what it holds can follow the
- * tile's width. It fades in when it arrives (not with reduced motion).
- * @slot - The content.
- * @slot title - The heading, if not given as `heading`.
- * @slot actions - Controls beside the heading.
- * @prop heading - The heading; names the tile.
- * @prop span - Grid columns it takes in a `grid` canvas: `1` (default), `2` (where two fit) or `full`. Reflected.
- * @prop flush - No padding around the content (for an image or a chart edge to edge). Reflected.
- * @cssprop --pf-canvas-tile-bg - The tile's background.
- * @cssprop --pf-canvas-tile-padding - Space inside the tile (default 1rem).
- * @csspart tile, header, title, actions, body
- */
-export class PfCanvasTile extends PfComponent {
-  static override properties = {
-    heading: {},
-    span: { reflect: true },
-    flush: { type: Boolean, reflect: true },
-  };
-  declare heading: string | undefined;
-  declare span: PfCanvasTileSpan;
-  declare flush: boolean;
-
-  static override styles = css`
-    :host { container: pf-canvas-tile / inline-size; display: block; min-width: 0; }
-    :host([hidden]) { display: none; }
-    [hidden] { display: none !important; }
-    .tile {
-      background: var(--pf-canvas-tile-bg, var(--token-surface-1, var(--surface1, color-mix(in srgb, currentColor 4%, transparent))));
-      border: 1px solid var(--token-border-muted, color-mix(in srgb, currentColor 10%, transparent));
-      border-radius: var(--token-radius-md, 0.5rem);
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      overflow: hidden;
-    }
-    .header { align-items: center; display: flex; gap: 0.5rem; padding: var(--pf-canvas-tile-padding, 1rem) var(--pf-canvas-tile-padding, 1rem) 0; }
-    .title { flex: 1; font-size: 1rem; font-weight: 600; line-height: 1.4; margin: 0; min-width: 0; }
-    .actions { align-items: center; display: flex; gap: 0.25rem; }
-    .body { flex: 1; min-height: 0; padding: var(--pf-canvas-tile-padding, 1rem); }
-    :host([flush]) .body { padding: 0; }
-    @media (prefers-reduced-motion: no-preference) {
-      :host { animation: enter var(--duration-base, 0.3s) var(--ease-out-cubic, ease-out); }
-    }
-    @keyframes enter { from { opacity: 0; transform: translateY(0.5rem); } }
-  `;
-
-  constructor() {
-    super();
-    this.span = '1';
-    this.flush = false;
-  }
-
-  #has(slot: string): boolean {
-    return !!this.querySelector(`:scope > [slot="${slot}"]`);
-  }
-
-  protected override render() {
-    const titled = Boolean(this.heading) || this.#has('title');
-    const refresh = () => this.requestUpdate();
-    return html`<article class="tile" part="tile" aria-labelledby=${titled ? 'title' : nothing}>
-      <header class="header" part="header" ?hidden=${!titled && !this.#has('actions')}>
-        <h3 class="title" id="title" part="title" ?hidden=${!titled}>${this.heading}<slot name="title" @slotchange=${refresh}></slot></h3>
-        <div class="actions" part="actions" ?hidden=${!this.#has('actions')}><slot name="actions" @slotchange=${refresh}></slot></div>
-      </header>
-      <div class="body" part="body"><slot></slot></div>
-    </article>`;
-  }
-}
-
 if (!customElements.get('pf-canvas')) customElements.define('pf-canvas', PfCanvas);
-if (!customElements.get('pf-canvas-tile')) customElements.define('pf-canvas-tile', PfCanvasTile);
 
 declare global {
   interface HTMLElementTagNameMap {
     'pf-canvas': PfCanvas;
-    'pf-canvas-tile': PfCanvasTile;
   }
 }
