@@ -13,6 +13,8 @@ import { A2UI_VERSION, COMPONENTS } from './catalog';
 import type { A2uiMessage, ComponentInstance } from './surface';
 import { ANSWER_SHAPES, CHAT_BLOCKS, SHAPE_NAMES, answerRules } from './rules';
 import { questionTurn, retrieve, type Knowledge } from './knowledge';
+import { createBlockReader, type StreamedBlock } from './stream';
+import { shapeGuard } from './rules';
 
 /** The chat agent's model: Sonnet 5.5 matched Opus 5.5 on the eval with the rails, faster and at half the price. */
 export const AGENT_MODEL = 'claude-sonnet-5-5';
@@ -121,6 +123,26 @@ export function answerToMessages(answer: AgentAnswer, surfaceId: string, catalog
   ];
 }
 
+/** A streamed answer's first message: its surface, with an empty Page. */
+export function surfaceStart(surfaceId: string, catalogId: string): A2uiMessage[] {
+  return [
+    { version: A2UI_VERSION, createSurface: { surfaceId, catalogId } },
+    { version: A2UI_VERSION, updateComponents: { surfaceId, components: [{ id: 'root', component: 'Page', children: [] }] } },
+  ];
+}
+
+/** One more block of a streamed answer: the Page's children so far, and the block. */
+export function blockMessage(surfaceId: string, index: number, block: StreamedBlock): A2uiMessage {
+  const children = Array.from({ length: index + 1 }, (_, i) => `block-${i + 1}`);
+  return {
+    version: A2UI_VERSION,
+    updateComponents: {
+      surfaceId,
+      components: [{ id: 'root', component: 'Page', children }, { ...block, id: `block-${index + 1}` } as ComponentInstance],
+    },
+  };
+}
+
 export class AgentRefusal extends Error {}
 export class AgentIncomplete extends Error {}
 
@@ -162,6 +184,72 @@ export async function requestJson<T>(
     ms: Date.now() - started,
   };
   return (parsed && typeof parsed === 'object' ? Object.assign(parsed, { usage }) : parsed) as T & { usage?: AgentUsage };
+}
+
+/** What a streamed answer reports as it goes. */
+export interface StreamHandlers {
+  /** A block the shape allows, as soon as it's complete. */
+  onBlock(block: StreamedBlock, index: number): void;
+  /** A block the shape refused (development). */
+  onDropped?(reason: string): void;
+  signal?: AbortSignal;
+}
+
+/**
+ * Streams the answer to a visitor's question: each block reaches `onBlock` as soon as the model
+ * finishes it, held to the answer's shape. Resolves with the shape and usage; throws
+ * AgentRefusal or AgentIncomplete like `requestJson` (blocks already sent stay sent).
+ */
+export async function streamAgent(
+  client: Anthropic,
+  question: string,
+  knowledge: Knowledge,
+  { onBlock, onDropped, signal }: StreamHandlers,
+  { model = agentModel(), effort = 'low' }: { model?: string; effort?: 'low' | 'medium' | 'high' } = {}
+): Promise<{ shape?: string; count: number; usage?: AgentUsage }> {
+  const started = Date.now();
+  const user = questionTurn(question, retrieve(question, knowledge.items));
+  const stream = client.beta.messages.stream(
+    {
+      model,
+      max_tokens: MAX_TOKENS,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort, format: { type: 'json_schema', schema: answerSchema() } },
+      system: systemPrompt(knowledge.index),
+      messages: [{ role: 'user', content: user }],
+    },
+    { signal }
+  );
+  const reader = createBlockReader();
+  let check: ReturnType<typeof shapeGuard> | null = null;
+  let count = 0;
+  for await (const event of stream) {
+    if (event.type !== 'content_block_delta' || event.delta.type !== 'text_delta') continue;
+    for (const block of reader.push(event.delta.text)) {
+      check ??= shapeGuard(reader.shape);
+      const reason = check(block);
+      if (reason) onDropped?.(reason);
+      else onBlock(block, count++);
+    }
+  }
+  const final = await stream.finalMessage();
+  if (final.stop_reason === 'refusal') throw new AgentRefusal('declined');
+  if (final.stop_reason === 'max_tokens') throw new AgentIncomplete('too long');
+  if (!count && reader.shape === undefined) throw new AgentIncomplete('no JSON');
+  const u = final.usage;
+  return {
+    shape: reader.shape,
+    count,
+    usage: u && {
+      model: final.model ?? model,
+      input: u.input_tokens ?? 0,
+      cacheRead: u.cache_read_input_tokens ?? 0,
+      cacheWrite: u.cache_creation_input_tokens ?? 0,
+      output: u.output_tokens ?? 0,
+      ms: Date.now() - started,
+    },
+  };
 }
 
 /**

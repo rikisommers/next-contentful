@@ -41,9 +41,3 @@ export async function getKnownArticles(): Promise<Record<string, ArticleSummary>
   known = { articles: Object.fromEntries(list.filter((a) => a.slug).map((a) => [a.slug as string, a])), at: Date.now() };
   return known.articles;
 }
-
-/** The known case studies an answer names (its cards and links), for the client to ground it. */
-export function articlesIn(messages: unknown, articles: Record<string, ArticleSummary>): Record<string, ArticleSummary> {
-  const text = JSON.stringify(messages);
-  return Object.fromEntries(Object.entries(articles).filter(([slug]) => text.includes(`"${slug}"`) || text.includes(`/articles/${slug}`)));
-}

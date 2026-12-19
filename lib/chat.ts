@@ -4,9 +4,9 @@
  * (`/ask`) both read it, so an answer survives moving between pages.
  *
  * Two modes, set by the app (`configure`): `live` asks the agent (`POST /api/a2ui/answer`, behind
- * the `chat` flag) and shows its errors in the thread; `mock` (development, flag off) replays
- * saved answers (`lib/a2ui/fixtures.ts`, from the dev-only `/api/chat/fixtures`). Either way an
- * answer's messages are applied one at a time, the way a stream arrives.
+ * the `chat` flag), applies each message as it streams in and shows errors in the thread; `mock`
+ * (development, flag off) replays saved answers (`lib/a2ui/fixtures.ts`, from the dev-only
+ * `/api/chat/fixtures`) one message at a time, the way the stream arrives.
  *
  * Also opens the app's one sidebar on a tab (`openSidebar`, `toggleSidebar`): the chat, or the
  * theme editor in development.
@@ -15,6 +15,7 @@
 import type { A2uiMessage, Issue } from './a2ui/surface';
 import type { ArticleSummary } from './blocks/types';
 import type { ChatFixture } from './a2ui/fixtures';
+import { createLineReader } from './a2ui/stream';
 
 /** A visitor's or the assistant's message, as `pf-prompt-container` takes them. */
 export interface ChatMessage {
@@ -34,6 +35,8 @@ export interface ChatAnswer {
   issues: Issue[];
   /** The catalog the answer was built from, and the case studies it may link to (grounding). */
   catalogId: string;
+  /** Messages are still arriving from the agent. */
+  open?: boolean;
   articles: Record<string, ArticleSummary>;
 }
 
@@ -82,7 +85,7 @@ export const STOPPED = 'Stopped before the answer was finished.';
 export const CANVAS_PATH = '/ask';
 
 /** Whether an answer has messages still to come. */
-export const isStreaming = (a: ChatAnswer) => a.applied < a.all.length;
+export const isStreaming = (a: ChatAnswer) => !!a.open || a.applied < a.all.length;
 
 let next = 0;
 const uid = () => `chat-${Date.now().toString(36)}-${next++}`;
@@ -117,12 +120,16 @@ export function createChat({ src = '/api/chat/fixtures', endpoint = '/api/a2ui/a
     later(step, pace / 2);
   }
 
-  /** Asks the agent. Its answer arrives whole (streaming is step 3) and is applied a message at a time. */
+  /**
+   * Asks the agent and reads its answer as it streams (lines of JSON, `AnswerLine`): the answer
+   * opens on `start` (its title is the question), and each block's message is applied as it lands.
+   */
   async function live(question: string): Promise<void> {
     request?.abort();
     const controller = (request = new AbortController());
-    let body: { error?: string; messages?: A2uiMessage[]; catalogId?: string; articles?: Record<string, ArticleSummary> } | null = null;
-    let ok = false;
+    let answerId: string | null = null;
+    let failure: string | null = null;
+    const fail = (text: string) => (failure ??= text);
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -130,19 +137,37 @@ export function createChat({ src = '/api/chat/fixtures', endpoint = '/api/a2ui/a
         body: JSON.stringify({ question }),
         signal: controller.signal,
       });
-      ok = res.ok;
-      body = await res.json().catch(() => null);
+      if (!res.ok || !res.body || !res.headers.get('content-type')?.includes('ndjson')) {
+        const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+        fail(typeof body?.error === 'string' ? body.error : FAILED);
+      } else {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        const lines = createLineReader();
+        let done = false;
+        while (!done) {
+          const chunk = await reader.read();
+          done = chunk.done;
+          for (const line of lines(chunk.value ? decoder.decode(chunk.value, { stream: true }) : '')) {
+            if (line.type === 'start') {
+              const answer: ChatAnswer = { id: uid(), question, all: [], applied: 0, issues: [], catalogId: line.catalogId, articles: line.articles, open: true };
+              answerId = answer.id;
+              set({ waiting: false, messages: [...state.messages, { id: answer.id, role: 'assistant', content: '' }], answers: [...state.answers, answer], selected: answer.id });
+            } else if (line.type === 'message' && answerId) {
+              const current = state.answers.find((a) => a.id === answerId);
+              if (current) patchAnswer(answerId, { all: [...current.all, line.message], applied: current.all.length + 1 });
+            } else if (line.type === 'error') fail(line.error);
+          }
+        }
+      }
     } catch {
-      // Offline, or stopped.
+      if (!controller.signal.aborted) fail(FAILED); // offline, or the stream broke
     }
     if (controller.signal.aborted) return;
     request = null;
+    if (answerId) patchAnswer(answerId, { open: false });
     set({ waiting: false });
-    if (ok && Array.isArray(body?.messages) && typeof body.catalogId === 'string') {
-      replay(question, body.messages, { catalogId: body.catalogId, articles: body.articles ?? {} });
-    } else {
-      say({ content: '', error: true, errorMessage: typeof body?.error === 'string' ? body.error : FAILED });
-    }
+    if (failure) say({ content: '', error: true, errorMessage: failure });
   }
 
   return {
@@ -202,7 +227,7 @@ export function createChat({ src = '/api/chat/fixtures', endpoint = '/api/a2ui/a
       const cut = state.answers.filter(isStreaming).map((a) => a.id);
       set({
         waiting: false,
-        answers: state.answers.map((a) => (isStreaming(a) ? { ...a, all: a.all.slice(0, a.applied) } : a)),
+        answers: state.answers.map((a) => (isStreaming(a) ? { ...a, all: a.all.slice(0, a.applied), open: false } : a)),
         messages: state.messages.map((m) => (cut.includes(m.id) ? { ...m, content: STOPPED } : m)),
       });
     },

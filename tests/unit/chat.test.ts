@@ -5,7 +5,6 @@ import { answerBlocks } from '../../elements/site/pf-page';
 import { chatFixtures, FIXTURE_QUESTIONS } from '../../lib/a2ui/fixtures';
 import type { Issue } from '../../lib/a2ui/surface';
 import { CHAT_ERRORS, FAILED, NO_FIXTURE, STOPPED, createChat, isStreaming } from '../../lib/chat';
-import { articlesIn } from '../../lib/a2ui/corpus';
 import { FALLBACK_STARTERS, chatConfig } from '../../lib/contentful/global';
 import type { ArticleSummary } from '../../lib/blocks/types';
 
@@ -168,7 +167,29 @@ describe('chat state (lib/chat.ts)', () => {
 
 describe('live chat (lib/chat.ts, the chat flag)', () => {
   const answer = chatFixtures(list, ID)[0];
-  const reply = (status: number, body: unknown) => vi.fn(async () => ({ ok: status < 400, status, json: async () => body }));
+  const reply = (status: number, body: unknown) =>
+    vi.fn(async () => ({ ok: status < 400, status, headers: { get: () => 'application/json' }, json: async () => body }));
+  /** A streamed answer: its lines, split into chunks at awkward places, with a hold before the end. */
+  function streamed(lines: unknown[], hold?: Promise<void>) {
+    const text = lines.map((l) => `${JSON.stringify(l)}\n`).join('');
+    const cut = text.indexOf('\n') + 10; // the start line, then part of the next
+    const chunks = [text.slice(0, 7), text.slice(7, cut), text.slice(cut)];
+    const encoder = new TextEncoder();
+    let i = 0;
+    return vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => 'application/x-ndjson' },
+      body: {
+        getReader: () => ({
+          read: async () => {
+            if (i === chunks.length - 1 && hold) await hold;
+            return i < chunks.length ? { done: false, value: encoder.encode(chunks[i++]) } : { done: true, value: undefined };
+          },
+        }),
+      },
+    }));
+  }
 
   afterEach(() => {
     vi.useRealTimers();
@@ -189,8 +210,15 @@ describe('live chat (lib/chat.ts, the chat flag)', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('posts the question and applies the answer with its own grounding', async () => {
-    const fetch = reply(200, { surfaceId: 's', catalogId: ID, messages: answer.messages, articles: { dashboards: articles.dashboards } });
+  it('posts the question and applies each message as it streams, with its own grounding', async () => {
+    let release!: () => void;
+    const hold = new Promise<void>((r) => (release = r));
+    const lines = [
+      { type: 'start', surfaceId: 's', catalogId: ID, articles: { dashboards: articles.dashboards } },
+      ...answer.messages.map((message) => ({ type: 'message', message })),
+      { type: 'done' },
+    ];
+    const fetch = streamed(lines, hold);
     vi.stubGlobal('fetch', fetch);
     const c = live();
     c.ask('What about dashboards?');
@@ -199,8 +227,13 @@ describe('live chat (lib/chat.ts, the chat flag)', () => {
     await vi.waitFor(() => expect(c.state.answers).toHaveLength(1));
     const [a] = c.state.answers;
     expect(a).toMatchObject({ question: 'What about dashboards?', catalogId: ID, articles: { dashboards: articles.dashboards } });
+    expect(c.state.selected).toBe(a.id);
     expect(c.state.waiting).toBe(false);
+    expect(isStreaming(c.state.answers[0])).toBe(true);
+    release();
     await vi.waitFor(() => expect(isStreaming(c.state.answers[0])).toBe(false));
+    expect(c.state.answers[0].all).toEqual(answer.messages);
+    expect(c.state.answers[0].applied).toBe(answer.messages.length);
   });
 
   it("shows the API's error in the thread, or a general one", async () => {
@@ -212,6 +245,18 @@ describe('live chat (lib/chat.ts, the chat flag)', () => {
     c.ask('Offline?');
     await vi.waitFor(() => expect(c.state.messages.at(-1)).toMatchObject({ error: true, errorMessage: FAILED }));
     expect(c.state.answers).toHaveLength(0);
+  });
+
+  it('keeps the blocks that arrived when the stream ends in an error', async () => {
+    vi.stubGlobal('fetch', streamed([
+      { type: 'start', surfaceId: 's', catalogId: ID, articles: {} },
+      { type: 'message', message: answer.messages[0] },
+      { type: 'error', error: 'The answer was incomplete. Try a narrower question.' },
+    ]));
+    const c = live();
+    c.ask('Long?');
+    await vi.waitFor(() => expect(c.state.messages.at(-1)).toMatchObject({ error: true, errorMessage: 'The answer was incomplete. Try a narrower question.' }));
+    expect(c.state.answers[0]).toMatchObject({ applied: 1, open: false });
   });
 
   it('stop cancels a question still waiting', async () => {
@@ -246,12 +291,5 @@ describe('chat config (lib/contentful/global.ts)', () => {
     expect(chatConfig(null)?.mode).toBe('mock');
     vi.stubEnv('NODE_ENV', 'production');
     expect(chatConfig(null)).toBeNull();
-  });
-});
-
-describe('articlesIn (lib/a2ui/corpus.ts)', () => {
-  it('returns only the known case studies an answer names', () => {
-    const messages = [{ updateComponents: { components: [{ component: 'CaseStudyCards', slugs: ['dashboards'] }, { markdown: 'See [it](/articles/motion).' }] } }];
-    expect(Object.keys(articlesIn(messages, articles)).sort()).toEqual(['dashboards', 'motion']);
   });
 });
