@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../elements/site/pf-answer';
 import type { PfAnswer } from '../../elements/site/pf-answer';
 import { answerBlocks } from '../../elements/site/pf-page';
 import { chatFixtures, FIXTURE_QUESTIONS } from '../../lib/a2ui/fixtures';
 import type { Issue } from '../../lib/a2ui/surface';
+import { CHAT_ERRORS, NO_FIXTURE, STOPPED, createChat, isStreaming } from '../../lib/chat';
 import type { ArticleSummary } from '../../lib/blocks/types';
 
 const ID = 'https://example.test/a2ui/catalog.json';
@@ -95,5 +96,70 @@ describe('pf-answer', () => {
     link.dispatchEvent(click);
     expect(href).toBe('/articles/design-systems');
     expect(click.defaultPrevented).toBe(true);
+  });
+});
+
+describe('chat state (lib/chat.ts)', () => {
+  const data = { catalogId: ID, articles, fixtures: chatFixtures(list, ID) };
+
+  async function loaded() {
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => data }));
+    const c = createChat({ pace: 10, delay: 5 });
+    await c.load();
+    return c;
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('replays a saved answer one message at a time and puts it on the canvas', async () => {
+    const c = await loaded();
+    vi.useFakeTimers();
+    c.ask(FIXTURE_QUESTIONS[0]);
+    expect(c.state.waiting).toBe(true);
+    await vi.advanceTimersByTimeAsync(5);
+    const answer = c.state.answers[0];
+    expect(c.state.selected).toBe(answer.id);
+    expect(isStreaming(answer)).toBe(true);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(isStreaming(c.state.answers[0])).toBe(false);
+    expect(c.state.messages.map((m) => m.role)).toEqual(['user', 'assistant']);
+  });
+
+  it('stop cuts the answer where it is and says so; New thread clears it', async () => {
+    const c = await loaded();
+    vi.useFakeTimers();
+    c.ask(FIXTURE_QUESTIONS[1]);
+    await vi.advanceTimersByTimeAsync(20);
+    c.stop();
+    const answer = c.state.answers[0];
+    expect(isStreaming(answer)).toBe(false);
+    expect(answer.all.length).toBeLessThan(data.fixtures[1].messages.length);
+    expect(c.state.messages.at(-1)?.content).toBe(STOPPED);
+    c.newThread();
+    expect(c.state).toMatchObject({ messages: [], answers: [], selected: null });
+  });
+
+  it('shows the errors by a word in the question, and says when there is no saved answer', async () => {
+    const c = await loaded();
+    vi.useFakeTimers();
+    c.ask('hit the limit');
+    await vi.advanceTimersByTimeAsync(5);
+    expect(c.state.messages.at(-1)).toMatchObject({ error: true, errorMessage: CHAT_ERRORS.limit });
+    c.ask('Something else entirely');
+    await vi.advanceTimersByTimeAsync(5);
+    expect(c.state.messages.at(-1)?.content).toBe(NO_FIXTURE);
+  });
+
+  it('reports a failed load, and tries again next time', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: false, status: 404 }));
+    const c = createChat();
+    await c.load();
+    expect(c.state.failed).toMatch(/couldn't be loaded/);
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => data }));
+    await c.load();
+    expect(c.state.data?.fixtures).toHaveLength(3);
   });
 });

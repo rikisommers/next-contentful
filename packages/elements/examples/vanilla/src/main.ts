@@ -24,6 +24,7 @@ export const GROUPS = [
   ['layout', 'Layout'],
   ['decoration', 'Decoration and utilities'],
   ['prompt', 'Prompt'],
+  ['app', 'App'],
 ] as const;
 
 /**
