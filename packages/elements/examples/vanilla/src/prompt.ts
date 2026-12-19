@@ -4,6 +4,9 @@
  */
 import type { PfPromptContainer } from '../../../src/pf-prompt-container';
 import type { PfPromptThread } from '../../../src/pf-prompt-thread';
+import { ChatDemo } from '../../../stories/mock/chat-demo';
+
+new ChatDemo(document.querySelector<HTMLElement>('#chat-panel-demo')!);
 
 const ANSWER = `Here's how I'd lay that out:
 

@@ -24,6 +24,8 @@ let nextId = 0;
  * @slot header - Above the thread.
  * @slot footer - Under the message box.
  * @slot empty - Shown before the first message.
+ * @slot message-<id> - The page's own content inside the message with that `id` (a rich answer, such as
+ * blocks or tiles), shown before its text. Passed on to the thread.
  * @prop messages - `PromptMessage[]` (see `pf-prompt-thread`). Property only.
  * @prop placeholder - The message box's placeholder (default "Type your message here...").
  * @prop assistant-name - The assistant's name over its messages.
@@ -187,7 +189,9 @@ export class PfPromptContainer extends PfComponent {
         ?no-vote=${this.noVote}
         ?no-copy=${this.noCopy}
         ?editable=${this.editable}
-        animation=${this.animation}><slot name="empty" slot="empty"></slot></pf-prompt-thread>
+        animation=${this.animation}><slot name="empty" slot="empty"></slot>${(this.messages ?? []).map(
+          (m) => html`<slot name=${`message-${m.id}`} slot=${`message-${m.id}`}></slot>`
+        )}</pf-prompt-thread>
       <div class="foot">
         <pf-prompt-input part="input" data-name="prompt-container-input"
           placeholder=${(this.placeholder ?? this.#i18n.t.typeMessage)}

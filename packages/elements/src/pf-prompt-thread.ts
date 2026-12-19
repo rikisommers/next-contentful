@@ -18,6 +18,8 @@ const MESSAGES = { ...common, ...promptThread };
  * as history show at once; only the assistant's new messages are revealed word by word.
  * @slot empty - Shown while there are no messages.
  * @slot - The page's own messages (`pf-prompt-message`s), after `messages`.
+ * @slot message-<id> - The page's own content inside the message with that `id` (a rich answer, such as
+ * blocks or tiles), shown before its text. The message keeps its name, actions and animation.
  * @prop messages - `PromptMessage[]`: `{ id, role, content, name?, loading?, error?, errorMessage?, score? }`. Property only.
  * @prop loading - Shows the assistant typing after the messages.
  * @prop no-auto-scroll - Doesn't follow new messages to the bottom.
@@ -143,7 +145,7 @@ export class PfPromptThread extends PfComponent {
               ?copyable=${!this.noCopy}
               ?editable=${this.editable}
               animation=${m.role === 'assistant' && this.#live.has(m.id) ? this.animation : 'fade'}
-              data-name="message-${index}"></pf-prompt-message>`)}
+              data-name="message-${index}"><slot name=${`message-${m.id}`}></slot></pf-prompt-message>`)}
             ${this.loading
               ? html`<pf-prompt-message sender="assistant" name=${(this.assistantName ?? this.#i18n.t.assistant)} loading data-name="loading-message"></pf-prompt-message>`
               : nothing}

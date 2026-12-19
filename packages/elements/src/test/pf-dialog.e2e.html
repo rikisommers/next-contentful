@@ -11,6 +11,7 @@
     <button type="button" data-dialog="save">Open the dialog</button>
     <button type="button" data-dialog="locked">Open the persistent dialog</button>
     <button type="button" data-dialog="panel">Open the panel</button>
+    <button type="button" data-dialog="wide">Open the resizable panel</button>
     <pf-dialog id="save" heading="Save theme">
       <label>Name <input /></label>
       <div slot="footer"><button type="button" data-close>Cancel</button></div>
@@ -20,5 +21,6 @@
       <div slot="footer"><button type="button" data-close>Done</button></div>
     </pf-dialog>
     <pf-side-panel id="panel" heading="Filters" backdrop><p>Filters go here.</p></pf-side-panel>
+    <pf-side-panel id="wide" heading="Chat" resizable min-width="360" max-width="800"><p>Drag my edge.</p></pf-side-panel>
   </body>
 </html>

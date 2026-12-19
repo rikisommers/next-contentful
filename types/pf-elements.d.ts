@@ -115,7 +115,17 @@ declare module 'react' {
         'onpf-change'?: Handler<{ x: number; y: number }>;
       }>;
       'pf-dialog': ElementProps<DialogProps & { alert?: boolean; modeless?: boolean }>;
-      'pf-side-panel': ElementProps<DialogProps & { side?: 'left' | 'right'; backdrop?: boolean; contained?: boolean }>;
+      'pf-side-panel': ElementProps<DialogProps & {
+        side?: 'left' | 'right';
+        backdrop?: boolean;
+        contained?: boolean;
+        resizable?: boolean;
+        width?: number;
+        'min-width'?: number;
+        'max-width'?: number;
+        'onpf-resize'?: Handler<{ width: number }>;
+      }>;
+      'pf-canvas': ElementProps<{ heading?: string; label?: string; layout?: 'column' | 'grid'; loading?: boolean; placeholders?: number }>;
       'pf-toaster': ElementProps<{ position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' }>;
       'pf-ticker': ElementProps<{ speed?: number; repetitions?: number; paused?: boolean; 'onpf-toggle'?: Handler<{ paused: boolean }> }>;
       'pf-tile': ElementProps<{ threshold?: number; 'in-view'?: boolean; 'onpf-in-view'?: Handler<null> }>;

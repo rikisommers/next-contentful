@@ -10,6 +10,7 @@ import { timeRange } from './messages/time-range';
 import { avatar } from './messages/avatar';
 import { breadcrumb } from './messages/breadcrumb';
 import { buttonGroup } from './messages/button-group';
+import { canvas } from './messages/canvas';
 import { chart } from './messages/chart';
 import { checkbox } from './messages/checkbox';
 import { checkboxGroup } from './messages/checkbox-group';
@@ -50,10 +51,10 @@ import { toggleSwitch } from './messages/toggle-switch';
 import { tokenEditor } from './messages/token-editor';
 import { trend } from './messages/trend';
 
-export { common, timeRange, avatar, breadcrumb, buttonGroup, chart, checkbox, checkboxGroup, chipList, dashboard, dialog, filterForm, gauge, gridPicker, healthDot, inlineEdit, input, inputColor, inputDate, inputNumber, inputTime, joystick, listSelector, message, navList, promptContainer, promptInput, promptMessage, promptThread, reloadButton, search, sectionNav, select, sidebar, signalStrength, srcDest, stepper, table, ticker, timeRangePicker, toaster, toggleSwitch, tokenEditor, trend };
+export { common, timeRange, avatar, breadcrumb, buttonGroup, canvas, chart, checkbox, checkboxGroup, chipList, dashboard, dialog, filterForm, gauge, gridPicker, healthDot, inlineEdit, input, inputColor, inputDate, inputNumber, inputTime, joystick, listSelector, message, navList, promptContainer, promptInput, promptMessage, promptThread, reloadButton, search, sectionNav, select, sidebar, signalStrength, srcDest, stepper, table, ticker, timeRangePicker, toaster, toggleSwitch, tokenEditor, trend };
 
 /** Every message, by key. */
-export const en = { ...common, ...timeRange, ...avatar, ...breadcrumb, ...buttonGroup, ...chart, ...checkbox, ...checkboxGroup, ...chipList, ...dashboard, ...dialog, ...filterForm, ...gauge, ...gridPicker, ...healthDot, ...inlineEdit, ...input, ...inputColor, ...inputDate, ...inputNumber, ...inputTime, ...joystick, ...listSelector, ...message, ...navList, ...promptContainer, ...promptInput, ...promptMessage, ...promptThread, ...reloadButton, ...search, ...sectionNav, ...select, ...sidebar, ...signalStrength, ...srcDest, ...stepper, ...table, ...ticker, ...timeRangePicker, ...toaster, ...toggleSwitch, ...tokenEditor, ...trend };
+export const en = { ...common, ...timeRange, ...avatar, ...breadcrumb, ...buttonGroup, ...canvas, ...chart, ...checkbox, ...checkboxGroup, ...chipList, ...dashboard, ...dialog, ...filterForm, ...gauge, ...gridPicker, ...healthDot, ...inlineEdit, ...input, ...inputColor, ...inputDate, ...inputNumber, ...inputTime, ...joystick, ...listSelector, ...message, ...navList, ...promptContainer, ...promptInput, ...promptMessage, ...promptThread, ...reloadButton, ...search, ...sectionNav, ...select, ...sidebar, ...signalStrength, ...srcDest, ...stepper, ...table, ...ticker, ...timeRangePicker, ...toaster, ...toggleSwitch, ...tokenEditor, ...trend };
 
 /** The keys and their English text. */
 export type Messages = Record<keyof typeof en, string>;

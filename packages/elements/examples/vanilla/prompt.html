@@ -19,6 +19,11 @@
         <p slot="footer" style="font-size:.75rem;margin:0">Answers here are examples, not advice.</p>
       </pf-prompt-container>
     </section>
+    <section id="chat-panel">
+      <h2>Chat panel <code>&lt;pf-side-panel resizable&gt;</code> with <code>&lt;pf-canvas&gt;</code></h2>
+      <p>Mock data, no server. Answers are tiles on a canvas: inside each answer in the chat view, or beside the thread in the canvas view (the button in the panel's header). Press a suggested question to watch the tiles stream in. A question with "limit", "busy" or "declined" in it shows that error; one about anything else gets a line of text. Drag the panel's left edge, or focus it and use the arrow keys, to resize it.</p>
+      <div id="chat-panel-demo" style="position:relative;height:40rem;overflow:hidden;border:1px dashed color-mix(in srgb,currentColor 25%,transparent);border-radius:.5rem"></div>
+    </section>
     <section id="thread">
       <h2>Thread <code>&lt;pf-prompt-thread&gt;</code></h2>
       <p>Messages from <code>messages</code>: names, votes, copy, an error with retry, and the assistant typing.</p>

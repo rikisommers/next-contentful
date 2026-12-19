@@ -31,6 +31,7 @@ const COMPONENTS = [
   'pf-icon',
   'pf-dashboard',
   'pf-chip-list',
+  'pf-canvas',
 ];
 const src = fileURLToPath(new URL('../src/', import.meta.url));
 const extra = process.argv.flatMap((arg, i) => (process.argv[i - 1] === '--entry' ? [arg.split('=')] : []));
