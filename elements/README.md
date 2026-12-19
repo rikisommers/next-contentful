@@ -26,6 +26,10 @@ The app depends on the library, never the other way round. What the library need
 
 `<pf-page>` applies the messages and turns the surface into blocks through `lib/blocks/from-a2ui.ts`, the same grounding the site uses: case-study cards only for slugs in `articles`, images only from Contentful, links and embeds only over https. Anything left out is reported in a `pf-issues` event.
 
+### Chat answers
+
+`<pf-answer>` draws one chat answer on a `pf-canvas` (from the library): the same messages, articles and grounding as `<pf-page>`, laid out as tiles. Each case study is a `pf-card` linking to its article; any other block is its own element in an outlined `pf-card` across the row (`data-span="full"`). `heading` is the visitor's question, `layout` is `column` in a message or `grid` beside the thread, `loading` shows placeholders while messages arrive. A same-site link followed from a tile fires a cancelable `pf-navigate` (the site's router takes it). `<pf-chat-panel>` is the site's chat: a resizable `pf-side-panel` with a `pf-prompt-container`, answers in the messages (chat view) or beside the thread (canvas view, windows 720px and wider). For now (the live chat's step 1b, #172) it replays saved answers from `lib/a2ui/fixtures.ts`; open it with `openChat()` from `lib/chat.ts`.
+
 Each block element (`site/blocks/`) also works on its own: set `block` to plain block data from `lib/blocks/types.ts`.
 
 | Element | Block |

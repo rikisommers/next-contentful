@@ -15,7 +15,7 @@ import './blocks/pf-embed';
 import './blocks/pf-case-studies';
 
 /** One block as its element. Blocks the catalog can't produce render nothing. */
-function blockTemplate(block: BlockData, base: string | undefined): TemplateResult | typeof nothing {
+export function blockTemplate(block: BlockData, base: string | undefined): TemplateResult | typeof nothing {
   switch (block.type) {
     case 'hero':
       return html`<pf-hero .block=${block}></pf-hero>`;
@@ -40,6 +40,18 @@ function blockTemplate(block: BlockData, base: string | undefined): TemplateResu
     default:
       return nothing;
   }
+}
+
+/**
+ * Applies A2UI messages and turns the first surface into blocks through the site's grounding
+ * (`lib/blocks/from-a2ui.ts`), collecting what was left out.
+ */
+export function answerBlocks(messages: A2uiMessage[], catalogId: string, articles: Record<string, ArticleSummary>): { blocks: BlockData[]; issues: Issue[] } {
+  const issues: Issue[] = [];
+  const surfaces = applyMessages(messages, issues);
+  const surface = Object.values(surfaces)[0];
+  const blocks = surface ? blocksFromA2ui(surface, { catalogId, articles }, issues) : [];
+  return { blocks, issues };
 }
 
 /**
@@ -75,11 +87,7 @@ export class PfPage extends PfElement {
 
   /** The blocks to show and what was left out. */
   get result(): { blocks: BlockData[]; issues: Issue[] } {
-    const issues: Issue[] = [];
-    const surfaces = applyMessages(this.messages, issues);
-    const surface = Object.values(surfaces)[0];
-    const blocks = surface ? blocksFromA2ui(surface, { catalogId: this.catalogId, articles: this.articles }, issues) : [];
-    return { blocks, issues };
+    return answerBlocks(this.messages, this.catalogId, this.articles);
   }
 
   override render() {

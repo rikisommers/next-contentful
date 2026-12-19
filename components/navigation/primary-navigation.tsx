@@ -1,6 +1,7 @@
 "use client";
 import React, { useRef } from "react";
 import SearchLauncher from "../search/search-launcher";
+import AskButton from "../chat/ask-button";
 //import { useScrollPosition } from "../scrollPosContext";
 import { useThemeContext } from "../context/themeContext";
 import NavBar from "./navbar";
@@ -74,6 +75,8 @@ export default function Navigation({ data, logo, title }: NavigationProps) {
 <div className="flex col-start-5 row-start-1 max-sm:row-start-5 gap-2 justify-end items-center max-sm:items-end">
 
         {isEnabled("search") && <SearchLauncher />}
+        {/* The live chat (#172) is a mock-up with saved answers for now: development only. */}
+        {IS_DEV && <AskButton />}
         <pf-button variant="primary" label="Switch theme" onClick={selectNextTheme} className="pointer-events-auto">
           <svg slot="icon" viewBox="0 0 16 16" fill="currentColor">
             <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z" />
