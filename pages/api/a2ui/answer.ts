@@ -3,7 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { catalogId } from '../../../lib/a2ui/catalog';
 import { AgentIncomplete, AgentRefusal, MAX_QUESTION_LENGTH, answerToMessages, askAgent } from '../../../lib/a2ui/agent';
 import { createLimiter, limitsFromEnv } from '../../../lib/a2ui/limits';
-import { getCorpus } from '../../../lib/a2ui/corpus';
+import { articlesIn, getCorpus, getKnownArticles } from '../../../lib/a2ui/corpus';
 import { isEnabled } from '../../../lib/flags';
 
 let client: Anthropic | null = null;
@@ -16,8 +16,10 @@ function visitorKey(req: NextApiRequest): string {
 }
 
 /**
- * POST { question } → { messages }: A2UI v1.0 messages for one surface, built from the site's
- * catalog and grounded in published content. Off unless the a2uiAgent flag is on (lib/flags.ts).
+ * POST { question } → { surfaceId, catalogId, messages, articles }: A2UI v1.0 messages for one
+ * surface, built from the site's catalog and grounded in published content, with the known case
+ * studies the answer names (the client grounds against them). Errors are `{ error }`, written for
+ * the visitor. Off unless the a2uiAgent flag is on (lib/flags.ts).
  */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
@@ -43,9 +45,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     client ??= new Anthropic();
-    const answer = await askAgent(client, question, await getCorpus());
+    const [corpus, known] = await Promise.all([getCorpus(), getKnownArticles()]);
+    const answer = await askAgent(client, question, corpus);
     const surfaceId = `answer-${Date.now().toString(36)}`;
-    return res.status(200).json({ surfaceId, messages: answerToMessages(answer, surfaceId, catalogId()) });
+    const id = catalogId();
+    const messages = answerToMessages(answer, surfaceId, id);
+    return res.status(200).json({ surfaceId, catalogId: id, messages, articles: articlesIn(messages, known) });
   } catch (error) {
     if (error instanceof AgentRefusal) return res.status(422).json({ error: "That question can't be answered here." });
     if (error instanceof AgentIncomplete) return res.status(502).json({ error: 'The answer was incomplete. Try a narrower question.' });

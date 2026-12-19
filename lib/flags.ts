@@ -98,6 +98,13 @@ export const FLAGS = {
     scope: 'server',
     read: () => process.env.A2UI_AGENT_ENABLED,
   },
+  /** The live chat (#172): the app sidebar's Chat tab, the nav's Ask button and /ask, answered by the agent. Also needs the agent flag. */
+  chat: {
+    env: 'FEATURE_CHAT',
+    default: false,
+    scope: 'server',
+    read: () => process.env.FEATURE_CHAT,
+  },
   /** Saved pitch pages at /pitch/<slug> (planned). The generator is development only either way. */
   pitchPages: {
     env: 'FEATURE_PITCH_PAGES',
@@ -179,6 +186,8 @@ export function isEnabled(name: FlagName): boolean {
   const on = parseFlag(def.read(), def.default);
   // The agent answers with catalog blocks, so it can't run without the catalog.
   if (name === 'a2uiAgent') return on && isEnabled('a2uiCatalog');
+  // The chat asks the agent: without it there's nothing to answer with.
+  if (name === 'chat') return on && isEnabled('a2uiAgent');
   return on;
 }
 

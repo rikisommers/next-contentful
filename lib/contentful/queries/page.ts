@@ -15,6 +15,7 @@ export const GLOBAL_GRAPHQL_FIELDS = `
   resume { url title }
   openToWork
   availability
+  chatStarters
   loadingText
   currentTheme
   text

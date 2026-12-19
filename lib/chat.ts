@@ -1,9 +1,12 @@
 /**
  * The live chat's state (#172), framework-free: the conversation, each answer's A2UI messages and
  * which answer is on the canvas. The chat in the app's sidebar (`<pf-chat>`) and the canvas page
- * (`/ask`) both read it, so an answer survives moving between pages. Step 2a replays saved
- * answers (`lib/a2ui/fixtures.ts`, from the dev-only `/api/chat/fixtures`) one message at a time,
- * the way a stream would arrive; nothing calls the agent yet.
+ * (`/ask`) both read it, so an answer survives moving between pages.
+ *
+ * Two modes, set by the app (`configure`): `live` asks the agent (`POST /api/a2ui/answer`, behind
+ * the `chat` flag) and shows its errors in the thread; `mock` (development, flag off) replays
+ * saved answers (`lib/a2ui/fixtures.ts`, from the dev-only `/api/chat/fixtures`). Either way an
+ * answer's messages are applied one at a time, the way a stream arrives.
  *
  * Also opens the app's one sidebar on a tab (`openSidebar`, `toggleSidebar`): the chat, or the
  * theme editor in development.
@@ -29,6 +32,18 @@ export interface ChatAnswer {
   all: A2uiMessage[];
   applied: number;
   issues: Issue[];
+  /** The catalog the answer was built from, and the case studies it may link to (grounding). */
+  catalogId: string;
+  articles: Record<string, ArticleSummary>;
+}
+
+/** `live` asks the agent; `mock` replays saved answers (development). */
+export type ChatMode = 'live' | 'mock';
+
+/** What the app tells the chat (from `getGlobalProps`): its mode and, live, the starter questions. */
+export interface ChatConfig {
+  mode: ChatMode;
+  starters: string[];
 }
 
 /** What answers are replayed from and grounded against. */
@@ -39,6 +54,9 @@ export interface ChatData {
 }
 
 export interface ChatState {
+  mode: ChatMode | null;
+  /** Suggested first questions: the CMS's, or the saved answers' in the mock-up. */
+  starters: string[];
   data: ChatData | null;
   failed: string | null;
   messages: ChatMessage[];
@@ -49,13 +67,15 @@ export interface ChatState {
   waiting: boolean;
 }
 
-/** The errors the real chat shows, tried by a word in the question (the API sends them in step 2b). */
+/** The API's errors, tried in the mock-up by a word in the question. */
 export const CHAT_ERRORS: Record<string, string> = {
   limit: 'Too many questions. Try again in a few minutes.',
   busy: 'Busy right now. Try again shortly.',
   declined: "That question can't be answered here.",
 };
-export const NO_FIXTURE = 'This mock-up only has saved answers for the suggested questions. Real answers come when the chat is connected to the agent.';
+export const NO_FIXTURE = 'This mock-up only has saved answers for the suggested questions. Turn on the chat flag for real answers.';
+/** When the answer API fails without saying why (offline, a crash). */
+export const FAILED = 'Something went wrong. Try again later.';
 export const STOPPED = 'Stopped before the answer was finished.';
 
 /** The canvas page's path. */
@@ -68,8 +88,9 @@ let next = 0;
 const uid = () => `chat-${Date.now().toString(36)}-${next++}`;
 
 /** A chat store. One per page in the browser (`chat`); tests make their own. */
-export function createChat({ src = '/api/chat/fixtures', pace = 600, delay = 500 } = {}) {
-  let state: ChatState = { data: null, failed: null, messages: [], answers: [], selected: null, waiting: false };
+export function createChat({ src = '/api/chat/fixtures', endpoint = '/api/a2ui/answer', pace = 600, delay = 500 } = {}) {
+  let state: ChatState = { mode: null, starters: [], data: null, failed: null, messages: [], answers: [], selected: null, waiting: false };
+  let request: AbortController | null = null;
   const listeners = new Set<() => void>();
   let timers: ReturnType<typeof setTimeout>[] = [];
   let loading: Promise<void> | null = null;
@@ -82,8 +103,10 @@ export function createChat({ src = '/api/chat/fixtures', pace = 600, delay = 500
   const patchAnswer = (id: string, patch: Partial<ChatAnswer>) =>
     set({ answers: state.answers.map((a) => (a.id === id ? { ...a, ...patch } : a)) });
 
-  function replay(question: string, all: A2uiMessage[]): void {
-    const answer: ChatAnswer = { id: uid(), question, all, applied: 0, issues: [] };
+  const say = (message: Omit<ChatMessage, 'id' | 'role'>) => set({ messages: [...state.messages, { id: uid(), role: 'assistant', ...message }] });
+
+  function replay(question: string, all: A2uiMessage[], grounding: Pick<ChatAnswer, 'catalogId' | 'articles'>): void {
+    const answer: ChatAnswer = { id: uid(), question, all, applied: 0, issues: [], ...grounding };
     set({ messages: [...state.messages, { id: answer.id, role: 'assistant', content: '' }], answers: [...state.answers, answer], selected: answer.id });
     const step = (): void => {
       const current = state.answers.find((a) => a.id === answer.id);
@@ -94,6 +117,34 @@ export function createChat({ src = '/api/chat/fixtures', pace = 600, delay = 500
     later(step, pace / 2);
   }
 
+  /** Asks the agent. Its answer arrives whole (streaming is step 3) and is applied a message at a time. */
+  async function live(question: string): Promise<void> {
+    request?.abort();
+    const controller = (request = new AbortController());
+    let body: { error?: string; messages?: A2uiMessage[]; catalogId?: string; articles?: Record<string, ArticleSummary> } | null = null;
+    let ok = false;
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+        signal: controller.signal,
+      });
+      ok = res.ok;
+      body = await res.json().catch(() => null);
+    } catch {
+      // Offline, or stopped.
+    }
+    if (controller.signal.aborted) return;
+    request = null;
+    set({ waiting: false });
+    if (ok && Array.isArray(body?.messages) && typeof body.catalogId === 'string') {
+      replay(question, body.messages, { catalogId: body.catalogId, articles: body.articles ?? {} });
+    } else {
+      say({ content: '', error: true, errorMessage: typeof body?.error === 'string' ? body.error : FAILED });
+    }
+  }
+
   return {
     get state(): ChatState {
       return state;
@@ -102,13 +153,20 @@ export function createChat({ src = '/api/chat/fixtures', pace = 600, delay = 500
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    /** Fetches the saved answers once. */
+    /** Sets the mode (once; the app calls it on every page). The mock-up loads its saved answers. */
+    configure({ mode, starters }: ChatConfig): void {
+      if (state.mode === mode) return;
+      set({ mode, starters: mode === 'live' ? starters : state.starters });
+      if (mode === 'mock') void this.load();
+    },
+    /** Fetches the saved answers once (the mock-up). */
     load(): Promise<void> {
       loading ??= (async () => {
         try {
           const res = await fetch(src);
           if (!res.ok) throw new Error(String(res.status));
-          set({ data: (await res.json()) as ChatData, failed: null });
+          const data = (await res.json()) as ChatData;
+          set({ data, failed: null, starters: data.fixtures.map((f) => f.question) });
         } catch {
           loading = null;
           set({ failed: "The saved answers couldn't be loaded. Is the development server running?" });
@@ -120,14 +178,16 @@ export function createChat({ src = '/api/chat/fixtures', pace = 600, delay = 500
     ask(question: string, { added = false } = {}): void {
       if (!added) set({ messages: [...state.messages, { id: uid(), role: 'user', content: question }] });
       set({ waiting: true });
-      later(() => {
-        set({ waiting: false });
-        const word = Object.keys(CHAT_ERRORS).find((w) => question.toLowerCase().includes(w));
-        const fixture = state.data?.fixtures.find((f) => f.question.toLowerCase() === question.trim().toLowerCase());
-        if (word) set({ messages: [...state.messages, { id: uid(), role: 'assistant', content: '', error: true, errorMessage: CHAT_ERRORS[word] }] });
-        else if (!fixture) set({ messages: [...state.messages, { id: uid(), role: 'assistant', content: NO_FIXTURE }] });
-        else replay(question, fixture.messages);
-      }, delay);
+      if (state.mode === 'live') void live(question);
+      else
+        later(() => {
+          set({ waiting: false });
+          const word = Object.keys(CHAT_ERRORS).find((w) => question.toLowerCase().includes(w));
+          const fixture = state.data?.fixtures.find((f) => f.question.toLowerCase() === question.trim().toLowerCase());
+          if (word) say({ content: '', error: true, errorMessage: CHAT_ERRORS[word] });
+          else if (!fixture || !state.data) say({ content: NO_FIXTURE });
+          else replay(question, fixture.messages, { catalogId: state.data.catalogId, articles: state.data.articles });
+        }, delay);
     },
     /** Keeps the visitor's own copy of the thread (the box adds their message before `ask`). */
     setMessages(messages: ChatMessage[]): void {
@@ -136,6 +196,9 @@ export function createChat({ src = '/api/chat/fixtures', pace = 600, delay = 500
     stop(): void {
       timers.forEach(clearTimeout);
       timers = [];
+      request?.abort();
+      request = null;
+      if (state.waiting) say({ content: STOPPED });
       const cut = state.answers.filter(isStreaming).map((a) => a.id);
       set({
         waiting: false,

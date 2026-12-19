@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { CANVAS_PATH, toggleSidebar, type SidebarTab } from "../../lib/chat";
+import { useChatConfig } from "../navigation/app-sidebar";
 
 /** A phone, as the sidebar reckons it: no room beside the page. */
 const NARROW = "(max-width: 40rem)";
@@ -24,17 +25,21 @@ const BUTTON =
   "flex shrink-0 gap-1.5 justify-center items-center h-10 text-sm font-medium rounded-lg cursor-pointer pointer-events-auto text-[var(--text-color)] bg-[var(--surface1)] hover:text-[var(--accent-pri)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-pri)] aria-pressed:text-[var(--accent-pri)]";
 
 /**
- * The Ask button in the navigation (the live chat, #172; development only for now). On a wide
+ * The Ask button in the navigation (the live chat, #172): shown when the page has a chat (the
+ * `chat` flag, or the mock-up in development). On a wide
  * window it opens and closes the app sidebar on its Chat tab; on a phone it opens the chat as a
  * screen of its own, the canvas page (`/ask`), which draws the chat there.
  */
 export default function AskButton() {
   const router = useRouter();
   const open = useSidebarTab("chat");
+  const config = useChatConfig();
 
   useEffect(() => {
-    import("pf-elements/pf-tooltip");
-  }, []);
+    if (config) import("pf-elements/pf-tooltip");
+  }, [config]);
+
+  if (!config) return null;
 
   const onClick = () => {
     if (matchMedia(NARROW).matches) {
