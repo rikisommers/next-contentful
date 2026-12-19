@@ -98,25 +98,35 @@ export interface ShapedAnswer {
 }
 
 /**
- * Holds an answer to its shape: blocks the shape doesn't allow are dropped, repeats beyond their
- * limit too, and the total is capped. An unknown shape keeps the chat blocks. Returns what was
- * dropped, for development.
+ * A check for one answer's blocks, one at a time as they stream: a block the shape doesn't allow,
+ * a repeat beyond its limit, or one past the total is refused with a reason (for development).
+ * An unknown shape allows the chat blocks.
  */
-export function enforceShape(answer: ShapedAnswer): { answer: ShapedAnswer; dropped: string[] } {
-  const shape = ANSWER_SHAPES[answer.shape as ShapeName] as AnswerShape | undefined;
+export function shapeGuard(shapeName?: string): (block: { component?: string }) => string | null {
+  const shape = ANSWER_SHAPES[shapeName as ShapeName] as AnswerShape | undefined;
   const allowed = new Set(shape?.blocks ?? CHAT_BLOCKS);
   const seen: Record<string, number> = {};
+  let kept = 0;
+  return (block) => {
+    const name = String(block?.component);
+    const count = (seen[name] = (seen[name] ?? 0) + 1);
+    const limit = shapeName === 'none' ? 1 : (LIMITS[name] ?? MAX_BLOCKS);
+    if (!allowed.has(name)) return `${name} (not in a "${shapeName}" answer)`;
+    if (count > limit) return `${name} (not in a "${shapeName}" answer this often)`;
+    if (kept >= MAX_BLOCKS) return `${name} (over ${MAX_BLOCKS} blocks)`;
+    kept++;
+    return null;
+  };
+}
+
+/** Holds a whole answer to its shape. Returns what was dropped, for development. */
+export function enforceShape(answer: ShapedAnswer): { answer: ShapedAnswer; dropped: string[] } {
+  const check = shapeGuard(answer.shape);
   const dropped: string[] = [];
   const blocks = (Array.isArray(answer.blocks) ? answer.blocks : []).filter((b) => {
-    const name = b?.component;
-    const count = (seen[name] = (seen[name] ?? 0) + 1);
-    const limit = answer.shape === 'none' ? 1 : (LIMITS[name] ?? MAX_BLOCKS);
-    if (!allowed.has(name) || count > limit) {
-      dropped.push(`${name} (not in a "${answer.shape}" answer${allowed.has(name) ? ' this often' : ''})`);
-      return false;
-    }
-    return true;
+    const reason = check(b);
+    if (reason) dropped.push(reason);
+    return !reason;
   });
-  for (const b of blocks.slice(MAX_BLOCKS)) dropped.push(`${b.component} (over ${MAX_BLOCKS} blocks)`);
-  return { answer: { ...answer, blocks: blocks.slice(0, MAX_BLOCKS) }, dropped };
+  return { answer: { ...answer, blocks }, dropped };
 }

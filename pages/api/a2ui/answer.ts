@@ -1,13 +1,14 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { catalogId } from '../../../lib/a2ui/catalog';
-import { AgentIncomplete, AgentRefusal, MAX_QUESTION_LENGTH, answerToMessages, askAgent } from '../../../lib/a2ui/agent';
+import { AgentIncomplete, AgentRefusal, MAX_QUESTION_LENGTH, blockMessage, streamAgent, surfaceStart } from '../../../lib/a2ui/agent';
+import type { AnswerLine } from '../../../lib/a2ui/stream';
 import { createLimiter, limitsFromEnv } from '../../../lib/a2ui/limits';
-import { articlesIn, getKnowledge, getKnownArticles } from '../../../lib/a2ui/corpus';
-import { enforceShape } from '../../../lib/a2ui/rules';
+import { getKnowledge, getKnownArticles } from '../../../lib/a2ui/corpus';
 import { isEnabled } from '../../../lib/flags';
 
 let client: Anthropic | null = null;
+const IS_DEV = process.env.NODE_ENV === 'development';
 const check = createLimiter(limitsFromEnv());
 
 function visitorKey(req: NextApiRequest): string {
@@ -17,10 +18,11 @@ function visitorKey(req: NextApiRequest): string {
 }
 
 /**
- * POST { question } → { surfaceId, catalogId, messages, articles }: A2UI v1.0 messages for one
- * surface, built from the site's catalog and grounded in published content, with the known case
- * studies the answer names (the client grounds against them). Errors are `{ error }`, written for
- * the visitor. Off unless the a2uiAgent flag is on (lib/flags.ts).
+ * POST { question } → a stream of JSON lines (`AnswerLine`, lib/a2ui/stream.ts): `start` (the
+ * surface, catalog id and known case studies, for grounding in the browser), then `message` for
+ * each A2UI v1.0 message (the surface, then one per block as the model finishes it), then `done`,
+ * or `error` with text for the visitor. Errors before the stream starts (off, length, limits) are
+ * `{ error }` with a status. Off unless the a2uiAgent flag is on (lib/flags.ts).
  */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
@@ -44,20 +46,39 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(429).json({ error });
   }
 
+  const write = (line: AnswerLine) => res.write(`${JSON.stringify(line)}\n`);
+  const controller = new AbortController();
+  res.on('close', () => controller.abort());
+
   try {
     client ??= new Anthropic();
-    const [knowledge, known] = await Promise.all([getKnowledge(), getKnownArticles()]);
-    const { answer } = enforceShape(await askAgent(client, question, knowledge));
+    const [knowledge, articles] = await Promise.all([getKnowledge(), getKnownArticles()]);
     const surfaceId = `answer-${Date.now().toString(36)}`;
     const id = catalogId();
-    const messages = answerToMessages(answer, surfaceId, id);
-    return res.status(200).json({ surfaceId, catalogId: id, messages, articles: articlesIn(messages, known) });
+    res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+    write({ type: 'start', surfaceId, catalogId: id, articles });
+    for (const message of surfaceStart(surfaceId, id)) write({ type: 'message', message });
+    await streamAgent(client, question, knowledge, {
+      signal: controller.signal,
+      onBlock: (block, index) => write({ type: 'message', message: blockMessage(surfaceId, index, block) }),
+      onDropped: (reason) => IS_DEV && write({ type: 'dropped', reason }),
+    });
+    write({ type: 'done' });
   } catch (error) {
-    if (error instanceof AgentRefusal) return res.status(422).json({ error: "That question can't be answered here." });
-    if (error instanceof AgentIncomplete) return res.status(502).json({ error: 'The answer was incomplete. Try a narrower question.' });
-    if (error instanceof Anthropic.RateLimitError) return res.status(503).json({ error: 'Busy right now. Try again shortly.' });
-    // The question isn't logged: visitors' words stay private.
-    console.error('a2ui answer failed:', error instanceof Anthropic.APIError ? `${error.status} ${error.name}` : error);
-    return res.status(502).json({ error: 'Something went wrong. Try again later.' });
+    if (controller.signal.aborted) return res.end();
+    const message = errorText(error);
+    if (!res.headersSent) return res.status(message.status).json({ error: message.text });
+    write({ type: 'error', error: message.text });
   }
+  res.end();
+}
+
+/** What a visitor is told when an answer fails, and the status when nothing has streamed yet. */
+function errorText(error: unknown): { status: number; text: string } {
+  if (error instanceof AgentRefusal) return { status: 422, text: "That question can't be answered here." };
+  if (error instanceof AgentIncomplete) return { status: 502, text: 'The answer was incomplete. Try a narrower question.' };
+  if (error instanceof Anthropic.RateLimitError) return { status: 503, text: 'Busy right now. Try again shortly.' };
+  // The question isn't logged: visitors' words stay private.
+  console.error('a2ui answer failed:', error instanceof Anthropic.APIError ? `${error.status} ${error.name}` : error);
+  return { status: 502, text: 'Something went wrong. Try again later.' };
 }
