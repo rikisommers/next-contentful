@@ -6,7 +6,7 @@
  * - `A2UI_EVAL=tokens` (free): input tokens per question, the old prompt (the whole site) against
  *   the new one (rails, index and excerpts), counted by the API without running a model.
  * - `A2UI_EVAL=run` (paid): asks each question on each model in `A2UI_EVAL_MODELS` (default Opus
- *   5.5 and Sonnet 5.5) and scores the answers. About 16 calls.
+ *   5.5 and Sonnet 5.5) and scores the answers. About 18 calls.
  *
  * Results are written to `A2UI_EVAL_OUT` (default tests/eval/.results.json) and, as tables, beside
  * it in Markdown (.results.md).
@@ -25,7 +25,7 @@ import { blocksFromA2ui } from '../../lib/blocks/from-a2ui';
 import { EVAL_QUESTIONS } from './questions';
 
 const MODE = process.env.A2UI_EVAL;
-const MODELS = (process.env.A2UI_EVAL_MODELS ?? `${AGENT_MODEL},claude-sonnet-5-5`).split(',').map((m) => m.trim());
+const MODELS = (process.env.A2UI_EVAL_MODELS ?? 'claude-opus-5-5,claude-sonnet-5-5').split(',').map((m) => m.trim());
 const OUT = process.env.A2UI_EVAL_OUT ?? 'tests/eval/.results.json';
 interface Row {
   model: string;

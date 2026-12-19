@@ -14,8 +14,11 @@ import type { A2uiMessage, ComponentInstance } from './surface';
 import { ANSWER_SHAPES, CHAT_BLOCKS, SHAPE_NAMES, answerRules } from './rules';
 import { questionTurn, retrieve, type Knowledge } from './knowledge';
 
-export const AGENT_MODEL = 'claude-opus-5-5';
-/** The model: `AGENT_MODEL`, or `A2UI_MODEL` to compare another (e.g. claude-sonnet-5-5). */
+/** The chat agent's model: Sonnet 5.5 matched Opus 5.5 on the eval with the rails, faster and at half the price. */
+export const AGENT_MODEL = 'claude-sonnet-5-5';
+/** The pitch generator's model (not covered by the eval). */
+export const PITCH_MODEL = 'claude-opus-5-5';
+/** The chat model: `AGENT_MODEL`, or `A2UI_MODEL` to compare another (e.g. claude-opus-5-5). */
 export const agentModel = (): string => process.env.A2UI_MODEL?.trim() || AGENT_MODEL;
 export const MAX_QUESTION_LENGTH = 300;
 const MAX_BLOCKS = 8;
