@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import type Anthropic from '@anthropic-ai/sdk';
 import { COMPONENTS } from '../../lib/a2ui/catalog';
+import { CHAT_BLOCKS, SHAPE_NAMES } from '../../lib/a2ui/rules';
+import type { Knowledge } from '../../lib/a2ui/knowledge';
 import { AGENT_MODEL, AgentIncomplete, AgentRefusal, answerSchema, answerToMessages, askAgent, systemPrompt } from '../../lib/a2ui/agent';
 import { createLimiter } from '../../lib/a2ui/limits';
 import { applyMessages, type Issue } from '../../lib/a2ui/surface';
@@ -21,11 +23,15 @@ function* nodes(node: unknown): Generator<Record<string, unknown>> {
 describe('answer schema', () => {
   const schema = answerSchema();
 
-  it('offers every catalog block except Page', () => {
+  it('offers the blocks a chat answer may use, every one with a rule, and asks for a shape first', () => {
     const names = ((schema.properties as never)['blocks']['items']['anyOf'] as { properties: { component: { const: string } } }[]).map(
       (b) => b.properties.component.const
     );
-    expect(names).toEqual(Object.keys(COMPONENTS).filter((n) => n !== 'Page'));
+    expect(names.sort()).toEqual([...CHAT_BLOCKS].sort());
+    for (const name of names) expect(COMPONENTS).toHaveProperty(name);
+    expect(names).not.toContain('Hero');
+    expect((schema.properties as never)['shape']['enum']).toEqual(SHAPE_NAMES);
+    expect(schema.required).toEqual(['shape', 'blocks']);
   });
 
   it('uses only what structured outputs accept', () => {
@@ -68,27 +74,37 @@ function fakeClient(response: Partial<Anthropic.Beta.BetaMessage>) {
   return { client: { beta: { messages: { create } } } as unknown as Anthropic, create };
 }
 
+const knowledge: Knowledge = {
+  index: 'INDEX',
+  items: [
+    { slug: 'design-systems', title: 'Design Systems', subtitle: 'A component library', client: '', skills: ['Design systems'], published: '2025-01-01', markdown: 'Built a library.', text: 'Built a library.' },
+  ],
+};
+
 describe('askAgent', () => {
-  it('sends the question as the user turn, with the content cached in the system prompt', async () => {
-    const { client, create } = fakeClient({ content: [{ type: 'text', text: '{"blocks":[]}' } as never] });
-    await expect(askAgent(client, 'What design systems work?', 'CORPUS')).resolves.toEqual({ blocks: [] });
+  it('caches the rails and index in the system prompt, and sends the excerpts and the question in the user turn', async () => {
+    const { client, create } = fakeClient({ content: [{ type: 'text', text: '{"shape":"work","blocks":[]}' } as never], usage: { input_tokens: 900, output_tokens: 300 } as never });
+    const answer = await askAgent(client, 'What design systems work?', knowledge);
+    expect(answer).toMatchObject({ shape: 'work', blocks: [], usage: { input: 900, output: 300 } });
     const params = create.mock.calls[0][0];
     expect(params.model).toBe(AGENT_MODEL);
-    expect(params.messages).toEqual([{ role: 'user', content: 'What design systems work?' }]);
-    expect(params.system.at(-1)).toMatchObject({ text: 'CORPUS', cache_control: { type: 'ephemeral' } });
+    const turn = params.messages[0].content as string;
+    expect(turn).toContain('## design-systems: Design Systems');
+    expect(turn.trim().endsWith('Question: What design systems work?')).toBe(true);
+    expect(params.system.at(-1)).toMatchObject({ text: 'INDEX', cache_control: { type: 'ephemeral' } });
     expect(params.output_config.format.type).toBe('json_schema');
   });
 
   it('turns refusals and cut-off answers into typed errors', async () => {
-    await expect(askAgent(fakeClient({ stop_reason: 'refusal' }).client, 'q?', 'c')).rejects.toBeInstanceOf(AgentRefusal);
-    await expect(askAgent(fakeClient({ stop_reason: 'max_tokens' }).client, 'q?', 'c')).rejects.toBeInstanceOf(AgentIncomplete);
-    await expect(askAgent(fakeClient({ content: [{ type: 'text', text: 'not json' } as never] }).client, 'q?', 'c')).rejects.toBeInstanceOf(AgentIncomplete);
+    await expect(askAgent(fakeClient({ stop_reason: 'refusal' }).client, 'q?', knowledge)).rejects.toBeInstanceOf(AgentRefusal);
+    await expect(askAgent(fakeClient({ stop_reason: 'max_tokens' }).client, 'q?', knowledge)).rejects.toBeInstanceOf(AgentIncomplete);
+    await expect(askAgent(fakeClient({ content: [{ type: 'text', text: 'not json' } as never] }).client, 'q?', knowledge)).rejects.toBeInstanceOf(AgentIncomplete);
   });
 
-  it('keeps the corpus out of the instructions block', () => {
-    const [rules, content] = systemPrompt('CORPUS');
-    expect(rules.text).not.toContain('CORPUS');
-    expect(content.text).toBe('CORPUS');
+  it('keeps the index out of the rules block', () => {
+    const [rules, index] = systemPrompt('INDEX');
+    expect(rules.text).not.toContain('INDEX');
+    expect(index.text).toBe('INDEX');
   });
 });
 

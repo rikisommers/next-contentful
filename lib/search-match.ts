@@ -56,7 +56,7 @@ function prepare(entries: SearchEntry[]): Prepared[] {
 }
 
 /** Points for one word in one field: whole word > start of a word > anywhere. */
-function fieldScore(field: string, word: string, weight: number): number {
+export function fieldScore(field: string, word: string, weight: number): number {
   const at = field.indexOf(word);
   if (at < 0) return 0;
   const startsWord = field[at - 1] === ' ';

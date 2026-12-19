@@ -3,7 +3,8 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { catalogId } from '../../../lib/a2ui/catalog';
 import { AgentIncomplete, AgentRefusal, MAX_QUESTION_LENGTH, answerToMessages, askAgent } from '../../../lib/a2ui/agent';
 import { createLimiter, limitsFromEnv } from '../../../lib/a2ui/limits';
-import { articlesIn, getCorpus, getKnownArticles } from '../../../lib/a2ui/corpus';
+import { articlesIn, getKnowledge, getKnownArticles } from '../../../lib/a2ui/corpus';
+import { enforceShape } from '../../../lib/a2ui/rules';
 import { isEnabled } from '../../../lib/flags';
 
 let client: Anthropic | null = null;
@@ -45,8 +46,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     client ??= new Anthropic();
-    const [corpus, known] = await Promise.all([getCorpus(), getKnownArticles()]);
-    const answer = await askAgent(client, question, corpus);
+    const [knowledge, known] = await Promise.all([getKnowledge(), getKnownArticles()]);
+    const { answer } = enforceShape(await askAgent(client, question, knowledge));
     const surfaceId = `answer-${Date.now().toString(36)}`;
     const id = catalogId();
     const messages = answerToMessages(answer, surfaceId, id);
