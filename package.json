@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:elements": "yarn workspace pf-elements test:elements",
+    "eval:a2ui": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/eval",
     "test:e2e:ui": "playwright test --ui",
     "analyze": "next experimental-analyze",
     "setup": "node ./contentful/setup.js",

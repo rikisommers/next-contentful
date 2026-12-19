@@ -9,7 +9,7 @@
  */
 import type Anthropic from '@anthropic-ai/sdk';
 import { INSTRUCTIONS } from './catalog';
-import { blockSchemas, requestJson, type AgentAnswer } from './agent';
+import { PITCH_MODEL, blockSchemas, requestJson, type AgentAnswer } from './agent';
 
 export const MAX_JOB_AD_LENGTH = 12_000;
 export const MAX_NOTE_LENGTH = 300;
@@ -105,6 +105,7 @@ export function pitchUserTurn({ jobAd, note, nameCompany }: PitchRequest): strin
 
 export function generatePitch(client: Anthropic, request: PitchRequest, corpus: string): Promise<Pitch> {
   return requestJson<Pitch>(client, {
+    model: PITCH_MODEL,
     system: pitchSystemPrompt(corpus),
     user: pitchUserTurn(request),
     schema: pitchSchema(),

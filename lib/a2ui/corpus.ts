@@ -1,15 +1,28 @@
 /**
- * The published work as one Markdown text (the /llms-full.txt content), for the A2UI agents.
+ * The published work for the A2UI agents: the whole of it as one Markdown text (the
+ * /llms-full.txt content, for the pitch generator), or as an index and case studies to retrieve
+ * from (the chat agent).
  * Protected and unlisted case studies are never in it. Cached in memory for an hour.
  * @module lib/a2ui/corpus
  */
 import { getArticleDocs, getFooter, getLoading, getSitemapEntries, getTaggedArticles } from '../contentful/api';
 import type { ArticleSummary } from '../blocks/types';
+import { buildKnowledge, type Knowledge } from './knowledge';
 import { buildLlmsFullTxt, listedArticles } from '../seo-feeds';
 import { buildProfile } from '../profile';
 
 const TTL_MS = 60 * 60_000;
 let cached: { text: string; at: number } | null = null;
+let knowledge: { value: Knowledge; at: number } | null = null;
+
+/** The chat agent's index and case studies (lib/a2ui/knowledge.ts). Cached like the corpus. */
+export async function getKnowledge(): Promise<Knowledge> {
+  if (knowledge && Date.now() - knowledge.at < TTL_MS) return knowledge.value;
+  const [{ articles }, settings, footer] = await Promise.all([getSitemapEntries(), getLoading(), getFooter()]);
+  const docs = await getArticleDocs(listedArticles(articles, process.env.SPACE));
+  knowledge = { value: buildKnowledge(buildProfile(settings, footer), articles, docs, process.env.SPACE), at: Date.now() };
+  return knowledge.value;
+}
 
 export async function getCorpus(): Promise<string> {
   if (cached && Date.now() - cached.at < TTL_MS) return cached.text;

@@ -58,3 +58,5 @@ storybook-static
 examples/vanilla/dist
 packages/*/node_modules/
 packages/*/examples/vanilla/dist
+/tests/eval/.results.json
+/tests/eval/.results.md
